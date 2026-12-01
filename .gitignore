@@ -23,3 +23,11 @@ ENV/
 # Runtime lock files
 *.state.json.lock
 experiments/frontier/fixtures/**/*.lock
+
+# 本地升级锁与恢复事务；保留在本机，不纳入版本控制
+/.agent-workflow/.upgrade.lock
+/.agent-workflow/.upgrade-transaction.lock
+/.agent-workflow/.upgrade-transactions/
+
+# 本次已审阅建议稿的内容已保存在 upgrade-receipt.json
+/.agent-workflow/30-records/work-items/W-20261201-local-upgrade/progress/reviewed-v6-suggestions/

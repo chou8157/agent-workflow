@@ -1,0 +1,196 @@
+{
+  "status": "pending",
+  "summary": {
+    "status": "pending",
+    "exit_code": 2,
+    "checked": [
+      "tool",
+      "project"
+    ],
+    "pending": [
+      "项目工作流升级或文档审阅"
+    ],
+    "blockers": [],
+    "plan_fingerprint": "537f340a09a27235be9a1e3d6abffe23a42bc167d40b44ffe0ce88fad199d83a"
+  },
+  "plan_fingerprint": "eadca4f5360777640ed62eeecd421ae4bf026e2f30139366e3b28ff13dcd9ed4",
+  "results": {
+    "tool": {
+      "status": "updated",
+      "transaction": "0d3b476628e44f3ab2558c6d1e774735",
+      "path": "/Users/yizhoucp/.codex/skills/agent-workflow",
+      "backup": "/Users/yizhoucp/.codex/skills/.agent-workflow-updates/0d3b476628e44f3ab2558c6d1e774735/before",
+      "current": {
+        "kind": "manifest",
+        "version": "1.2.0",
+        "fingerprint": "a1c6144cd40627c45c6b2b89ff19c00d7679def5aaab036d516dbf71daadc2d8",
+        "files": 88
+      },
+      "project_data_changed": false
+    },
+    "project": {
+      "project": "/Users/yizhoucp/Documents/agent-workflow",
+      "current_version": 6,
+      "latest_version": 6,
+      "version_source": "file",
+      "version_path": [
+        6
+      ],
+      "version_steps": [],
+      "safe_actions": [],
+      "migration_actions": [],
+      "review_actions": [
+        {
+          "target": "/Users/yizhoucp/Documents/agent-workflow/AGENTS.md",
+          "suggestion": "/Users/yizhoucp/Documents/agent-workflow/AGENTS.md.agent-workflow-v6-suggestion",
+          "content": "## 工作流升级增量建议\n\n<!-- agent-workflow:versioned-upgrade-v6 -->\n版本升级和本地活动规则见 `.agent-workflow/00-core/versioning.md`（从工作流目录内读取时为 `00-core/versioning.md`）。使用当前统一安装的 agent-workflow 写入器；升级先只读预检，明确执行 apply-safe 后迁移。实际工作只在本项目记录活动，旧历史日期缺失时保持未知，跨项目关联按需启用。\n"
+        },
+        {
+          "target": "/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/README.md",
+          "suggestion": "/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/README.md.agent-workflow-v6-suggestion",
+          "content": "## 工作流升级增量建议\n\n<!-- agent-workflow:versioned-upgrade-v6 -->\n版本升级和本地活动规则见 `.agent-workflow/00-core/versioning.md`（从工作流目录内读取时为 `00-core/versioning.md`）。使用当前统一安装的 agent-workflow 写入器；升级先只读预检，明确执行 apply-safe 后迁移。实际工作只在本项目记录活动，旧历史日期缺失时保持未知，跨项目关联按需启用。\n"
+        },
+        {
+          "target": "/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/00-core/workflow.md",
+          "suggestion": "/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/00-core/workflow.md.agent-workflow-v6-suggestion",
+          "content": "## 工作流升级增量建议\n\n<!-- agent-workflow:versioned-upgrade-v6 -->\n版本升级和本地活动规则见 `.agent-workflow/00-core/versioning.md`（从工作流目录内读取时为 `00-core/versioning.md`）。使用当前统一安装的 agent-workflow 写入器；升级先只读预检，明确执行 apply-safe 后迁移。实际工作只在本项目记录活动，旧历史日期缺失时保持未知，跨项目关联按需启用。\n"
+        }
+      ],
+      "conflicts": [],
+      "can_apply": true,
+      "structure_up_to_date": true,
+      "migration_pending": false,
+      "review_pending": true,
+      "runtime_ready": true,
+      "up_to_date": false,
+      "plan_fingerprint": "ef2f4e505ef1403f7d5e57e557a51547994627e3279b1a7e91f682b31a0dfc01",
+      "applied": true,
+      "created_suggestions": [
+        "/Users/yizhoucp/Documents/agent-workflow/AGENTS.md.agent-workflow-v6-suggestion",
+        "/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/README.md.agent-workflow-v6-suggestion",
+        "/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/00-core/workflow.md.agent-workflow-v6-suggestion"
+      ],
+      "migrated_states": [],
+      "transaction": "f173f25e94bf4d798eb605f0a125eaab",
+      "document_written": [],
+      "transaction_status": "committed"
+    }
+  },
+  "after": {
+    "tool": {
+      "status": "unchanged",
+      "operation": "update",
+      "path": "/Users/yizhoucp/.codex/skills/agent-workflow",
+      "source": "/private/tmp/agent-workflow-upgrade-20261201/agent-workflow",
+      "current": {
+        "kind": "manifest",
+        "version": "1.2.0",
+        "fingerprint": "a1c6144cd40627c45c6b2b89ff19c00d7679def5aaab036d516dbf71daadc2d8",
+        "files": 88
+      },
+      "target": {
+        "kind": "manifest",
+        "version": "1.2.0",
+        "fingerprint": "a1c6144cd40627c45c6b2b89ff19c00d7679def5aaab036d516dbf71daadc2d8",
+        "files": 88
+      },
+      "expected_current": "a1c6144cd40627c45c6b2b89ff19c00d7679def5aaab036d516dbf71daadc2d8",
+      "expected_source": "a1c6144cd40627c45c6b2b89ff19c00d7679def5aaab036d516dbf71daadc2d8",
+      "writers_must_be_stopped": true,
+      "backup_root": "/Users/yizhoucp/.codex/skills/.agent-workflow-updates",
+      "project_data_changed": false
+    },
+    "project": {
+      "project": "/Users/yizhoucp/Documents/agent-workflow",
+      "current_version": 6,
+      "latest_version": 6,
+      "version_source": "file",
+      "version_path": [
+        6
+      ],
+      "version_steps": [],
+      "safe_actions": [],
+      "migration_actions": [],
+      "review_actions": [
+        {
+          "target": "/Users/yizhoucp/Documents/agent-workflow/AGENTS.md",
+          "suggestion": "/Users/yizhoucp/Documents/agent-workflow/AGENTS.md.agent-workflow-v6-suggestion",
+          "content": "## 工作流升级增量建议\n\n<!-- agent-workflow:versioned-upgrade-v6 -->\n版本升级和本地活动规则见 `.agent-workflow/00-core/versioning.md`（从工作流目录内读取时为 `00-core/versioning.md`）。使用当前统一安装的 agent-workflow 写入器；升级先只读预检，明确执行 apply-safe 后迁移。实际工作只在本项目记录活动，旧历史日期缺失时保持未知，跨项目关联按需启用。\n"
+        },
+        {
+          "target": "/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/README.md",
+          "suggestion": "/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/README.md.agent-workflow-v6-suggestion",
+          "content": "## 工作流升级增量建议\n\n<!-- agent-workflow:versioned-upgrade-v6 -->\n版本升级和本地活动规则见 `.agent-workflow/00-core/versioning.md`（从工作流目录内读取时为 `00-core/versioning.md`）。使用当前统一安装的 agent-workflow 写入器；升级先只读预检，明确执行 apply-safe 后迁移。实际工作只在本项目记录活动，旧历史日期缺失时保持未知，跨项目关联按需启用。\n"
+        },
+        {
+          "target": "/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/00-core/workflow.md",
+          "suggestion": "/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/00-core/workflow.md.agent-workflow-v6-suggestion",
+          "content": "## 工作流升级增量建议\n\n<!-- agent-workflow:versioned-upgrade-v6 -->\n版本升级和本地活动规则见 `.agent-workflow/00-core/versioning.md`（从工作流目录内读取时为 `00-core/versioning.md`）。使用当前统一安装的 agent-workflow 写入器；升级先只读预检，明确执行 apply-safe 后迁移。实际工作只在本项目记录活动，旧历史日期缺失时保持未知，跨项目关联按需启用。\n"
+        }
+      ],
+      "conflicts": [],
+      "can_apply": true,
+      "structure_up_to_date": true,
+      "migration_pending": false,
+      "review_pending": true,
+      "runtime_ready": true,
+      "up_to_date": false,
+      "plan_fingerprint": "ef2f4e505ef1403f7d5e57e557a51547994627e3279b1a7e91f682b31a0dfc01",
+      "documents": {
+        "status": "review",
+        "baseline": "/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/.document-baseline.json",
+        "actions": [],
+        "review": [
+          {
+            "path": "/Users/yizhoucp/Documents/agent-workflow/AGENTS.md",
+            "finding": "未识别来源的旧文档，不能自动建立基线"
+          },
+          {
+            "path": "/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/README.md",
+            "finding": "未识别来源的旧文档，不能自动建立基线"
+          },
+          {
+            "path": "/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/00-core/workflow.md",
+            "finding": "未识别来源的旧文档，不能自动建立基线"
+          }
+        ],
+        "conflicts": [],
+        "up_to_date": false
+      },
+      "transaction": {
+        "status": "ready",
+        "control": "/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/.upgrade-transactions",
+        "lock": "/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/.upgrade-transaction.lock",
+        "write_set": [
+          {
+            "path": ".agent-workflow/00-core/workflow.md.agent-workflow-v6-suggestion",
+            "before": {
+              "kind": "file",
+              "sha256": "666584a5ea184826d5d36144a4bdd21d7853b22a4d8c02081ad7239c146f0020",
+              "size": 446
+            }
+          },
+          {
+            "path": ".agent-workflow/README.md.agent-workflow-v6-suggestion",
+            "before": {
+              "kind": "file",
+              "sha256": "666584a5ea184826d5d36144a4bdd21d7853b22a4d8c02081ad7239c146f0020",
+              "size": 446
+            }
+          },
+          {
+            "path": "AGENTS.md.agent-workflow-v6-suggestion",
+            "before": {
+              "kind": "file",
+              "sha256": "666584a5ea184826d5d36144a4bdd21d7853b22a4d8c02081ad7239c146f0020",
+              "size": 446
+            }
+          }
+        ],
+        "pending": []
+      },
+      "project_fingerprint": "73fb2de2e904292a4aae6fd06a2aca55828389b341a779e9f6961dd76709e9da"
+    },
+    "plan_fingerprint": "537f340a09a27235be9a1e3d6abffe23a42bc167d40b44ffe0ce88fad199d83a"
+  }
+}
