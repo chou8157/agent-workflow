@@ -12,7 +12,7 @@ import tempfile
 from pathlib import Path
 
 import task_context
-from scaffold_workflow import CAPABILITY_DEPENDS, CAPABILITY_PATHS
+from scaffold_workflow import CAPABILITY_DEPENDS, CAPABILITY_PATHS, read_capability_manifest
 
 
 WORKFLOW_DIR = ".agent-workflow"
@@ -111,14 +111,8 @@ def capability_plan(project: Path) -> tuple[list[str], dict | None]:
     manifest = workflow / ".capabilities.json"
     check_path(project, manifest)
     if manifest.exists():
-        data = json.loads(manifest.read_text(encoding="utf-8"))
-        if not isinstance(data, dict) or not isinstance(data.get("enabled"), list):
-            raise ValueError("能力清单格式无效，不能自动替换")
+        data = read_capability_manifest(manifest)
         enabled = data["enabled"]
-        if any(not isinstance(name, str) or name not in CAPABILITY_PATHS for name in enabled):
-            raise ValueError("能力清单包含未知能力，不能自动替换")
-        if "version" in data and (type(data["version"]) is not int or data["version"] != 1):
-            raise ValueError("能力清单版本不受支持，不能自动替换")
         completed = list(dict.fromkeys(["core", "work-items"] + enabled))
         for name in completed:
             for dependency in CAPABILITY_DEPENDS[name]:

@@ -62,7 +62,7 @@ python3 path/to/agent-workflow/scripts/upgrade_workflow.py /path/to/project plan
 python3 path/to/agent-workflow/scripts/upgrade_workflow.py /path/to/project apply-safe
 ```
 
-`scaffold_workflow.py` 会创建缺失的模板文件。如果目标项目已有 `AGENTS.md` 且缺少工作流入口，它不会直接改写原文件，而是生成 `AGENTS.md.agent-workflow-suggestion` 供用户确认。
+`scaffold_workflow.py` 用于首次初始化，CLI 在 profile 上追加额外能力。已有项目新增能力使用 `capability_context.py enable`，缺结构先检查/升级，不重复初始化。首次接入已有 `AGENTS.md` 且缺少工作流入口时，保留原文并生成 `AGENTS.md.agent-workflow-suggestion` 供确认。
 
 `check_workflow.py` 会检查必需结构。`--fix-low-risk` 可以补齐缺失的工作流目录和占位核心文件，但不会修改 `AGENTS.md`。
 

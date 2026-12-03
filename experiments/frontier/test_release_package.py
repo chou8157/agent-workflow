@@ -114,6 +114,73 @@ def test_package_is_self_contained_for_local_and_three_level_workflow(package, t
     release.verify(installed)
 
 
+@pytest.mark.parametrize("profile,expected", [
+    ("minimum", {"core", "work-items", "evidence", "decisions", "audit"}),
+    ("standard", {"core", "work-items", "evidence", "decisions", "knowledge", "delivery", "audit"}),
+    ("advanced", {"core", "work-items", "evidence", "decisions", "knowledge", "delivery", "audit", "contracts", "shared-workflow"}),
+])
+def test_phase1_package_configuration_and_local_chain_outside_repository(package, tmp_path, profile, expected):
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    scripts = package / "scripts"
+    environment = dict(os.environ)
+    environment.pop("PYTHONPATH", None)
+    package_before = _hashes(package)
+
+    def run(script, *args):
+        return subprocess.run([sys.executable, "-B", str(scripts / script), *map(str, args)],
+                              cwd=outside, env=environment, capture_output=True, text=True)
+
+    project = tmp_path / "project"
+    _assert_ok(run("scaffold_workflow.py", project, "--profile", profile, "--capability", "audit"))
+    manifest = project / ".agent-workflow/.capabilities.json"
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    assert set(data["enabled"]) == expected
+    data["custom"] = {"中文": [None, True]}
+    manifest.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    _assert_ok(run("task_context.py", project, "create", "W-package-phase1", "--title", "第一阶段包验收"))
+    task = project / ".agent-workflow/30-records/work-items/W-package-phase1"
+    validation = task / "validation-log.md"
+    validation.write_text("# 包验收样例\n任务已创建。\n", encoding="utf-8")
+    _assert_ok(run("frontier/light_cli.py", "record", "--project", project, "--item", "W-package-phase1",
+                   "--date", "2026-12-02", "--summary", "独立包任务已创建", "--status", "completed",
+                   "--evidence", validation.relative_to(project), "--line-start", "2", "--line-end", "2"))
+    before = _hashes(project)
+    _assert_ok(run("capability_context.py", project, "enable", "delivery"))
+    updated = json.loads(manifest.read_text(encoding="utf-8"))
+    assert set(updated["enabled"]) == expected | {"delivery", "evidence", "core"}
+    assert updated["profile"] == profile and updated["custom"] == data["custom"]
+    assert "version" not in updated
+    after = _hashes(project)
+    assert all(after[path] == digest for path, digest in before.items() if path != ".agent-workflow/.capabilities.json")
+    _assert_ok(run("check_workflow.py", project, "--require-work-items", "--json"))
+    legacy = _assert_ok(run("upgrade_workflow.py", project, "plan", "--json"))
+    assert not any(action["action"] == "write_capabilities" for action in json.loads(legacy.stdout)["safe_actions"])
+    plan = run("unified_upgrade.py", "plan", "--project", project, "--json")
+    assert plan.returncode in (0, 2), plan.stdout + plan.stderr
+    assert _hashes(project) == after
+    assert not (project / ".frontier-node.json").exists()
+
+    for bad in ({"version": 1}, {"version": 2, "enabled": ["core", "work-items"]}):
+        manifest.write_text(json.dumps(bad), encoding="utf-8")
+        protected = _hashes(project)
+        paths = sorted(str(p.relative_to(project)) for p in project.rglob("*"))
+        for script, args, code in [
+            ("capability_context.py", (project, "list"), 2),
+            ("capability_context.py", (project, "enable", "delivery"), 2),
+            ("scaffold_workflow.py", (project, "--overwrite"), 2),
+            ("check_workflow.py", (project, "--fix-low-risk", "--json"), 1),
+            ("upgrade_workflow.py", (project, "plan", "--json"), 1),
+        ]:
+            result = run(script, *args)
+            assert result.returncode == code, result.stdout + result.stderr
+            assert "Traceback" not in result.stderr
+        assert _hashes(project) == protected
+        assert sorted(str(p.relative_to(project)) for p in project.rglob("*")) == paths
+    assert _hashes(package) == package_before
+    release.verify(package)
+
+
 @pytest.mark.parametrize("mutation", ["changed", "missing", "extra", "empty-directory", "symlink"])
 def test_verify_and_install_refuse_modified_or_incomplete_package(package, tmp_path, mutation):
     target = package / "scripts/frontier/light_cli.py"

@@ -262,6 +262,55 @@ def test_latest_version_repairs_declared_capability_dependencies_and_missing_fil
     assert check_workflow.check_project(tmp_path, require_work_items=True) == []
 
 
+@pytest.mark.parametrize("enabled,expected", [
+    ([], {"core", "work-items"}),
+    (["delivery"], {"core", "work-items", "evidence", "delivery"}),
+    (["core", "evidence", "delivery"], {"core", "work-items", "evidence", "delivery"}),
+])
+@pytest.mark.parametrize("version_present", [False, True])
+def test_phase1_normal_upgrade_keeps_metadata_and_existing_dependency_policy(tmp_path, enabled, expected, version_present):
+    project_with_version(tmp_path, 6)
+    manifest = tmp_path / ".agent-workflow/.capabilities.json"
+    data = {"enabled": enabled, "profile": None, "inferred_from": "既有资料", "custom": {"中文": [None, True]}}
+    if version_present:
+        data["version"] = 1
+    manifest.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    legacy_item(tmp_path, status="completed")
+    before = snapshot(tmp_path)
+    plan = upgrade_workflow.build_upgrade_plan(tmp_path)
+    assert plan["can_apply"] and snapshot(tmp_path) == before
+    assert upgrade_workflow.apply_safe_upgrade(tmp_path)["runtime_ready"]
+    updated = json.loads(manifest.read_text(encoding="utf-8"))
+    assert set(updated["enabled"]) == expected
+    assert {k: v for k, v in updated.items() if k != "enabled"} == {k: v for k, v in data.items() if k != "enabled"}
+    for path, digest in before.items():
+        if path != ".agent-workflow/.capabilities.json":
+            assert hashlib.sha256((tmp_path / path).read_bytes()).hexdigest() == digest
+    state = task_context.read_state(tmp_path / ".agent-workflow/30-records/work-items/W-old")
+    assert state["status"] == "completed" and state["completed_at_unknown"] is True
+    assert check_workflow.check_project(tmp_path, require_work_items=True) == []
+
+
+@pytest.mark.parametrize("layout", ["legacy-v5", "residue", "manifest-only"])
+def test_phase1_normal_existing_upgrade_recovers_selected_incomplete_layouts(tmp_path, layout):
+    workflow = tmp_path / ".agent-workflow"
+    workflow.mkdir()
+    if layout == "manifest-only":
+        (workflow / ".capabilities.json").write_text('{"enabled": ["core", "work-items"]}')
+    else:
+        (workflow / "README.md").write_text("已有资料，必须保留。\n", encoding="utf-8")
+        if layout == "legacy-v5":
+            (workflow / "WORKFLOW_VERSION").write_text("5\n")
+    before = snapshot(tmp_path)
+    assert upgrade_workflow.build_upgrade_plan(tmp_path)["can_apply"]
+    assert snapshot(tmp_path) == before
+    result = upgrade_workflow.apply_safe_upgrade(tmp_path)
+    assert result["runtime_ready"]
+    for path, digest in before.items():
+        if path != ".agent-workflow/WORKFLOW_VERSION":
+            assert hashlib.sha256((tmp_path / path).read_bytes()).hexdigest() == digest
+
+
 def test_restart_after_state_migration_preserves_migration_timestamp(tmp_path: Path, monkeypatch) -> None:
     project_with_version(tmp_path, 2)
     item = legacy_item(tmp_path)

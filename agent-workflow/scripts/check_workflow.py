@@ -11,6 +11,8 @@ import re
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+from scaffold_workflow import read_capability_manifest
+
 WORKFLOW_DIR = ".agent-workflow"
 REQUIRED_DIRS = [
     "00-core",
@@ -101,13 +103,10 @@ def check_project(project: Path, require_work_items: bool = False) -> list[Issue
 
     enabled = None
     manifest = workflow / CAPABILITIES_FILE
-    if manifest.is_file():
+    if manifest.exists():
         try:
-            data = json.loads(manifest.read_text(encoding="utf-8"))
-            enabled = data.get("enabled")
-            if not isinstance(enabled, list) or any(item not in CAPABILITY_REQUIRED for item in enabled):
-                raise ValueError("enabled 必须是已知能力列表")
-        except (OSError, json.JSONDecodeError, ValueError) as error:
+            enabled = read_capability_manifest(manifest)["enabled"]
+        except (OSError, ValueError) as error:
             issues.append(Issue("invalid_capabilities", str(manifest.relative_to(project)), "error", f"能力清单无效：{error}"))
             enabled = None
 
@@ -253,6 +252,7 @@ def minimal_content(rel: str) -> str:
 
 def fix_low_risk(project: Path, require_work_items: bool = False) -> None:
     workflow = project / WORKFLOW_DIR
+    read_capability_manifest(workflow / CAPABILITIES_FILE)
     for rel in REQUIRED_DIRS:
         (workflow / rel).mkdir(parents=True, exist_ok=True)
     for rel in REQUIRED_FILES:
@@ -294,7 +294,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     issues = check_project(project, args.require_work_items)
-    if args.fix_low_risk and any(issue.auto_fixable for issue in issues):
+    if args.fix_low_risk and not any(issue.code == "invalid_capabilities" for issue in issues) and any(issue.auto_fixable for issue in issues):
         fix_low_risk(project, args.require_work_items)
         issues = check_project(project, args.require_work_items)
 

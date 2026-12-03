@@ -103,6 +103,18 @@ def test_apply_requires_an_explicit_scope(tmp_path: Path) -> None:
     assert unified_upgrade.main(["apply", "--project", str(project), "--json"]) == 4
 
 
+@pytest.mark.parametrize("data", [None, [], {"version": 1}, {"enabled": [{}]}, {"version": 2, "enabled": ["core"]}, {"enabled": "core"}, {"version": True, "enabled": []}])
+def test_phase1_normal_unified_upgrade_blocks_invalid_configuration_without_writes(tmp_path, data):
+    project = _project(tmp_path / "project")
+    (project / ".agent-workflow/.capabilities.json").write_text(json.dumps(data), encoding="utf-8")
+    before = {str(p.relative_to(project)): p.read_bytes() for p in project.rglob("*") if p.is_file()}
+    plan = unified_upgrade.build_plan(project=project)
+    assert unified_upgrade.summarize(plan)["status"] == "blocked"
+    result = unified_upgrade.apply_plan(plan, project, None, None, False, True, False)
+    assert result["status"] == "blocked" and result["results"] == {}
+    assert {str(p.relative_to(project)): p.read_bytes() for p in project.rglob("*") if p.is_file()} == before
+
+
 def test_json_plan_has_stable_fingerprint(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     project = _project(tmp_path / "project", version=5)
     exit_code = unified_upgrade.main(["plan", "--project", str(project), "--json"])

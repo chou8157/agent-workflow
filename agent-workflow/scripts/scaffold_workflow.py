@@ -37,6 +37,31 @@ CAPABILITY_PATHS = {
 }
 
 
+def validate_capabilities(data: object, path: Path) -> dict:
+    """仅校验清单格式，不补默认字段、依赖或修改原对象。"""
+    prefix = f"能力清单 {path}"
+    if not isinstance(data, dict):
+        raise ValueError(f"{prefix}：根必须是 JSON 对象。")
+    if "enabled" not in data or not isinstance(data["enabled"], list):
+        raise ValueError(f"{prefix}：enabled 必须存在且为列表。")
+    for index, name in enumerate(data["enabled"]):
+        if not isinstance(name, str) or name not in CAPABILITY_PATHS:
+            raise ValueError(f"{prefix}：enabled[{index}] 必须是已知能力名称。")
+    if "version" in data and (type(data["version"]) is not int or data["version"] != 1):
+        raise ValueError(f"{prefix}：version 不受支持，只接受整数 1 或缺省。")
+    return data
+
+
+def read_capability_manifest(path: Path) -> dict | None:
+    if not path.exists():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, UnicodeError) as error:
+        raise ValueError(f"能力清单 {path}：JSON 或 UTF-8 编码无效：{error}") from error
+    return validate_capabilities(data, path)
+
+
 def copy_missing(src: Path, dst: Path, overwrite: bool = False) -> list[str]:
     written: list[str] = []
     if src.is_dir():
@@ -62,6 +87,38 @@ def copy_missing(src: Path, dst: Path, overwrite: bool = False) -> list[str]:
 def scaffold_project(project: Path, overwrite: bool = False, profile: str = "minimum", capabilities: list[str] | None = None) -> tuple[list[str], list[str]]:
     written: list[str] = []
     warnings: list[str] = []
+    if not isinstance(profile, str) or profile not in PROFILE_CAPABILITIES:
+        raise ValueError(f"未知 profile：{profile}")
+    requested = list(capabilities or PROFILE_CAPABILITIES[profile])
+    enabled: list[str] = []
+    def add_capability(name: str) -> None:
+        if not isinstance(name, str) or name not in CAPABILITY_PATHS:
+            raise ValueError(f"未知能力：{name}")
+        for dependency in CAPABILITY_DEPENDS[name]:
+            add_capability(dependency)
+        if name not in enabled:
+            enabled.append(name)
+    for name in requested:
+        add_capability(name)
+
+    workflow_dst = project / WORKFLOW_DIR
+    manifest = workflow_dst / CAPABILITIES_FILE
+    for path, is_directory in ((workflow_dst, True), (manifest, False)):
+        if path.is_symlink():
+            raise ValueError(f"初始化路径不能是符号链接：{path}")
+        if path.exists() and not (path.is_dir() if is_directory else path.is_file()):
+            raise ValueError(f"初始化路径类型冲突：{path}")
+    previous = read_capability_manifest(manifest)
+    if not overwrite:
+        if previous is not None:
+            missing = [name for name in enabled if name not in previous["enabled"]]
+            if missing:
+                raise ValueError("项目已初始化；新增能力请使用 capability_context.py enable：" + "、".join(missing))
+            return [], ["项目已初始化，未执行写入；这不代表结构完整，缺口请先检查并生成升级计划。"]
+        if workflow_dst.exists() and any(workflow_dst.iterdir()):
+            raise ValueError("工作流目录非空但缺少能力清单；请先检查现有内容并生成升级计划，不重复初始化。")
+
+    content = json.dumps(dict(previous or {}, profile=profile, enabled=enabled), ensure_ascii=False, indent=2) + "\n"
     project.mkdir(parents=True, exist_ok=True)
 
     agents_src = TEMPLATE_ROOT / "AGENTS.md"
@@ -78,27 +135,12 @@ def scaffold_project(project: Path, overwrite: bool = False, profile: str = "min
     else:
         written += copy_missing(agents_src, agents_dst, overwrite=overwrite)
 
-    if profile not in PROFILE_CAPABILITIES:
-        raise ValueError(f"未知 profile：{profile}")
-    requested = list(capabilities or PROFILE_CAPABILITIES[profile])
-    enabled: list[str] = []
-    def add_capability(name: str) -> None:
-        if name not in CAPABILITY_PATHS:
-            raise ValueError(f"未知能力：{name}")
-        for dependency in CAPABILITY_DEPENDS[name]:
-            add_capability(dependency)
-        if name not in enabled:
-            enabled.append(name)
-    for name in requested:
-        add_capability(name)
-    workflow_dst = project / WORKFLOW_DIR
     for capability in enabled:
         for rel in CAPABILITY_PATHS[capability]:
             written += copy_missing(TEMPLATE_ROOT / WORKFLOW_DIR / rel, workflow_dst / rel, overwrite=overwrite)
-    manifest = workflow_dst / CAPABILITIES_FILE
     if not manifest.exists() or overwrite:
         manifest.parent.mkdir(parents=True, exist_ok=True)
-        manifest.write_text(json.dumps({"profile": profile, "enabled": enabled}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        manifest.write_text(content, encoding="utf-8")
         written.append(str(manifest))
     return written, warnings
 
@@ -114,16 +156,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("project", nargs="?", default=".", help="目标项目目录。")
     parser.add_argument("--shared", action="store_true", help="生成多项目共享工作流目录。")
     parser.add_argument("--shared-name", default=SHARED_DIR, help="共享工作流目录名称。")
-    parser.add_argument("--overwrite", action="store_true", help="覆盖已有模板文件，请谨慎使用。")
+    parser.add_argument("--overwrite", action="store_true", help="显式替换已有模板及请求配置；日常扩展请用 enable，请谨慎使用。")
     parser.add_argument("--profile", choices=sorted(PROFILE_CAPABILITIES), default="minimum", help="初始化能力组合，默认 minimum。")
-    parser.add_argument("--capability", action="append", dest="capabilities", help="额外启用能力，可重复指定。")
+    parser.add_argument("--capability", action="append", dest="capabilities", help="在 profile 预设上追加能力和依赖，可重复指定；已有项目请用 enable。")
     args = parser.parse_args(argv)
 
     project = Path(args.project).resolve()
     if args.shared:
         written, warnings = scaffold_shared(project, args.shared_name, args.overwrite)
     else:
-        written, warnings = scaffold_project(project, args.overwrite, args.profile, args.capabilities)
+        try:
+            requested = PROFILE_CAPABILITIES[args.profile] + (args.capabilities or [])
+            written, warnings = scaffold_project(project, args.overwrite, args.profile, requested)
+        except (ValueError, OSError) as error:
+            parser.error(str(error))
 
     for path in written:
         print(f"已创建：{path}")
