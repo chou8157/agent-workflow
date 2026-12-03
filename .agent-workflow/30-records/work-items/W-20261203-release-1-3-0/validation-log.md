@@ -49,3 +49,18 @@
 安装前本会话旧版写入已结束，单独进程核查未发现相关运行命令；这不能探测其他 Agent 会话未来是否启动旧写入。统一预检因待工具更新返回 2 / pending，是正确契约；首个辅助封装误断言退出 0，纠正读取后确认仅工具待更新，项目无待办。并未因此修改产品逻辑。
 
 新增证据证明“实际公开资产与已验包一致”“当前安装内容确为正式 1.3.0”“当前项目无需迁移且原文件未因安装改变”。它们仍不证明全部外部项目、私有调用、生产、跨机器并发、任意断电或未启用服务环境通过。API CI 状态未提供逐例统计，不据此编造远端 passed 数量。
+
+## 发布后记录的远端复核
+
+91990b7a1ff09beb44aaec23d6f1849112c87266 已快进合入并推送 main，无冲突。发布分支 CI 47137439535 与 main CI 47138508046 均三环境成功，见 progress/record-ci-evidence.json。该提交只归档文档/证据，不改变运行源码、VERSION、CHANGELOG 或已冻结资产。
+
+收口前 9 份变更 Markdown 的 21 个本地链接通过，工作流检查 ok=true、issues=[]，git diff --check 通过。旧分支/标签/stash 未改变；发布基线中本次授权 diff 之外的 1405 个文件哈希保持，见 progress/preservation-check.json。活动继续使用新安装版和独立证据行，不改写旧引用。
+
+最后收口提交还会触发独立 CI；交付时按该精确 SHA 读回结果。此处的旧运行编号不代表后续提交已通过。
+
+## 收口 2026-12-03T23:32:48+08:00
+- 摘要：完成1.3.0正式发布、资产核验、真实安装及当前项目复核，发布记录已推送main并通过三环境CI
+- 测试：发行SHA候选/main/tag三环境成功；91990b7分支/main三环境成功；下载摘要与来源一致；安装87文件及quick_validate通过；项目complete/v6；旧refs与stash保护通过
+- 变更文件：.agent-workflow/30-records/current-status.md, .agent-workflow/30-records/work-items/W-20261203-release-1-3-0/.state.json, .agent-workflow/30-records/work-items/W-20261203-release-1-3-0/code-state.md, .agent-workflow/30-records/work-items/W-20261203-release-1-3-0/current-status.md, .agent-workflow/30-records/work-items/W-20261203-release-1-3-0/progress/README.md, .agent-workflow/30-records/work-items/W-20261203-release-1-3-0/validation-log.md, docs/plans/next-stable-release-plan.md, .agent-workflow/30-records/work-items/W-20261203-release-1-3-0/progress/005-release-closeout.md, .agent-workflow/30-records/work-items/W-20261203-release-1-3-0/progress/closeout-doc-links.json, .agent-workflow/30-records/work-items/W-20261203-release-1-3-0/progress/preservation-check.json, .agent-workflow/30-records/work-items/W-20261203-release-1-3-0/progress/record-ci-evidence.json
+
+最终本地收口：新安装版更新工作项为 completed，追加活动 activity-2942e06a86fd50aa47987099；工作流检查通过，8 份变更 Markdown 的 22 个本地链接通过，self 活动汇总 full（成功1/失败0/跳过0），新旧活动证据均可核验。

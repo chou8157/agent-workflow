@@ -1,0 +1,112 @@
+{
+  "documents": 9,
+  "links": 21,
+  "errors": [],
+  "checks": [
+    {
+      "source": ".agent-workflow/30-records/current-status.md",
+      "target": "work-items/W-20261203-release-1-3-0/README.md",
+      "exists": true
+    },
+    {
+      "source": ".agent-workflow/30-records/current-status.md",
+      "target": "../../docs/plans/1.2.0-phase-1-capability-and-initialization-plan.md",
+      "exists": true
+    },
+    {
+      "source": ".agent-workflow/30-records/current-status.md",
+      "target": "../../docs/plans/1.2.0-phase-2-check-and-record-plan.md",
+      "exists": true
+    },
+    {
+      "source": ".agent-workflow/30-records/current-status.md",
+      "target": "../../docs/plans/1.2.0-phase-3-input-output-protection-plan.md",
+      "exists": true
+    },
+    {
+      "source": ".agent-workflow/30-records/current-status.md",
+      "target": "../../docs/plans/1.2.0-module-review-and-iteration-proposal.md",
+      "exists": true
+    },
+    {
+      "source": ".agent-workflow/30-records/current-status.md",
+      "target": "work-items/W-20261202-phase1-capability-init/code-state.md",
+      "exists": true
+    },
+    {
+      "source": ".agent-workflow/30-records/current-status.md",
+      "target": "work-items/W-20261202-phase1-capability-init/progress/remote-ci-evidence.json",
+      "exists": true
+    },
+    {
+      "source": ".agent-workflow/30-records/current-status.md",
+      "target": "../20-gates/quality-gates.md",
+      "exists": true
+    },
+    {
+      "source": ".agent-workflow/30-records/current-status.md",
+      "target": "work-items/W-20261203-ci-portability/progress/003-remote-acceptance.md",
+      "exists": true
+    },
+    {
+      "source": ".agent-workflow/30-records/current-status.md",
+      "target": "work-items/W-20261203-phase2-check-record/progress/004-git-checkpoint.md",
+      "exists": true
+    },
+    {
+      "source": ".agent-workflow/30-records/work-items/W-20261203-release-1-3-0/progress/README.md",
+      "target": "001-local-preparation.md",
+      "exists": true
+    },
+    {
+      "source": ".agent-workflow/30-records/work-items/W-20261203-release-1-3-0/progress/README.md",
+      "target": "002-local-acceptance.md",
+      "exists": true
+    },
+    {
+      "source": ".agent-workflow/30-records/work-items/W-20261203-release-1-3-0/progress/README.md",
+      "target": "003-candidate-ci-and-project-preflight.md",
+      "exists": true
+    },
+    {
+      "source": ".agent-workflow/30-records/work-items/W-20261203-release-1-3-0/progress/README.md",
+      "target": "004-published-and-installed.md",
+      "exists": true
+    },
+    {
+      "source": "docs/plans/next-stable-release-plan.md",
+      "target": "../../.agent-workflow/30-records/work-items/W-20261203-main-integration/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/plans/next-stable-release-plan.md",
+      "target": "../releasing.md",
+      "exists": true
+    },
+    {
+      "source": "docs/plans/next-stable-release-plan.md",
+      "target": "../usage.md",
+      "exists": true
+    },
+    {
+      "source": "docs/plans/next-stable-release-plan.md",
+      "target": "../../.agent-workflow/30-records/work-items/W-20261203-release-1-3-0/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/plans/next-stable-release-plan.md",
+      "target": "../compatibility.md",
+      "exists": true
+    },
+    {
+      "source": "docs/plans/next-stable-release-plan.md",
+      "target": "../../.agent-workflow/30-records/work-items/W-20261203-phase3-io-protection/validation-log.md",
+      "exists": true
+    },
+    {
+      "source": "docs/plans/next-stable-release-plan.md",
+      "target": "../../.agent-workflow/30-records/work-items/W-20261203-release-1-3-0/validation-log.md",
+      "exists": true
+    }
+  ]
+}

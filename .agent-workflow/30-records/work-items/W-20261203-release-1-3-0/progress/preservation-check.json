@@ -1,0 +1,19 @@
+{
+  "old_refs_unchanged": {
+    "refs/heads/codex/capability-growth-complete": "cb55dcf8c76bb9525394c4c50d5a95b130a17e82",
+    "refs/heads/codex/document-governance-complete": "86afe11fc515405283c0e19be3c596fa8b53cf15",
+    "refs/heads/codex/exp-frontier-workflow-20261009": "0c79386739412ae956c353e430a3f6a4c1524a80",
+    "refs/heads/codex/workflow-finalize": "6142efa9cfdac2c2b189fa41e9dce57fc7f8cf65",
+    "refs/heads/codex/workflow-state-model": "b04daa5456323113fa68bb1e4f53bf87b5b501b2",
+    "refs/heads/fix-phase1-capability-init-20261202": "516e7b86c179b9293a2c55e1ccd7ab972167b3ac",
+    "refs/remotes/origin/codex/exp-frontier-workflow-20261009": "0c79386739412ae956c353e430a3f6a4c1524a80",
+    "refs/remotes/origin/fix-phase1-capability-init-20261202": "516e7b86c179b9293a2c55e1ccd7ab972167b3ac",
+    "refs/stash": "0e4dd9ebb5e3a418409dac09ef5e8be132b6a8e1",
+    "refs/tags/v1.1.0": "55f4499c05606750a50c68179cf5ccd3a96b6718",
+    "refs/tags/v1.2.0": "d43ecf42d4fac6e6ce5941e14db840af7de3f835",
+    "refs/tags/v5-20261125": "bf823f8b4cc7482daed72cd6007b2fc123044816"
+  },
+  "stash_unchanged": true,
+  "baseline_files_outside_authorized_diff_unchanged": 1405,
+  "authorized_diff_files": 50
+}
