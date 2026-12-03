@@ -1,0 +1,32 @@
+{
+  "documents": {
+    ".agent-workflow/00-core/workflow.md": {
+      "content": "# 工作流程\n\n## 标准流程\n\n1. 接需求：明确目标、范围、风险等级和是否需要确认。\n2. 只读分析：先阅读入口文档和相关代码，不急于修改。\n3. 方案细化：说明影响面、修改点、验证方式和风险。\n4. 执行修改：小步变更，只改相关内容。\n5. 验证：运行可行的测试、命令或人工检查。\n6. 收口：说明改了什么、如何验证、残留风险。\n7. 实际开发、测试、状态变更或交付结束时默认执行 `finalize`；纯讨论和阅读不触发。收口只沉淀可验证事实，不自动改写项目级判断、Memory 或发布物。\n8. 记录：仅在用户要求或任务有沉淀价值时更新记录。\n\n<!-- agent-workflow:managed:start id=\"workflow-upgrade\" -->\n<!-- agent-workflow:versioned-upgrade-v6 -->\n## 版本切换与本地记录\n\n升级先按 `versioning.md` 执行只读预检，迁移只补缺，不覆盖原项目内容。结束旧写入后统一使用当前 skill 脚本。实际工作收口后追加本地活动，证据和日期必须有依据；纯查询不补造活动，不同步父项目，不因升级自动建立多项目关系。\n\n<!-- agent-workflow:managed:end id=\"workflow-upgrade\" -->\n\n## 任务分级\n\n- 低风险：文档、小范围无副作用修改；默认可直接执行。\n- 中风险：业务逻辑、接口、数据读写、测试策略；必须先分析和给方案。\n- 高风险：真实环境、副作用操作、权限、安全、发布、数据迁移；必须确认方案、验证和回滚/止损。\n",
+      "label": "核心流程",
+      "managed_blocks": {
+        "workflow-upgrade": "3593a6a4fcb5c44eb47dc9f1e0687ee79aa87511f853b6b62df4a8c15f28e596"
+      },
+      "sha256": "a5313ea85f2bcbd1c828290a572bfec9868bacb9fd7086de15ce11ae574784d0",
+      "template": ".agent-workflow/00-core/workflow.md"
+    },
+    ".agent-workflow/README.md": {
+      "content": "# 智能体工作流总入口\n\n本目录用于让 Agent 接手、开发、排障、验证和交接当前项目时有稳定流程和可恢复上下文。\n\n核心原则：不靠记忆，靠记录；不一次性假装懂全项目，而是在每次任务中渐进式补全事实。\n\n## 如何阅读\n\n1. 永远先读项目根 `AGENTS.md`。\n2. 再读本文件和 `30-records/current-status.md`（项目公共状态）。\n3. 涉及实际开发需求时，选择 `30-records/work-items/<ID>/`，再读该工作项的入口、当前状态和需求定义。\n4. 按任务类型继续读取对应目录：\n   - 流程和偏好：`00-core/`\n   - 项目事实：`10-project/`\n   - 具体模块：`15-modules/`\n   - 质量和安全门禁：`20-gates/`\n   - 历史记录：`30-records/`\n\n## 目录说明\n\n- `00-core/`：稳定工作方式、原则、渐进式披露和用户偏好。\n- `10-project/`：项目概览、架构、规范、依赖和未知区域。\n- `15-modules/`：深读模块后的轻量索引。\n- `20-gates/`：质量、任务分级和高风险安全门禁。\n- `30-records/`：项目公共的当前状态、进展、验证、决策、风险和待修复项。\n- `30-records/work-items/`：需求、任务和缺陷的独立恢复上下文。\n- `.capabilities.json`：项目启用能力清单；默认只生成 `minimum` 能力。\n- `30-records/delivery/`：外部交付物生命周期目录，仅在启用 `delivery` 后生成。\n\n## 维护规则\n\n- 实质开发、测试或交付结束后默认自动收口；纯讨论不触发收口。用户仍可显式要求补记或修正。\n- 记录只写真实事实，推断必须标注。\n- 当前状态保持简短，历史进入日志。\n- 多个进行中工作项而用户未指定目标时，必须先询问，不能猜测。\n\n<!-- agent-workflow:managed:start id=\"workflow-upgrade\" -->\n<!-- agent-workflow:versioned-upgrade-v6 -->\n## 连续升级\n\n版本和兼容规则见 `00-core/versioning.md`。已有项目先做只读升级计划，保留原目录、任务与历史；结构版本最新不等于状态迁移和文档审阅均已完成。状态与活动统一使用当前 skill 写入器，不混用旧会话；关联能力保持可选。\n<!-- agent-workflow:managed:end id=\"workflow-upgrade\" -->\n",
+      "label": "工作流入口",
+      "managed_blocks": {
+        "workflow-upgrade": "8f9c6572a34f36f5ddbf79808f61c6e0df8339972b170a93497190da0231c49f"
+      },
+      "sha256": "ed914b9a1c116eb26aab587283cb03d608a470605de4944d401a9b638db744a3",
+      "template": ".agent-workflow/README.md"
+    },
+    "AGENTS.md": {
+      "content": "# AGENTS.md\n\n## 项目概览\n\n- 项目名称：`待补充`\n- 项目类型：`待确认`\n- 主要语言/框架：`待确认`\n- 项目状态：见 `.agent-workflow/30-records/current-status.md`\n- 需求/任务状态：见 `.agent-workflow/30-records/work-items/`\n\n## 必须遵守\n\n- 必须先阅读本文件，再按任务类型阅读 `.agent-workflow/` 中的相关文档。\n- 必须保护用户已有改动，不得擅自回滚或覆盖未确认内容。\n- 涉及真实环境、副作用、权限、安全、发布、数据迁移时，必须先确认方案、验证方式和回滚/止损策略。\n- 有歧义时必须先提问确认，不得猜测。\n\n## 智能体工作流入口\n\n- 工作流总入口：`.agent-workflow/README.md`\n- 项目状态：`.agent-workflow/30-records/current-status.md`\n- 工作项：`.agent-workflow/30-records/work-items/`\n- 任务流程：`.agent-workflow/00-core/workflow.md`\n- 任务门禁：`.agent-workflow/20-gates/`\n- 项目理解：`.agent-workflow/10-project/`\n- 模块索引：`.agent-workflow/15-modules/`\n- 记录沉淀：`.agent-workflow/30-records/`\n\n## 默认工作方式\n\n- 低风险任务可以直接执行并简要说明。\n- 中风险任务先只读分析和给出方案，再执行。\n- 高风险任务必须等待确认后执行。\n- 深度阅读模块后，如用户要求记录，应更新 `.agent-workflow/15-modules/`。\n- 每个实际开发需求必须归属到一个工作项；有多个进行中工作项而用户未指定时，必须先询问。\n- 工作项只记录任务私有事实，公共规则、项目理解和跨任务记录只维护一份。\n\n<!-- agent-workflow:managed:start id=\"workflow-upgrade\" -->\n<!-- agent-workflow:versioned-upgrade-v6 -->\n## 版本与增量更新\n\n- 更新已有工作流时先用当前 skill 的 `upgrade_workflow.py plan` 检查版本和迁移项，规则见 `.agent-workflow/00-core/versioning.md`。\n- 保留原文档与历史，不通过重新初始化覆盖项目；所有状态写入使用当前统一安装的脚本，升级前结束旧写入。\n- 实际活动只在本项目追加，日期未知保持未知；接入多项目关联由用户选择，不随升级自动开启。\n\n## 禁止事项\n\n- 禁止把推断写成确认事实。\n- 禁止伪造测试或验收结果。\n- 禁止无确认大幅改写已有 `AGENTS.md`。\n- 禁止静默迁移或删除旧工作流目录。\n<!-- agent-workflow:managed:end id=\"workflow-upgrade\" -->\n",
+      "label": "根入口",
+      "managed_blocks": {
+        "workflow-upgrade": "2a5fc607cb964f4c985f74fac2c39ea160633f799aea6e5800bcc3f69a292325"
+      },
+      "sha256": "f2b471f5cb9a79100f23466f3114fcf9703dbae4dfb0548cd1fb793072bab610",
+      "template": "AGENTS.md"
+    }
+  },
+  "schema_version": 1
+}
