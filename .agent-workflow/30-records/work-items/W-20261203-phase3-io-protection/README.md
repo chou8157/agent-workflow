@@ -14,3 +14,5 @@
 验收入口：[验证记录](validation-log.md)、[T301–T314 覆盖与未覆盖](progress/004-coverage-and-limits.md)、[本地验收结论](progress/005-final-acceptance.md)。变更范围见 [输入输出保护变更](changes/001-io-protection.md)。
 
 本地提交与授权边界见 [第三阶段 Git checkpoint](progress/006-git-checkpoint.md)。
+
+后续推送及三环境结果见 [远端验收](progress/007-remote-acceptance.md)。
