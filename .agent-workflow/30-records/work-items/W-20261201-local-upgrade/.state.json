@@ -1,0 +1,44 @@
+{
+  "id": "W-20261201-local-upgrade",
+  "title": "本机安装 1.2.0 与当前仓库工作流 v6 升级",
+  "type": "工作流维护",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2026-12-01T15:41:42+08:00",
+  "updated_at": "2026-12-01T16:50:43+08:00",
+  "completed_at": "2026-12-01T15:45:11+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "activity-3d6160a1518caae01b3e2e8c",
+      "date": "2026-12-01",
+      "summary": "完成本机 agent-workflow 1.2.0 安装更新与当前仓库 v6 升级并通过核验",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261201-local-upgrade/progress/001-安装与项目升级.md",
+          "sha256": "111fefbebb5ed4eda135588bd7441885db501b9c8e55873dd40213974d251319",
+          "line_start": 6,
+          "line_end": 10,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "activity-81a065862ee67c33135c9ead",
+      "date": "2026-12-01",
+      "summary": "完成升级 Git 提交范围整理与提交前核验",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261201-local-upgrade/progress/001-安装与项目升级.md",
+          "sha256": "497be3c80f3c36cd78a4e3e032e9f456f4fb42bc82bd08db47d88a055fd9da18",
+          "line_start": 32,
+          "line_end": 35,
+          "hash_scope": "lines"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-01",
+  "mode": "reviewed_template_adoption",
+  "source_commit": "00b34b6e2323e93096f7980e0b9ecda206ab6e85",
+  "source_package_sha256": "70c1870e16f673c2122bfd02d3a237503f2ca0a0955d416b30aa7864a30d8e57",
+  "statement": "本次逐份审阅定制文档，合并 v6 增量规则后，明确采用 1.2.0 官方模板作为后续三方比较基线。基线保存官方模板，项目定制差异保留在原文件；不宣称这些文件最初由该模板生成。",
+  "documents": [
+    {
+      "path": "AGENTS.md",
+      "before_sha256": "1a4bfeef7c28652733f6cddb12cfc14b1177c97ae54438bc52d893424c1281fa",
+      "reviewed_project_sha256": "c73253decfebf7dbd12b49fc8c9d1ea44f0f127b6e80ccb3f8b438931821be85",
+      "adopted_template_sha256": "f2b471f5cb9a79100f23466f3114fcf9703dbae4dfb0548cd1fb793072bab610"
+    },
+    {
+      "path": ".agent-workflow/README.md",
+      "before_sha256": "06133861fb8e0396aaabd35e1d9d6dca136ab297eb546c8a74090a4c8da363c1",
+      "reviewed_project_sha256": "eaa8bab2331bbf2d38c5af74b1eebea5049e6d5a6dade9f29ec8f7ebba08bd87",
+      "adopted_template_sha256": "ed914b9a1c116eb26aab587283cb03d608a470605de4944d401a9b638db744a3"
+    },
+    {
+      "path": ".agent-workflow/00-core/workflow.md",
+      "before_sha256": "673a95b646b526fed84f0c907d253b24d5951969c706746d5364154f24eea67d",
+      "reviewed_project_sha256": "f95ee844423c1e7c233a6c784134e95f2ece1c382428d3d35074f9eeada37f3c",
+      "adopted_template_sha256": "a5313ea85f2bcbd1c828290a572bfec9868bacb9fd7086de15ce11ae574784d0"
+    }
+  ]
+}
