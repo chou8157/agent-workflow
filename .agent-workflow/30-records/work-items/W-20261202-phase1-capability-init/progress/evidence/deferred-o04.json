@@ -1,0 +1,48 @@
+{
+  "baseline": {
+    "exit": 1,
+    "missing_work_items_readme": true,
+    "added": [
+      ".agent-workflow/10-project",
+      ".agent-workflow/10-project/architecture.md",
+      ".agent-workflow/10-project/conventions.md",
+      ".agent-workflow/10-project/dependencies.md",
+      ".agent-workflow/10-project/overview.md",
+      ".agent-workflow/10-project/unknowns.md",
+      ".agent-workflow/15-modules",
+      ".agent-workflow/15-modules/README.md",
+      ".agent-workflow/20-gates",
+      ".agent-workflow/20-gates/quality-gates.md",
+      ".agent-workflow/20-gates/safety-gates.md",
+      ".agent-workflow/20-gates/task-gates.md",
+      ".agent-workflow/30-records/decision-log.md",
+      ".agent-workflow/30-records/pending-fixes.md",
+      ".agent-workflow/30-records/progress-log.md",
+      ".agent-workflow/30-records/risk-log.md",
+      ".agent-workflow/30-records/validation-log.md"
+    ]
+  },
+  "candidate": {
+    "exit": 1,
+    "missing_work_items_readme": true,
+    "added": [
+      ".agent-workflow/10-project",
+      ".agent-workflow/10-project/architecture.md",
+      ".agent-workflow/10-project/conventions.md",
+      ".agent-workflow/10-project/dependencies.md",
+      ".agent-workflow/10-project/overview.md",
+      ".agent-workflow/10-project/unknowns.md",
+      ".agent-workflow/15-modules",
+      ".agent-workflow/15-modules/README.md",
+      ".agent-workflow/20-gates",
+      ".agent-workflow/20-gates/quality-gates.md",
+      ".agent-workflow/20-gates/safety-gates.md",
+      ".agent-workflow/20-gates/task-gates.md",
+      ".agent-workflow/30-records/decision-log.md",
+      ".agent-workflow/30-records/pending-fixes.md",
+      ".agent-workflow/30-records/progress-log.md",
+      ".agent-workflow/30-records/risk-log.md",
+      ".agent-workflow/30-records/validation-log.md"
+    ]
+  }
+}

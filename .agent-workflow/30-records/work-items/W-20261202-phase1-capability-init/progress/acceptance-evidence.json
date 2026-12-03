@@ -1,0 +1,151 @@
+{
+  "date": "2026-12-02",
+  "branch": "fix-phase1-capability-init-20261202",
+  "base": "e80b7931def4c3cf9971c77f24108b6983577c01",
+  "uncommitted": true,
+  "normal_baseline_passed": 36,
+  "base_suite_passed": 356,
+  "full_py38": {
+    "passed": 946,
+    "skipped": 38
+  },
+  "full_py312": {
+    "passed": 946,
+    "skipped": 38,
+    "warnings": 1563
+  },
+  "package_profiles_passed": 3,
+  "package_manifest_files": 87,
+  "installed_unchanged_files": 88,
+  "historical_work_items_unchanged_files": 138,
+  "local_branch_refs_unchanged": true,
+  "carried_context_files_changed_for_status_only": [
+    ".agent-workflow/30-records/current-status.md",
+    "docs/plans/1.2.0-module-review-and-iteration-proposal.md",
+    "docs/plans/1.2.0-phase-1-capability-and-initialization-plan.md",
+    "docs/plans/1.2.0-phase-2-check-and-record-plan.md",
+    "docs/plans/1.2.0-phase-3-input-output-protection-plan.md"
+  ],
+  "product_changed_files": {
+    "CHANGELOG.md": "68aaf9d6e2aa1b462b981096afa91cd1af55681eaa76e6b8d701729183c0e626",
+    "agent-workflow/SKILL.md": "d6b96922f7754823519e074aaba202090515e1039f665793cbd8e66936a44c43",
+    "agent-workflow/references/capability-mode.md": "c2249371a381b73252ae25d687822bfb2724b66feaf085a554c4243f1a809c49",
+    "agent-workflow/references/init-mode.md": "8c16b589066bb3fd0f1d0f1ec76202fc1b3404be0162b026d98a749d2f80190f",
+    "agent-workflow/scripts/capability_context.py": "ec5e114f638e03135603e6ceca99fa5d45e9dc5f5494b1b723aec718056011de",
+    "agent-workflow/scripts/check_workflow.py": "75a2c0d28af1db2fa39b21ebabe1f6a08227ed9790fe5f13e099634f4426fb20",
+    "agent-workflow/scripts/scaffold_workflow.py": "95edb07042a94834a4c1740bab7914d236312b463cd49ba7de6316b24400f14b",
+    "agent-workflow/scripts/upgrade_workflow.py": "d321bddf3a317c82b43fbbaeb7081207555447c04f0da21a936d73c3e32f8ecb",
+    "experiments/frontier/test_release_package.py": "6d73a55f3f6af433f6c3a82f850df699cb17b1c07cb735a12fcf6ba2f33f32f7",
+    "tests/test_capability_context.py": "cb368d8d8d8c6ac4de9930fae7f1b7315709ed5a04505112433796abd42591a5",
+    "tests/test_unified_upgrade.py": "d0281804139aabfe198a101c450c2d692a1990c3a4b835d7978503688eb851fe",
+    "tests/test_versioned_upgrade.py": "e2ba46c5f978195b3737d40c9ecff946f23ec776d599c01a6e255f42a98bc1aa"
+  },
+  "evidence_sha256": {
+    "a1-red.log": "ff9eca2ee97e531717829d60eef808727c083464dabd3f96c91337f57cd13fc8",
+    "a1-green.log": "d29d2deba7ee4358dd492e8b2144cf8fd31895309657441363b4d81d4aa43af6",
+    "baseline-normal.log": "2b4bff90d1c220c307f0358ff7c2086d5ade1ff649cc5880e1063d19f767af97",
+    "baseline-regressions.xml": "b0c9d51a0e8a9e3aaa7555d0fb510cb2324a7218a5d1a6a1678ced19a6077970",
+    "base-suite.log": "f6ad943d9b9ec238bc635ef1ffab9368f4ced5614ee8bd72ba0dd758feca5c78",
+    "full-py38.log": "818de9a7f27df5389292c798a25ce4b2f15cf0eed950a2727caa15685689b4fc",
+    "full-py312.log": "2414c9e2e573f404e89cb78240e14b9872ac1e912a02ec553a6dc5b2da49f0d5",
+    "package-phase1-green.log": "11797154b233388d5f3e7d1dec5945a2d969a52780681d3c71bdfdc6ec899b36",
+    "build.json": "3a9265499645fdee94b37631eb1cb0f32a5e19d81aa023c880bf2809cf013e60",
+    "package-verify.json": "771f13c82232a329fbde00b5cd8e07c097385ce548c8e02fe967efaefeae237d",
+    "independent-reproduction.json": "510cd9d42a4f5c9a0d2e78e0a5b83d39b1352181c6d44d4b2220a155b05b936e",
+    "deferred-o04.json": "3127878184a1fc1cbe01c320ddaa4316bf326d85fd8aaab3659ad2a2a71288ef"
+  },
+  "independent_reproduction": {
+    "baseline": {
+      "missing_enabled": {
+        "exit": 1,
+        "KeyError": true,
+        "traceback": true,
+        "unchanged": true,
+        "diagnostic": "KeyError: 'enabled'"
+      },
+      "standard_plus_audit": [
+        "core",
+        "evidence",
+        "decisions",
+        "audit"
+      ],
+      "profile_preserved": false,
+      "custom_preserved": false
+    },
+    "candidate": {
+      "missing_enabled": {
+        "exit": 2,
+        "KeyError": false,
+        "traceback": false,
+        "unchanged": true,
+        "diagnostic": "capability_context.py: error: 能力清单 /private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/phase1-independent-yrny2r8f/project/.agent-workflow/.capabilities.json：enabled 必须存在且为列表。"
+      },
+      "standard_plus_audit": [
+        "core",
+        "work-items",
+        "decisions",
+        "knowledge",
+        "evidence",
+        "delivery",
+        "audit"
+      ],
+      "profile_preserved": true,
+      "custom_preserved": true
+    }
+  },
+  "deferred_o04": {
+    "baseline": {
+      "exit": 1,
+      "missing_work_items_readme": true,
+      "added": [
+        ".agent-workflow/10-project",
+        ".agent-workflow/10-project/architecture.md",
+        ".agent-workflow/10-project/conventions.md",
+        ".agent-workflow/10-project/dependencies.md",
+        ".agent-workflow/10-project/overview.md",
+        ".agent-workflow/10-project/unknowns.md",
+        ".agent-workflow/15-modules",
+        ".agent-workflow/15-modules/README.md",
+        ".agent-workflow/20-gates",
+        ".agent-workflow/20-gates/quality-gates.md",
+        ".agent-workflow/20-gates/safety-gates.md",
+        ".agent-workflow/20-gates/task-gates.md",
+        ".agent-workflow/30-records/decision-log.md",
+        ".agent-workflow/30-records/pending-fixes.md",
+        ".agent-workflow/30-records/progress-log.md",
+        ".agent-workflow/30-records/risk-log.md",
+        ".agent-workflow/30-records/validation-log.md"
+      ]
+    },
+    "candidate": {
+      "exit": 1,
+      "missing_work_items_readme": true,
+      "added": [
+        ".agent-workflow/10-project",
+        ".agent-workflow/10-project/architecture.md",
+        ".agent-workflow/10-project/conventions.md",
+        ".agent-workflow/10-project/dependencies.md",
+        ".agent-workflow/10-project/overview.md",
+        ".agent-workflow/10-project/unknowns.md",
+        ".agent-workflow/15-modules",
+        ".agent-workflow/15-modules/README.md",
+        ".agent-workflow/20-gates",
+        ".agent-workflow/20-gates/quality-gates.md",
+        ".agent-workflow/20-gates/safety-gates.md",
+        ".agent-workflow/20-gates/task-gates.md",
+        ".agent-workflow/30-records/decision-log.md",
+        ".agent-workflow/30-records/pending-fixes.md",
+        ".agent-workflow/30-records/progress-log.md",
+        ".agent-workflow/30-records/risk-log.md",
+        ".agent-workflow/30-records/validation-log.md"
+      ]
+    }
+  },
+  "not_verified": [
+    "Ubuntu / remote CI",
+    "38 service environment cases",
+    "real user projects",
+    "external private callers",
+    "concurrent writers / power loss"
+  ]
+}

@@ -1,0 +1,155 @@
+FFFFFFFFFFFFFF..........                                                 [100%]
+=================================== FAILURES ===================================
+_ test_phase1_read_rejects_invalid_configuration_without_writes[missing-enabled] _
+tests/test_capability_context.py:61: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+agent-workflow/scripts/capability_context.py:32: in read_state
+    unknown = [x for x in data["enabled"] if x not in CAPABILITIES]
+E   KeyError: 'enabled'
+__ test_phase1_read_rejects_invalid_configuration_without_writes[array-root] ___
+tests/test_capability_context.py:61: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+agent-workflow/scripts/capability_context.py:31: in read_state
+    if not isinstance(data, dict) or not isinstance(data.get("enabled", []), list): raise ValueError("能力清单格式无效")
+E   ValueError: 能力清单格式无效
+
+During handling of the above exception, another exception occurred:
+tests/test_capability_context.py:61: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+E   AssertionError: Regex pattern did not match.
+E    Regex: '\\.capabilities\\.json'
+E    Input: '能力清单格式无效'
+___ test_phase1_read_rejects_invalid_configuration_without_writes[null-root] ___
+tests/test_capability_context.py:61: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+agent-workflow/scripts/capability_context.py:31: in read_state
+    if not isinstance(data, dict) or not isinstance(data.get("enabled", []), list): raise ValueError("能力清单格式无效")
+E   ValueError: 能力清单格式无效
+
+During handling of the above exception, another exception occurred:
+tests/test_capability_context.py:61: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+E   AssertionError: Regex pattern did not match.
+E    Regex: '\\.capabilities\\.json'
+E    Input: '能力清单格式无效'
+_ test_phase1_read_rejects_invalid_configuration_without_writes[null-enabled] __
+tests/test_capability_context.py:61: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+agent-workflow/scripts/capability_context.py:31: in read_state
+    if not isinstance(data, dict) or not isinstance(data.get("enabled", []), list): raise ValueError("能力清单格式无效")
+E   ValueError: 能力清单格式无效
+
+During handling of the above exception, another exception occurred:
+tests/test_capability_context.py:61: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+E   AssertionError: Regex pattern did not match.
+E    Regex: '\\.capabilities\\.json'
+E    Input: '能力清单格式无效'
+_ test_phase1_read_rejects_invalid_configuration_without_writes[string-enabled] _
+tests/test_capability_context.py:61: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+agent-workflow/scripts/capability_context.py:31: in read_state
+    if not isinstance(data, dict) or not isinstance(data.get("enabled", []), list): raise ValueError("能力清单格式无效")
+E   ValueError: 能力清单格式无效
+
+During handling of the above exception, another exception occurred:
+tests/test_capability_context.py:61: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+E   AssertionError: Regex pattern did not match.
+E    Regex: '\\.capabilities\\.json'
+E    Input: '能力清单格式无效'
+_ test_phase1_read_rejects_invalid_configuration_without_writes[object-element] _
+tests/test_capability_context.py:61: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+agent-workflow/scripts/capability_context.py:32: in read_state
+    unknown = [x for x in data["enabled"] if x not in CAPABILITIES]
+agent-workflow/scripts/capability_context.py:32: in <listcomp>
+    unknown = [x for x in data["enabled"] if x not in CAPABILITIES]
+E   TypeError: unhashable type: 'dict'
+_ test_phase1_read_rejects_invalid_configuration_without_writes[number-element] _
+tests/test_capability_context.py:61: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+agent-workflow/scripts/capability_context.py:33: in read_state
+    if unknown: raise ValueError(f"能力清单包含未知能力：{', '.join(unknown)}")
+E   TypeError: sequence item 0: expected str instance, int found
+_ test_phase1_read_rejects_invalid_configuration_without_writes[unknown-element] _
+tests/test_capability_context.py:61: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+agent-workflow/scripts/capability_context.py:33: in read_state
+    if unknown: raise ValueError(f"能力清单包含未知能力：{', '.join(unknown)}")
+E   ValueError: 能力清单包含未知能力：unknown
+
+During handling of the above exception, another exception occurred:
+tests/test_capability_context.py:61: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+E   AssertionError: Regex pattern did not match.
+E    Regex: '\\.capabilities\\.json'
+E    Input: '能力清单包含未知能力：unknown'
+___ test_phase1_read_rejects_invalid_configuration_without_writes[bad-json] ____
+tests/test_capability_context.py:61: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+agent-workflow/scripts/capability_context.py:30: in read_state
+    data = json.loads(path.read_text(encoding="utf-8"))
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/json/__init__.py:357: in loads
+    return _default_decoder.decode(s)
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/json/decoder.py:337: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/json/decoder.py:353: in raw_decode
+    obj, end = self.scan_once(s, idx)
+E   json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+
+During handling of the above exception, another exception occurred:
+tests/test_capability_context.py:61: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+E   AssertionError: Regex pattern did not match.
+E    Regex: '\\.capabilities\\.json'
+E    Input: 'Expecting property name enclosed in double quotes: line 1 column 2 (char 1)'
+___ test_phase1_read_rejects_invalid_configuration_without_writes[bad-utf8] ____
+tests/test_capability_context.py:61: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+agent-workflow/scripts/capability_context.py:30: in read_state
+    data = json.loads(path.read_text(encoding="utf-8"))
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1233: in read_text
+    return f.read()
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/codecs.py:322: in decode
+    (result, consumed) = self._buffer_decode(data, self.errors, final)
+E   UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte
+
+During handling of the above exception, another exception occurred:
+tests/test_capability_context.py:61: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+E   AssertionError: Regex pattern did not match.
+E    Regex: '\\.capabilities\\.json'
+E    Input: "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte"
+___ test_phase1_read_rejects_invalid_configuration_without_writes[version-2] ___
+tests/test_capability_context.py:61: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_ test_phase1_read_rejects_invalid_configuration_without_writes[version-True] __
+tests/test_capability_context.py:61: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+__ test_phase1_read_rejects_invalid_configuration_without_writes[version-'1'] __
+tests/test_capability_context.py:61: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_ test_phase1_read_rejects_invalid_configuration_without_writes[version-None] __
+tests/test_capability_context.py:61: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+=========================== short test summary info ============================
+FAILED tests/test_capability_context.py::test_phase1_read_rejects_invalid_configuration_without_writes[missing-enabled]
+FAILED tests/test_capability_context.py::test_phase1_read_rejects_invalid_configuration_without_writes[array-root]
+FAILED tests/test_capability_context.py::test_phase1_read_rejects_invalid_configuration_without_writes[null-root]
+FAILED tests/test_capability_context.py::test_phase1_read_rejects_invalid_configuration_without_writes[null-enabled]
+FAILED tests/test_capability_context.py::test_phase1_read_rejects_invalid_configuration_without_writes[string-enabled]
+FAILED tests/test_capability_context.py::test_phase1_read_rejects_invalid_configuration_without_writes[object-element]
+FAILED tests/test_capability_context.py::test_phase1_read_rejects_invalid_configuration_without_writes[number-element]
+FAILED tests/test_capability_context.py::test_phase1_read_rejects_invalid_configuration_without_writes[unknown-element]
+FAILED tests/test_capability_context.py::test_phase1_read_rejects_invalid_configuration_without_writes[bad-json]
+FAILED tests/test_capability_context.py::test_phase1_read_rejects_invalid_configuration_without_writes[bad-utf8]
+FAILED tests/test_capability_context.py::test_phase1_read_rejects_invalid_configuration_without_writes[version-2]
+FAILED tests/test_capability_context.py::test_phase1_read_rejects_invalid_configuration_without_writes[version-True]
+FAILED tests/test_capability_context.py::test_phase1_read_rejects_invalid_configuration_without_writes[version-'1']
+FAILED tests/test_capability_context.py::test_phase1_read_rejects_invalid_configuration_without_writes[version-None]
+14 failed, 10 passed in 0.60s

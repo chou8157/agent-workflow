@@ -1,0 +1,59 @@
+{
+  "id": "W-20261202-phase1-capability-init",
+  "title": "第一阶段：能力配置与初始化兼容修复",
+  "type": "缺陷",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2026-12-02T18:25:04+08:00",
+  "updated_at": "2026-12-03T11:36:44+08:00",
+  "completed_at": "2026-12-02T19:18:37+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "activity-57151b6ee8305e0db3176c4a",
+      "date": "2026-12-02",
+      "summary": "完成第一阶段 O01/O06/O11 修复及两种本机解释器、独立包验收，记录后续限制",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261202-phase1-capability-init/progress/001-phase1-acceptance.md",
+          "sha256": "f12baf2fc6ee74b3ae73bb89fd8e588621daf972e1a6efbc0928c29c1151fe33",
+          "line_start": 4,
+          "line_end": 8,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "activity-8308f4c1cd9dae5e60c2bb62",
+      "date": "2026-12-03",
+      "summary": "补充第一阶段测试覆盖、证据强度与未验证边界，完成记录检查",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261202-phase1-capability-init/progress/002-validation-coverage-boundaries.md",
+          "sha256": "3fcba1a5e1f32baa4861c5b7625f30cd93aa2035a0f1fd12a9753277621109ee",
+          "line_start": 4,
+          "line_end": 7,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "activity-9606a2d4febe5a8c80076eda",
+      "date": "2026-12-03",
+      "summary": "完成第一阶段实现的本地 Git checkpoint，核对验收哈希并保留既有资料",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261202-phase1-capability-init/progress/003-git-checkpoint.md",
+          "sha256": "21327d1405c138280e6287a46efd60214208dfce0ca7b4ca51e8ea194fed8ee6",
+          "line_start": 4,
+          "line_end": 7,
+          "hash_scope": "lines"
+        }
+      ]
+    }
+  ]
+}

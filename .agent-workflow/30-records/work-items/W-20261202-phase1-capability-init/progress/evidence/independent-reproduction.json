@@ -1,0 +1,39 @@
+{
+  "baseline": {
+    "missing_enabled": {
+      "exit": 1,
+      "KeyError": true,
+      "traceback": true,
+      "unchanged": true,
+      "diagnostic": "KeyError: 'enabled'"
+    },
+    "standard_plus_audit": [
+      "core",
+      "evidence",
+      "decisions",
+      "audit"
+    ],
+    "profile_preserved": false,
+    "custom_preserved": false
+  },
+  "candidate": {
+    "missing_enabled": {
+      "exit": 2,
+      "KeyError": false,
+      "traceback": false,
+      "unchanged": true,
+      "diagnostic": "capability_context.py: error: 能力清单 /private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/phase1-independent-yrny2r8f/project/.agent-workflow/.capabilities.json：enabled 必须存在且为列表。"
+    },
+    "standard_plus_audit": [
+      "core",
+      "work-items",
+      "decisions",
+      "knowledge",
+      "evidence",
+      "delivery",
+      "audit"
+    ],
+    "profile_preserved": true,
+    "custom_preserved": true
+  }
+}

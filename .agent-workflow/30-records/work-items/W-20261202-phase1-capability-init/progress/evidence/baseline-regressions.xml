@@ -1,0 +1,1029 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="pytest" errors="0" failures="193" skipped="0" tests="263" time="19.375" timestamp="2026-12-02T18:35:36.246541+08:00" hostname="ChiXin-MacBook-Pro.local"><testcase classname="tests.test_capability_context" name="test_phase1_read_rejects_invalid_configuration_without_writes[missing-enabled]" time="0.009"><failure message="KeyError: 'enabled'">tests/test_capability_context.py:62: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+agent-workflow/scripts/capability_context.py:32: in read_state
+    unknown = [x for x in data["enabled"] if x not in CAPABILITIES]
+E   KeyError: 'enabled'</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_read_rejects_invalid_configuration_without_writes[array-root]" time="0.002"><failure message="AssertionError: Regex pattern did not match.&#10; Regex: '\\.capabilities\\.json'&#10; Input: '能力清单格式无效'">tests/test_capability_context.py:62: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+agent-workflow/scripts/capability_context.py:31: in read_state
+    if not isinstance(data, dict) or not isinstance(data.get("enabled", []), list): raise ValueError("能力清单格式无效")
+E   ValueError: 能力清单格式无效
+
+During handling of the above exception, another exception occurred:
+tests/test_capability_context.py:62: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+E   AssertionError: Regex pattern did not match.
+E    Regex: '\\.capabilities\\.json'
+E    Input: '能力清单格式无效'</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_read_rejects_invalid_configuration_without_writes[null-root]" time="0.002"><failure message="AssertionError: Regex pattern did not match.&#10; Regex: '\\.capabilities\\.json'&#10; Input: '能力清单格式无效'">tests/test_capability_context.py:62: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+agent-workflow/scripts/capability_context.py:31: in read_state
+    if not isinstance(data, dict) or not isinstance(data.get("enabled", []), list): raise ValueError("能力清单格式无效")
+E   ValueError: 能力清单格式无效
+
+During handling of the above exception, another exception occurred:
+tests/test_capability_context.py:62: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+E   AssertionError: Regex pattern did not match.
+E    Regex: '\\.capabilities\\.json'
+E    Input: '能力清单格式无效'</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_read_rejects_invalid_configuration_without_writes[null-enabled]" time="0.002"><failure message="AssertionError: Regex pattern did not match.&#10; Regex: '\\.capabilities\\.json'&#10; Input: '能力清单格式无效'">tests/test_capability_context.py:62: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+agent-workflow/scripts/capability_context.py:31: in read_state
+    if not isinstance(data, dict) or not isinstance(data.get("enabled", []), list): raise ValueError("能力清单格式无效")
+E   ValueError: 能力清单格式无效
+
+During handling of the above exception, another exception occurred:
+tests/test_capability_context.py:62: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+E   AssertionError: Regex pattern did not match.
+E    Regex: '\\.capabilities\\.json'
+E    Input: '能力清单格式无效'</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_read_rejects_invalid_configuration_without_writes[string-enabled]" time="0.002"><failure message="AssertionError: Regex pattern did not match.&#10; Regex: '\\.capabilities\\.json'&#10; Input: '能力清单格式无效'">tests/test_capability_context.py:62: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+agent-workflow/scripts/capability_context.py:31: in read_state
+    if not isinstance(data, dict) or not isinstance(data.get("enabled", []), list): raise ValueError("能力清单格式无效")
+E   ValueError: 能力清单格式无效
+
+During handling of the above exception, another exception occurred:
+tests/test_capability_context.py:62: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+E   AssertionError: Regex pattern did not match.
+E    Regex: '\\.capabilities\\.json'
+E    Input: '能力清单格式无效'</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_read_rejects_invalid_configuration_without_writes[object-element]" time="0.002"><failure message="TypeError: unhashable type: 'dict'">tests/test_capability_context.py:62: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+agent-workflow/scripts/capability_context.py:32: in read_state
+    unknown = [x for x in data["enabled"] if x not in CAPABILITIES]
+agent-workflow/scripts/capability_context.py:32: in &lt;listcomp&gt;
+    unknown = [x for x in data["enabled"] if x not in CAPABILITIES]
+E   TypeError: unhashable type: 'dict'</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_read_rejects_invalid_configuration_without_writes[number-element]" time="0.002"><failure message="TypeError: sequence item 0: expected str instance, int found">tests/test_capability_context.py:62: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+agent-workflow/scripts/capability_context.py:33: in read_state
+    if unknown: raise ValueError(f"能力清单包含未知能力：{', '.join(unknown)}")
+E   TypeError: sequence item 0: expected str instance, int found</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_read_rejects_invalid_configuration_without_writes[unknown-element]" time="0.002"><failure message="AssertionError: Regex pattern did not match.&#10; Regex: '\\.capabilities\\.json'&#10; Input: '能力清单包含未知能力：unknown'">tests/test_capability_context.py:62: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+agent-workflow/scripts/capability_context.py:33: in read_state
+    if unknown: raise ValueError(f"能力清单包含未知能力：{', '.join(unknown)}")
+E   ValueError: 能力清单包含未知能力：unknown
+
+During handling of the above exception, another exception occurred:
+tests/test_capability_context.py:62: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+E   AssertionError: Regex pattern did not match.
+E    Regex: '\\.capabilities\\.json'
+E    Input: '能力清单包含未知能力：unknown'</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_read_rejects_invalid_configuration_without_writes[bad-json]" time="0.002"><failure message="AssertionError: Regex pattern did not match.&#10; Regex: '\\.capabilities\\.json'&#10; Input: 'Expecting property name enclosed in double quotes: line 1 column 2 (char 1)'">tests/test_capability_context.py:62: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+agent-workflow/scripts/capability_context.py:30: in read_state
+    data = json.loads(path.read_text(encoding="utf-8"))
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/json/__init__.py:357: in loads
+    return _default_decoder.decode(s)
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/json/decoder.py:337: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/json/decoder.py:353: in raw_decode
+    obj, end = self.scan_once(s, idx)
+E   json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+
+During handling of the above exception, another exception occurred:
+tests/test_capability_context.py:62: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+E   AssertionError: Regex pattern did not match.
+E    Regex: '\\.capabilities\\.json'
+E    Input: 'Expecting property name enclosed in double quotes: line 1 column 2 (char 1)'</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_read_rejects_invalid_configuration_without_writes[bad-utf8]" time="0.002"><failure message="AssertionError: Regex pattern did not match.&#10; Regex: '\\.capabilities\\.json'&#10; Input: &quot;'utf-8' codec can't decode byte 0xff in position 0: invalid start byte&quot;">tests/test_capability_context.py:62: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+agent-workflow/scripts/capability_context.py:30: in read_state
+    data = json.loads(path.read_text(encoding="utf-8"))
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1233: in read_text
+    return f.read()
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/codecs.py:322: in decode
+    (result, consumed) = self._buffer_decode(data, self.errors, final)
+E   UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte
+
+During handling of the above exception, another exception occurred:
+tests/test_capability_context.py:62: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+E   AssertionError: Regex pattern did not match.
+E    Regex: '\\.capabilities\\.json'
+E    Input: "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte"</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_read_rejects_invalid_configuration_without_writes[version-2]" time="0.002"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:62: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_read_rejects_invalid_configuration_without_writes[version-True]" time="0.002"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:62: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_read_rejects_invalid_configuration_without_writes[version-'1']" time="0.002"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:62: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_read_rejects_invalid_configuration_without_writes[version-None]" time="0.002"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:62: in test_phase1_read_rejects_invalid_configuration_without_writes
+    capability_context.read_state(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_normal_read_preserves_legacy_shape_order_and_metadata[data0]" time="0.002" /><testcase classname="tests.test_capability_context" name="test_phase1_normal_read_preserves_legacy_shape_order_and_metadata[data1]" time="0.002" /><testcase classname="tests.test_capability_context" name="test_phase1_normal_read_preserves_legacy_shape_order_and_metadata[data2]" time="0.002" /><testcase classname="tests.test_capability_context" name="test_phase1_normal_missing_manifest_read_is_not_initialization" time="0.001" /><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[enable-missing-enabled]" time="0.002"><failure message="KeyError: 'enabled'">tests/test_capability_context.py:94: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    capability_context.enable(tmp_path, ["delivery"])
+agent-workflow/scripts/capability_context.py:46: in enable
+    current = read_state(project).get("enabled", [])
+agent-workflow/scripts/capability_context.py:32: in read_state
+    unknown = [x for x in data["enabled"] if x not in CAPABILITIES]
+E   KeyError: 'enabled'</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[enable-array-root]" time="0.002"><failure message="AssertionError: Regex pattern did not match.&#10; Regex: '\\.capabilities\\.json'&#10; Input: '能力清单格式无效'">tests/test_capability_context.py:94: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    capability_context.enable(tmp_path, ["delivery"])
+agent-workflow/scripts/capability_context.py:46: in enable
+    current = read_state(project).get("enabled", [])
+agent-workflow/scripts/capability_context.py:31: in read_state
+    if not isinstance(data, dict) or not isinstance(data.get("enabled", []), list): raise ValueError("能力清单格式无效")
+E   ValueError: 能力清单格式无效
+
+During handling of the above exception, another exception occurred:
+tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   AssertionError: Regex pattern did not match.
+E    Regex: '\\.capabilities\\.json'
+E    Input: '能力清单格式无效'</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[enable-null-root]" time="0.002"><failure message="AssertionError: Regex pattern did not match.&#10; Regex: '\\.capabilities\\.json'&#10; Input: '能力清单格式无效'">tests/test_capability_context.py:94: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    capability_context.enable(tmp_path, ["delivery"])
+agent-workflow/scripts/capability_context.py:46: in enable
+    current = read_state(project).get("enabled", [])
+agent-workflow/scripts/capability_context.py:31: in read_state
+    if not isinstance(data, dict) or not isinstance(data.get("enabled", []), list): raise ValueError("能力清单格式无效")
+E   ValueError: 能力清单格式无效
+
+During handling of the above exception, another exception occurred:
+tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   AssertionError: Regex pattern did not match.
+E    Regex: '\\.capabilities\\.json'
+E    Input: '能力清单格式无效'</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[enable-null-enabled]" time="0.002"><failure message="AssertionError: Regex pattern did not match.&#10; Regex: '\\.capabilities\\.json'&#10; Input: '能力清单格式无效'">tests/test_capability_context.py:94: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    capability_context.enable(tmp_path, ["delivery"])
+agent-workflow/scripts/capability_context.py:46: in enable
+    current = read_state(project).get("enabled", [])
+agent-workflow/scripts/capability_context.py:31: in read_state
+    if not isinstance(data, dict) or not isinstance(data.get("enabled", []), list): raise ValueError("能力清单格式无效")
+E   ValueError: 能力清单格式无效
+
+During handling of the above exception, another exception occurred:
+tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   AssertionError: Regex pattern did not match.
+E    Regex: '\\.capabilities\\.json'
+E    Input: '能力清单格式无效'</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[enable-string-enabled]" time="0.002"><failure message="AssertionError: Regex pattern did not match.&#10; Regex: '\\.capabilities\\.json'&#10; Input: '能力清单格式无效'">tests/test_capability_context.py:94: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    capability_context.enable(tmp_path, ["delivery"])
+agent-workflow/scripts/capability_context.py:46: in enable
+    current = read_state(project).get("enabled", [])
+agent-workflow/scripts/capability_context.py:31: in read_state
+    if not isinstance(data, dict) or not isinstance(data.get("enabled", []), list): raise ValueError("能力清单格式无效")
+E   ValueError: 能力清单格式无效
+
+During handling of the above exception, another exception occurred:
+tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   AssertionError: Regex pattern did not match.
+E    Regex: '\\.capabilities\\.json'
+E    Input: '能力清单格式无效'</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[enable-object-element]" time="0.002"><failure message="TypeError: unhashable type: 'dict'">tests/test_capability_context.py:94: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    capability_context.enable(tmp_path, ["delivery"])
+agent-workflow/scripts/capability_context.py:46: in enable
+    current = read_state(project).get("enabled", [])
+agent-workflow/scripts/capability_context.py:32: in read_state
+    unknown = [x for x in data["enabled"] if x not in CAPABILITIES]
+agent-workflow/scripts/capability_context.py:32: in &lt;listcomp&gt;
+    unknown = [x for x in data["enabled"] if x not in CAPABILITIES]
+E   TypeError: unhashable type: 'dict'</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[enable-number-element]" time="0.002"><failure message="TypeError: sequence item 0: expected str instance, int found">tests/test_capability_context.py:94: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    capability_context.enable(tmp_path, ["delivery"])
+agent-workflow/scripts/capability_context.py:46: in enable
+    current = read_state(project).get("enabled", [])
+agent-workflow/scripts/capability_context.py:33: in read_state
+    if unknown: raise ValueError(f"能力清单包含未知能力：{', '.join(unknown)}")
+E   TypeError: sequence item 0: expected str instance, int found</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[enable-unknown-element]" time="0.002"><failure message="AssertionError: Regex pattern did not match.&#10; Regex: '\\.capabilities\\.json'&#10; Input: '能力清单包含未知能力：unknown'">tests/test_capability_context.py:94: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    capability_context.enable(tmp_path, ["delivery"])
+agent-workflow/scripts/capability_context.py:46: in enable
+    current = read_state(project).get("enabled", [])
+agent-workflow/scripts/capability_context.py:33: in read_state
+    if unknown: raise ValueError(f"能力清单包含未知能力：{', '.join(unknown)}")
+E   ValueError: 能力清单包含未知能力：unknown
+
+During handling of the above exception, another exception occurred:
+tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   AssertionError: Regex pattern did not match.
+E    Regex: '\\.capabilities\\.json'
+E    Input: '能力清单包含未知能力：unknown'</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[enable-bad-json]" time="0.002"><failure message="AssertionError: Regex pattern did not match.&#10; Regex: '\\.capabilities\\.json'&#10; Input: 'Expecting property name enclosed in double quotes: line 1 column 2 (char 1)'">tests/test_capability_context.py:94: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    capability_context.enable(tmp_path, ["delivery"])
+agent-workflow/scripts/capability_context.py:46: in enable
+    current = read_state(project).get("enabled", [])
+agent-workflow/scripts/capability_context.py:30: in read_state
+    data = json.loads(path.read_text(encoding="utf-8"))
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/json/__init__.py:357: in loads
+    return _default_decoder.decode(s)
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/json/decoder.py:337: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/json/decoder.py:353: in raw_decode
+    obj, end = self.scan_once(s, idx)
+E   json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+
+During handling of the above exception, another exception occurred:
+tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   AssertionError: Regex pattern did not match.
+E    Regex: '\\.capabilities\\.json'
+E    Input: 'Expecting property name enclosed in double quotes: line 1 column 2 (char 1)'</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[enable-bad-utf8]" time="0.002"><failure message="AssertionError: Regex pattern did not match.&#10; Regex: '\\.capabilities\\.json'&#10; Input: &quot;'utf-8' codec can't decode byte 0xff in position 0: invalid start byte&quot;">tests/test_capability_context.py:94: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    capability_context.enable(tmp_path, ["delivery"])
+agent-workflow/scripts/capability_context.py:46: in enable
+    current = read_state(project).get("enabled", [])
+agent-workflow/scripts/capability_context.py:30: in read_state
+    data = json.loads(path.read_text(encoding="utf-8"))
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1233: in read_text
+    return f.read()
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/codecs.py:322: in decode
+    (result, consumed) = self._buffer_decode(data, self.errors, final)
+E   UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte
+
+During handling of the above exception, another exception occurred:
+tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   AssertionError: Regex pattern did not match.
+E    Regex: '\\.capabilities\\.json'
+E    Input: "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte"</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[enable-version-2]" time="0.012"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[enable-version-True]" time="0.010"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[enable-version-'1']" time="0.009"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[enable-version-None]" time="0.009"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[write-missing-enabled]" time="0.002"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[write-array-root]" time="0.002"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[write-null-root]" time="0.002"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[write-null-enabled]" time="0.002"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[write-string-enabled]" time="0.002"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[write-object-element]" time="0.002"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[write-number-element]" time="0.002"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[write-unknown-element]" time="0.002"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[write-bad-json]" time="0.002"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[write-bad-utf8]" time="0.002"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[write-version-2]" time="0.002"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[write-version-True]" time="0.002"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[write-version-'1']" time="0.002"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[write-version-None]" time="0.002"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[check-missing-enabled]" time="0.003" /><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[check-array-root]" time="0.002"><failure message="AttributeError: 'list' object has no attribute 'get'">tests/test_capability_context.py:100: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    errors = [issue for issue in check_workflow.check_project(tmp_path) if issue.code == "invalid_capabilities"]
+agent-workflow/scripts/check_workflow.py:107: in check_project
+    enabled = data.get("enabled")
+E   AttributeError: 'list' object has no attribute 'get'</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[check-null-root]" time="0.002"><failure message="AttributeError: 'NoneType' object has no attribute 'get'">tests/test_capability_context.py:100: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    errors = [issue for issue in check_workflow.check_project(tmp_path) if issue.code == "invalid_capabilities"]
+agent-workflow/scripts/check_workflow.py:107: in check_project
+    enabled = data.get("enabled")
+E   AttributeError: 'NoneType' object has no attribute 'get'</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[check-null-enabled]" time="0.004" /><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[check-string-enabled]" time="0.004" /><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[check-object-element]" time="0.003"><failure message="TypeError: unhashable type: 'dict'">tests/test_capability_context.py:100: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    errors = [issue for issue in check_workflow.check_project(tmp_path) if issue.code == "invalid_capabilities"]
+agent-workflow/scripts/check_workflow.py:108: in check_project
+    if not isinstance(enabled, list) or any(item not in CAPABILITY_REQUIRED for item in enabled):
+agent-workflow/scripts/check_workflow.py:108: in &lt;genexpr&gt;
+    if not isinstance(enabled, list) or any(item not in CAPABILITY_REQUIRED for item in enabled):
+E   TypeError: unhashable type: 'dict'</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[check-number-element]" time="0.004" /><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[check-unknown-element]" time="0.005" /><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[check-bad-json]" time="0.004" /><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[check-bad-utf8]" time="0.004" /><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[check-version-2]" time="0.004"><failure message="assert (0 == 1)&#10; +  where 0 = len([])">tests/test_capability_context.py:101: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert len(errors) == 1 and errors[0].severity == "error" and not errors[0].auto_fixable
+E   assert (0 == 1)
+E    +  where 0 = len([])</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[check-version-True]" time="0.006"><failure message="assert (0 == 1)&#10; +  where 0 = len([])">tests/test_capability_context.py:101: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert len(errors) == 1 and errors[0].severity == "error" and not errors[0].auto_fixable
+E   assert (0 == 1)
+E    +  where 0 = len([])</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[check-version-'1']" time="0.006"><failure message="assert (0 == 1)&#10; +  where 0 = len([])">tests/test_capability_context.py:101: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert len(errors) == 1 and errors[0].severity == "error" and not errors[0].auto_fixable
+E   assert (0 == 1)
+E    +  where 0 = len([])</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[check-version-None]" time="0.004"><failure message="assert (0 == 1)&#10; +  where 0 = len([])">tests/test_capability_context.py:101: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert len(errors) == 1 and errors[0].severity == "error" and not errors[0].auto_fixable
+E   assert (0 == 1)
+E    +  where 0 = len([])</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[fix-missing-enabled]" time="0.013"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[fix-array-root]" time="0.013"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[fix-null-root]" time="0.009"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[fix-null-enabled]" time="0.009"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[fix-string-enabled]" time="0.009"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[fix-object-element]" time="0.008"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[fix-number-element]" time="0.008"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[fix-unknown-element]" time="0.009"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[fix-bad-json]" time="0.008"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[fix-bad-utf8]" time="0.009"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[fix-version-2]" time="0.010"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[fix-version-True]" time="0.011"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[fix-version-'1']" time="0.009"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[fix-version-None]" time="0.009"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:98: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    check_workflow.fix_low_risk(tmp_path)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[list-cli-missing-enabled]" time="0.162"><failure message="assert 1 == 2&#10; +  where 1 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work... line 32, in read_state\n    unknown = [x for x in data[&quot;enabled&quot;] if x not in CAPABILITIES]\nKeyError: \'enabled\'\n').returncode">tests/test_capability_context.py:104: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert result.returncode == 2
+E   assert 1 == 2
+E    +  where 1 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work... line 32, in read_state\n    unknown = [x for x in data["enabled"] if x not in CAPABILITIES]\nKeyError: \'enabled\'\n').returncode</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[list-cli-array-root]" time="0.121"><failure message="AssertionError: assert ('.capabilities.json' in 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n')&#10; +  where 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n' = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...derr='usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n').stderr">tests/test_capability_context.py:105: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert ".capabilities.json" in result.stderr and "Traceback" not in result.stderr
+E   AssertionError: assert ('.capabilities.json' in 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n')
+E    +  where 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n' = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...derr='usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n').stderr</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[list-cli-null-root]" time="0.112"><failure message="AssertionError: assert ('.capabilities.json' in 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n')&#10; +  where 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n' = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...derr='usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n').stderr">tests/test_capability_context.py:105: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert ".capabilities.json" in result.stderr and "Traceback" not in result.stderr
+E   AssertionError: assert ('.capabilities.json' in 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n')
+E    +  where 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n' = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...derr='usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n').stderr</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[list-cli-null-enabled]" time="0.119"><failure message="AssertionError: assert ('.capabilities.json' in 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n')&#10; +  where 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n' = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...derr='usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n').stderr">tests/test_capability_context.py:105: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert ".capabilities.json" in result.stderr and "Traceback" not in result.stderr
+E   AssertionError: assert ('.capabilities.json' in 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n')
+E    +  where 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n' = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...derr='usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n').stderr</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[list-cli-string-enabled]" time="0.141"><failure message="AssertionError: assert ('.capabilities.json' in 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n')&#10; +  where 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n' = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...derr='usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n').stderr">tests/test_capability_context.py:105: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert ".capabilities.json" in result.stderr and "Traceback" not in result.stderr
+E   AssertionError: assert ('.capabilities.json' in 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n')
+E    +  where 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n' = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...derr='usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n').stderr</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[list-cli-object-element]" time="0.152"><failure message="assert 1 == 2&#10; +  where 1 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...istcomp&gt;\n    unknown = [x for x in data[&quot;enabled&quot;] if x not in CAPABILITIES]\nTypeError: unhashable type: \'dict\'\n').returncode">tests/test_capability_context.py:104: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert result.returncode == 2
+E   assert 1 == 2
+E    +  where 1 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...istcomp&gt;\n    unknown = [x for x in data["enabled"] if x not in CAPABILITIES]\nTypeError: unhashable type: \'dict\'\n').returncode</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[list-cli-number-element]" time="0.142"><failure message="assert 1 == 2&#10; +  where 1 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...aise ValueError(f&quot;能力清单包含未知能力：{\', \'.join(unknown)}&quot;)\nTypeError: sequence item 0: expected str instance, int found\n').returncode">tests/test_capability_context.py:104: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert result.returncode == 2
+E   assert 1 == 2
+E    +  where 1 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...aise ValueError(f"能力清单包含未知能力：{\', \'.join(unknown)}")\nTypeError: sequence item 0: expected str instance, int found\n').returncode</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[list-cli-unknown-element]" time="0.130"><failure message="AssertionError: assert ('.capabilities.json' in 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单包含未知能力：unknown\n')&#10; +  where 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单包含未知能力：unknown\n' = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...e: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单包含未知能力：unknown\n').stderr">tests/test_capability_context.py:105: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert ".capabilities.json" in result.stderr and "Traceback" not in result.stderr
+E   AssertionError: assert ('.capabilities.json' in 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单包含未知能力：unknown\n')
+E    +  where 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单包含未知能力：unknown\n' = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...e: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单包含未知能力：unknown\n').stderr</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[list-cli-bad-json]" time="0.127"><failure message="AssertionError: assert ('.capabilities.json' in 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n')&#10; +  where 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n' = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...ble} ...\ncapability_context.py: error: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n').stderr">tests/test_capability_context.py:105: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert ".capabilities.json" in result.stderr and "Traceback" not in result.stderr
+E   AssertionError: assert ('.capabilities.json' in 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n')
+E    +  where 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n' = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...ble} ...\ncapability_context.py: error: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n').stderr</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[list-cli-bad-utf8]" time="0.128"><failure message="assert ('.capabilities.json' in &quot;usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte\n&quot;)&#10; +  where &quot;usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte\n&quot; = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...t,enable} ...\ncapability_context.py: error: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte\n&quot;).stderr">tests/test_capability_context.py:105: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert ".capabilities.json" in result.stderr and "Traceback" not in result.stderr
+E   assert ('.capabilities.json' in "usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte\n")
+E    +  where "usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte\n" = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...t,enable} ...\ncapability_context.py: error: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte\n").stderr</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[list-cli-version-2]" time="0.134"><failure message="assert 0 == 2&#10; +  where 0 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...'list'], returncode=0, stdout='{\n  &quot;version&quot;: 2,\n  &quot;enabled&quot;: [\n    &quot;core&quot;,\n    &quot;work-items&quot;\n  ]\n}\n', stderr='').returncode">tests/test_capability_context.py:104: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert result.returncode == 2
+E   assert 0 == 2
+E    +  where 0 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...'list'], returncode=0, stdout='{\n  "version": 2,\n  "enabled": [\n    "core",\n    "work-items"\n  ]\n}\n', stderr='').returncode</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[list-cli-version-True]" time="0.129"><failure message="assert 0 == 2&#10; +  where 0 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...st'], returncode=0, stdout='{\n  &quot;version&quot;: true,\n  &quot;enabled&quot;: [\n    &quot;core&quot;,\n    &quot;work-items&quot;\n  ]\n}\n', stderr='').returncode">tests/test_capability_context.py:104: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert result.returncode == 2
+E   assert 0 == 2
+E    +  where 0 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...st'], returncode=0, stdout='{\n  "version": true,\n  "enabled": [\n    "core",\n    "work-items"\n  ]\n}\n', stderr='').returncode</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[list-cli-version-'1']" time="0.131"><failure message="assert 0 == 2&#10; +  where 0 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...ist'], returncode=0, stdout='{\n  &quot;version&quot;: &quot;1&quot;,\n  &quot;enabled&quot;: [\n    &quot;core&quot;,\n    &quot;work-items&quot;\n  ]\n}\n', stderr='').returncode">tests/test_capability_context.py:104: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert result.returncode == 2
+E   assert 0 == 2
+E    +  where 0 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...ist'], returncode=0, stdout='{\n  "version": "1",\n  "enabled": [\n    "core",\n    "work-items"\n  ]\n}\n', stderr='').returncode</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[list-cli-version-None]" time="0.146"><failure message="assert 0 == 2&#10; +  where 0 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...st'], returncode=0, stdout='{\n  &quot;version&quot;: null,\n  &quot;enabled&quot;: [\n    &quot;core&quot;,\n    &quot;work-items&quot;\n  ]\n}\n', stderr='').returncode">tests/test_capability_context.py:104: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert result.returncode == 2
+E   assert 0 == 2
+E    +  where 0 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...st'], returncode=0, stdout='{\n  "version": null,\n  "enabled": [\n    "core",\n    "work-items"\n  ]\n}\n', stderr='').returncode</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[enable-cli-missing-enabled]" time="0.132"><failure message="assert 1 == 2&#10; +  where 1 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work... line 32, in read_state\n    unknown = [x for x in data[&quot;enabled&quot;] if x not in CAPABILITIES]\nKeyError: \'enabled\'\n').returncode">tests/test_capability_context.py:104: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert result.returncode == 2
+E   assert 1 == 2
+E    +  where 1 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work... line 32, in read_state\n    unknown = [x for x in data["enabled"] if x not in CAPABILITIES]\nKeyError: \'enabled\'\n').returncode</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[enable-cli-array-root]" time="0.127"><failure message="AssertionError: assert ('.capabilities.json' in 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n')&#10; +  where 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n' = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...derr='usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n').stderr">tests/test_capability_context.py:105: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert ".capabilities.json" in result.stderr and "Traceback" not in result.stderr
+E   AssertionError: assert ('.capabilities.json' in 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n')
+E    +  where 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n' = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...derr='usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n').stderr</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[enable-cli-null-root]" time="0.130"><failure message="AssertionError: assert ('.capabilities.json' in 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n')&#10; +  where 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n' = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...derr='usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n').stderr">tests/test_capability_context.py:105: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert ".capabilities.json" in result.stderr and "Traceback" not in result.stderr
+E   AssertionError: assert ('.capabilities.json' in 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n')
+E    +  where 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n' = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...derr='usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n').stderr</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[enable-cli-null-enabled]" time="0.128"><failure message="AssertionError: assert ('.capabilities.json' in 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n')&#10; +  where 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n' = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...derr='usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n').stderr">tests/test_capability_context.py:105: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert ".capabilities.json" in result.stderr and "Traceback" not in result.stderr
+E   AssertionError: assert ('.capabilities.json' in 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n')
+E    +  where 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n' = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...derr='usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n').stderr</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[enable-cli-string-enabled]" time="0.134"><failure message="AssertionError: assert ('.capabilities.json' in 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n')&#10; +  where 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n' = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...derr='usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n').stderr">tests/test_capability_context.py:105: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert ".capabilities.json" in result.stderr and "Traceback" not in result.stderr
+E   AssertionError: assert ('.capabilities.json' in 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n')
+E    +  where 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n' = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...derr='usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单格式无效\n').stderr</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[enable-cli-object-element]" time="0.132"><failure message="assert 1 == 2&#10; +  where 1 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...istcomp&gt;\n    unknown = [x for x in data[&quot;enabled&quot;] if x not in CAPABILITIES]\nTypeError: unhashable type: \'dict\'\n').returncode">tests/test_capability_context.py:104: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert result.returncode == 2
+E   assert 1 == 2
+E    +  where 1 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...istcomp&gt;\n    unknown = [x for x in data["enabled"] if x not in CAPABILITIES]\nTypeError: unhashable type: \'dict\'\n').returncode</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[enable-cli-number-element]" time="0.130"><failure message="assert 1 == 2&#10; +  where 1 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...aise ValueError(f&quot;能力清单包含未知能力：{\', \'.join(unknown)}&quot;)\nTypeError: sequence item 0: expected str instance, int found\n').returncode">tests/test_capability_context.py:104: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert result.returncode == 2
+E   assert 1 == 2
+E    +  where 1 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...aise ValueError(f"能力清单包含未知能力：{\', \'.join(unknown)}")\nTypeError: sequence item 0: expected str instance, int found\n').returncode</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[enable-cli-unknown-element]" time="0.121"><failure message="AssertionError: assert ('.capabilities.json' in 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单包含未知能力：unknown\n')&#10; +  where 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单包含未知能力：unknown\n' = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...e: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单包含未知能力：unknown\n').stderr">tests/test_capability_context.py:105: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert ".capabilities.json" in result.stderr and "Traceback" not in result.stderr
+E   AssertionError: assert ('.capabilities.json' in 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单包含未知能力：unknown\n')
+E    +  where 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单包含未知能力：unknown\n' = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...e: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 能力清单包含未知能力：unknown\n').stderr</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[enable-cli-bad-json]" time="0.122"><failure message="AssertionError: assert ('.capabilities.json' in 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n')&#10; +  where 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n' = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...ble} ...\ncapability_context.py: error: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n').stderr">tests/test_capability_context.py:105: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert ".capabilities.json" in result.stderr and "Traceback" not in result.stderr
+E   AssertionError: assert ('.capabilities.json' in 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n')
+E    +  where 'usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n' = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...ble} ...\ncapability_context.py: error: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n').stderr</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[enable-cli-bad-utf8]" time="0.133"><failure message="assert ('.capabilities.json' in &quot;usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte\n&quot;)&#10; +  where &quot;usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte\n&quot; = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...t,enable} ...\ncapability_context.py: error: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte\n&quot;).stderr">tests/test_capability_context.py:105: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert ".capabilities.json" in result.stderr and "Traceback" not in result.stderr
+E   assert ('.capabilities.json' in "usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte\n")
+E    +  where "usage: capability_context.py [-h] [project] {list,suggest,enable} ...\ncapability_context.py: error: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte\n" = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...t,enable} ...\ncapability_context.py: error: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte\n").stderr</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[enable-cli-version-2]" time="0.120"><failure message="AssertionError: assert 0 == 2&#10; +  where 0 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...29/test_phase1_invalid_configurat80', 'enable', 'delivery'], returncode=0, stdout='已启用：evidence、delivery\n', stderr='').returncode">tests/test_capability_context.py:104: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert result.returncode == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...29/test_phase1_invalid_configurat80', 'enable', 'delivery'], returncode=0, stdout='已启用：evidence、delivery\n', stderr='').returncode</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[enable-cli-version-True]" time="0.118"><failure message="AssertionError: assert 0 == 2&#10; +  where 0 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...29/test_phase1_invalid_configurat81', 'enable', 'delivery'], returncode=0, stdout='已启用：evidence、delivery\n', stderr='').returncode">tests/test_capability_context.py:104: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert result.returncode == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...29/test_phase1_invalid_configurat81', 'enable', 'delivery'], returncode=0, stdout='已启用：evidence、delivery\n', stderr='').returncode</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[enable-cli-version-'1']" time="0.118"><failure message="AssertionError: assert 0 == 2&#10; +  where 0 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...29/test_phase1_invalid_configurat82', 'enable', 'delivery'], returncode=0, stdout='已启用：evidence、delivery\n', stderr='').returncode">tests/test_capability_context.py:104: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert result.returncode == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...29/test_phase1_invalid_configurat82', 'enable', 'delivery'], returncode=0, stdout='已启用：evidence、delivery\n', stderr='').returncode</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[enable-cli-version-None]" time="0.119"><failure message="AssertionError: assert 0 == 2&#10; +  where 0 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...29/test_phase1_invalid_configurat83', 'enable', 'delivery'], returncode=0, stdout='已启用：evidence、delivery\n', stderr='').returncode">tests/test_capability_context.py:104: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert result.returncode == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...29/test_phase1_invalid_configurat83', 'enable', 'delivery'], returncode=0, stdout='已启用：evidence、delivery\n', stderr='').returncode</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[check-cli-missing-enabled]" time="0.126" /><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[check-cli-array-root]" time="0.175"><failure message="json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)">tests/test_capability_context.py:109: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    payload = json.loads(result.stdout)
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/json/__init__.py:357: in loads
+    return _default_decoder.decode(s)
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/json/decoder.py:337: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/json/decoder.py:355: in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+E   json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[check-cli-null-root]" time="0.188"><failure message="json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)">tests/test_capability_context.py:109: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    payload = json.loads(result.stdout)
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/json/__init__.py:357: in loads
+    return _default_decoder.decode(s)
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/json/decoder.py:337: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/json/decoder.py:355: in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+E   json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[check-cli-null-enabled]" time="0.145" /><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[check-cli-string-enabled]" time="0.130" /><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[check-cli-object-element]" time="0.135"><failure message="json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)">tests/test_capability_context.py:109: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    payload = json.loads(result.stdout)
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/json/__init__.py:357: in loads
+    return _default_decoder.decode(s)
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/json/decoder.py:337: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/json/decoder.py:355: in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+E   json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[check-cli-number-element]" time="0.137" /><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[check-cli-unknown-element]" time="0.134" /><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[check-cli-bad-json]" time="0.133" /><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[check-cli-bad-utf8]" time="0.135" /><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[check-cli-version-2]" time="0.133"><failure message="assert False&#10; +  where False = any(&lt;generator object test_phase1_invalid_configuration_is_rejected_before_any_write.&lt;locals&gt;.&lt;genexpr&gt; at 0x7fd4805b7040&gt;)">tests/test_capability_context.py:111: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert any(issue["code"] == "invalid_capabilities" and not issue["auto_fixable"] for issue in payload["issues"])
+E   assert False
+E    +  where False = any(&lt;generator object test_phase1_invalid_configuration_is_rejected_before_any_write.&lt;locals&gt;.&lt;genexpr&gt; at 0x7fd4805b7040&gt;)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[check-cli-version-True]" time="0.133"><failure message="assert False&#10; +  where False = any(&lt;generator object test_phase1_invalid_configuration_is_rejected_before_any_write.&lt;locals&gt;.&lt;genexpr&gt; at 0x7fd4702d5d60&gt;)">tests/test_capability_context.py:111: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert any(issue["code"] == "invalid_capabilities" and not issue["auto_fixable"] for issue in payload["issues"])
+E   assert False
+E    +  where False = any(&lt;generator object test_phase1_invalid_configuration_is_rejected_before_any_write.&lt;locals&gt;.&lt;genexpr&gt; at 0x7fd4702d5d60&gt;)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[check-cli-version-'1']" time="0.130"><failure message="assert False&#10; +  where False = any(&lt;generator object test_phase1_invalid_configuration_is_rejected_before_any_write.&lt;locals&gt;.&lt;genexpr&gt; at 0x7fd4702aaba0&gt;)">tests/test_capability_context.py:111: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert any(issue["code"] == "invalid_capabilities" and not issue["auto_fixable"] for issue in payload["issues"])
+E   assert False
+E    +  where False = any(&lt;generator object test_phase1_invalid_configuration_is_rejected_before_any_write.&lt;locals&gt;.&lt;genexpr&gt; at 0x7fd4702aaba0&gt;)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[check-cli-version-None]" time="0.134"><failure message="assert False&#10; +  where False = any(&lt;generator object test_phase1_invalid_configuration_is_rejected_before_any_write.&lt;locals&gt;.&lt;genexpr&gt; at 0x7fd4702da5f0&gt;)">tests/test_capability_context.py:111: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert any(issue["code"] == "invalid_capabilities" and not issue["auto_fixable"] for issue in payload["issues"])
+E   assert False
+E    +  where False = any(&lt;generator object test_phase1_invalid_configuration_is_rejected_before_any_write.&lt;locals&gt;.&lt;genexpr&gt; at 0x7fd4702da5f0&gt;)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[fix-cli-missing-enabled]" time="0.145"><failure message="AssertionError: assert {'.agent-work...7520968), ...} == {'.agent-work...744621231640)}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Left contains 25 more items:&#10;  {'.agent-workflow/00-core': ('directory',),&#10;   '.agent-workflow/00-core/disclosure.md': ('file',&#10;                                             '933d45897c57a947a1db17ea530c973801bd9974e739aa615719e4041a4ad534',&#10;                                             1796207744747520968),...&#10;  &#10;  ...Full output truncated (62 lines hidden), use '-vv' to show">tests/test_capability_context.py:116: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert tree_snapshot(tmp_path) == before
+E   AssertionError: assert {'.agent-work...7520968), ...} == {'.agent-work...744621231640)}
+E     
+E     Omitting 3 identical items, use -vv to show
+E     Left contains 25 more items:
+E     {'.agent-workflow/00-core': ('directory',),
+E      '.agent-workflow/00-core/disclosure.md': ('file',
+E                                                '933d45897c57a947a1db17ea530c973801bd9974e739aa615719e4041a4ad534',
+E                                                1796207744747520968),...
+E     
+E     ...Full output truncated (62 lines hidden), use '-vv' to show</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[fix-cli-array-root]" time="0.134"><failure message="json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)">tests/test_capability_context.py:109: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    payload = json.loads(result.stdout)
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/json/__init__.py:357: in loads
+    return _default_decoder.decode(s)
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/json/decoder.py:337: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/json/decoder.py:355: in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+E   json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[fix-cli-null-root]" time="0.134"><failure message="json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)">tests/test_capability_context.py:109: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    payload = json.loads(result.stdout)
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/json/__init__.py:357: in loads
+    return _default_decoder.decode(s)
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/json/decoder.py:337: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/json/decoder.py:355: in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+E   json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[fix-cli-null-enabled]" time="0.141"><failure message="AssertionError: assert {'.agent-work...0376341), ...} == {'.agent-work...745107418642)}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Left contains 25 more items:&#10;  {'.agent-workflow/00-core': ('directory',),&#10;   '.agent-workflow/00-core/disclosure.md': ('file',&#10;                                             '933d45897c57a947a1db17ea530c973801bd9974e739aa615719e4041a4ad534',&#10;                                             1796207745230376341),...&#10;  &#10;  ...Full output truncated (62 lines hidden), use '-vv' to show">tests/test_capability_context.py:116: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert tree_snapshot(tmp_path) == before
+E   AssertionError: assert {'.agent-work...0376341), ...} == {'.agent-work...745107418642)}
+E     
+E     Omitting 3 identical items, use -vv to show
+E     Left contains 25 more items:
+E     {'.agent-workflow/00-core': ('directory',),
+E      '.agent-workflow/00-core/disclosure.md': ('file',
+E                                                '933d45897c57a947a1db17ea530c973801bd9974e739aa615719e4041a4ad534',
+E                                                1796207745230376341),...
+E     
+E     ...Full output truncated (62 lines hidden), use '-vv' to show</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[fix-cli-string-enabled]" time="0.143"><failure message="AssertionError: assert {'.agent-work...8743157), ...} == {'.agent-work...745264588957)}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Left contains 25 more items:&#10;  {'.agent-workflow/00-core': ('directory',),&#10;   '.agent-workflow/00-core/disclosure.md': ('file',&#10;                                             '933d45897c57a947a1db17ea530c973801bd9974e739aa615719e4041a4ad534',&#10;                                             1796207745388743157),...&#10;  &#10;  ...Full output truncated (62 lines hidden), use '-vv' to show">tests/test_capability_context.py:116: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert tree_snapshot(tmp_path) == before
+E   AssertionError: assert {'.agent-work...8743157), ...} == {'.agent-work...745264588957)}
+E     
+E     Omitting 3 identical items, use -vv to show
+E     Left contains 25 more items:
+E     {'.agent-workflow/00-core': ('directory',),
+E      '.agent-workflow/00-core/disclosure.md': ('file',
+E                                                '933d45897c57a947a1db17ea530c973801bd9974e739aa615719e4041a4ad534',
+E                                                1796207745388743157),...
+E     
+E     ...Full output truncated (62 lines hidden), use '-vv' to show</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[fix-cli-object-element]" time="0.133"><failure message="json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)">tests/test_capability_context.py:109: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    payload = json.loads(result.stdout)
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/json/__init__.py:357: in loads
+    return _default_decoder.decode(s)
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/json/decoder.py:337: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/json/decoder.py:355: in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+E   json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[fix-cli-number-element]" time="0.141"><failure message="AssertionError: assert {'.agent-work...7972751), ...} == {'.agent-work...745584146842)}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Left contains 25 more items:&#10;  {'.agent-workflow/00-core': ('directory',),&#10;   '.agent-workflow/00-core/disclosure.md': ('file',&#10;                                             '933d45897c57a947a1db17ea530c973801bd9974e739aa615719e4041a4ad534',&#10;                                             1796207745707972751),...&#10;  &#10;  ...Full output truncated (62 lines hidden), use '-vv' to show">tests/test_capability_context.py:116: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert tree_snapshot(tmp_path) == before
+E   AssertionError: assert {'.agent-work...7972751), ...} == {'.agent-work...745584146842)}
+E     
+E     Omitting 3 identical items, use -vv to show
+E     Left contains 25 more items:
+E     {'.agent-workflow/00-core': ('directory',),
+E      '.agent-workflow/00-core/disclosure.md': ('file',
+E                                                '933d45897c57a947a1db17ea530c973801bd9974e739aa615719e4041a4ad534',
+E                                                1796207745707972751),...
+E     
+E     ...Full output truncated (62 lines hidden), use '-vv' to show</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[fix-cli-unknown-element]" time="0.142"><failure message="AssertionError: assert {'.agent-work...7186152), ...} == {'.agent-work...745741974658)}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Left contains 25 more items:&#10;  {'.agent-workflow/00-core': ('directory',),&#10;   '.agent-workflow/00-core/disclosure.md': ('file',&#10;                                             '933d45897c57a947a1db17ea530c973801bd9974e739aa615719e4041a4ad534',&#10;                                             1796207745867186152),...&#10;  &#10;  ...Full output truncated (62 lines hidden), use '-vv' to show">tests/test_capability_context.py:116: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert tree_snapshot(tmp_path) == before
+E   AssertionError: assert {'.agent-work...7186152), ...} == {'.agent-work...745741974658)}
+E     
+E     Omitting 3 identical items, use -vv to show
+E     Left contains 25 more items:
+E     {'.agent-workflow/00-core': ('directory',),
+E      '.agent-workflow/00-core/disclosure.md': ('file',
+E                                                '933d45897c57a947a1db17ea530c973801bd9974e739aa615719e4041a4ad534',
+E                                                1796207745867186152),...
+E     
+E     ...Full output truncated (62 lines hidden), use '-vv' to show</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[fix-cli-bad-json]" time="0.143"><failure message="AssertionError: assert {'.agent-work...6404844), ...} == {'.agent-work...745900199808)}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Left contains 25 more items:&#10;  {'.agent-workflow/00-core': ('directory',),&#10;   '.agent-workflow/00-core/disclosure.md': ('file',&#10;                                             '933d45897c57a947a1db17ea530c973801bd9974e739aa615719e4041a4ad534',&#10;                                             1796207746026404844),...&#10;  &#10;  ...Full output truncated (62 lines hidden), use '-vv' to show">tests/test_capability_context.py:116: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert tree_snapshot(tmp_path) == before
+E   AssertionError: assert {'.agent-work...6404844), ...} == {'.agent-work...745900199808)}
+E     
+E     Omitting 3 identical items, use -vv to show
+E     Left contains 25 more items:
+E     {'.agent-workflow/00-core': ('directory',),
+E      '.agent-workflow/00-core/disclosure.md': ('file',
+E                                                '933d45897c57a947a1db17ea530c973801bd9974e739aa615719e4041a4ad534',
+E                                                1796207746026404844),...
+E     
+E     ...Full output truncated (62 lines hidden), use '-vv' to show</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[fix-cli-bad-utf8]" time="0.141"><failure message="AssertionError: assert {'.agent-work...5053754), ...} == {'.agent-work...746071088970)}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Left contains 25 more items:&#10;  {'.agent-workflow/00-core': ('directory',),&#10;   '.agent-workflow/00-core/disclosure.md': ('file',&#10;                                             '933d45897c57a947a1db17ea530c973801bd9974e739aa615719e4041a4ad534',&#10;                                             1796207746195053754),...&#10;  &#10;  ...Full output truncated (62 lines hidden), use '-vv' to show">tests/test_capability_context.py:116: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert tree_snapshot(tmp_path) == before
+E   AssertionError: assert {'.agent-work...5053754), ...} == {'.agent-work...746071088970)}
+E     
+E     Omitting 3 identical items, use -vv to show
+E     Left contains 25 more items:
+E     {'.agent-workflow/00-core': ('directory',),
+E      '.agent-workflow/00-core/disclosure.md': ('file',
+E                                                '933d45897c57a947a1db17ea530c973801bd9974e739aa615719e4041a4ad534',
+E                                                1796207746195053754),...
+E     
+E     ...Full output truncated (62 lines hidden), use '-vv' to show</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[fix-cli-version-2]" time="0.139"><failure message="assert False&#10; +  where False = any(&lt;generator object test_phase1_invalid_configuration_is_rejected_before_any_write.&lt;locals&gt;.&lt;genexpr&gt; at 0x7fd4702aa890&gt;)">tests/test_capability_context.py:111: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert any(issue["code"] == "invalid_capabilities" and not issue["auto_fixable"] for issue in payload["issues"])
+E   assert False
+E    +  where False = any(&lt;generator object test_phase1_invalid_configuration_is_rejected_before_any_write.&lt;locals&gt;.&lt;genexpr&gt; at 0x7fd4702aa890&gt;)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[fix-cli-version-True]" time="0.138"><failure message="assert False&#10; +  where False = any(&lt;generator object test_phase1_invalid_configuration_is_rejected_before_any_write.&lt;locals&gt;.&lt;genexpr&gt; at 0x7fd4700b4d60&gt;)">tests/test_capability_context.py:111: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert any(issue["code"] == "invalid_capabilities" and not issue["auto_fixable"] for issue in payload["issues"])
+E   assert False
+E    +  where False = any(&lt;generator object test_phase1_invalid_configuration_is_rejected_before_any_write.&lt;locals&gt;.&lt;genexpr&gt; at 0x7fd4700b4d60&gt;)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[fix-cli-version-'1']" time="0.138"><failure message="assert False&#10; +  where False = any(&lt;generator object test_phase1_invalid_configuration_is_rejected_before_any_write.&lt;locals&gt;.&lt;genexpr&gt; at 0x7fd4700de660&gt;)">tests/test_capability_context.py:111: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert any(issue["code"] == "invalid_capabilities" and not issue["auto_fixable"] for issue in payload["issues"])
+E   assert False
+E    +  where False = any(&lt;generator object test_phase1_invalid_configuration_is_rejected_before_any_write.&lt;locals&gt;.&lt;genexpr&gt; at 0x7fd4700de660&gt;)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[fix-cli-version-None]" time="0.142"><failure message="assert False&#10; +  where False = any(&lt;generator object test_phase1_invalid_configuration_is_rejected_before_any_write.&lt;locals&gt;.&lt;genexpr&gt; at 0x7fd4805b77b0&gt;)">tests/test_capability_context.py:111: in test_phase1_invalid_configuration_is_rejected_before_any_write
+    assert any(issue["code"] == "invalid_capabilities" and not issue["auto_fixable"] for issue in payload["issues"])
+E   assert False
+E    +  where False = any(&lt;generator object test_phase1_invalid_configuration_is_rejected_before_any_write.&lt;locals&gt;.&lt;genexpr&gt; at 0x7fd4805b77b0&gt;)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[upgrade-missing-enabled]" time="0.004" /><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[upgrade-array-root]" time="0.003" /><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[upgrade-null-root]" time="0.003" /><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[upgrade-null-enabled]" time="0.003" /><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[upgrade-string-enabled]" time="0.005" /><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[upgrade-object-element]" time="0.007" /><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[upgrade-number-element]" time="0.030" /><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[upgrade-unknown-element]" time="0.003" /><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[upgrade-bad-json]" time="0.003" /><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[upgrade-bad-utf8]" time="0.003" /><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[upgrade-version-2]" time="0.003" /><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[upgrade-version-True]" time="0.003" /><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[upgrade-version-'1']" time="0.003" /><testcase classname="tests.test_capability_context" name="test_phase1_invalid_configuration_is_rejected_before_any_write[upgrade-version-None]" time="0.003" /><testcase classname="tests.test_capability_context" name="test_phase1_update_preserves_unowned_metadata[enable-False]" time="0.011"><failure message="AssertionError: assert {'enabled': [... 'version': 1} == {'custom': {'...e': None, ...}&#10;  &#10;  Omitting 1 identical items, use -vv to show&#10;  Left contains 1 more item:&#10;  {'version': 1}&#10;  Right contains 4 more items:&#10;  {'custom': {'中文': [1, None, {'flag': True}]},&#10;   'inferred_from': '用户记录',...&#10;  &#10;  ...Full output truncated (3 lines hidden), use '-vv' to show">tests/test_capability_context.py:139: in test_phase1_update_preserves_unowned_metadata
+    assert json.loads(manifest.read_text()) == expected
+E   AssertionError: assert {'enabled': [... 'version': 1} == {'custom': {'...e': None, ...}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Left contains 1 more item:
+E     {'version': 1}
+E     Right contains 4 more items:
+E     {'custom': {'中文': [1, None, {'flag': True}]},
+E      'inferred_from': '用户记录',...
+E     
+E     ...Full output truncated (3 lines hidden), use '-vv' to show</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_update_preserves_unowned_metadata[enable-True]" time="0.010"><failure message="AssertionError: assert {'enabled': [... 'version': 1} == {'custom': {'...e': None, ...}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Right contains 4 more items:&#10;  {'custom': {'中文': [1, None, {'flag': True}]},&#10;   'inferred_from': '用户记录',&#10;   'nullable': None,&#10;   'profile': {'initial': 'minimum'}}&#10;  Use -v to get more diff">tests/test_capability_context.py:139: in test_phase1_update_preserves_unowned_metadata
+    assert json.loads(manifest.read_text()) == expected
+E   AssertionError: assert {'enabled': [... 'version': 1} == {'custom': {'...e': None, ...}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Right contains 4 more items:
+E     {'custom': {'中文': [1, None, {'flag': True}]},
+E      'inferred_from': '用户记录',
+E      'nullable': None,
+E      'profile': {'initial': 'minimum'}}
+E     Use -v to get more diff</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_update_preserves_unowned_metadata[write-False]" time="0.006"><failure message="AssertionError: assert {'enabled': [... 'version': 1} == {'custom': {'...e': None, ...}&#10;  &#10;  Omitting 1 identical items, use -vv to show&#10;  Left contains 1 more item:&#10;  {'version': 1}&#10;  Right contains 4 more items:&#10;  {'custom': {'中文': [1, None, {'flag': True}]},&#10;   'inferred_from': '用户记录',...&#10;  &#10;  ...Full output truncated (3 lines hidden), use '-vv' to show">tests/test_capability_context.py:139: in test_phase1_update_preserves_unowned_metadata
+    assert json.loads(manifest.read_text()) == expected
+E   AssertionError: assert {'enabled': [... 'version': 1} == {'custom': {'...e': None, ...}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Left contains 1 more item:
+E     {'version': 1}
+E     Right contains 4 more items:
+E     {'custom': {'中文': [1, None, {'flag': True}]},
+E      'inferred_from': '用户记录',...
+E     
+E     ...Full output truncated (3 lines hidden), use '-vv' to show</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_update_preserves_unowned_metadata[write-True]" time="0.006"><failure message="AssertionError: assert {'enabled': [... 'version': 1} == {'custom': {'...e': None, ...}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Right contains 4 more items:&#10;  {'custom': {'中文': [1, None, {'flag': True}]},&#10;   'inferred_from': '用户记录',&#10;   'nullable': None,&#10;   'profile': {'initial': 'minimum'}}&#10;  Use -v to get more diff">tests/test_capability_context.py:139: in test_phase1_update_preserves_unowned_metadata
+    assert json.loads(manifest.read_text()) == expected
+E   AssertionError: assert {'enabled': [... 'version': 1} == {'custom': {'...e': None, ...}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Right contains 4 more items:
+E     {'custom': {'中文': [1, None, {'flag': True}]},
+E      'inferred_from': '用户记录',
+E      'nullable': None,
+E      'profile': {'initial': 'minimum'}}
+E     Use -v to get more diff</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_update_preserves_unowned_metadata[overwrite-False]" time="0.012"><failure message="AssertionError: assert {'enabled': [...e': 'minimum'} == {'custom': {'...e': None, ...}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Right contains 3 more items:&#10;  {'custom': {'中文': [1, None, {'flag': True}]},&#10;   'inferred_from': '用户记录',&#10;   'nullable': None}&#10;  Use -v to get more diff">tests/test_capability_context.py:139: in test_phase1_update_preserves_unowned_metadata
+    assert json.loads(manifest.read_text()) == expected
+E   AssertionError: assert {'enabled': [...e': 'minimum'} == {'custom': {'...e': None, ...}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Right contains 3 more items:
+E     {'custom': {'中文': [1, None, {'flag': True}]},
+E      'inferred_from': '用户记录',
+E      'nullable': None}
+E     Use -v to get more diff</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_update_preserves_unowned_metadata[overwrite-True]" time="0.011"><failure message="AssertionError: assert {'enabled': [...e': 'minimum'} == {'custom': {'...e': None, ...}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Right contains 4 more items:&#10;  {'custom': {'中文': [1, None, {'flag': True}]},&#10;   'inferred_from': '用户记录',&#10;   'nullable': None,&#10;   'version': 1}&#10;  Use -v to get more diff">tests/test_capability_context.py:139: in test_phase1_update_preserves_unowned_metadata
+    assert json.loads(manifest.read_text()) == expected
+E   AssertionError: assert {'enabled': [...e': 'minimum'} == {'custom': {'...e': None, ...}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Right contains 4 more items:
+E     {'custom': {'中文': [1, None, {'flag': True}]},
+E      'inferred_from': '用户记录',
+E      'nullable': None,
+E      'version': 1}
+E     Use -v to get more diff</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_repeated_enable_and_direct_write_leave_manifest_untouched" time="0.012"><failure message="AssertionError: assert {'.agent-work...1800000), ...} == {'.agent-work...1800000), ...}&#10;  &#10;  Omitting 20 identical items, use -vv to show&#10;  Differing items:&#10;  {'.agent-workflow/.capabilities.json': ('file', 'cf75b0e4a51d6f18ff31bea012f67c1df1335101b809f94f86a253d7f6bb80b5', 1796207747080487216)} != {'.agent-workflow/.capabilities.json': ('file', 'cf75b0e4a51d6f18ff31bea012f67c1df1335101b809f94f86a253d7f6bb80b5', 1796207747077219338)}&#10;  Use -v to get more diff">tests/test_capability_context.py:147: in test_phase1_repeated_enable_and_direct_write_leave_manifest_untouched
+    assert tree_snapshot(tmp_path) == before
+E   AssertionError: assert {'.agent-work...1800000), ...} == {'.agent-work...1800000), ...}
+E     
+E     Omitting 20 identical items, use -vv to show
+E     Differing items:
+E     {'.agent-workflow/.capabilities.json': ('file', 'cf75b0e4a51d6f18ff31bea012f67c1df1335101b809f94f86a253d7f6bb80b5', 1796207747080487216)} != {'.agent-workflow/.capabilities.json': ('file', 'cf75b0e4a51d6f18ff31bea012f67c1df1335101b809f94f86a253d7f6bb80b5', 1796207747077219338)}
+E     Use -v to get more diff</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[core-minimum]" time="0.111"><failure message="AssertionError: assert ({'core'} == {'core', 'work-items'}&#10;  &#10;  Extra items in the right set:&#10;  'work-items'&#10;  Use -v to get more diff)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'core'} == {'core', 'work-items'}
+E     
+E     Extra items in the right set:
+E     'work-items'
+E     Use -v to get more diff)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[core-standard]" time="0.125"><failure message="AssertionError: assert ({'core'} == {'core', 'dec... 'work-items'}&#10;  &#10;  Extra items in the right set:&#10;  'delivery'&#10;  'decisions'&#10;  'work-items'&#10;  'evidence'&#10;  'knowledge'&#10;  Use -v to get more diff)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'core'} == {'core', 'dec... 'work-items'}
+E     
+E     Extra items in the right set:
+E     'delivery'
+E     'decisions'
+E     'work-items'
+E     'evidence'
+E     'knowledge'
+E     Use -v to get more diff)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[core-advanced]" time="0.123"><failure message="AssertionError: assert ({'core'} == {'audit', 'co...vidence', ...}&#10;  &#10;  Extra items in the right set:&#10;  'delivery'&#10;  'contracts'&#10;  'decisions'&#10;  'shared-workflow'&#10;  'audit'...&#10;  &#10;  ...Full output truncated (4 lines hidden), use '-vv' to show)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'core'} == {'audit', 'co...vidence', ...}
+E     
+E     Extra items in the right set:
+E     'delivery'
+E     'contracts'
+E     'decisions'
+E     'shared-workflow'
+E     'audit'...
+E     
+E     ...Full output truncated (4 lines hidden), use '-vv' to show)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[work-items-minimum]" time="0.120" /><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[work-items-standard]" time="0.120"><failure message="AssertionError: assert ({'core', 'work-items'} == {'core', 'dec... 'work-items'}&#10;  &#10;  Extra items in the right set:&#10;  'decisions'&#10;  'delivery'&#10;  'evidence'&#10;  'knowledge'&#10;  Use -v to get more diff)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'core', 'work-items'} == {'core', 'dec... 'work-items'}
+E     
+E     Extra items in the right set:
+E     'decisions'
+E     'delivery'
+E     'evidence'
+E     'knowledge'
+E     Use -v to get more diff)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[work-items-advanced]" time="0.121"><failure message="AssertionError: assert ({'core', 'work-items'} == {'audit', 'co...vidence', ...}&#10;  &#10;  Extra items in the right set:&#10;  'delivery'&#10;  'contracts'&#10;  'decisions'&#10;  'shared-workflow'&#10;  'audit'...&#10;  &#10;  ...Full output truncated (3 lines hidden), use '-vv' to show)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'core', 'work-items'} == {'audit', 'co...vidence', ...}
+E     
+E     Extra items in the right set:
+E     'delivery'
+E     'contracts'
+E     'decisions'
+E     'shared-workflow'
+E     'audit'...
+E     
+E     ...Full output truncated (3 lines hidden), use '-vv' to show)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[decisions-minimum]" time="0.117"><failure message="AssertionError: assert ({'core', 'decisions'} == {'core', 'dec... 'work-items'}&#10;  &#10;  Extra items in the right set:&#10;  'work-items'&#10;  Use -v to get more diff)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'core', 'decisions'} == {'core', 'dec... 'work-items'}
+E     
+E     Extra items in the right set:
+E     'work-items'
+E     Use -v to get more diff)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[decisions-standard]" time="0.120"><failure message="AssertionError: assert ({'core', 'decisions'} == {'core', 'dec... 'work-items'}&#10;  &#10;  Extra items in the right set:&#10;  'delivery'&#10;  'work-items'&#10;  'evidence'&#10;  'knowledge'&#10;  Use -v to get more diff)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'core', 'decisions'} == {'core', 'dec... 'work-items'}
+E     
+E     Extra items in the right set:
+E     'delivery'
+E     'work-items'
+E     'evidence'
+E     'knowledge'
+E     Use -v to get more diff)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[decisions-advanced]" time="0.119"><failure message="AssertionError: assert ({'core', 'decisions'} == {'audit', 'co...vidence', ...}&#10;  &#10;  Extra items in the right set:&#10;  'delivery'&#10;  'contracts'&#10;  'shared-workflow'&#10;  'audit'&#10;  'work-items'...&#10;  &#10;  ...Full output truncated (3 lines hidden), use '-vv' to show)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'core', 'decisions'} == {'audit', 'co...vidence', ...}
+E     
+E     Extra items in the right set:
+E     'delivery'
+E     'contracts'
+E     'shared-workflow'
+E     'audit'
+E     'work-items'...
+E     
+E     ...Full output truncated (3 lines hidden), use '-vv' to show)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[contracts-minimum]" time="0.122"><failure message="AssertionError: assert ({'contracts', 'core'} == {'contracts',... 'work-items'}&#10;  &#10;  Extra items in the right set:&#10;  'work-items'&#10;  Use -v to get more diff)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'contracts', 'core'} == {'contracts',... 'work-items'}
+E     
+E     Extra items in the right set:
+E     'work-items'
+E     Use -v to get more diff)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[contracts-standard]" time="0.120"><failure message="AssertionError: assert ({'contracts', 'core'} == {'contracts',...owledge', ...}&#10;  &#10;  Extra items in the right set:&#10;  'delivery'&#10;  'decisions'&#10;  'work-items'&#10;  'evidence'&#10;  'knowledge'&#10;  Use -v to get more diff)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'contracts', 'core'} == {'contracts',...owledge', ...}
+E     
+E     Extra items in the right set:
+E     'delivery'
+E     'decisions'
+E     'work-items'
+E     'evidence'
+E     'knowledge'
+E     Use -v to get more diff)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[contracts-advanced]" time="0.117"><failure message="AssertionError: assert ({'contracts', 'core'} == {'audit', 'co...vidence', ...}&#10;  &#10;  Extra items in the right set:&#10;  'delivery'&#10;  'decisions'&#10;  'shared-workflow'&#10;  'audit'&#10;  'work-items'...&#10;  &#10;  ...Full output truncated (3 lines hidden), use '-vv' to show)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'contracts', 'core'} == {'audit', 'co...vidence', ...}
+E     
+E     Extra items in the right set:
+E     'delivery'
+E     'decisions'
+E     'shared-workflow'
+E     'audit'
+E     'work-items'...
+E     
+E     ...Full output truncated (3 lines hidden), use '-vv' to show)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[knowledge-minimum]" time="0.122"><failure message="AssertionError: assert ({'core', 'knowledge'} == {'core', 'kno... 'work-items'}&#10;  &#10;  Extra items in the right set:&#10;  'work-items'&#10;  Use -v to get more diff)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'core', 'knowledge'} == {'core', 'kno... 'work-items'}
+E     
+E     Extra items in the right set:
+E     'work-items'
+E     Use -v to get more diff)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[knowledge-standard]" time="0.121"><failure message="AssertionError: assert ({'core', 'knowledge'} == {'core', 'dec... 'work-items'}&#10;  &#10;  Extra items in the right set:&#10;  'decisions'&#10;  'delivery'&#10;  'work-items'&#10;  'evidence'&#10;  Use -v to get more diff)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'core', 'knowledge'} == {'core', 'dec... 'work-items'}
+E     
+E     Extra items in the right set:
+E     'decisions'
+E     'delivery'
+E     'work-items'
+E     'evidence'
+E     Use -v to get more diff)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[knowledge-advanced]" time="0.119"><failure message="AssertionError: assert ({'core', 'knowledge'} == {'audit', 'co...vidence', ...}&#10;  &#10;  Extra items in the right set:&#10;  'delivery'&#10;  'contracts'&#10;  'decisions'&#10;  'shared-workflow'&#10;  'audit'...&#10;  &#10;  ...Full output truncated (3 lines hidden), use '-vv' to show)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'core', 'knowledge'} == {'audit', 'co...vidence', ...}
+E     
+E     Extra items in the right set:
+E     'delivery'
+E     'contracts'
+E     'decisions'
+E     'shared-workflow'
+E     'audit'...
+E     
+E     ...Full output truncated (3 lines hidden), use '-vv' to show)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[evidence-minimum]" time="0.123"><failure message="AssertionError: assert ({'core', 'evidence'} == {'core', 'evi... 'work-items'}&#10;  &#10;  Extra items in the right set:&#10;  'work-items'&#10;  Use -v to get more diff)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'core', 'evidence'} == {'core', 'evi... 'work-items'}
+E     
+E     Extra items in the right set:
+E     'work-items'
+E     Use -v to get more diff)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[evidence-standard]" time="0.121"><failure message="AssertionError: assert ({'core', 'evidence'} == {'core', 'dec... 'work-items'}&#10;  &#10;  Extra items in the right set:&#10;  'decisions'&#10;  'delivery'&#10;  'work-items'&#10;  'knowledge'&#10;  Use -v to get more diff)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'core', 'evidence'} == {'core', 'dec... 'work-items'}
+E     
+E     Extra items in the right set:
+E     'decisions'
+E     'delivery'
+E     'work-items'
+E     'knowledge'
+E     Use -v to get more diff)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[evidence-advanced]" time="0.121"><failure message="AssertionError: assert ({'core', 'evidence'} == {'audit', 'co...vidence', ...}&#10;  &#10;  Extra items in the right set:&#10;  'delivery'&#10;  'contracts'&#10;  'decisions'&#10;  'shared-workflow'&#10;  'audit'...&#10;  &#10;  ...Full output truncated (3 lines hidden), use '-vv' to show)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'core', 'evidence'} == {'audit', 'co...vidence', ...}
+E     
+E     Extra items in the right set:
+E     'delivery'
+E     'contracts'
+E     'decisions'
+E     'shared-workflow'
+E     'audit'...
+E     
+E     ...Full output truncated (3 lines hidden), use '-vv' to show)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[delivery-minimum]" time="0.122"><failure message="AssertionError: assert ({'core', 'del...', 'evidence'} == {'core', 'del... 'work-items'}&#10;  &#10;  Extra items in the right set:&#10;  'work-items'&#10;  Use -v to get more diff)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'core', 'del...', 'evidence'} == {'core', 'del... 'work-items'}
+E     
+E     Extra items in the right set:
+E     'work-items'
+E     Use -v to get more diff)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[delivery-standard]" time="0.122"><failure message="AssertionError: assert ({'core', 'del...', 'evidence'} == {'core', 'dec... 'work-items'}&#10;  &#10;  Extra items in the right set:&#10;  'decisions'&#10;  'work-items'&#10;  'knowledge'&#10;  Use -v to get more diff)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'core', 'del...', 'evidence'} == {'core', 'dec... 'work-items'}
+E     
+E     Extra items in the right set:
+E     'decisions'
+E     'work-items'
+E     'knowledge'
+E     Use -v to get more diff)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[delivery-advanced]" time="0.122"><failure message="AssertionError: assert ({'core', 'del...', 'evidence'} == {'audit', 'co...vidence', ...}&#10;  &#10;  Extra items in the right set:&#10;  'contracts'&#10;  'decisions'&#10;  'shared-workflow'&#10;  'audit'&#10;  'work-items'&#10;  'knowledge'&#10;  Use -v to get more diff)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'core', 'del...', 'evidence'} == {'audit', 'co...vidence', ...}
+E     
+E     Extra items in the right set:
+E     'contracts'
+E     'decisions'
+E     'shared-workflow'
+E     'audit'
+E     'work-items'
+E     'knowledge'
+E     Use -v to get more diff)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[audit-minimum]" time="0.120"><failure message="AssertionError: assert ({'audit', 'co...', 'evidence'} == {'audit', 'co... 'work-items'}&#10;  &#10;  Extra items in the right set:&#10;  'work-items'&#10;  Use -v to get more diff)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'audit', 'co...', 'evidence'} == {'audit', 'co... 'work-items'}
+E     
+E     Extra items in the right set:
+E     'work-items'
+E     Use -v to get more diff)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[audit-standard]" time="0.121"><failure message="AssertionError: assert ({'audit', 'co...', 'evidence'} == {'audit', 'co...owledge', ...}&#10;  &#10;  Extra items in the right set:&#10;  'delivery'&#10;  'work-items'&#10;  'knowledge'&#10;  Use -v to get more diff)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'audit', 'co...', 'evidence'} == {'audit', 'co...owledge', ...}
+E     
+E     Extra items in the right set:
+E     'delivery'
+E     'work-items'
+E     'knowledge'
+E     Use -v to get more diff)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[audit-advanced]" time="0.114"><failure message="AssertionError: assert ({'audit', 'co...', 'evidence'} == {'audit', 'co...vidence', ...}&#10;  &#10;  Extra items in the right set:&#10;  'delivery'&#10;  'contracts'&#10;  'shared-workflow'&#10;  'work-items'&#10;  'knowledge'&#10;  Use -v to get more diff)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'audit', 'co...', 'evidence'} == {'audit', 'co...vidence', ...}
+E     
+E     Extra items in the right set:
+E     'delivery'
+E     'contracts'
+E     'shared-workflow'
+E     'work-items'
+E     'knowledge'
+E     Use -v to get more diff)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[shared-workflow-minimum]" time="0.114"><failure message="AssertionError: assert ({'core', 'shared-workflow'} == {'core', 'sha... 'work-items'}&#10;  &#10;  Extra items in the right set:&#10;  'work-items'&#10;  Use -v to get more diff)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'core', 'shared-workflow'} == {'core', 'sha... 'work-items'}
+E     
+E     Extra items in the right set:
+E     'work-items'
+E     Use -v to get more diff)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[shared-workflow-standard]" time="0.120"><failure message="AssertionError: assert ({'core', 'shared-workflow'} == {'core', 'dec...orkflow', ...}&#10;  &#10;  Extra items in the right set:&#10;  'delivery'&#10;  'decisions'&#10;  'work-items'&#10;  'evidence'&#10;  'knowledge'&#10;  Use -v to get more diff)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'core', 'shared-workflow'} == {'core', 'dec...orkflow', ...}
+E     
+E     Extra items in the right set:
+E     'delivery'
+E     'decisions'
+E     'work-items'
+E     'evidence'
+E     'knowledge'
+E     Use -v to get more diff)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[shared-workflow-advanced]" time="0.122"><failure message="AssertionError: assert ({'core', 'shared-workflow'} == {'audit', 'co...vidence', ...}&#10;  &#10;  Extra items in the right set:&#10;  'delivery'&#10;  'contracts'&#10;  'decisions'&#10;  'audit'&#10;  'work-items'...&#10;  &#10;  ...Full output truncated (3 lines hidden), use '-vv' to show)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'core', 'shared-workflow'} == {'audit', 'co...vidence', ...}
+E     
+E     Extra items in the right set:
+E     'delivery'
+E     'contracts'
+E     'decisions'
+E     'audit'
+E     'work-items'...
+E     
+E     ...Full output truncated (3 lines hidden), use '-vv' to show)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[None-minimum]" time="0.119" /><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[None-standard]" time="0.132" /><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[None-advanced]" time="0.127" /><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[delivery+audit-minimum]" time="0.121"><failure message="AssertionError: assert ({'audit', 'co...', 'evidence'} == {'audit', 'co... 'work-items'}&#10;  &#10;  Extra items in the right set:&#10;  'work-items'&#10;  Use -v to get more diff)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'audit', 'co...', 'evidence'} == {'audit', 'co... 'work-items'}
+E     
+E     Extra items in the right set:
+E     'work-items'
+E     Use -v to get more diff)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[delivery+audit-standard]" time="0.123"><failure message="AssertionError: assert ({'audit', 'co...', 'evidence'} == {'audit', 'co...owledge', ...}&#10;  &#10;  Extra items in the right set:&#10;  'work-items'&#10;  'knowledge'&#10;  Use -v to get more diff)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'audit', 'co...', 'evidence'} == {'audit', 'co...owledge', ...}
+E     
+E     Extra items in the right set:
+E     'work-items'
+E     'knowledge'
+E     Use -v to get more diff)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[delivery+audit-advanced]" time="0.119"><failure message="AssertionError: assert ({'audit', 'co...', 'evidence'} == {'audit', 'co...vidence', ...}&#10;  &#10;  Extra items in the right set:&#10;  'knowledge'&#10;  'contracts'&#10;  'work-items'&#10;  'shared-workflow'&#10;  Use -v to get more diff)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'audit', 'co...', 'evidence'} == {'audit', 'co...vidence', ...}
+E     
+E     Extra items in the right set:
+E     'knowledge'
+E     'contracts'
+E     'work-items'
+E     'shared-workflow'
+E     Use -v to get more diff)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[audit+audit-minimum]" time="0.119"><failure message="AssertionError: assert ({'audit', 'co...', 'evidence'} == {'audit', 'co... 'work-items'}&#10;  &#10;  Extra items in the right set:&#10;  'work-items'&#10;  Use -v to get more diff)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'audit', 'co...', 'evidence'} == {'audit', 'co... 'work-items'}
+E     
+E     Extra items in the right set:
+E     'work-items'
+E     Use -v to get more diff)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[audit+audit-standard]" time="0.125"><failure message="AssertionError: assert ({'audit', 'co...', 'evidence'} == {'audit', 'co...owledge', ...}&#10;  &#10;  Extra items in the right set:&#10;  'delivery'&#10;  'work-items'&#10;  'knowledge'&#10;  Use -v to get more diff)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'audit', 'co...', 'evidence'} == {'audit', 'co...owledge', ...}
+E     
+E     Extra items in the right set:
+E     'delivery'
+E     'work-items'
+E     'knowledge'
+E     Use -v to get more diff)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_cli_adds_capabilities_to_profile[audit+audit-advanced]" time="0.118"><failure message="AssertionError: assert ({'audit', 'co...', 'evidence'} == {'audit', 'co...vidence', ...}&#10;  &#10;  Extra items in the right set:&#10;  'delivery'&#10;  'contracts'&#10;  'shared-workflow'&#10;  'work-items'&#10;  'knowledge'&#10;  Use -v to get more diff)">tests/test_capability_context.py:181: in test_phase1_cli_adds_capabilities_to_profile
+    assert set(data["enabled"]) == expected and len(data["enabled"]) == len(expected)
+E   AssertionError: assert ({'audit', 'co...', 'evidence'} == {'audit', 'co...vidence', ...}
+E     
+E     Extra items in the right set:
+E     'delivery'
+E     'contracts'
+E     'shared-workflow'
+E     'work-items'
+E     'knowledge'
+E     Use -v to get more diff)</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_normal_api_keeps_exact_nonempty_and_profile_fallback[None-minimum]" time="0.006" /><testcase classname="tests.test_capability_context" name="test_phase1_normal_api_keeps_exact_nonempty_and_profile_fallback[None-standard]" time="0.010" /><testcase classname="tests.test_capability_context" name="test_phase1_normal_api_keeps_exact_nonempty_and_profile_fallback[None-advanced]" time="0.012" /><testcase classname="tests.test_capability_context" name="test_phase1_normal_api_keeps_exact_nonempty_and_profile_fallback[capabilities1-minimum]" time="0.005" /><testcase classname="tests.test_capability_context" name="test_phase1_normal_api_keeps_exact_nonempty_and_profile_fallback[capabilities1-standard]" time="0.009" /><testcase classname="tests.test_capability_context" name="test_phase1_normal_api_keeps_exact_nonempty_and_profile_fallback[capabilities1-advanced]" time="0.011" /><testcase classname="tests.test_capability_context" name="test_phase1_normal_api_keeps_exact_nonempty_and_profile_fallback[capabilities2-minimum]" time="0.007" /><testcase classname="tests.test_capability_context" name="test_phase1_normal_api_keeps_exact_nonempty_and_profile_fallback[capabilities2-standard]" time="0.007" /><testcase classname="tests.test_capability_context" name="test_phase1_normal_api_keeps_exact_nonempty_and_profile_fallback[capabilities2-advanced]" time="0.008" /><testcase classname="tests.test_capability_context" name="test_phase1_scaffold_invalid_manifest_has_no_partial_writes[False-missing-enabled]" time="0.006"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:204: in test_phase1_scaffold_invalid_manifest_has_no_partial_writes
+    scaffold_workflow.scaffold_project(tmp_path, overwrite=overwrite)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_scaffold_invalid_manifest_has_no_partial_writes[False-array-root]" time="0.006"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:204: in test_phase1_scaffold_invalid_manifest_has_no_partial_writes
+    scaffold_workflow.scaffold_project(tmp_path, overwrite=overwrite)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_scaffold_invalid_manifest_has_no_partial_writes[False-null-root]" time="0.006"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:204: in test_phase1_scaffold_invalid_manifest_has_no_partial_writes
+    scaffold_workflow.scaffold_project(tmp_path, overwrite=overwrite)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_scaffold_invalid_manifest_has_no_partial_writes[False-null-enabled]" time="0.007"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:204: in test_phase1_scaffold_invalid_manifest_has_no_partial_writes
+    scaffold_workflow.scaffold_project(tmp_path, overwrite=overwrite)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_scaffold_invalid_manifest_has_no_partial_writes[False-string-enabled]" time="0.006"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:204: in test_phase1_scaffold_invalid_manifest_has_no_partial_writes
+    scaffold_workflow.scaffold_project(tmp_path, overwrite=overwrite)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_scaffold_invalid_manifest_has_no_partial_writes[False-object-element]" time="0.006"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:204: in test_phase1_scaffold_invalid_manifest_has_no_partial_writes
+    scaffold_workflow.scaffold_project(tmp_path, overwrite=overwrite)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_scaffold_invalid_manifest_has_no_partial_writes[False-number-element]" time="0.006"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:204: in test_phase1_scaffold_invalid_manifest_has_no_partial_writes
+    scaffold_workflow.scaffold_project(tmp_path, overwrite=overwrite)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_scaffold_invalid_manifest_has_no_partial_writes[False-unknown-element]" time="0.006"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:204: in test_phase1_scaffold_invalid_manifest_has_no_partial_writes
+    scaffold_workflow.scaffold_project(tmp_path, overwrite=overwrite)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_scaffold_invalid_manifest_has_no_partial_writes[False-bad-json]" time="0.006"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:204: in test_phase1_scaffold_invalid_manifest_has_no_partial_writes
+    scaffold_workflow.scaffold_project(tmp_path, overwrite=overwrite)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_scaffold_invalid_manifest_has_no_partial_writes[False-bad-utf8]" time="0.006"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:204: in test_phase1_scaffold_invalid_manifest_has_no_partial_writes
+    scaffold_workflow.scaffold_project(tmp_path, overwrite=overwrite)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_scaffold_invalid_manifest_has_no_partial_writes[False-version-2]" time="0.006"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:204: in test_phase1_scaffold_invalid_manifest_has_no_partial_writes
+    scaffold_workflow.scaffold_project(tmp_path, overwrite=overwrite)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_scaffold_invalid_manifest_has_no_partial_writes[False-version-True]" time="0.006"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:204: in test_phase1_scaffold_invalid_manifest_has_no_partial_writes
+    scaffold_workflow.scaffold_project(tmp_path, overwrite=overwrite)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_scaffold_invalid_manifest_has_no_partial_writes[False-version-'1']" time="0.006"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:204: in test_phase1_scaffold_invalid_manifest_has_no_partial_writes
+    scaffold_workflow.scaffold_project(tmp_path, overwrite=overwrite)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_scaffold_invalid_manifest_has_no_partial_writes[False-version-None]" time="0.006"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:204: in test_phase1_scaffold_invalid_manifest_has_no_partial_writes
+    scaffold_workflow.scaffold_project(tmp_path, overwrite=overwrite)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_scaffold_invalid_manifest_has_no_partial_writes[True-missing-enabled]" time="0.007"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:204: in test_phase1_scaffold_invalid_manifest_has_no_partial_writes
+    scaffold_workflow.scaffold_project(tmp_path, overwrite=overwrite)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_scaffold_invalid_manifest_has_no_partial_writes[True-array-root]" time="0.006"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:204: in test_phase1_scaffold_invalid_manifest_has_no_partial_writes
+    scaffold_workflow.scaffold_project(tmp_path, overwrite=overwrite)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_scaffold_invalid_manifest_has_no_partial_writes[True-null-root]" time="0.006"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:204: in test_phase1_scaffold_invalid_manifest_has_no_partial_writes
+    scaffold_workflow.scaffold_project(tmp_path, overwrite=overwrite)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_scaffold_invalid_manifest_has_no_partial_writes[True-null-enabled]" time="0.006"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:204: in test_phase1_scaffold_invalid_manifest_has_no_partial_writes
+    scaffold_workflow.scaffold_project(tmp_path, overwrite=overwrite)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_scaffold_invalid_manifest_has_no_partial_writes[True-string-enabled]" time="0.006"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:204: in test_phase1_scaffold_invalid_manifest_has_no_partial_writes
+    scaffold_workflow.scaffold_project(tmp_path, overwrite=overwrite)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_scaffold_invalid_manifest_has_no_partial_writes[True-object-element]" time="0.006"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:204: in test_phase1_scaffold_invalid_manifest_has_no_partial_writes
+    scaffold_workflow.scaffold_project(tmp_path, overwrite=overwrite)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_scaffold_invalid_manifest_has_no_partial_writes[True-number-element]" time="0.006"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:204: in test_phase1_scaffold_invalid_manifest_has_no_partial_writes
+    scaffold_workflow.scaffold_project(tmp_path, overwrite=overwrite)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_scaffold_invalid_manifest_has_no_partial_writes[True-unknown-element]" time="0.006"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:204: in test_phase1_scaffold_invalid_manifest_has_no_partial_writes
+    scaffold_workflow.scaffold_project(tmp_path, overwrite=overwrite)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_scaffold_invalid_manifest_has_no_partial_writes[True-bad-json]" time="0.006"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:204: in test_phase1_scaffold_invalid_manifest_has_no_partial_writes
+    scaffold_workflow.scaffold_project(tmp_path, overwrite=overwrite)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_scaffold_invalid_manifest_has_no_partial_writes[True-bad-utf8]" time="0.006"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:204: in test_phase1_scaffold_invalid_manifest_has_no_partial_writes
+    scaffold_workflow.scaffold_project(tmp_path, overwrite=overwrite)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_scaffold_invalid_manifest_has_no_partial_writes[True-version-2]" time="0.006"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:204: in test_phase1_scaffold_invalid_manifest_has_no_partial_writes
+    scaffold_workflow.scaffold_project(tmp_path, overwrite=overwrite)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_scaffold_invalid_manifest_has_no_partial_writes[True-version-True]" time="0.006"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:204: in test_phase1_scaffold_invalid_manifest_has_no_partial_writes
+    scaffold_workflow.scaffold_project(tmp_path, overwrite=overwrite)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_scaffold_invalid_manifest_has_no_partial_writes[True-version-'1']" time="0.006"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:204: in test_phase1_scaffold_invalid_manifest_has_no_partial_writes
+    scaffold_workflow.scaffold_project(tmp_path, overwrite=overwrite)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_scaffold_invalid_manifest_has_no_partial_writes[True-version-None]" time="0.006"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:204: in test_phase1_scaffold_invalid_manifest_has_no_partial_writes
+    scaffold_workflow.scaffold_project(tmp_path, overwrite=overwrite)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_bad_scaffold_arguments_reject_before_mkdir_or_suggestion[kwargs0-False]" time="0.003"><failure message="AssertionError: assert {'new': ('dir...896934425000)} == {}&#10;  &#10;  Left contains 2 more items:&#10;  {'new': ('directory',),&#10;   'new/AGENTS.md': ('file',&#10;                     'f2b471f5cb9a79100f23466f3114fcf9703dbae4dfb0548cd1fb793072bab610',&#10;                     1795686896934425000)}&#10;  Use -v to get more diff">tests/test_capability_context.py:222: in test_phase1_bad_scaffold_arguments_reject_before_mkdir_or_suggestion
+    assert tree_snapshot(tmp_path) == before
+E   AssertionError: assert {'new': ('dir...896934425000)} == {}
+E     
+E     Left contains 2 more items:
+E     {'new': ('directory',),
+E      'new/AGENTS.md': ('file',
+E                        'f2b471f5cb9a79100f23466f3114fcf9703dbae4dfb0548cd1fb793072bab610',
+E                        1795686896934425000)}
+E     Use -v to get more diff</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_bad_scaffold_arguments_reject_before_mkdir_or_suggestion[kwargs0-True]" time="0.003"><failure message="AssertionError: assert {'new': ('dir...752657350324)} == {'new': ('dir...752656845282)}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Left contains 1 more item:&#10;  {'new/AGENTS.md.agent-workflow-suggestion': ('file',&#10;                                               'a21a69c0e159fd760235326bd03de1deb6880a69de307f504e5fb97cfdc8c229',&#10;                                               1796207752657350324)}&#10;  Use -v to get more diff">tests/test_capability_context.py:222: in test_phase1_bad_scaffold_arguments_reject_before_mkdir_or_suggestion
+    assert tree_snapshot(tmp_path) == before
+E   AssertionError: assert {'new': ('dir...752657350324)} == {'new': ('dir...752656845282)}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Left contains 1 more item:
+E     {'new/AGENTS.md.agent-workflow-suggestion': ('file',
+E                                                  'a21a69c0e159fd760235326bd03de1deb6880a69de307f504e5fb97cfdc8c229',
+E                                                  1796207752657350324)}
+E     Use -v to get more diff</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_bad_scaffold_arguments_reject_before_mkdir_or_suggestion[kwargs1-False]" time="0.002"><failure message="AssertionError: assert {'new': ('dir...896934425000)} == {}&#10;  &#10;  Left contains 2 more items:&#10;  {'new': ('directory',),&#10;   'new/AGENTS.md': ('file',&#10;                     'f2b471f5cb9a79100f23466f3114fcf9703dbae4dfb0548cd1fb793072bab610',&#10;                     1795686896934425000)}&#10;  Use -v to get more diff">tests/test_capability_context.py:222: in test_phase1_bad_scaffold_arguments_reject_before_mkdir_or_suggestion
+    assert tree_snapshot(tmp_path) == before
+E   AssertionError: assert {'new': ('dir...896934425000)} == {}
+E     
+E     Left contains 2 more items:
+E     {'new': ('directory',),
+E      'new/AGENTS.md': ('file',
+E                        'f2b471f5cb9a79100f23466f3114fcf9703dbae4dfb0548cd1fb793072bab610',
+E                        1795686896934425000)}
+E     Use -v to get more diff</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_bad_scaffold_arguments_reject_before_mkdir_or_suggestion[kwargs1-True]" time="0.003"><failure message="AssertionError: assert {'new': ('dir...752687751519)} == {'new': ('dir...752687276227)}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Left contains 1 more item:&#10;  {'new/AGENTS.md.agent-workflow-suggestion': ('file',&#10;                                               'a21a69c0e159fd760235326bd03de1deb6880a69de307f504e5fb97cfdc8c229',&#10;                                               1796207752687751519)}&#10;  Use -v to get more diff">tests/test_capability_context.py:222: in test_phase1_bad_scaffold_arguments_reject_before_mkdir_or_suggestion
+    assert tree_snapshot(tmp_path) == before
+E   AssertionError: assert {'new': ('dir...752687751519)} == {'new': ('dir...752687276227)}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Left contains 1 more item:
+E     {'new/AGENTS.md.agent-workflow-suggestion': ('file',
+E                                                  'a21a69c0e159fd760235326bd03de1deb6880a69de307f504e5fb97cfdc8c229',
+E                                                  1796207752687751519)}
+E     Use -v to get more diff</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_bad_scaffold_arguments_reject_before_mkdir_or_suggestion[kwargs2-False]" time="0.002"><failure message="TypeError: unhashable type: 'dict'">tests/test_capability_context.py:221: in test_phase1_bad_scaffold_arguments_reject_before_mkdir_or_suggestion
+    scaffold_workflow.scaffold_project(project, **kwargs)
+agent-workflow/scripts/scaffold_workflow.py:93: in scaffold_project
+    add_capability(name)
+agent-workflow/scripts/scaffold_workflow.py:86: in add_capability
+    if name not in CAPABILITY_PATHS:
+E   TypeError: unhashable type: 'dict'</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_bad_scaffold_arguments_reject_before_mkdir_or_suggestion[kwargs2-True]" time="0.002"><failure message="TypeError: unhashable type: 'dict'">tests/test_capability_context.py:221: in test_phase1_bad_scaffold_arguments_reject_before_mkdir_or_suggestion
+    scaffold_workflow.scaffold_project(project, **kwargs)
+agent-workflow/scripts/scaffold_workflow.py:93: in scaffold_project
+    add_capability(name)
+agent-workflow/scripts/scaffold_workflow.py:86: in add_capability
+    if name not in CAPABILITY_PATHS:
+E   TypeError: unhashable type: 'dict'</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_bad_cli_capability_has_no_partial_project" time="0.116"><failure message="assert (1 == 2)&#10; +  where 1 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...s/scaffold_workflow.py&quot;, line 87, in add_capability\n    raise ValueError(f&quot;未知能力：{name}&quot;)\nValueError: 未知能力：unknown\n').returncode">tests/test_capability_context.py:228: in test_phase1_bad_cli_capability_has_no_partial_project
+    assert result.returncode == 2 and "Traceback" not in result.stderr
+E   assert (1 == 2)
+E    +  where 1 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/agent-work...s/scaffold_workflow.py", line 87, in add_capability\n    raise ValueError(f"未知能力：{name}")\nValueError: 未知能力：unknown\n').returncode</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_normal_initialization_and_shared_branch_remain_available[new]" time="0.230" /><testcase classname="tests.test_capability_context" name="test_phase1_normal_initialization_and_shared_branch_remain_available[only-agents]" time="0.221" /><testcase classname="tests.test_capability_context" name="test_phase1_normal_initialization_and_shared_branch_remain_available[empty-workflow]" time="0.230" /><testcase classname="tests.test_capability_context" name="test_phase1_normal_task_activity_enable_check_upgrade_chain[minimum]" time="0.467" /><testcase classname="tests.test_capability_context" name="test_phase1_normal_task_activity_enable_check_upgrade_chain[standard]" time="0.443" /><testcase classname="tests.test_capability_context" name="test_phase1_normal_task_activity_enable_check_upgrade_chain[advanced]" time="0.452" /><testcase classname="tests.test_capability_context" name="test_phase1_normal_valid_fix_and_empty_enabled_are_not_invalid_configuration" time="0.011" /><testcase classname="tests.test_capability_context" name="test_phase1_enable_preflights_requested_parameters[names0-None]" time="0.002" /><testcase classname="tests.test_capability_context" name="test_phase1_enable_preflights_requested_parameters[names1-None]" time="0.001"><failure message="TypeError: unhashable type: 'dict'">tests/test_capability_context.py:366: in test_phase1_enable_preflights_requested_parameters
+    capability_context.enable(tmp_path / "new", names, profile)
+agent-workflow/scripts/capability_context.py:45: in enable
+    desired = closure(requested)
+agent-workflow/scripts/capability_context.py:22: in closure
+    for name in names: add(name)
+agent-workflow/scripts/capability_context.py:18: in add
+    if name not in CAPABILITIES:
+E   TypeError: unhashable type: 'dict'</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_enable_preflights_requested_parameters[names2-unknown]" time="0.002" /><testcase classname="tests.test_capability_context" name="test_phase1_enable_preflights_requested_parameters[names3-]" time="0.002"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:366: in test_phase1_enable_preflights_requested_parameters
+    capability_context.enable(tmp_path / "new", names, profile)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_direct_writer_rejects_bad_new_enabled_before_mkdir[None]" time="0.002"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:374: in test_phase1_direct_writer_rejects_bad_new_enabled_before_mkdir
+    capability_context.write_state(tmp_path / "new", enabled)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_direct_writer_rejects_bad_new_enabled_before_mkdir[core]" time="0.002"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:374: in test_phase1_direct_writer_rejects_bad_new_enabled_before_mkdir
+    capability_context.write_state(tmp_path / "new", enabled)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_direct_writer_rejects_bad_new_enabled_before_mkdir[enabled2]" time="0.002"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:374: in test_phase1_direct_writer_rejects_bad_new_enabled_before_mkdir
+    capability_context.write_state(tmp_path / "new", enabled)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_direct_writer_rejects_bad_new_enabled_before_mkdir[enabled3]" time="0.002"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/test_capability_context.py:374: in test_phase1_direct_writer_rejects_bad_new_enabled_before_mkdir
+    capability_context.write_state(tmp_path / "new", enabled)
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.test_capability_context" name="test_phase1_overwrite_cli_preserves_metadata_and_selected_template_scope" time="0.135"><failure message="AssertionError: assert {'audit', 'co...', 'evidence'} == {'audit', 'co...owledge', ...}&#10;  &#10;  Extra items in the right set:&#10;  'delivery'&#10;  'work-items'&#10;  'knowledge'&#10;  Use -v to get more diff">tests/test_capability_context.py:409: in test_phase1_overwrite_cli_preserves_metadata_and_selected_template_scope
+    assert set(data["enabled"]) == {"core", "work-items", "decisions", "knowledge", "evidence", "delivery", "audit"}
+E   AssertionError: assert {'audit', 'co...', 'evidence'} == {'audit', 'co...owledge', ...}
+E     
+E     Extra items in the right set:
+E     'delivery'
+E     'work-items'
+E     'knowledge'
+E     Use -v to get more diff</failure></testcase><testcase classname="tests.test_versioned_upgrade" name="test_phase1_normal_upgrade_keeps_metadata_and_existing_dependency_policy[False-enabled0-expected0]" time="0.029" /><testcase classname="tests.test_versioned_upgrade" name="test_phase1_normal_upgrade_keeps_metadata_and_existing_dependency_policy[False-enabled1-expected1]" time="0.039" /><testcase classname="tests.test_versioned_upgrade" name="test_phase1_normal_upgrade_keeps_metadata_and_existing_dependency_policy[False-enabled2-expected2]" time="0.039" /><testcase classname="tests.test_versioned_upgrade" name="test_phase1_normal_upgrade_keeps_metadata_and_existing_dependency_policy[True-enabled0-expected0]" time="0.027" /><testcase classname="tests.test_versioned_upgrade" name="test_phase1_normal_upgrade_keeps_metadata_and_existing_dependency_policy[True-enabled1-expected1]" time="0.038" /><testcase classname="tests.test_versioned_upgrade" name="test_phase1_normal_upgrade_keeps_metadata_and_existing_dependency_policy[True-enabled2-expected2]" time="0.038" /><testcase classname="tests.test_versioned_upgrade" name="test_phase1_normal_existing_upgrade_recovers_selected_incomplete_layouts[legacy-v5]" time="0.026" /><testcase classname="tests.test_versioned_upgrade" name="test_phase1_normal_existing_upgrade_recovers_selected_incomplete_layouts[residue]" time="0.025" /><testcase classname="tests.test_versioned_upgrade" name="test_phase1_normal_existing_upgrade_recovers_selected_incomplete_layouts[manifest-only]" time="0.024" /><testcase classname="tests.test_unified_upgrade" name="test_phase1_normal_unified_upgrade_blocks_invalid_configuration_without_writes[None]" time="0.018" /><testcase classname="tests.test_unified_upgrade" name="test_phase1_normal_unified_upgrade_blocks_invalid_configuration_without_writes[data1]" time="0.017" /><testcase classname="tests.test_unified_upgrade" name="test_phase1_normal_unified_upgrade_blocks_invalid_configuration_without_writes[data2]" time="0.017" /><testcase classname="tests.test_unified_upgrade" name="test_phase1_normal_unified_upgrade_blocks_invalid_configuration_without_writes[data3]" time="0.017" /><testcase classname="tests.test_unified_upgrade" name="test_phase1_normal_unified_upgrade_blocks_invalid_configuration_without_writes[data4]" time="0.017" /><testcase classname="tests.test_unified_upgrade" name="test_phase1_normal_unified_upgrade_blocks_invalid_configuration_without_writes[data5]" time="0.017" /><testcase classname="tests.test_unified_upgrade" name="test_phase1_normal_unified_upgrade_blocks_invalid_configuration_without_writes[data6]" time="0.019" /></testsuite></testsuites>
