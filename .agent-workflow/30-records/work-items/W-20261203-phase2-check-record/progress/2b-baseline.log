@@ -1,0 +1,144 @@
+..FFF....FF.F.F....FFFFFFFFFFFFFF..                                      [100%]
+=================================== FAILURES ===================================
+________ test_phase2_paths_are_real_and_git_state_stays_readonly[true] _________
+tests/test_finalize_context.py:72: in test_phase2_paths_are_real_and_git_state_stays_readonly
+    assert set(paths) == set(names + ["ordinary.txt", "deleted.txt", "new 名.txt", "old.txt", "untracked/"])
+E   assert {'" leading.t...me.txt"', ...} == {' leading.tx...old.txt', ...}
+E     
+E     Extra items in the left set:
+E     '"literal -> arrow.txt"'
+E     '"\\344\\270\\255\\346\\226\\207.md"'
+E     'old.txt -> "new \\345\\220\\215.txt"'
+E     '" leading.txt"'
+E     '"trailing.txt "'...
+E     
+E     ...Full output truncated (14 lines hidden), use '-vv' to show
+________ test_phase2_paths_are_real_and_git_state_stays_readonly[false] ________
+tests/test_finalize_context.py:72: in test_phase2_paths_are_real_and_git_state_stays_readonly
+    assert set(paths) == set(names + ["ordinary.txt", "deleted.txt", "new 名.txt", "old.txt", "untracked/"])
+E   assert {'" leading.t...g.txt "', ...} == {' leading.tx...old.txt', ...}
+E     
+E     Extra items in the left set:
+E     '"literal -> arrow.txt"'
+E     '" leading.txt"'
+E     '"trailing.txt "'
+E     '"slash\\\\name.txt"'
+E     '"say\\"hi.txt"'...
+E     
+E     ...Full output truncated (12 lines hidden), use '-vv' to show
+___________ test_phase2_copy_and_rename_nul_records_keep_both_paths ____________
+tests/test_finalize_context.py:88: in test_phase2_copy_and_rename_nul_records_keep_both_paths
+    assert finalize_context.changed_files(tmp_path) == ["new.txt", "old.txt", "moved.txt", "source.txt"]
+E   AssertionError: assert [b'new.txt\x0... old.txt\x00'] == ['new.txt', '... 'source.txt']
+E     
+E     At index 0 diff: b'new.txt\x00old.txt\x00 R moved.txt\x00source.txt\x00 M old.txt\x00' != 'new.txt'
+E     Right contains 3 more items, first extra item: 'old.txt'
+E     Use -v to get more diff
+_ test_phase2_old_markers_replay_without_rewrite_and_new_input_is_recorded[say"hi.txt] _
+tests/test_finalize_context.py:115: in test_phase2_old_markers_replay_without_rewrite_and_new_input_is_recorded
+    assert tree_snapshot(tmp_path) == before
+E   AssertionError: assert {'.agent-work...0000000), ...} == {'.agent-work...0000000), ...}
+E     
+E     Omitting 75 identical items, use -vv to show
+E     Differing items:
+E     {'.git/index': ('file', 'e2d57f5c216ed9c8355fa9145234b32a0ba3bc373253587988a9e2cc93406aa7', 1796274611994802622)} != {'.git/index': ('file', 'e2d57f5c216ed9c8355fa9145234b32a0ba3bc373253587988a9e2cc93406aa7', 1796274611910947612)}
+E     Use -v to get more diff
+_ test_phase2_old_markers_replay_without_rewrite_and_new_input_is_recorded[literal -> arrow.txt] _
+tests/test_finalize_context.py:115: in test_phase2_old_markers_replay_without_rewrite_and_new_input_is_recorded
+    assert tree_snapshot(tmp_path) == before
+E   AssertionError: assert {'.agent-work...0000000), ...} == {'.agent-work...0000000), ...}
+E     
+E     Omitting 75 identical items, use -vv to show
+E     Differing items:
+E     {'.git/index': ('file', '8d37c6b62f7b5f2eb5164f9de5ecb820b6103b5ef015ce3cbe4efc35edf31632', 1796274612685431197)} != {'.git/index': ('file', '8d37c6b62f7b5f2eb5164f9de5ecb820b6103b5ef015ce3cbe4efc35edf31632', 1796274612599092980)}
+E     Use -v to get more diff
+_ test_phase2_special_paths_new_record_uses_real_fingerprint_and_safe_markdown _
+tests/test_finalize_context.py:142: in test_phase2_special_paths_new_record_uses_real_fingerprint_and_safe_markdown
+    assert result["recorded"] and result["fingerprint"] == expected
+E   AssertionError: assert (True and 'c5c38649d0aa2810' == 'cadba472f020af36'
+E     
+E     - cadba472f020af36
+E     + c5c38649d0aa2810)
+____ test_phase2_legacy_git_failure_does_not_match_empty_historical_marker _____
+tests/test_finalize_context.py:166: in test_phase2_legacy_git_failure_does_not_match_empty_historical_marker
+    assert result["recorded"] and result["path"] != str(marker)
+E   assert (False)
+__ test_phase2_self_relation_notice_without_registry_access[False-standalone] __
+experiments/frontier/test_light_report.py:125: in test_phase2_self_relation_notice_without_registry_access
+    assert "关系版本：不适用（仅本项目）" in text
+E   AssertionError: assert '关系版本：不适用（仅本项目）' in '# 多项目工作摘要\n\n- 聚合状态：full\n- 关系版本：None\n- 计划覆盖：1 个节点；成功读取：1 个；缺口：0 个\n\n## 已读取事实\n- [root] 工作流状态与文档治理优化：completed（完成日期：2026-09-14T12:28:21+08:00）\n\n## 未覆盖或失败\n- 无\n\n## 事实口径\n- 以上内容只来自节点工作流文件；未记录日期的事实不参与时间范围推断。\n'
+__ test_phase2_self_relation_notice_without_registry_access[False-connected] ___
+experiments/frontier/test_light_report.py:125: in test_phase2_self_relation_notice_without_registry_access
+    assert "关系版本：不适用（仅本项目）" in text
+E   AssertionError: assert '关系版本：不适用（仅本项目）' in '# 多项目工作摘要\n\n- 聚合状态：full\n- 关系版本：None\n- 计划覆盖：1 个节点；成功读取：1 个；缺口：0 个\n\n## 已读取事实\n- [root] 工作流状态与文档治理优化：completed（完成日期：2026-09-14T12:28:21+08:00）\n\n## 未覆盖或失败\n- 无\n\n## 事实口径\n- 以上内容只来自节点工作流文件；未记录日期的事实不参与时间范围推断。\n'
+____ test_phase2_self_relation_notice_without_registry_access[False-broken] ____
+experiments/frontier/test_light_report.py:125: in test_phase2_self_relation_notice_without_registry_access
+    assert "关系版本：不适用（仅本项目）" in text
+E   AssertionError: assert '关系版本：不适用（仅本项目）' in '# 多项目工作摘要\n\n- 聚合状态：full\n- 关系版本：None\n- 计划覆盖：1 个节点；成功读取：1 个；缺口：0 个\n\n## 已读取事实\n- [root] 工作流状态与文档治理优化：completed（完成日期：2026-09-14T12:28:21+08:00）\n\n## 未覆盖或失败\n- 无\n\n## 事实口径\n- 以上内容只来自节点工作流文件；未记录日期的事实不参与时间范围推断。\n'
+__ test_phase2_self_relation_notice_without_registry_access[True-standalone] ___
+experiments/frontier/test_light_report.py:125: in test_phase2_self_relation_notice_without_registry_access
+    assert "关系版本：不适用（仅本项目）" in text
+E   AssertionError: assert '关系版本：不适用（仅本项目）' in '# 记录活动摘要\n\n- 查询范围：2026-10-13 至 2026-10-19（包含起止日）\n- 节点读取状态：full；关系版本：None\n- 计划覆盖：1 个节点；成功读取：1 个；失败：0 个；跳过：0 个\n- 事实...W-20260911-workflow-optimization 没有可识别的日期记录，不能判断该范围内是否有工作\n\n## 事实口径\n- 节点读取完整不代表活动历史完整；只汇总已显式记录的活动，不从日志日期或文件时间推断工作。\n'
+___ test_phase2_self_relation_notice_without_registry_access[True-connected] ___
+experiments/frontier/test_light_report.py:125: in test_phase2_self_relation_notice_without_registry_access
+    assert "关系版本：不适用（仅本项目）" in text
+E   AssertionError: assert '关系版本：不适用（仅本项目）' in '# 记录活动摘要\n\n- 查询范围：2026-10-13 至 2026-10-19（包含起止日）\n- 节点读取状态：full；关系版本：None\n- 计划覆盖：1 个节点；成功读取：1 个；失败：0 个；跳过：0 个\n- 事实...W-20260911-workflow-optimization 没有可识别的日期记录，不能判断该范围内是否有工作\n\n## 事实口径\n- 节点读取完整不代表活动历史完整；只汇总已显式记录的活动，不从日志日期或文件时间推断工作。\n'
+____ test_phase2_self_relation_notice_without_registry_access[True-broken] _____
+experiments/frontier/test_light_report.py:125: in test_phase2_self_relation_notice_without_registry_access
+    assert "关系版本：不适用（仅本项目）" in text
+E   AssertionError: assert '关系版本：不适用（仅本项目）' in '# 记录活动摘要\n\n- 查询范围：2026-10-13 至 2026-10-19（包含起止日）\n- 节点读取状态：full；关系版本：None\n- 计划覆盖：1 个节点；成功读取：1 个；失败：0 个；跳过：0 个\n- 事实...W-20260911-workflow-optimization 没有可识别的日期记录，不能判断该范围内是否有工作\n\n## 事实口径\n- 节点读取完整不代表活动历史完整；只汇总已显式记录的活动，不从日志日期或文件时间推断工作。\n'
+_ test_phase2_subtree_revision_preserves_raw_result_and_old_renderer_calls[False-0] _
+experiments/frontier/test_light_report.py:145: in test_phase2_subtree_revision_preserves_raw_result_and_old_renderer_calls
+    assert render(result, *args, scope="subtree") == text
+E   TypeError: render_markdown() got an unexpected keyword argument 'scope'
+_ test_phase2_subtree_revision_preserves_raw_result_and_old_renderer_calls[False-17] _
+experiments/frontier/test_light_report.py:145: in test_phase2_subtree_revision_preserves_raw_result_and_old_renderer_calls
+    assert render(result, *args, scope="subtree") == text
+E   TypeError: render_markdown() got an unexpected keyword argument 'scope'
+_ test_phase2_subtree_revision_preserves_raw_result_and_old_renderer_calls[False-None] _
+experiments/frontier/test_light_report.py:144: in test_phase2_subtree_revision_preserves_raw_result_and_old_renderer_calls
+    assert "关系版本：" + expected in text
+E   AssertionError: assert ('关系版本：' + '未提供') in '# 多项目工作摘要\n\n- 聚合状态：full\n- 关系版本：None\n- 计划覆盖：0 个节点；成功读取：0 个；缺口：0 个\n\n## 已读取事实\n- 无已核验事实\n\n## 未覆盖或失败\n- 无\n\n## 事实口径\n- 以上内容只来自节点工作流文件；未记录日期的事实不参与时间范围推断。\n'
+_ test_phase2_subtree_revision_preserves_raw_result_and_old_renderer_calls[False-absent] _
+experiments/frontier/test_light_report.py:144: in test_phase2_subtree_revision_preserves_raw_result_and_old_renderer_calls
+    assert "关系版本：" + expected in text
+E   AssertionError: assert ('关系版本：' + '未提供') in '# 多项目工作摘要\n\n- 聚合状态：full\n- 关系版本：None\n- 计划覆盖：0 个节点；成功读取：0 个；缺口：0 个\n\n## 已读取事实\n- 无已核验事实\n\n## 未覆盖或失败\n- 无\n\n## 事实口径\n- 以上内容只来自节点工作流文件；未记录日期的事实不参与时间范围推断。\n'
+_ test_phase2_subtree_revision_preserves_raw_result_and_old_renderer_calls[True-0] _
+experiments/frontier/test_light_report.py:145: in test_phase2_subtree_revision_preserves_raw_result_and_old_renderer_calls
+    assert render(result, *args, scope="subtree") == text
+E   TypeError: render_activity_window() got an unexpected keyword argument 'scope'
+_ test_phase2_subtree_revision_preserves_raw_result_and_old_renderer_calls[True-17] _
+experiments/frontier/test_light_report.py:145: in test_phase2_subtree_revision_preserves_raw_result_and_old_renderer_calls
+    assert render(result, *args, scope="subtree") == text
+E   TypeError: render_activity_window() got an unexpected keyword argument 'scope'
+_ test_phase2_subtree_revision_preserves_raw_result_and_old_renderer_calls[True-None] _
+experiments/frontier/test_light_report.py:144: in test_phase2_subtree_revision_preserves_raw_result_and_old_renderer_calls
+    assert "关系版本：" + expected in text
+E   AssertionError: assert ('关系版本：' + '未提供') in '# 记录活动摘要\n\n- 查询范围：2026-10-13 至 2026-10-19（包含起止日）\n- 节点读取状态：full；关系版本：None\n- 计划覆盖：0 个节点；成功读取：0 个；失败：0 个；跳过：0 个\n- 事实...\n- 无节点读取缺口\n\n## 日期记录缺口（unknown_date）\n- 未发现缺少日期记录的已读工作项\n\n## 事实口径\n- 节点读取完整不代表活动历史完整；只汇总已显式记录的活动，不从日志日期或文件时间推断工作。\n'
+_ test_phase2_subtree_revision_preserves_raw_result_and_old_renderer_calls[True-absent] _
+experiments/frontier/test_light_report.py:144: in test_phase2_subtree_revision_preserves_raw_result_and_old_renderer_calls
+    assert "关系版本：" + expected in text
+E   AssertionError: assert ('关系版本：' + '未提供') in '# 记录活动摘要\n\n- 查询范围：2026-10-13 至 2026-10-19（包含起止日）\n- 节点读取状态：full；关系版本：None\n- 计划覆盖：0 个节点；成功读取：0 个；失败：0 个；跳过：0 个\n- 事实...\n- 无节点读取缺口\n\n## 日期记录缺口（unknown_date）\n- 未发现缺少日期记录的已读工作项\n\n## 事实口径\n- 节点读取完整不代表活动历史完整；只汇总已显式记录的活动，不从日志日期或文件时间推断工作。\n'
+=========================== short test summary info ============================
+FAILED tests/test_finalize_context.py::test_phase2_paths_are_real_and_git_state_stays_readonly[true]
+FAILED tests/test_finalize_context.py::test_phase2_paths_are_real_and_git_state_stays_readonly[false]
+FAILED tests/test_finalize_context.py::test_phase2_copy_and_rename_nul_records_keep_both_paths
+FAILED tests/test_finalize_context.py::test_phase2_old_markers_replay_without_rewrite_and_new_input_is_recorded[say"hi.txt]
+FAILED tests/test_finalize_context.py::test_phase2_old_markers_replay_without_rewrite_and_new_input_is_recorded[literal -> arrow.txt]
+FAILED tests/test_finalize_context.py::test_phase2_special_paths_new_record_uses_real_fingerprint_and_safe_markdown
+FAILED tests/test_finalize_context.py::test_phase2_legacy_git_failure_does_not_match_empty_historical_marker
+FAILED experiments/frontier/test_light_report.py::test_phase2_self_relation_notice_without_registry_access[False-standalone]
+FAILED experiments/frontier/test_light_report.py::test_phase2_self_relation_notice_without_registry_access[False-connected]
+FAILED experiments/frontier/test_light_report.py::test_phase2_self_relation_notice_without_registry_access[False-broken]
+FAILED experiments/frontier/test_light_report.py::test_phase2_self_relation_notice_without_registry_access[True-standalone]
+FAILED experiments/frontier/test_light_report.py::test_phase2_self_relation_notice_without_registry_access[True-connected]
+FAILED experiments/frontier/test_light_report.py::test_phase2_self_relation_notice_without_registry_access[True-broken]
+FAILED experiments/frontier/test_light_report.py::test_phase2_subtree_revision_preserves_raw_result_and_old_renderer_calls[False-0]
+FAILED experiments/frontier/test_light_report.py::test_phase2_subtree_revision_preserves_raw_result_and_old_renderer_calls[False-17]
+FAILED experiments/frontier/test_light_report.py::test_phase2_subtree_revision_preserves_raw_result_and_old_renderer_calls[False-None]
+FAILED experiments/frontier/test_light_report.py::test_phase2_subtree_revision_preserves_raw_result_and_old_renderer_calls[False-absent]
+FAILED experiments/frontier/test_light_report.py::test_phase2_subtree_revision_preserves_raw_result_and_old_renderer_calls[True-0]
+FAILED experiments/frontier/test_light_report.py::test_phase2_subtree_revision_preserves_raw_result_and_old_renderer_calls[True-17]
+FAILED experiments/frontier/test_light_report.py::test_phase2_subtree_revision_preserves_raw_result_and_old_renderer_calls[True-None]
+FAILED experiments/frontier/test_light_report.py::test_phase2_subtree_revision_preserves_raw_result_and_old_renderer_calls[True-absent]
+21 failed, 14 passed in 11.10s

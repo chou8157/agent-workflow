@@ -1,0 +1,37 @@
+[
+  {
+    "case": "ordinary",
+    "old_recorded": true,
+    "new_replay_recorded": false,
+    "existing_files_unchanged": true,
+    "new_summary_recorded": true
+  },
+  {
+    "case": "unicode",
+    "old_recorded": true,
+    "new_replay_recorded": false,
+    "existing_files_unchanged": true,
+    "new_summary_recorded": true
+  },
+  {
+    "case": "rename",
+    "old_recorded": true,
+    "new_replay_recorded": false,
+    "existing_files_unchanged": true,
+    "new_summary_recorded": true
+  },
+  {
+    "case": "R06-01 tracked workflow baseline",
+    "double_finalize_recorded": [
+      true,
+      true
+    ]
+  },
+  {
+    "case": "R06-01 tracked workflow candidate",
+    "double_finalize_recorded": [
+      true,
+      true
+    ]
+  }
+]

@@ -1,0 +1,58 @@
+........................................................................ [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 20%]
+........................................................................ [ 26%]
+........................................................................ [ 33%]
+........................................................................ [ 40%]
+........................................................................ [ 46%]
+........................................................................ [ 53%]
+........................................................................ [ 60%]
+........................................................................ [ 66%]
+........................................................................ [ 73%]
+..............................................ss........................ [ 80%]
+........................................................................ [ 86%]
+........................................................................ [ 93%]
+ssssssssssssssssssssssssssssssssssss..................................   [100%]
+=============================== warnings summary ===============================
+tests/test_unified_upgrade.py: 25 warnings
+experiments/frontier/test_release_governance.py: 192 warnings
+experiments/frontier/test_release_package.py: 432 warnings
+experiments/frontier/test_release_update.py: 936 warnings
+  /Users/yizhoucp/Documents/agent-workflow/experiments/frontier/build_release.py:309: DeprecationWarning: ast.Str is deprecated and will be removed in Python 3.14; use ast.Constant instead
+    isinstance(statement.value, (ast.Str, ast.Constant))) or
+
+experiments/frontier/test_release_package.py::test_archive_is_repeatable_and_can_be_extracted_independently
+experiments/frontier/test_release_update.py::test_extracted_archive_and_build_directory_have_identical_update_identity
+  /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/tarfile.py:2220: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [2] experiments/frontier/test_node_workflow.py:618: 服务环境未启用；等待独立计时矩阵结束后运行
+SKIPPED [1] experiments/frontier/test_service_stores.py:79: postgresql 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:79: neo4j 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:96: postgresql 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:96: neo4j 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:107: postgresql 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:107: neo4j 专用环境未配置，not_run/environment
+SKIPPED [4] experiments/frontier/test_service_stores.py:118: postgresql 专用环境未配置，not_run/environment
+SKIPPED [4] experiments/frontier/test_service_stores.py:118: neo4j 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:134: postgresql 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:134: neo4j 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:144: postgresql 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:144: neo4j 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:159: postgresql 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:159: neo4j 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:191: postgresql 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:191: neo4j 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:213: postgresql 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:213: neo4j 专用环境未配置，not_run/environment
+SKIPPED [3] experiments/frontier/test_service_stores.py:242: postgresql 专用环境未配置，not_run/environment
+SKIPPED [3] experiments/frontier/test_service_stores.py:242: neo4j 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:272: postgresql 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:272: neo4j 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:287: postgresql 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:287: neo4j 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:302: postgresql 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:302: neo4j 专用环境未配置，not_run/environment
+1040 passed, 38 skipped, 1587 warnings in 137.11s (0:02:17)

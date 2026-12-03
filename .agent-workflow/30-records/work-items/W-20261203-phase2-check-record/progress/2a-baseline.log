@@ -1,0 +1,374 @@
+FFFFFF...FFFFFFFFFFFFFFFFFFFFFFFFFFF..F.....F..F..FFFFFF.....            [100%]
+=================================== FAILURES ===================================
+_ test_defect_repair_matches_enabled_paths[api-minimum-30-records/work-items/README.md-allowed0] _
+tests/test_check_workflow.py:59: in test_defect_repair_matches_enabled_paths
+    assert set(after) - set(before) == {"project/.agent-workflow/" + p for p in allowed}
+E   AssertionError: assert {'project/.ag...owns.md', ...} == {'project/.ag...ms/README.md'}
+E     
+E     Extra items in the left set:
+E     'project/.agent-workflow/10-project/conventions.md'
+E     'project/.agent-workflow/10-project/architecture.md'
+E     'project/.agent-workflow/10-project'
+E     'project/.agent-workflow/20-gates'
+E     'project/.agent-workflow/10-project/unknowns.md'...
+E     
+E     ...Full output truncated (15 lines hidden), use '-vv' to show
+_ test_defect_repair_matches_enabled_paths[api-standard-30-records/delivery-allowed1] _
+tests/test_check_workflow.py:59: in test_defect_repair_matches_enabled_paths
+    assert set(after) - set(before) == {"project/.agent-workflow/" + p for p in allowed}
+E   AssertionError: assert {'project/.ag...0-gates', ...} == {'project/.ag...staging', ...}
+E     
+E     Extra items in the left set:
+E     'project/.agent-workflow/30-records/progress-log.md'
+E     'project/.agent-workflow/10-project/conventions.md'
+E     'project/.agent-workflow/10-project/architecture.md'
+E     'project/.agent-workflow/30-records/pending-fixes.md'
+E     'project/.agent-workflow/20-gates'...
+E     
+E     ...Full output truncated (15 lines hidden), use '-vv' to show
+___ test_defect_repair_matches_enabled_paths[api-advanced-20-gates-allowed2] ___
+tests/test_check_workflow.py:59: in test_defect_repair_matches_enabled_paths
+    assert set(after) - set(before) == {"project/.agent-workflow/" + p for p in allowed}
+E   AssertionError: assert {'project/.ag...ates.md', ...} == {'project/.ag...ask-gates.md'}
+E     
+E     Extra items in the left set:
+E     'project/.agent-workflow/30-records/progress-log.md'
+E     'project/.agent-workflow/10-project/conventions.md'
+E     'project/.agent-workflow/30-records/pending-fixes.md'
+E     'project/.agent-workflow/15-modules/README.md'
+E     'project/.agent-workflow/15-modules'
+E     Use -v to get more diff
+_ test_defect_repair_matches_enabled_paths[cli-minimum-30-records/work-items/README.md-allowed0] _
+tests/test_check_workflow.py:56: in test_defect_repair_matches_enabled_paths
+    assert result.returncode == 0, result.stdout + result.stderr
+E   AssertionError: {
+E       "ok": false,
+E       "project": "/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-38/test_defect_repair_matches_ena3/project",
+E       "issues": [
+E         {
+E           "code": "missing_core_file",
+E           "path": ".agent-workflow/30-records/work-items/README.md",
+E           "severity": "error",
+E           "message": "核心工作流文件 30-records/work-items/README.md 缺失。",
+E           "auto_fixable": true
+E         }
+E       ]
+E     }
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/phase2-bas...    "message": "核心工作流文件 30-records/work-items/README.md 缺失。",\n      "auto_fixable": true\n    }\n  ]\n}\n', stderr='').returncode
+_ test_defect_repair_matches_enabled_paths[cli-standard-30-records/delivery-allowed1] _
+tests/test_check_workflow.py:56: in test_defect_repair_matches_enabled_paths
+    assert result.returncode == 0, result.stdout + result.stderr
+E   AssertionError: {
+E       "ok": false,
+E       "project": "/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-38/test_defect_repair_matches_ena4/project",
+E       "issues": [
+E         {
+E           "code": "missing_core_file",
+E           "path": ".agent-workflow/30-records/delivery",
+E           "severity": "error",
+E           "message": "核心工作流文件 30-records/delivery 缺失。",
+E           "auto_fixable": true
+E         }
+E       ]
+E     }
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/private/tmp/phase2-bas..."error",\n      "message": "核心工作流文件 30-records/delivery 缺失。",\n      "auto_fixable": true\n    }\n  ]\n}\n', stderr='').returncode
+___ test_defect_repair_matches_enabled_paths[cli-advanced-20-gates-allowed2] ___
+tests/test_check_workflow.py:59: in test_defect_repair_matches_enabled_paths
+    assert set(after) - set(before) == {"project/.agent-workflow/" + p for p in allowed}
+E   AssertionError: assert {'project/.ag...ates.md', ...} == {'project/.ag...ask-gates.md'}
+E     
+E     Extra items in the left set:
+E     'project/.agent-workflow/30-records/progress-log.md'
+E     'project/.agent-workflow/10-project/conventions.md'
+E     'project/.agent-workflow/30-records/pending-fixes.md'
+E     'project/.agent-workflow/15-modules/README.md'
+E     'project/.agent-workflow/15-modules'
+E     Use -v to get more diff
+_______ test_defect_healthy_exact_capabilities_fix_does_not_expand[None] _______
+tests/test_check_workflow.py:81: in test_defect_healthy_exact_capabilities_fix_does_not_expand
+    assert tree_snapshot(root) == before
+E   AssertionError: assert {'.agent-work...0000000), ...} == {'.agent-work...0000000), ...}
+E     
+E     Omitting 15 identical items, use -vv to show
+E     Left contains 17 more items:
+E     {'.agent-workflow/10-project': ('directory',),
+E      '.agent-workflow/10-project/architecture.md': ('file',
+E                                                     '8bec5b7191a75e5b976de563cc9f3cd91365a987972c348be51255b3661d5d4f',
+E                                                     1796274332237550389),...
+E     
+E     ...Full output truncated (42 lines hidden), use '-vv' to show
+______ test_defect_healthy_exact_capabilities_fix_does_not_expand[caps1] _______
+tests/test_check_workflow.py:81: in test_defect_healthy_exact_capabilities_fix_does_not_expand
+    assert tree_snapshot(root) == before
+E   AssertionError: assert {'.agent-work...0000000), ...} == {'.agent-work...0000000), ...}
+E     
+E     Omitting 13 identical items, use -vv to show
+E     Left contains 17 more items:
+E     {'.agent-workflow/10-project': ('directory',),
+E      '.agent-workflow/10-project/architecture.md': ('file',
+E                                                     '8bec5b7191a75e5b976de563cc9f3cd91365a987972c348be51255b3661d5d4f',
+E                                                     1796274332262423767),...
+E     
+E     ...Full output truncated (42 lines hidden), use '-vv' to show
+______ test_defect_healthy_exact_capabilities_fix_does_not_expand[caps2] _______
+tests/test_check_workflow.py:81: in test_defect_healthy_exact_capabilities_fix_does_not_expand
+    assert tree_snapshot(root) == before
+E   AssertionError: assert {'.agent-work...0000000), ...} == {'.agent-work...0000000), ...}
+E     
+E     Omitting 15 identical items, use -vv to show
+E     Left contains 17 more items:
+E     {'.agent-workflow/10-project': ('directory',),
+E      '.agent-workflow/10-project/architecture.md': ('file',
+E                                                     '8bec5b7191a75e5b976de563cc9f3cd91365a987972c348be51255b3661d5d4f',
+E                                                     1796274332286608686),...
+E     
+E     ...Full output truncated (42 lines hidden), use '-vv' to show
+______ test_defect_healthy_exact_capabilities_fix_does_not_expand[caps3] _______
+tests/test_check_workflow.py:81: in test_defect_healthy_exact_capabilities_fix_does_not_expand
+    assert tree_snapshot(root) == before
+E   AssertionError: assert {'.agent-work...0000000), ...} == {'.agent-work...0000000), ...}
+E     
+E     Omitting 22 identical items, use -vv to show
+E     Left contains 15 more items:
+E     {'.agent-workflow/10-project': ('directory',),
+E      '.agent-workflow/10-project/architecture.md': ('file',
+E                                                     '8bec5b7191a75e5b976de563cc9f3cd91365a987972c348be51255b3661d5d4f',
+E                                                     1796274332314767522),...
+E     
+E     ...Full output truncated (36 lines hidden), use '-vv' to show
+______ test_defect_healthy_exact_capabilities_fix_does_not_expand[caps4] _______
+tests/test_check_workflow.py:81: in test_defect_healthy_exact_capabilities_fix_does_not_expand
+    assert tree_snapshot(root) == before
+E   AssertionError: assert {'.agent-work...0000000), ...} == {'.agent-work...0000000), ...}
+E     
+E     Omitting 20 identical items, use -vv to show
+E     Left contains 10 more items:
+E     {'.agent-workflow/10-project': ('directory',),
+E      '.agent-workflow/10-project/architecture.md': ('file',
+E                                                     '8bec5b7191a75e5b976de563cc9f3cd91365a987972c348be51255b3661d5d4f',
+E                                                     1796274332341877067),...
+E     
+E     ...Full output truncated (23 lines hidden), use '-vv' to show
+_____ test_defect_missing_records_directory_only_restores_enabled_children _____
+tests/test_check_workflow.py:91: in test_defect_missing_records_directory_only_restores_enabled_children
+    assert set(after) - set(before) == {
+E   AssertionError: assert {'.agent-work...owns.md', ...} == {'.agent-work...ms/README.md'}
+E     
+E     Extra items in the left set:
+E     '.agent-workflow/15-modules'
+E     '.agent-workflow/20-gates/task-gates.md'
+E     '.agent-workflow/10-project/overview.md'
+E     '.agent-workflow/10-project/unknowns.md'
+E     '.agent-workflow/30-records/decision-log.md'...
+E     
+E     ...Full output truncated (16 lines hidden), use '-vv' to show
+_______ test_contract_existing_internal_module_files_are_not_a_new_audit _______
+tests/test_check_workflow.py:105: in test_contract_existing_internal_module_files_are_not_a_new_audit
+    assert tree_snapshot(root) == before
+E   AssertionError: assert {'.agent-work...0000000), ...} == {'.agent-work...0000000), ...}
+E     
+E     Omitting 32 identical items, use -vv to show
+E     Left contains 6 more items:
+E     {'.agent-workflow/10-project/conventions.md': ('file',
+E                                                    'd06b4d6423b6b4fea866b8f39bd6b7751be80fa9397376e8828fb59c421cd811',
+E                                                    1796274332412639700),
+E      '.agent-workflow/15-modules': ('directory',),...
+E     
+E     ...Full output truncated (13 lines hidden), use '-vv' to show
+_______ test_contract_file_appearing_after_precheck_is_never_overwritten _______
+tests/test_check_workflow.py:122: in test_contract_file_appearing_after_precheck_is_never_overwritten
+    checker.fix_low_risk(root)
+E   Failed: DID NOT RAISE <class 'FileExistsError'>
+____________ test_contract_checker_uses_authoritative_reader_errors ____________
+tests/test_check_workflow.py:138: in test_contract_checker_uses_authoritative_reader_errors
+    assert calls == [item]
+E   AssertionError: assert [] == [PosixPath('/...ms/W-reader')]
+E     
+E     Right contains one more item: PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-38/test_contract_checker_uses_aut0/project/.agent-workflow/30-records/work-items/W-reader')
+E     Use -v to get more diff
+_______ test_contract_empty_enabled_does_not_enable_core_or_strict_items _______
+tests/test_check_workflow.py:150: in test_contract_empty_enabled_does_not_enable_core_or_strict_items
+    assert any(i.code == "missing_work_items" and not i.auto_fixable for i in strict)
+E   assert False
+E    +  where False = any(<generator object test_contract_empty_enabled_does_not_enable_core_or_strict_items.<locals>.<genexpr> at 0x7fbec046b580>)
+__________ test_defect_missing_status_gets_neutral_complete_skeleton ___________
+tests/test_check_workflow.py:163: in test_defect_missing_status_gets_neutral_complete_skeleton
+    assert field + ": 待补充" in text
+E   AssertionError: assert ('project_status' + ': 待补充') in '# Current Status\n\n> 自动补齐的占位文件。请在初始化或记录模式中按项目事实补充。\n'
+_________ test_contract_version_requires_upgrade_and_zero_repair[None] _________
+tests/test_check_workflow.py:179: in test_contract_version_requires_upgrade_and_zero_repair
+    assert issues and not any(i.auto_fixable for i in issues)
+E   AssertionError: assert ([Issue(code='missing_core_file', path='.agent-workflow/WORKFLOW_VERSION', severity='error', message='核心工作流文件 WORKFLOW_...rds/work-items/README.md', severity='error', message='核心工作流文件 30-records/work-items/README.md 缺失。', auto_fixable=True)] and not True)
+E    +  where True = any(<generator object test_contract_version_requires_upgrade_and_zero_repair.<locals>.<genexpr> at 0x7fbec047db30>)
+_________ test_contract_version_requires_upgrade_and_zero_repair[5\n] __________
+tests/test_check_workflow.py:179: in test_contract_version_requires_upgrade_and_zero_repair
+    assert issues and not any(i.auto_fixable for i in issues)
+E   AssertionError: assert ([Issue(code='missing_core_file', path='.agent-workflow/30-records/work-items/README.md', severity='error', message='核心工作流文件 30-records/work-items/README.md 缺失。', auto_fixable=True)] and not True)
+E    +  where True = any(<generator object test_contract_version_requires_upgrade_and_zero_repair.<locals>.<genexpr> at 0x7fbec07080b0>)
+________ test_contract_version_requires_upgrade_and_zero_repair[999\n] _________
+tests/test_check_workflow.py:179: in test_contract_version_requires_upgrade_and_zero_repair
+    assert issues and not any(i.auto_fixable for i in issues)
+E   AssertionError: assert ([Issue(code='missing_core_file', path='.agent-workflow/30-records/work-items/README.md', severity='error', message='核心工作流文件 30-records/work-items/README.md 缺失。', auto_fixable=True)] and not True)
+E    +  where True = any(<generator object test_contract_version_requires_upgrade_and_zero_repair.<locals>.<genexpr> at 0x7fbec07c8ba0>)
+______ test_contract_version_requires_upgrade_and_zero_repair[unknown\n] _______
+tests/test_check_workflow.py:179: in test_contract_version_requires_upgrade_and_zero_repair
+    assert issues and not any(i.auto_fixable for i in issues)
+E   AssertionError: assert ([Issue(code='missing_core_file', path='.agent-workflow/30-records/work-items/README.md', severity='error', message='核心工作流文件 30-records/work-items/README.md 缺失。', auto_fixable=True)] and not True)
+E    +  where True = any(<generator object test_contract_version_requires_upgrade_and_zero_repair.<locals>.<genexpr> at 0x7fbec047dba0>)
+_________ test_contract_version_requires_upgrade_and_zero_repair[06\n] _________
+tests/test_check_workflow.py:179: in test_contract_version_requires_upgrade_and_zero_repair
+    assert issues and not any(i.auto_fixable for i in issues)
+E   AssertionError: assert ([Issue(code='missing_core_file', path='.agent-workflow/30-records/work-items/README.md', severity='error', message='核心工作流文件 30-records/work-items/README.md 缺失。', auto_fixable=True)] and not True)
+E    +  where True = any(<generator object test_contract_version_requires_upgrade_and_zero_repair.<locals>.<genexpr> at 0x7fbec046b900>)
+_ test_contract_missing_manifest_or_workflow_cannot_be_initialized_by_fix[False] _
+tests/test_check_workflow.py:192: in test_contract_missing_manifest_or_workflow_cannot_be_initialized_by_fix
+    assert not any(i.auto_fixable for i in checker.check_project(root, True))
+E   assert not True
+E    +  where True = any(<generator object test_contract_missing_manifest_or_workflow_cannot_be_initialized_by_fix.<locals>.<genexpr> at 0x7fbec07984a0>)
+_ test_contract_missing_manifest_or_workflow_cannot_be_initialized_by_fix[True] _
+tests/test_check_workflow.py:192: in test_contract_missing_manifest_or_workflow_cannot_be_initialized_by_fix
+    assert not any(i.auto_fixable for i in checker.check_project(root, True))
+E   assert not True
+E    +  where True = any(<generator object test_contract_missing_manifest_or_workflow_cannot_be_initialized_by_fix.<locals>.<genexpr> at 0x7fbec07cf900>)
+_______ test_defect_unsafe_path_blocks_entire_repair[file-as-directory] ________
+tests/test_check_workflow.py:220: in test_defect_unsafe_path_blocks_entire_repair
+    assert any(i.code in ("unsafe_workflow_path", "workflow_path_conflict") and str(path.relative_to(root)) in i.path for i in issues)
+E   assert False
+E    +  where False = any(<generator object test_defect_unsafe_path_blocks_entire_repair.<locals>.<genexpr> at 0x7fbec047db30>)
+_______ test_defect_unsafe_path_blocks_entire_repair[directory-as-file] ________
+tests/test_check_workflow.py:220: in test_defect_unsafe_path_blocks_entire_repair
+    assert any(i.code in ("unsafe_workflow_path", "workflow_path_conflict") and str(path.relative_to(root)) in i.path for i in issues)
+E   assert False
+E    +  where False = any(<generator object test_defect_unsafe_path_blocks_entire_repair.<locals>.<genexpr> at 0x7fbec046bc10>)
+_________ test_defect_unsafe_path_blocks_entire_repair[link-ancestor] __________
+tests/test_check_workflow.py:220: in test_defect_unsafe_path_blocks_entire_repair
+    assert any(i.code in ("unsafe_workflow_path", "workflow_path_conflict") and str(path.relative_to(root)) in i.path for i in issues)
+E   assert False
+E    +  where False = any(<generator object test_defect_unsafe_path_blocks_entire_repair.<locals>.<genexpr> at 0x7fbec0576a50>)
+_________ test_defect_unsafe_path_blocks_entire_repair[dangling-link] __________
+tests/test_check_workflow.py:220: in test_defect_unsafe_path_blocks_entire_repair
+    assert any(i.code in ("unsafe_workflow_path", "workflow_path_conflict") and str(path.relative_to(root)) in i.path for i in issues)
+E   assert False
+E    +  where False = any(<generator object test_defect_unsafe_path_blocks_entire_repair.<locals>.<genexpr> at 0x7fbec046d9e0>)
+_______________ test_defect_missing_template_is_not_auto_fixable _______________
+tests/test_check_workflow.py:238: in test_defect_missing_template_is_not_auto_fixable
+    assert any(i.code == "missing_core_file" and not i.auto_fixable and "模板" in i.message for i in issues)
+E   assert False
+E    +  where False = any(<generator object test_defect_missing_template_is_not_auto_fixable.<locals>.<genexpr> at 0x7fbec06980b0>)
+_ test_defect_state_reader_and_checker_reject_same_invalid_fields[updated_at-not-a-date] _
+tests/test_check_workflow.py:258: in test_defect_state_reader_and_checker_reject_same_invalid_fields
+    assert len(issues) == 1 and issues[0].code == "invalid_work_item_state"
+E   assert (0 == 1)
+E    +  where 0 = len([])
+__ test_defect_state_reader_and_checker_reject_same_invalid_fields[parent-12] __
+tests/test_check_workflow.py:258: in test_defect_state_reader_and_checker_reject_same_invalid_fields
+    assert len(issues) == 1 and issues[0].code == "invalid_work_item_state"
+E   assert (0 == 1)
+E    +  where 0 = len([])
+___ test_defect_state_reader_and_checker_reject_same_invalid_fields[title-] ____
+tests/test_check_workflow.py:258: in test_defect_state_reader_and_checker_reject_same_invalid_fields
+    assert len(issues) == 1 and issues[0].code == "invalid_work_item_state"
+E   assert (0 == 1)
+E    +  where 0 = len([])
+_ test_defect_state_reader_and_checker_reject_same_invalid_fields[created_at-value3] _
+tests/test_check_workflow.py:258: in test_defect_state_reader_and_checker_reject_same_invalid_fields
+    assert len(issues) == 1 and issues[0].code == "invalid_work_item_state"
+E   assert (0 == 1)
+E    +  where 0 = len([])
+__ test_defect_state_reader_and_checker_reject_same_invalid_fields[type-None] __
+tests/test_check_workflow.py:258: in test_defect_state_reader_and_checker_reject_same_invalid_fields
+    assert len(issues) == 1 and issues[0].code == "invalid_work_item_state"
+E   assert (0 == 1)
+E    +  where 0 = len([])
+_____ test_contract_migration_notice_has_precise_scope[False-True-enabled] _____
+tests/test_check_workflow.py:309: in test_contract_migration_notice_has_precise_scope
+    assert bool(notices) == (strict or manifest == "enabled")
+E   AssertionError: assert False == ((False or 'enabled' == 'enabled'
+E    +  where False = bool([])
+E     
+E       enabled))
+____ test_contract_migration_notice_has_precise_scope[False-False-enabled] _____
+tests/test_check_workflow.py:309: in test_contract_migration_notice_has_precise_scope
+    assert bool(notices) == (strict or manifest == "enabled")
+E   AssertionError: assert False == ((False or 'enabled' == 'enabled'
+E    +  where False = bool([])
+E     
+E       enabled))
+_____ test_contract_migration_notice_has_precise_scope[True-True-enabled] ______
+tests/test_check_workflow.py:312: in test_contract_migration_notice_has_precise_scope
+    assert "待迁移" in notices[0].message and "migration-check" in notices[0].message
+E   AssertionError: assert ('待迁移' in '工作项缺少 .state.json，请先执行 task_context.py migration-check。')
+E    +  where '工作项缺少 .state.json，请先执行 task_context.py migration-check。' = Issue(code='missing_work_item_state', path='.agent-workflow/30-records/work-items/W-legacy', severity='warning', message='工作项缺少 .state.json，请先执行 task_context.py migration-check。', auto_fixable=False).message
+_____ test_contract_migration_notice_has_precise_scope[True-True-disabled] _____
+tests/test_check_workflow.py:312: in test_contract_migration_notice_has_precise_scope
+    assert "待迁移" in notices[0].message and "migration-check" in notices[0].message
+E   AssertionError: assert ('待迁移' in '工作项缺少 .state.json，请先执行 task_context.py migration-check。')
+E    +  where '工作项缺少 .state.json，请先执行 task_context.py migration-check。' = Issue(code='missing_work_item_state', path='.agent-workflow/30-records/work-items/W-legacy', severity='warning', message='工作项缺少 .state.json，请先执行 task_context.py migration-check。', auto_fixable=False).message
+______ test_contract_migration_notice_has_precise_scope[True-True-absent] ______
+tests/test_check_workflow.py:312: in test_contract_migration_notice_has_precise_scope
+    assert "待迁移" in notices[0].message and "migration-check" in notices[0].message
+E   AssertionError: assert ('待迁移' in '工作项缺少 .state.json，请先执行 task_context.py migration-check。')
+E    +  where '工作项缺少 .state.json，请先执行 task_context.py migration-check。' = Issue(code='missing_work_item_state', path='.agent-workflow/30-records/work-items/W-legacy', severity='warning', message='工作项缺少 .state.json，请先执行 task_context.py migration-check。', auto_fixable=False).message
+_____ test_contract_migration_notice_has_precise_scope[True-False-enabled] _____
+tests/test_check_workflow.py:309: in test_contract_migration_notice_has_precise_scope
+    assert bool(notices) == (strict or manifest == "enabled")
+E   assert False == ((True))
+E    +  where False = bool([])
+____ test_contract_migration_notice_has_precise_scope[True-False-disabled] _____
+tests/test_check_workflow.py:309: in test_contract_migration_notice_has_precise_scope
+    assert bool(notices) == (strict or manifest == "enabled")
+E   assert False == ((True))
+E    +  where False = bool([])
+_____ test_contract_migration_notice_has_precise_scope[True-False-absent] ______
+tests/test_check_workflow.py:309: in test_contract_migration_notice_has_precise_scope
+    assert bool(notices) == (strict or manifest == "enabled")
+E   assert False == ((True))
+E    +  where False = bool([])
+=========================== short test summary info ============================
+FAILED tests/test_check_workflow.py::test_defect_repair_matches_enabled_paths[api-minimum-30-records/work-items/README.md-allowed0]
+FAILED tests/test_check_workflow.py::test_defect_repair_matches_enabled_paths[api-standard-30-records/delivery-allowed1]
+FAILED tests/test_check_workflow.py::test_defect_repair_matches_enabled_paths[api-advanced-20-gates-allowed2]
+FAILED tests/test_check_workflow.py::test_defect_repair_matches_enabled_paths[cli-minimum-30-records/work-items/README.md-allowed0]
+FAILED tests/test_check_workflow.py::test_defect_repair_matches_enabled_paths[cli-standard-30-records/delivery-allowed1]
+FAILED tests/test_check_workflow.py::test_defect_repair_matches_enabled_paths[cli-advanced-20-gates-allowed2]
+FAILED tests/test_check_workflow.py::test_defect_healthy_exact_capabilities_fix_does_not_expand[None]
+FAILED tests/test_check_workflow.py::test_defect_healthy_exact_capabilities_fix_does_not_expand[caps1]
+FAILED tests/test_check_workflow.py::test_defect_healthy_exact_capabilities_fix_does_not_expand[caps2]
+FAILED tests/test_check_workflow.py::test_defect_healthy_exact_capabilities_fix_does_not_expand[caps3]
+FAILED tests/test_check_workflow.py::test_defect_healthy_exact_capabilities_fix_does_not_expand[caps4]
+FAILED tests/test_check_workflow.py::test_defect_missing_records_directory_only_restores_enabled_children
+FAILED tests/test_check_workflow.py::test_contract_existing_internal_module_files_are_not_a_new_audit
+FAILED tests/test_check_workflow.py::test_contract_file_appearing_after_precheck_is_never_overwritten
+FAILED tests/test_check_workflow.py::test_contract_checker_uses_authoritative_reader_errors
+FAILED tests/test_check_workflow.py::test_contract_empty_enabled_does_not_enable_core_or_strict_items
+FAILED tests/test_check_workflow.py::test_defect_missing_status_gets_neutral_complete_skeleton
+FAILED tests/test_check_workflow.py::test_contract_version_requires_upgrade_and_zero_repair[None]
+FAILED tests/test_check_workflow.py::test_contract_version_requires_upgrade_and_zero_repair[5\n]
+FAILED tests/test_check_workflow.py::test_contract_version_requires_upgrade_and_zero_repair[999\n]
+FAILED tests/test_check_workflow.py::test_contract_version_requires_upgrade_and_zero_repair[unknown\n]
+FAILED tests/test_check_workflow.py::test_contract_version_requires_upgrade_and_zero_repair[06\n]
+FAILED tests/test_check_workflow.py::test_contract_missing_manifest_or_workflow_cannot_be_initialized_by_fix[False]
+FAILED tests/test_check_workflow.py::test_contract_missing_manifest_or_workflow_cannot_be_initialized_by_fix[True]
+FAILED tests/test_check_workflow.py::test_defect_unsafe_path_blocks_entire_repair[file-as-directory]
+FAILED tests/test_check_workflow.py::test_defect_unsafe_path_blocks_entire_repair[directory-as-file]
+FAILED tests/test_check_workflow.py::test_defect_unsafe_path_blocks_entire_repair[link-ancestor]
+FAILED tests/test_check_workflow.py::test_defect_unsafe_path_blocks_entire_repair[dangling-link]
+FAILED tests/test_check_workflow.py::test_defect_missing_template_is_not_auto_fixable
+FAILED tests/test_check_workflow.py::test_defect_state_reader_and_checker_reject_same_invalid_fields[updated_at-not-a-date]
+FAILED tests/test_check_workflow.py::test_defect_state_reader_and_checker_reject_same_invalid_fields[parent-12]
+FAILED tests/test_check_workflow.py::test_defect_state_reader_and_checker_reject_same_invalid_fields[title-]
+FAILED tests/test_check_workflow.py::test_defect_state_reader_and_checker_reject_same_invalid_fields[created_at-value3]
+FAILED tests/test_check_workflow.py::test_defect_state_reader_and_checker_reject_same_invalid_fields[type-None]
+FAILED tests/test_check_workflow.py::test_contract_migration_notice_has_precise_scope[False-True-enabled]
+FAILED tests/test_check_workflow.py::test_contract_migration_notice_has_precise_scope[False-False-enabled]
+FAILED tests/test_check_workflow.py::test_contract_migration_notice_has_precise_scope[True-True-enabled]
+FAILED tests/test_check_workflow.py::test_contract_migration_notice_has_precise_scope[True-True-disabled]
+FAILED tests/test_check_workflow.py::test_contract_migration_notice_has_precise_scope[True-True-absent]
+FAILED tests/test_check_workflow.py::test_contract_migration_notice_has_precise_scope[True-False-enabled]
+FAILED tests/test_check_workflow.py::test_contract_migration_notice_has_precise_scope[True-False-disabled]
+FAILED tests/test_check_workflow.py::test_contract_migration_notice_has_precise_scope[True-False-absent]
+42 failed, 19 passed in 3.58s

@@ -1,0 +1,57 @@
+{
+  "candidate_path": "/private/tmp/agent-workflow-phase2-candidate-tyehr_bc/agent-workflow",
+  "file_count": 87,
+  "manifest_sha256": "d8a7d94695445945f976b6981c7ec1901f53c43ec6cb071a2652edf10c829ca8",
+  "manifest_metadata": {
+    "directories": [
+      "agents",
+      "assets",
+      "assets/templates",
+      "assets/templates/.agent-workflow",
+      "assets/templates/.agent-workflow-shared",
+      "assets/templates/.agent-workflow-shared/change-manifests",
+      "assets/templates/.agent-workflow-shared/contracts",
+      "assets/templates/.agent-workflow-shared/handoffs",
+      "assets/templates/.agent-workflow-shared/impact-tracking",
+      "assets/templates/.agent-workflow-shared/records",
+      "assets/templates/.agent-workflow/00-core",
+      "assets/templates/.agent-workflow/10-project",
+      "assets/templates/.agent-workflow/15-modules",
+      "assets/templates/.agent-workflow/20-gates",
+      "assets/templates/.agent-workflow/30-records",
+      "assets/templates/.agent-workflow/30-records/adr",
+      "assets/templates/.agent-workflow/30-records/delivery",
+      "assets/templates/.agent-workflow/30-records/delivery/archive",
+      "assets/templates/.agent-workflow/30-records/delivery/published",
+      "assets/templates/.agent-workflow/30-records/delivery/staging",
+      "assets/templates/.agent-workflow/30-records/work-items",
+      "assets/templates/work-item",
+      "assets/templates/work-item/changes",
+      "assets/templates/work-item/progress",
+      "references",
+      "scripts",
+      "scripts/frontier"
+    ],
+    "name": "agent-workflow",
+    "schema_version": 1,
+    "version": "1.2.0"
+  },
+  "cli_verify": {
+    "returncode": 0,
+    "stdout": "交付包操作完成：{\"files\": 87, \"name\": \"agent-workflow\", \"status\": \"verified\", \"version\": \"1.2.0\"}\n",
+    "stderr": ""
+  },
+  "boundary": "当前分支未提交候选；非正式发行，无实际安装写入",
+  "release_info": {
+    "channel": "stable",
+    "name": "agent-workflow",
+    "schema_version": 1,
+    "source": {
+      "commit": "8ff643c1664e5dd17907267052d5dd9e28ff0706",
+      "content_sha256": "343dfde893d5b98c8f374e733fc69ee62e9b8a6d36b627a1384817caaeef7ff1",
+      "dirty": true
+    },
+    "version": "1.2.0",
+    "workflow_version": 6
+  }
+}

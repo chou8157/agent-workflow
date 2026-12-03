@@ -1,0 +1,109 @@
+{
+  "date": "2026-12-03",
+  "head": "8ff643c1664e5dd17907267052d5dd9e28ff0706",
+  "branch": "fix-phase1-capability-init-20261202",
+  "python": "3.8.3",
+  "normal_controls": [
+    {
+      "profile": "minimum",
+      "strict_issues": [],
+      "check_read_only": true
+    },
+    {
+      "profile": "standard",
+      "strict_issues": [],
+      "check_read_only": true
+    },
+    {
+      "profile": "advanced",
+      "strict_issues": [],
+      "check_read_only": true
+    },
+    {
+      "case": "合法任务状态读取及严格检查",
+      "check_read_only": true,
+      "issues": []
+    }
+  ],
+  "O04": {
+    "before_issues": [
+      {
+        "code": "missing_core_file",
+        "path": ".agent-workflow/30-records/work-items/README.md",
+        "severity": "error",
+        "message": "核心工作流文件 30-records/work-items/README.md 缺失。",
+        "auto_fixable": true
+      }
+    ],
+    "missing_entry_restored": false,
+    "after_issues": [
+      {
+        "code": "missing_core_file",
+        "path": ".agent-workflow/30-records/work-items/README.md",
+        "severity": "error",
+        "message": "核心工作流文件 30-records/work-items/README.md 缺失。",
+        "auto_fixable": true
+      }
+    ],
+    "added_paths": [
+      ".agent-workflow/10-project",
+      ".agent-workflow/10-project/architecture.md",
+      ".agent-workflow/10-project/conventions.md",
+      ".agent-workflow/10-project/dependencies.md",
+      ".agent-workflow/10-project/overview.md",
+      ".agent-workflow/10-project/unknowns.md",
+      ".agent-workflow/15-modules",
+      ".agent-workflow/15-modules/README.md",
+      ".agent-workflow/20-gates",
+      ".agent-workflow/20-gates/quality-gates.md",
+      ".agent-workflow/20-gates/safety-gates.md",
+      ".agent-workflow/20-gates/task-gates.md",
+      ".agent-workflow/30-records/decision-log.md",
+      ".agent-workflow/30-records/pending-fixes.md",
+      ".agent-workflow/30-records/progress-log.md",
+      ".agent-workflow/30-records/risk-log.md",
+      ".agent-workflow/30-records/validation-log.md"
+    ],
+    "existing_paths_unchanged": true,
+    "capabilities": [
+      "core",
+      "work-items"
+    ]
+  },
+  "O07": [
+    {
+      "field": "updated_at",
+      "value": "not-a-date",
+      "checker_issues": [],
+      "task_read_error": "状态文件时间格式无效：updated_at",
+      "read_only": true
+    },
+    {
+      "field": "parent",
+      "value": 12,
+      "checker_issues": [],
+      "task_read_error": "状态文件父工作项必须是字符串或 null",
+      "read_only": true
+    },
+    {
+      "field": "title",
+      "value": "",
+      "checker_issues": [],
+      "task_read_error": "状态文件字段无效：title",
+      "read_only": true
+    },
+    {
+      "field": "created_at",
+      "value": [],
+      "checker_issues": [],
+      "task_read_error": "状态文件时间字段无效：created_at",
+      "read_only": true
+    }
+  ],
+  "boundary": "仅在临时样例复核当前基线的正常对照和缺陷；不是第二阶段修复验收，也不能解释远端 CI 失败。",
+  "source_sha256": {
+    "agent-workflow/scripts/check_workflow.py": "75a2c0d28af1db2fa39b21ebabe1f6a08227ed9790fe5f13e099634f4426fb20",
+    "agent-workflow/scripts/task_context.py": "7e3c6a6da0ad0428f787e40c72e17b54ee12fb70d59174c79be170ed1543a007",
+    "agent-workflow/scripts/scaffold_workflow.py": "95edb07042a94834a4c1740bab7914d236312b463cd49ba7de6316b24400f14b"
+  }
+}

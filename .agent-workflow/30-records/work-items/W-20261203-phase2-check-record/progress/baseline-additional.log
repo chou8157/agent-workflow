@@ -1,0 +1,26 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_________ test_defect_missing_template_is_not_auto_fixable[wrong-kind] _________
+tests/test_check_workflow.py:241: in test_defect_missing_template_is_not_auto_fixable
+    assert any(i.code == "missing_core_file" and not i.auto_fixable and "模板" in i.message for i in issues)
+E   assert False
+E    +  where False = any(<generator object test_defect_missing_template_is_not_auto_fixable.<locals>.<genexpr> at 0x7fc6680705f0>)
+____ test_contract_cli_repairs_structure_but_still_reports_unmigrated_task _____
+tests/test_check_workflow.py:376: in test_contract_cli_repairs_structure_but_still_reports_unmigrated_task
+    assert [i["code"] for i in payload["issues"]] == ["missing_work_item_state"]
+E   AssertionError: assert ['missing_core_file'] == ['missing_work_item_state']
+E     
+E     At index 0 diff: 'missing_core_file' != 'missing_work_item_state'
+E     Use -v to get more diff
+____________ test_phase2_real_git_copy_keeps_source_and_target_once ____________
+tests/test_finalize_context.py:105: in test_phase2_real_git_copy_keeps_source_and_target_once
+    assert finalize_context.changed_files(tmp_path) == ["copied.txt", "source.txt"]
+E   AssertionError: assert ['source.txt ... 'source.txt'] == ['copied.txt', 'source.txt']
+E     
+E     At index 0 diff: 'source.txt -> copied.txt' != 'copied.txt'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_check_workflow.py::test_defect_missing_template_is_not_auto_fixable[wrong-kind]
+FAILED tests/test_check_workflow.py::test_contract_cli_repairs_structure_but_still_reports_unmigrated_task
+FAILED tests/test_finalize_context.py::test_phase2_real_git_copy_keeps_source_and_target_once
+3 failed in 2.25s

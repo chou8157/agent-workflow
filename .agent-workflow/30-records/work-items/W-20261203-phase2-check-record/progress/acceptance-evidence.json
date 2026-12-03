@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-03",
+  "branch": "fix-phase1-capability-init-20261202",
+  "head": "8ff643c1664e5dd17907267052d5dd9e28ff0706",
+  "git_refs_unchanged": true,
+  "preexisting_work_item_file_count": 159,
+  "preexisting_work_item_hashes_unchanged": true,
+  "tracked_files_deleted": [],
+  "runtime_sha256": {
+    "agent-workflow/scripts/check_workflow.py": "2286bd0a7df2f63336c9a082f2cf2ab37ce905ab4a8ec235a58f4aa203fc2b6f",
+    "agent-workflow/scripts/finalize_context.py": "ca9cfae4d92df112af4e87dce774bf7988fb8682f7aa2048369d4855d3059aeb",
+    "experiments/frontier/light_report.py": "e547ff2208234978bd12e2c228a18807baea8d790f503f8f01670103a9c1bc08",
+    "experiments/frontier/mvp_light.py": "9942a55a9dddc233dd21f1f64063210f12264c1ae97bc4eb653c35367d34cf1b"
+  },
+  "changed_tracked_files": [
+    ".agent-workflow/10-project/architecture.md",
+    ".agent-workflow/30-records/current-status.md",
+    "agent-workflow/SKILL.md",
+    "agent-workflow/references/check-mode.md",
+    "agent-workflow/references/finalize-mode.md",
+    "agent-workflow/scripts/check_workflow.py",
+    "agent-workflow/scripts/finalize_context.py",
+    "docs/plans/1.2.0-phase-2-check-and-record-plan.md",
+    "experiments/frontier/light_report.py",
+    "experiments/frontier/mvp_light.py",
+    "experiments/frontier/test_light_cli.py",
+    "experiments/frontier/test_light_report.py",
+    "experiments/frontier/test_release_package.py",
+    "tests/test_capability_context.py",
+    "tests/test_finalize_context.py"
+  ],
+  "new_paths": [
+    ".agent-workflow/30-records/work-items/W-20261203-phase2-check-record/.state.json",
+    ".agent-workflow/30-records/work-items/W-20261203-phase2-check-record/README.md",
+    ".agent-workflow/30-records/work-items/W-20261203-phase2-check-record/changes/README.md",
+    ".agent-workflow/30-records/work-items/W-20261203-phase2-check-record/code-state.md",
+    ".agent-workflow/30-records/work-items/W-20261203-phase2-check-record/current-status.md",
+    ".agent-workflow/30-records/work-items/W-20261203-phase2-check-record/progress/001-development-preflight.md",
+    ".agent-workflow/30-records/work-items/W-20261203-phase2-check-record/progress/002-ci-diagnosis.md",
+    ".agent-workflow/30-records/work-items/W-20261203-phase2-check-record/progress/003-phase2-acceptance.md",
+    ".agent-workflow/30-records/work-items/W-20261203-phase2-check-record/progress/2a-baseline.log",
+    ".agent-workflow/30-records/work-items/W-20261203-phase2-check-record/progress/2a-regression.log",
+    ".agent-workflow/30-records/work-items/W-20261203-phase2-check-record/progress/2b-baseline.log",
+    ".agent-workflow/30-records/work-items/W-20261203-phase2-check-record/progress/2b-independent-cases.json",
+    ".agent-workflow/30-records/work-items/W-20261203-phase2-check-record/progress/README.md",
+    ".agent-workflow/30-records/work-items/W-20261203-phase2-check-record/progress/base-suite.log",
+    ".agent-workflow/30-records/work-items/W-20261203-phase2-check-record/progress/baseline-additional.log",
+    ".agent-workflow/30-records/work-items/W-20261203-phase2-check-record/progress/candidate-package.json",
+    ".agent-workflow/30-records/work-items/W-20261203-phase2-check-record/progress/ci-log-diagnosis.json",
+    ".agent-workflow/30-records/work-items/W-20261203-phase2-check-record/progress/ci-preflight.json",
+    ".agent-workflow/30-records/work-items/W-20261203-phase2-check-record/progress/finalize-9845b21667ef678b.md",
+    ".agent-workflow/30-records/work-items/W-20261203-phase2-check-record/progress/full-py312.log",
+    ".agent-workflow/30-records/work-items/W-20261203-phase2-check-record/progress/full-py38.log",
+    ".agent-workflow/30-records/work-items/W-20261203-phase2-check-record/progress/preflight-baseline.json",
+    ".agent-workflow/30-records/work-items/W-20261203-phase2-check-record/validation-log.md",
+    ".agent-workflow/30-records/work-items/W-20261203-phase2-check-record/work-item.md",
+    "tests/test_check_workflow.py"
+  ],
+  "log_sha256": {
+    "2a-baseline.log": "24a2fc2984855a391af29bf275378d85a1d25eac59a846bf405e83b9d08892ed",
+    "full-py38.log": "cae9b742afa936c8271fd9afd8f671c4924b5fb916d64f881573788237dfa5b3",
+    "base-suite.log": "bf0f099ebfa04a0b08d862649f672e723dc0e0522c1b92f7362b222724b1e6d2",
+    "full-py312.log": "a137d8017b5ce3e05fa8bf523e5d10d44d59a5ab26291463fea0b77e2d62e7c3",
+    "2a-regression.log": "09556af468dede60ea9a867eda08d34b819102ca08a5fc24c8810a5e88f81cae",
+    "2b-baseline.log": "10721144bcae93b18e7d6a32d6c3088b987c251581cdec436c9d2825c69af861",
+    "baseline-additional.log": "1fda0726cf59c6e2e4cd20a4a981a80d4c9c6b6535b8e72c18d0eb3d898aa642"
+  },
+  "workflow_checks": {
+    "installed": {
+      "ok": true,
+      "project": "/Users/yizhoucp/Documents/agent-workflow",
+      "issues": []
+    },
+    "candidate": {
+      "ok": true,
+      "project": "/Users/yizhoucp/Documents/agent-workflow",
+      "issues": []
+    }
+  },
+  "local_document_links_checked": 24,
+  "broken_links": [],
+  "git_diff_check": "passed",
+  "state": "completed",
+  "record_id": "phase2-local-acceptance-20261203",
+  "environment": {
+    "platform": "macOS-10.16-x86_64-i386-64bit",
+    "python38": "3.8.3 (v3.8.3:6f8c8320e9, May 13 2020, 16:29:34) \n[Clang 6.0 (clang-600.0.57)]",
+    "python312": "3.12.1; existing temporary venv"
+  },
+  "validation": {
+    "base": "433 passed",
+    "full_py38": "1040 passed, 38 skipped",
+    "full_py312": "1040 passed, 38 skipped, 1587 warnings",
+    "compile_python38": "6 scripts passed; temporary pyc",
+    "cli_help": "check/finalize/light_report passed",
+    "package_files": 87,
+    "package_verify": "verified"
+  },
+  "limits": [
+    "remote CI not rerun",
+    "38 environment skips",
+    "R06-01/R06-02 deferred",
+    "stage3 not started",
+    "no commit/push/main merge/install/release"
+  ]
+}

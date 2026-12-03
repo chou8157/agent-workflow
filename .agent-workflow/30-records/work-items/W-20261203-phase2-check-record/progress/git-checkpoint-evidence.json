@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-03",
+  "branch": "fix-phase1-capability-init-20261202",
+  "baseline_head": "8ff643c1664e5dd17907267052d5dd9e28ff0706",
+  "implementation_commit": "6f0b4d78768d617a82130d8d10f035fa755b374b",
+  "implementation_files": [
+    "agent-workflow/SKILL.md",
+    "agent-workflow/references/check-mode.md",
+    "agent-workflow/references/finalize-mode.md",
+    "agent-workflow/scripts/check_workflow.py",
+    "agent-workflow/scripts/finalize_context.py",
+    "experiments/frontier/light_report.py",
+    "experiments/frontier/mvp_light.py",
+    "experiments/frontier/test_light_cli.py",
+    "experiments/frontier/test_light_report.py",
+    "experiments/frontier/test_release_package.py",
+    "tests/test_capability_context.py",
+    "tests/test_check_workflow.py",
+    "tests/test_finalize_context.py"
+  ],
+  "implementation_bytes_match_reviewed_snapshot": true,
+  "runtime_sha256": {
+    "agent-workflow/scripts/check_workflow.py": "2286bd0a7df2f63336c9a082f2cf2ab37ce905ab4a8ec235a58f4aa203fc2b6f",
+    "agent-workflow/scripts/finalize_context.py": "ca9cfae4d92df112af4e87dce774bf7988fb8682f7aa2048369d4855d3059aeb",
+    "experiments/frontier/light_report.py": "e547ff2208234978bd12e2c228a18807baea8d790f503f8f01670103a9c1bc08",
+    "experiments/frontier/mvp_light.py": "9942a55a9dddc233dd21f1f64063210f12264c1ae97bc4eb653c35367d34cf1b"
+  },
+  "test_log_sha256": {
+    "2a-baseline.log": "24a2fc2984855a391af29bf275378d85a1d25eac59a846bf405e83b9d08892ed",
+    "full-py38.log": "cae9b742afa936c8271fd9afd8f671c4924b5fb916d64f881573788237dfa5b3",
+    "base-suite.log": "bf0f099ebfa04a0b08d862649f672e723dc0e0522c1b92f7362b222724b1e6d2",
+    "full-py312.log": "a137d8017b5ce3e05fa8bf523e5d10d44d59a5ab26291463fea0b77e2d62e7c3",
+    "2a-regression.log": "09556af468dede60ea9a867eda08d34b819102ca08a5fc24c8810a5e88f81cae",
+    "2b-baseline.log": "10721144bcae93b18e7d6a32d6c3088b987c251581cdec436c9d2825c69af861",
+    "baseline-additional.log": "1fda0726cf59c6e2e4cd20a4a981a80d4c9c6b6535b8e72c18d0eb3d898aa642"
+  },
+  "preexisting_work_item_file_count": 159,
+  "preexisting_work_item_hashes_unchanged": true,
+  "only_development_branch_ref_changed": true,
+  "main": "4b0373e5c5d33448b20bbd7f26e0cfd29da435b1",
+  "upstream_cached": "8ff643c1664e5dd17907267052d5dd9e28ff0706",
+  "remote_main_cached": "e80b7931def4c3cf9971c77f24108b6983577c01",
+  "git_diff_check": {
+    "unstaged_before_archive": "passed",
+    "full_staged": "原始 pytest 日志存在行尾空格，保留原字节与哈希",
+    "raw_log_trailing_whitespace_count": 35,
+    "raw_log_files": {
+      ".agent-workflow/30-records/work-items/W-20261203-phase2-check-record/progress/2a-baseline.log": 25,
+      ".agent-workflow/30-records/work-items/W-20261203-phase2-check-record/progress/2b-baseline.log": 8,
+      ".agent-workflow/30-records/work-items/W-20261203-phase2-check-record/progress/baseline-additional.log": 2
+    },
+    "all_other_staged_paths": "passed"
+  },
+  "checkpoint_scope": "本地两笔提交；验收与工作流资料由包含本记录的文档提交归档",
+  "tests_rerun": false,
+  "reason": "运行源码与验收指纹一致；本轮仅归档并核验引用、内容和工作流记录",
+  "limits": [
+    "第二阶段候选未远端验证",
+    "38 项环境跳过保留",
+    "未推送、合并 main、安装、发布或开始第三阶段"
+  ],
+  "preflight_snapshot": "/private/tmp/agent-workflow-phase2-checkpoint-oxarseod/before.json",
+  "workflow_checks": {
+    "installed": "ok=true, issues=[]",
+    "candidate": "ok=true, issues=[]"
+  },
+  "local_document_links_checked": 29,
+  "activity_evidence_hashes_valid": true
+}
