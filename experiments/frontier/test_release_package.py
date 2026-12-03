@@ -114,6 +114,61 @@ def test_package_is_self_contained_for_local_and_three_level_workflow(package, t
     release.verify(installed)
 
 
+def test_phase2_package_check_fix_task_finalize_record_and_scopes(package, tmp_path):
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    scripts = package / "scripts"
+    cli = scripts / "frontier/light_cli.py"
+    before_package = _hashes(package)
+    nodes = tmp_path / "nodes"
+    root, child = nodes / "root", nodes / "child"
+    for project in (root, child):
+        _assert_ok(_run(scripts / "scaffold_workflow.py", outside, project))
+        entry = project / ".agent-workflow/30-records/work-items/README.md"
+        entry.unlink()
+        original = _hashes(project)
+        failed = _run(scripts / "check_workflow.py", outside, project, "--json")
+        assert failed.returncode == 1 and json.loads(failed.stdout)["issues"][0]["auto_fixable"]
+        fixed = _assert_ok(_run(scripts / "check_workflow.py", outside, project,
+                               "--fix-low-risk", "--require-work-items", "--json"))
+        assert json.loads(fixed.stdout)["ok"]
+        after = _hashes(project)
+        assert set(after) - set(original) == {".agent-workflow/30-records/work-items/README.md"}
+        assert all(after[k] == v for k, v in original.items())
+        _assert_ok(_run(scripts / "task_context.py", outside, project, "create", "W-package", "--title", "第二阶段包验证"))
+        _assert_ok(_run(scripts / "task_context.py", outside, project, "set-status", "W-package", "in_progress"))
+        item = project / ".agent-workflow/30-records/work-items/W-package"
+        evidence = item / "validation-log.md"
+        evidence.write_text("# 验证记录\n包内补缺与任务主链已通过。\n", encoding="utf-8")
+        _assert_ok(_run(cli, outside, "record", "--project", project, "--item", "W-package",
+                        "--date", "2026-12-03", "--summary", "包内验证", "--status", "completed",
+                        "--evidence", evidence.relative_to(project), "--line-start", "2", "--line-end", "2"))
+    for args in (("init", "-q"), ("config", "user.name", "测试"), ("config", "user.email", "test@example.invalid"),
+                 ("config", "commit.gpgsign", "false")):
+        subprocess.run(["git", *args], cwd=root, check=True, capture_output=True)
+    (root / ".gitignore").write_text(".agent-workflow/\nAGENTS.md\n", encoding="utf-8")
+    subprocess.run(["git", "add", ".gitignore"], cwd=root, check=True)
+    subprocess.run(["git", "commit", "-qm", "包验证基线"], cwd=root, check=True)
+    (root / "中文.md").write_text("本地样例", encoding="utf-8")
+    first = json.loads(_assert_ok(_run(scripts / "finalize_context.py", outside, root, "W-package", "--summary", "完成包内验证")).stdout)
+    again = json.loads(_assert_ok(_run(scripts / "finalize_context.py", outside, root, "W-package", "--summary", "完成包内验证")).stdout)
+    assert first["recorded"] and not again["recorded"]
+    assert "中文.md" in Path(first["path"]).read_text(encoding="utf-8")
+    report = _assert_ok(_run(cli, outside, "report", "--project", root, "--source-root", nodes, "--scope", "self",
+                            "--start", "2026-12-03", "--end", "2026-12-03"))
+    assert "关系版本：不适用（仅本项目）" in report.stdout and "包内验证" in report.stdout
+    registry = tmp_path / "control/registry.sqlite"
+    _assert_ok(_run(cli, outside, "connect", "--project", root, "--registry", registry))
+    _assert_ok(_run(cli, outside, "connect", "--project", child, "--parent", root))
+    sources_before = _hashes(nodes)
+    subtree = _assert_ok(_run(cli, outside, "report", "--project", root, "--source-root", nodes, "--scope", "subtree",
+                             "--start", "2026-12-03", "--end", "2026-12-03"))
+    assert "计划覆盖：2 个节点" in subtree.stdout and "关系版本：None" not in subtree.stdout
+    assert _hashes(nodes) == sources_before
+    assert _hashes(package) == before_package
+    _assert_ok(_run(scripts / "release_package.py", outside, "verify", package))
+
+
 @pytest.mark.parametrize("profile,expected", [
     ("minimum", {"core", "work-items", "evidence", "decisions", "audit"}),
     ("standard", {"core", "work-items", "evidence", "decisions", "knowledge", "delivery", "audit"}),

@@ -229,6 +229,7 @@ def test_standalone_report_needs_no_identity_or_registry_and_is_read_only(tmp_pa
     assert report.returncode == 0, report.stderr
     assert "完成本地验证" in report.stdout
     assert "计划覆盖：1 个节点" in report.stdout
+    assert "关系版本：不适用（仅本项目）" in report.stdout
     assert _hashes(nodes) == before
     assert not registry.exists()
     assert not (project / workflow.IDENTITY).exists()
@@ -246,6 +247,7 @@ def test_standalone_report_survives_broken_network_and_never_reads_child(tmp_pat
     assert report.returncode == 0, report.stderr
     assert "根节点本地成果" in report.stdout
     assert "不应读取的子节点成果" not in report.stdout
+    assert "关系版本：不适用（仅本项目）" in report.stdout
     assert _hashes(nodes) == before
 
 

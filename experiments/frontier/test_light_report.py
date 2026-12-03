@@ -5,8 +5,12 @@ import shutil
 from pathlib import Path
 import subprocess
 import sys
+import copy
+
+import pytest
 
 from experiments.frontier import node_workflow as workflow
+from experiments.frontier import light_report, mvp_light
 
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures/p4"
@@ -98,3 +102,59 @@ def test_report_cli_requires_both_dates(tmp_path):
     assert result.returncode == 2
     assert "同时提供" in result.stderr
     assert not output.exists()
+
+
+@pytest.mark.parametrize("network", ["standalone", "connected", "broken"])
+@pytest.mark.parametrize("window", [False, True])
+def test_phase2_self_relation_notice_without_registry_access(tmp_path, monkeypatch, network, window):
+    if network == "standalone":
+        nodes = tmp_path / "nodes"
+        shutil.copytree(FIXTURES / "nodes", nodes)
+    else:
+        nodes = _copy_network(tmp_path)
+        if network == "broken":
+            (tmp_path / "control/registry.sqlite").write_bytes(b"broken")
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("self 报告不得连接关系库")
+
+    monkeypatch.setattr(workflow, "registry_factory", forbidden)
+    before = _hashes(tmp_path)
+    dates = {"start_date": "2026-10-13", "end_date": "2026-10-19"} if window else {}
+    result, text = light_report.generate(nodes / "root", nodes, scope="self", **dates)
+    assert "关系版本：不适用（仅本项目）" in text
+    assert result.get("registry_revision") is None
+    assert result["status"] == "full"
+    assert result["coverage"]["expected"] == ["root"]
+    assert {f["origin_node_id"] for f in result["facts"]} == {"root"}
+    assert _hashes(tmp_path) == before
+
+
+@pytest.mark.parametrize("revision", [0, 17, None, "absent"])
+@pytest.mark.parametrize("window", [False, True])
+def test_phase2_subtree_revision_preserves_raw_result_and_old_renderer_calls(revision, window):
+    result = {"status": "full", "facts": [], "coverage": {"expected": [], "succeeded": []}}
+    if revision != "absent":
+        result["registry_revision"] = revision
+    before = copy.deepcopy(result)
+    render = mvp_light.render_activity_window if window else mvp_light.render_markdown
+    args = ("2026-10-13", "2026-10-19") if window else ()
+    text = render(result, *args)
+    expected = "未提供" if revision is None or revision == "absent" else str(revision)
+    assert "关系版本：" + expected in text
+    assert render(result, *args, scope="subtree") == text
+    assert "关系版本：不适用（仅本项目）" in render(result, *args, scope="self")
+    assert result == before
+
+
+@pytest.mark.parametrize("window", [False, True])
+def test_normal_subtree_report_keeps_real_revision_facts_and_coverage(tmp_path, window):
+    nodes = _copy_network(tmp_path)
+    original = workflow.aggregate(nodes / "root", nodes)
+    before = _hashes(tmp_path)
+    dates = {"start_date": "2026-10-13", "end_date": "2026-10-19"} if window else {}
+    result, text = light_report.generate(nodes / "root", nodes, scope="subtree", **dates)
+    assert "关系版本：" + str(original["registry_revision"]) in text
+    # 读取证据携带本次 observed_at；比较稳定业务事实与覆盖，不把读取时刻当业务变化。
+    assert mvp_light.summarize(result) == mvp_light.summarize(original)
+    assert _hashes(tmp_path) == before

@@ -346,15 +346,15 @@ def test_phase1_normal_task_activity_enable_check_upgrade_chain(tmp_path, profil
     assert tree_snapshot(tmp_path) == readonly
 
 
-def test_phase1_normal_valid_fix_and_empty_enabled_are_not_invalid_configuration(tmp_path):
+def test_phase2_fix_without_manifest_is_readonly_and_empty_enabled_stays_valid(tmp_path):
     import check_workflow
     project = tmp_path / "legacy"
     project.mkdir()
-    check_workflow.fix_low_risk(project)
-    assert (project / ".agent-workflow/00-core/workflow.md").is_file()
     before = tree_snapshot(project)
+    # 第二阶段明确的新契约：缺少清单/工作流时引导初始化或升级，不盲目补结构。
     check_workflow.fix_low_risk(project)
     assert tree_snapshot(project) == before
+    assert not (project / ".agent-workflow").exists()
     put_manifest(tmp_path / "empty", {"enabled": []})
     assert not any(i.code == "invalid_capabilities" for i in check_workflow.check_project(tmp_path / "empty"))
 
