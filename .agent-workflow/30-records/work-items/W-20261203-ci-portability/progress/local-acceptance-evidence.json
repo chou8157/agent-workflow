@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-03",
+  "baseline_head": "845165d1512cdb54f7be35d771fea644bf1fad63",
+  "branch": "fix-phase1-capability-init-20261202",
+  "source_sha256": {
+    ".github/workflows/release-check.yml": "07692b54b79ef8efd2a788a19abb305bc2ad7f6d5ea72852b67f07ccfab63753",
+    "experiments/frontier/real_project_trial.py": "404b45d04edd4eb901dd72af65239066338dc509a30a0a88edc6d3d69eb19dcf",
+    "experiments/frontier/test_real_project_trial.py": "6221dfc626c924c7b3c59558da116666969bca4307813adfa17fe34d9d7eb3df"
+  },
+  "log_sha256": {
+    "base-suite.log": "dbd52a750f77633a172def990017a1f01a5d9ef0976f524ff86d4783daee4f75",
+    "baseline-regression.log": "3b06d4c160a1208c79e818ab2129fe081e994d0f7317cdb5b1f2699631597178",
+    "full-py312.log": "4a955e4bcc486372404cb83f9acaf89958d47ddc6fe715fb9b302f712dc6dffb",
+    "full-py38.log": "900113f4ba54098fd0cd8a3ff7845c4e4e1d02b58b18bb537d2a94e25694211e",
+    "targeted-py38.log": "68738c41a78badc1663c6fac76637dd66a5b88a7a723e1a0b0e179eb17f33ef7"
+  },
+  "results": {
+    "base-suite": "433 passed in 96.82s (0:01:36)",
+    "full-py38": "1042 passed, 38 skipped in 425.77s (0:07:05)",
+    "full-py312": "1042 passed, 38 skipped, 1587 warnings in 423.75s (0:07:03)"
+  },
+  "targeted": "7 passed in 9.42s",
+  "baseline": "2 failed, 5 passed in 7.52s",
+  "independent_cli": "11 checks true; real CLI; no mock; sources unchanged; tempdir cleaned",
+  "yaml_parse": "passed, 3 matrix entries, 7 steps",
+  "compile": "Python 3.8, 4 scripts, temporary cache",
+  "preexisting_work_item_file_count": 187,
+  "preexisting_work_item_hashes_unchanged": true,
+  "all_other_tracked_files_unchanged": true,
+  "refs_unchanged": true,
+  "remote_validation": "not_run",
+  "limits": [
+    "38 项专用环境跳过",
+    "本地通过不能证明 GitHub 调度或 Ubuntu 实际通过",
+    "未合入 main、安装、发布或进入第三阶段"
+  ]
+}

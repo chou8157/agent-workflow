@@ -1,0 +1,44 @@
+........................................................................ [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 20%]
+........................................................................ [ 26%]
+........................................................................ [ 33%]
+........................................................................ [ 40%]
+........................................................................ [ 46%]
+........................................................................ [ 53%]
+........................................................................ [ 60%]
+........................................................................ [ 66%]
+........................................................................ [ 73%]
+..............................................ss........................ [ 80%]
+........................................................................ [ 86%]
+........................................................................ [ 93%]
+..ssssssssssssssssssssssssssssssssssss.................................. [100%]
+=========================== short test summary info ============================
+SKIPPED [2] experiments/frontier/test_node_workflow.py:618: 服务环境未启用；等待独立计时矩阵结束后运行
+SKIPPED [1] experiments/frontier/test_service_stores.py:79: postgresql 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:79: neo4j 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:96: postgresql 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:96: neo4j 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:107: postgresql 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:107: neo4j 专用环境未配置，not_run/environment
+SKIPPED [4] experiments/frontier/test_service_stores.py:118: postgresql 专用环境未配置，not_run/environment
+SKIPPED [4] experiments/frontier/test_service_stores.py:118: neo4j 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:134: postgresql 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:134: neo4j 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:144: postgresql 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:144: neo4j 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:159: postgresql 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:159: neo4j 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:191: postgresql 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:191: neo4j 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:213: postgresql 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:213: neo4j 专用环境未配置，not_run/environment
+SKIPPED [3] experiments/frontier/test_service_stores.py:242: postgresql 专用环境未配置，not_run/environment
+SKIPPED [3] experiments/frontier/test_service_stores.py:242: neo4j 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:272: postgresql 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:272: neo4j 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:287: postgresql 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:287: neo4j 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:302: postgresql 专用环境未配置，not_run/environment
+SKIPPED [1] experiments/frontier/test_service_stores.py:302: neo4j 专用环境未配置，not_run/environment
+1042 passed, 38 skipped in 425.77s (0:07:05)

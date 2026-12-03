@@ -1,0 +1,23 @@
+{
+  "returncode": 0,
+  "stdout": "隔离试跑：passed；检查 11 项；原工作流未改动：True",
+  "checks": {
+    "historical_dates_not_inferred": true,
+    "source_activity_records_absent": true,
+    "record_retries_idempotent": true,
+    "log_append_keeps_prior_evidence": true,
+    "root_middle_leaf_aggregation": true,
+    "report_retry_stable": true,
+    "missing_old_state_is_explicit_partial": true,
+    "detached_record_without_registry": true,
+    "local_record_does_not_write_parents_or_registry": true,
+    "leave_removes_node_from_parent_query": true,
+    "original_workflows_unchanged": true
+  },
+  "source_hashes_unchanged": true,
+  "system_temp_cleaned": true,
+  "sensitive_paths_absent": true,
+  "outside_repository_cwd": true,
+  "mock_used": false,
+  "scope": "本机真实 CLI，显式 TMPDIR；不是 Linux 或 GitHub runner 验收"
+}

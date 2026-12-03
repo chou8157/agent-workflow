@@ -168,7 +168,7 @@ def run_trial(sources, output):
     commands, checks = report["commands"], report["checks"]
     failure = None
     try:
-        with tempfile.TemporaryDirectory(prefix="frontier-real-trial-", dir="/private/tmp") as directory:
+        with tempfile.TemporaryDirectory(prefix="frontier-real-trial-") as directory:
             workspace = Path(directory)
             nodes = workspace / "nodes"
             copies = {role: nodes / role for role in ROLES}

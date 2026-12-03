@@ -1,0 +1,17 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "pytest",
+    "tests",
+    "experiments/frontier",
+    "-q",
+    "-rs",
+    "-p",
+    "no:cacheprovider",
+    "--tb=short"
+  ],
+  "returncode": 0,
+  "seconds": 427.31
+}

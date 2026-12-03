@@ -1,0 +1,17 @@
+{
+  "command": [
+    "/private/tmp/agent-workflow-phase1-dev-zu6t26pb/py312/bin/python",
+    "-B",
+    "-m",
+    "pytest",
+    "tests",
+    "experiments/frontier",
+    "-q",
+    "-rs",
+    "-p",
+    "no:cacheprovider",
+    "--tb=short"
+  ],
+  "returncode": 0,
+  "seconds": 445.63
+}

@@ -1,0 +1,21 @@
+.....FF                                                                  [100%]
+=================================== FAILURES ===================================
+____ test_trial_uses_system_tempdir_and_cleans_up_without_macos_path[False] ____
+experiments/frontier/test_real_project_trial.py:143: in test_trial_uses_system_tempdir_and_cleans_up_without_macos_path
+    assert result["status"] == "passed", result["failure_type"]
+E   AssertionError: FileNotFoundError
+E   assert 'needs_attention' == 'passed'
+E     
+E     - passed
+E     + needs_attention
+____ test_trial_uses_system_tempdir_and_cleans_up_without_macos_path[True] _____
+experiments/frontier/test_real_project_trial.py:140: in test_trial_uses_system_tempdir_and_cleans_up_without_macos_path
+    assert result["failure_type"] == "OSError"
+E   AssertionError: assert 'FileNotFoundError' == 'OSError'
+E     
+E     - OSError
+E     + FileNotFoundError
+=========================== short test summary info ============================
+FAILED experiments/frontier/test_real_project_trial.py::test_trial_uses_system_tempdir_and_cleans_up_without_macos_path[False]
+FAILED experiments/frontier/test_real_project_trial.py::test_trial_uses_system_tempdir_and_cleans_up_without_macos_path[True]
+2 failed, 5 passed in 7.52s

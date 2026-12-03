@@ -1,0 +1,34 @@
+{
+  "checked_date": "2026-12-03",
+  "runner_readme_api": "https://api.github.com/repos/actions/runner-images/readme",
+  "runner_readme_url": "https://github.com/actions/runner-images/blob/main/README.md",
+  "blob_sha": "a69cab6b34307d373b1aedeb5a60891dd18f2bdf",
+  "readme_sha256": "602bdf1fe8f61569c2defb1546e5c59736990493983b920d88fdf08b21489d77",
+  "macos_rows": [
+    {
+      "line": 31,
+      "text": "| macOS 26<br>![Endpoint Badge](https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fhosted-runners-images-bot%2F79267492faab096d04cdd25ce7014cec%2Fraw%2Fmacos-26.json) | x64 | `macos-latest-large`, `macos-26-intel`, `macos-26-large` | [macOS-26] |"
+    },
+    {
+      "line": 32,
+      "text": "| macOS 26 Arm64<br>![Endpoint Badge](https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fhosted-runners-images-bot%2F79267492faab096d04cdd25ce7014cec%2Fraw%2Fmacos-26-arm64.json) | arm64 | `macos-latest`, `macos-26` or `macos-26-xlarge` | [macOS-26-arm64] |"
+    },
+    {
+      "line": 33,
+      "text": "| macOS 15<br>![Endpoint Badge](https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fhosted-runners-images-bot%2F79267492faab096d04cdd25ce7014cec%2Fraw%2Fmacos-15.json) | x64 | `macos-15-large`, or `macos-15-intel` | [macOS-15] |"
+    },
+    {
+      "line": 34,
+      "text": "| macOS 15 Arm64<br>![Endpoint Badge](https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fhosted-runners-images-bot%2F79267492faab096d04cdd25ce7014cec%2Fraw%2Fmacos-15-arm64.json) | arm64 | `macos-15`, or `macos-15-xlarge` | [macOS-15-arm64] |"
+    },
+    {
+      "line": 144,
+      "text": "| macOS            | [Homebrew](https://brew.sh)           | [aws-cli v2](https://github.com/aws/homebrew-tap) </br> [azure/bicep](https://github.com/Azure/homebrew-bicep) </br> [mongodb/brew](https://github.com/mongodb/homebrew-brew)                                                  |"
+    }
+  ],
+  "selected_label": "macos-15",
+  "selection": "固定受支持 macOS 15 arm64，保留 Python 3.12；不使用自动漂移的 latest 标签",
+  "corroborating_document": "https://docs.github.com/en/actions/reference/runners/github-hosted-runners",
+  "python_tempfile_document": "https://docs.python.org/3.8/library/tempfile.html",
+  "limits": "官方表确认标签依据；实际 GitHub 调度与测试仍需远端验证"
+}
