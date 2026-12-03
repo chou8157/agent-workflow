@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-03",
+  "purpose": "核对默认检查的版本兼容变化，不修改产品代码",
+  "fixture": "由 v1.2.0 默认 minimum 初始化，新增有 README 但无 .state.json 的旧工作项目录；有效清单明确启用 work-items",
+  "results": {
+    "old": {
+      "ref": "v1.2.0",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-main-merge-e_mcuo1w/version-contract-aiyegqt9/old/agent-workflow/scripts/check_workflow.py",
+        "/private/tmp/agent-workflow-main-merge-e_mcuo1w/version-contract-aiyegqt9/sample",
+        "--json"
+      ],
+      "exit_code": 0,
+      "payload": {
+        "ok": true,
+        "project": "/private/tmp/agent-workflow-main-merge-e_mcuo1w/version-contract-aiyegqt9/sample",
+        "issues": []
+      },
+      "stderr": ""
+    },
+    "new": {
+      "ref": "516e7b8",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-main-merge-e_mcuo1w/version-contract-aiyegqt9/new/agent-workflow/scripts/check_workflow.py",
+        "/private/tmp/agent-workflow-main-merge-e_mcuo1w/version-contract-aiyegqt9/sample",
+        "--json"
+      ],
+      "exit_code": 1,
+      "payload": {
+        "ok": false,
+        "project": "/private/tmp/agent-workflow-main-merge-e_mcuo1w/version-contract-aiyegqt9/sample",
+        "issues": [
+          {
+            "code": "missing_work_item_state",
+            "path": ".agent-workflow/30-records/work-items/W-legacy",
+            "severity": "warning",
+            "message": "工作项缺少 .state.json：旧记录仍可读，状态待迁移；请先执行 task_context.py migration-check 核对，不保证可自动迁移。",
+            "auto_fixable": false
+          }
+        ]
+      },
+      "stderr": ""
+    }
+  },
+  "project_files_unchanged": true,
+  "scope": "仅此场景，不据此推断全部调用兼容或产品缺陷"
+}
