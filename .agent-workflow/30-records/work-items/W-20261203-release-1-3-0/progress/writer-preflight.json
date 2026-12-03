@@ -1,0 +1,10 @@
+{
+  "time": "2026-12-03T22:34:48.518455+08:00",
+  "matched_processes": [],
+  "pgrep_exit": 1,
+  "session_old_writes_finished": true,
+  "boundary": "单独 pgrep 核验当时匹配进程为空；本会话旧写入已结束，不声称可探测其他 Agent 会话未来的旧写入。",
+  "preflight_pending_expected_exit": 2,
+  "harness_note": "首个封装把 pending 退出2错误断言为0；产品输出已保存并按契约核验。内嵌进程扫描匹配了调用命令自身，已改用独立 pgrep 核查。",
+  "protected_tracked_files": 1444
+}

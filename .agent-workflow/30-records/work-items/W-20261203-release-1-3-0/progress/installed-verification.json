@@ -1,0 +1,136 @@
+{
+  "at": "2026-12-03T22:55:17.732564+08:00",
+  "update": {
+    "backup": "/Users/yizhoucp/.codex/skills/.agent-workflow-updates/13fca5d2f7d04181ac7b5e923d6a3c5c/before",
+    "current": {
+      "files": 88,
+      "fingerprint": "260e1238506b1997e3f5275ec82c624628a2eae88dcf24f5ca4a0e05c5acb6b7",
+      "kind": "manifest",
+      "version": "1.3.0"
+    },
+    "path": "/Users/yizhoucp/.codex/skills/agent-workflow",
+    "project_data_changed": false,
+    "status": "updated",
+    "transaction": "13fca5d2f7d04181ac7b5e923d6a3c5c"
+  },
+  "checks": {
+    "backup_equals_preinstall_snapshot": true,
+    "installed_equals_downloaded_package": true,
+    "original_1444_tracked_files_unchanged": true,
+    "project_structure_v6_complete_no_migration": true
+  },
+  "commands": [
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "/Users/yizhoucp/.codex/skills/agent-workflow/scripts/unified_upgrade.py",
+        "status",
+        "--package",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-package/agent-workflow",
+        "--skills-root",
+        "/Users/yizhoucp/.codex/skills",
+        "--project",
+        "/Users/yizhoucp/Documents/agent-workflow",
+        "--json"
+      ],
+      "returncode": 0,
+      "stdout": "{\n  \"summary\": {\n    \"status\": \"complete\",\n    \"exit_code\": 0,\n    \"checked\": [\n      \"tool\",\n      \"project\"\n    ],\n    \"pending\": [],\n    \"blockers\": [],\n    \"plan_fingerprint\": \"7d6ec5b665db38eec634fea6210c933da732857d05efe4e900e64b368f6f411a\"\n  },\n  \"tool\": {\n    \"status\": \"unchanged\",\n    \"operation\": \"update\",\n    \"path\": \"/Users/yizhoucp/.codex/skills/agent-workflow\",\n    \"source\": \"/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-package/agent-workflow\",\n    \"current\": {\n      \"kind\": \"manifest\",\n      \"version\": \"1.3.0\",\n      \"fingerprint\": \"260e1238506b1997e3f5275ec82c624628a2eae88dcf24f5ca4a0e05c5acb6b7\",\n      \"files\": 88\n    },\n    \"target\": {\n      \"kind\": \"manifest\",\n      \"version\": \"1.3.0\",\n      \"fingerprint\": \"260e1238506b1997e3f5275ec82c624628a2eae88dcf24f5ca4a0e05c5acb6b7\",\n      \"files\": 88\n    },\n    \"expected_current\": \"260e1238506b1997e3f5275ec82c624628a2eae88dcf24f5ca4a0e05c5acb6b7\",\n    \"expected_source\": \"260e1238506b1997e3f5275ec82c624628a2eae88dcf24f5ca4a0e05c5acb6b7\",\n    \"writers_must_be_stopped\": true,\n    \"backup_root\": \"/Users/yizhoucp/.codex/skills/.agent-workflow-updates\",\n    \"project_data_changed\": false\n  },\n  \"project\": {\n    \"project\": \"/Users/yizhoucp/Documents/agent-workflow\",\n    \"current_version\": 6,\n    \"latest_version\": 6,\n    \"version_source\": \"file\",\n    \"version_path\": [\n      6\n    ],\n    \"version_steps\": [],\n    \"safe_actions\": [],\n    \"migration_actions\": [],\n    \"review_actions\": [],\n    \"conflicts\": [],\n    \"can_apply\": true,\n    \"structure_up_to_date\": true,\n    \"migration_pending\": false,\n    \"review_pending\": false,\n    \"runtime_ready\": true,\n    \"up_to_date\": true,\n    \"plan_fingerprint\": \"7de20faba12df0493572c89795a9d57c323a7b25e01ed6ef3ba973c1a2d98061\",\n    \"documents\": {\n      \"status\": \"unchanged\",\n      \"baseline\": \"/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/.document-baseline.json\",\n      \"actions\": [\n        {\n          \"path\": \"/Users/yizhoucp/Documents/agent-workflow/AGENTS.md\",\n          \"relative\": \"AGENTS.md\",\n          \"label\": \"根入口\",\n          \"status\": \"unchanged\",\n          \"conflicts\": []\n        },\n        {\n          \"path\": \"/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/README.md\",\n          \"relative\": \".agent-workflow/README.md\",\n          \"label\": \"工作流入口\",\n          \"status\": \"unchanged\",\n          \"conflicts\": []\n        },\n        {\n          \"path\": \"/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/00-core/workflow.md\",\n          \"relative\": \".agent-workflow/00-core/workflow.md\",\n          \"label\": \"核心流程\",\n          \"status\": \"unchanged\",\n          \"conflicts\": []\n        }\n      ],\n      \"review\": [],\n      \"conflicts\": [],\n      \"up_to_date\": true\n    },\n    \"transaction\": {\n      \"status\": \"ready\",\n      \"control\": \"/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/.upgrade-transactions\",\n      \"lock\": \"/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/.upgrade-transaction.lock\",\n      \"write_set\": [],\n      \"pending\": []\n    },\n    \"project_fingerprint\": \"e1b79a8b78cebd88184217afcd44294c5a46bfce30ca7cb994e5f311aae4735f\"\n  },\n  \"plan_fingerprint\": \"7d6ec5b665db38eec634fea6210c933da732857d05efe4e900e64b368f6f411a\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "/Users/yizhoucp/.codex/skills/agent-workflow/scripts/unified_upgrade.py",
+        "plan",
+        "--package",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-package/agent-workflow",
+        "--skills-root",
+        "/Users/yizhoucp/.codex/skills",
+        "--project",
+        "/Users/yizhoucp/Documents/agent-workflow",
+        "--json"
+      ],
+      "returncode": 0,
+      "stdout": "{\n  \"summary\": {\n    \"status\": \"complete\",\n    \"exit_code\": 0,\n    \"checked\": [\n      \"tool\",\n      \"project\"\n    ],\n    \"pending\": [],\n    \"blockers\": [],\n    \"plan_fingerprint\": \"7d6ec5b665db38eec634fea6210c933da732857d05efe4e900e64b368f6f411a\"\n  },\n  \"tool\": {\n    \"status\": \"unchanged\",\n    \"operation\": \"update\",\n    \"path\": \"/Users/yizhoucp/.codex/skills/agent-workflow\",\n    \"source\": \"/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-package/agent-workflow\",\n    \"current\": {\n      \"kind\": \"manifest\",\n      \"version\": \"1.3.0\",\n      \"fingerprint\": \"260e1238506b1997e3f5275ec82c624628a2eae88dcf24f5ca4a0e05c5acb6b7\",\n      \"files\": 88\n    },\n    \"target\": {\n      \"kind\": \"manifest\",\n      \"version\": \"1.3.0\",\n      \"fingerprint\": \"260e1238506b1997e3f5275ec82c624628a2eae88dcf24f5ca4a0e05c5acb6b7\",\n      \"files\": 88\n    },\n    \"expected_current\": \"260e1238506b1997e3f5275ec82c624628a2eae88dcf24f5ca4a0e05c5acb6b7\",\n    \"expected_source\": \"260e1238506b1997e3f5275ec82c624628a2eae88dcf24f5ca4a0e05c5acb6b7\",\n    \"writers_must_be_stopped\": true,\n    \"backup_root\": \"/Users/yizhoucp/.codex/skills/.agent-workflow-updates\",\n    \"project_data_changed\": false\n  },\n  \"project\": {\n    \"project\": \"/Users/yizhoucp/Documents/agent-workflow\",\n    \"current_version\": 6,\n    \"latest_version\": 6,\n    \"version_source\": \"file\",\n    \"version_path\": [\n      6\n    ],\n    \"version_steps\": [],\n    \"safe_actions\": [],\n    \"migration_actions\": [],\n    \"review_actions\": [],\n    \"conflicts\": [],\n    \"can_apply\": true,\n    \"structure_up_to_date\": true,\n    \"migration_pending\": false,\n    \"review_pending\": false,\n    \"runtime_ready\": true,\n    \"up_to_date\": true,\n    \"plan_fingerprint\": \"7de20faba12df0493572c89795a9d57c323a7b25e01ed6ef3ba973c1a2d98061\",\n    \"documents\": {\n      \"status\": \"unchanged\",\n      \"baseline\": \"/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/.document-baseline.json\",\n      \"actions\": [\n        {\n          \"path\": \"/Users/yizhoucp/Documents/agent-workflow/AGENTS.md\",\n          \"relative\": \"AGENTS.md\",\n          \"label\": \"根入口\",\n          \"status\": \"unchanged\",\n          \"conflicts\": []\n        },\n        {\n          \"path\": \"/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/README.md\",\n          \"relative\": \".agent-workflow/README.md\",\n          \"label\": \"工作流入口\",\n          \"status\": \"unchanged\",\n          \"conflicts\": []\n        },\n        {\n          \"path\": \"/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/00-core/workflow.md\",\n          \"relative\": \".agent-workflow/00-core/workflow.md\",\n          \"label\": \"核心流程\",\n          \"status\": \"unchanged\",\n          \"conflicts\": []\n        }\n      ],\n      \"review\": [],\n      \"conflicts\": [],\n      \"up_to_date\": true\n    },\n    \"transaction\": {\n      \"status\": \"ready\",\n      \"control\": \"/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/.upgrade-transactions\",\n      \"lock\": \"/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/.upgrade-transaction.lock\",\n      \"write_set\": [],\n      \"pending\": []\n    },\n    \"project_fingerprint\": \"e1b79a8b78cebd88184217afcd44294c5a46bfce30ca7cb994e5f311aae4735f\"\n  },\n  \"plan_fingerprint\": \"7d6ec5b665db38eec634fea6210c933da732857d05efe4e900e64b368f6f411a\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "/Users/yizhoucp/.codex/skills/agent-workflow/scripts/check_workflow.py",
+        "/Users/yizhoucp/Documents/agent-workflow",
+        "--require-work-items",
+        "--json"
+      ],
+      "returncode": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"project\": \"/Users/yizhoucp/Documents/agent-workflow\",\n  \"issues\": []\n}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "/Users/yizhoucp/.codex/skills/agent-workflow/scripts/task_context.py",
+        "/Users/yizhoucp/Documents/agent-workflow",
+        "show",
+        "W-20261203-release-1-3-0"
+      ],
+      "returncode": 0,
+      "stdout": "工作项：W-20261203-release-1-3-0\n标题：1.3.0 正式版本发布准备与验证\n类型：发布\n状态：in_progress\n路径：/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/30-records/work-items/W-20261203-release-1-3-0\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "/Users/yizhoucp/.codex/skills/agent-workflow/scripts/scaffold_workflow.py",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/installed-smoke/project",
+        "--profile",
+        "standard"
+      ],
+      "returncode": 0,
+      "stdout": "已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/installed-smoke/project/AGENTS.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/installed-smoke/project/.agent-workflow/README.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/installed-smoke/project/.agent-workflow/WORKFLOW_VERSION\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/installed-smoke/project/.agent-workflow/00-core/versioning.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/installed-smoke/project/.agent-workflow/00-core/principles.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/installed-smoke/project/.agent-workflow/00-core/workflow.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/installed-smoke/project/.agent-workflow/00-core/preferences.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/installed-smoke/project/.agent-workflow/00-core/disclosure.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/installed-smoke/project/.agent-workflow/30-records/current-status.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/installed-smoke/project/.agent-workflow/30-records/work-items/README.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/installed-smoke/project/.agent-workflow/30-records/decision-log.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/installed-smoke/project/.agent-workflow/10-project/overview.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/installed-smoke/project/.agent-workflow/10-project/unknowns.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/installed-smoke/project/.agent-workflow/30-records/validation-log.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/installed-smoke/project/.agent-workflow/30-records/risk-log.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/installed-smoke/project/.agent-workflow/30-records/delivery/staging/README.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/installed-smoke/project/.agent-workflow/30-records/delivery/archive/README.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/installed-smoke/project/.agent-workflow/30-records/delivery/published/README.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/installed-smoke/project/.agent-workflow/.capabilities.json\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "/Users/yizhoucp/.codex/skills/agent-workflow/scripts/check_workflow.py",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/installed-smoke/project",
+        "--require-work-items",
+        "--json"
+      ],
+      "returncode": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"project\": \"/private/tmp/agent-workflow-release-130-0ea73dzw/installed-smoke/project\",\n  \"issues\": []\n}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "/Users/yizhoucp/.codex/skills/agent-workflow/scripts/release_package.py",
+        "verify",
+        "/Users/yizhoucp/.codex/skills/agent-workflow"
+      ],
+      "returncode": 0,
+      "stdout": "交付包操作完成：{\"files\": 87, \"name\": \"agent-workflow\", \"status\": \"verified\", \"version\": \"1.3.0\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3.10",
+        "-B",
+        "/Users/yizhoucp/.codex/skills/.system/skill-creator/scripts/quick_validate.py",
+        "/Users/yizhoucp/.codex/skills/agent-workflow"
+      ],
+      "returncode": 0,
+      "stdout": "Skill is valid!\n",
+      "stderr": ""
+    }
+  ],
+  "status": "passed"
+}

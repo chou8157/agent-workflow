@@ -1,0 +1,38 @@
+{
+  "id": 467735553,
+  "tag_name": "v1.3.0",
+  "target_commitish": "main",
+  "name": "agent-workflow 1.3.0",
+  "body": "# agent-workflow 1.3.0\r\n\r\n1.3.0 - 2026-12-03\r\n\r\n- 第一阶段 O01/O06：初始化、能力读取/写回、检查及升级共用清单校验；缺 enabled、非法类型或不支持版本受控拒绝，坏配置不触发补写，不降写未知版本。\r\n- 启用能力只更新 enabled，保留原 profile、version 是否存在及扩展元数据；重复且无变化时不重写清单。显式 overwrite 保留其原用途及其他元数据。\r\n- 第一阶段 O11：CLI 的额外能力追加到预设；Python API 非空精确集合语义保持。普通重复初始化零写入，请求扩展时引导 enable；非空无清单目录先检查/升级。\r\n- 第二阶段：检查和低风险补缺共用结构规则，仅补当前结构版本、有效清单中已启用能力的缺失项；健康项目和重复执行不写入，缺项目状态只生成待核对骨架。\r\n- 工作项检查复用权威状态读取；已启用 work-items 的旧任务缺 `.state.json` 时仍可读，但默认检查返回 warning、ok=false、退出码 1。依赖旧版检查通过的自动化应先审阅迁移计划，不能把 warning 一律当成功。\r\n- 缺版本标记、旧结构、无清单的项目改为诊断并引导升级；`--fix-low-risk` 不再通过复制新版本标记或推断能力宣称升级完成。\r\n- Git 记录正确保留中文、空格及特殊路径，正常旧指纹保持，已存在的旧算法记录可兼容查询；未改收口归属与幂等协议。\r\n- 第三阶段：交付名称、文件身份、链接和成对资料在写前校验；显式来源读取、正文和元数据序列化完成后再落盘，异常输入受控拒绝。\r\n- 报告输出保护来源树、已读文件及 file/log/SQLite 关系资料；旧 `write_report(report, destination)` 调用保留，新增可选来源上下文；renderer 新增可选 scope，self 报告关系版本显示“不适用”。\r\n- CI 使用系统临时目录及可用 macOS runner，保留 Ubuntu/Python 3.8、Ubuntu/Python 3.12、macOS/Python 3.12 三环境验证。\r\n- 保留默认 minimum、结构 v6、任务/活动格式和现有升级协议。危险路径、链接或冲突目标不再容忍，不静默改名或覆盖。\r\n- 已知限制：审批与正文绑定/草稿直发、多文件事务/崩溃恢复、归档后替代引用、收口幂等与归属仍后移；专用服务环境和所有外部私有调用未穷尽验证。\r\n- 兼容说明见 `docs/compatibility.md`；运行包更新与项目升级分别执行，不能用重新初始化替代升级。\r\n\r\n",
+  "draft": false,
+  "prerelease": false,
+  "created_at": "2026-12-03T14:08:12Z",
+  "published_at": "2026-12-03T14:23:15Z",
+  "html_url": "https://github.com/chou8157/agent-workflow/releases/tag/v1.3.0",
+  "latest_verified": true,
+  "source_commit": "9b8f0cf40450abcc9c8e2581469b839d64f4e4a1",
+  "tag_object": "bf3584011cd2668efd2a4f81e32893568f8e81e8",
+  "assets": [
+    {
+      "id": 827518058,
+      "name": "agent-workflow-1.3.0.tar.gz",
+      "size": 118111,
+      "digest": "sha256:c01becfc16e0eeba10fcfabcb6f2297bc3fb937bd2dfb9c82464db9276bb942c",
+      "browser_download_url": "https://github.com/chou8157/agent-workflow/releases/download/v1.3.0/agent-workflow-1.3.0.tar.gz"
+    },
+    {
+      "id": 827527093,
+      "name": "agent-workflow-1.3.0.tar.gz.sha256",
+      "size": 94,
+      "digest": "sha256:a27e0077e3591d9faa60a6e0974564b87edd92a0916389535b2e2bf37303b20f",
+      "browser_download_url": "https://github.com/chou8157/agent-workflow/releases/download/v1.3.0/agent-workflow-1.3.0.tar.gz.sha256"
+    },
+    {
+      "id": 827175660,
+      "name": "release-notes.md",
+      "size": 2519,
+      "digest": "sha256:7f24b9a4373253c60a232a0a4c381fd66801539ff3184f5f2667d5ce4408df12",
+      "browser_download_url": "https://github.com/chou8157/agent-workflow/releases/download/v1.3.0/release-notes.md"
+    }
+  ]
+}

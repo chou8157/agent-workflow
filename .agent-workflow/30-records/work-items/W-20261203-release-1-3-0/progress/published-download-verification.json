@@ -1,0 +1,137 @@
+{
+  "release": {
+    "id": 467735553,
+    "tag_name": "v1.3.0",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-12-03T14:23:15Z"
+  },
+  "assets": [
+    {
+      "name": "agent-workflow-1.3.0.tar.gz",
+      "id": 827518058,
+      "sha256": "c01becfc16e0eeba10fcfabcb6f2297bc3fb937bd2dfb9c82464db9276bb942c",
+      "size": 118111
+    },
+    {
+      "name": "agent-workflow-1.3.0.tar.gz.sha256",
+      "id": 827527093,
+      "sha256": "a27e0077e3591d9faa60a6e0974564b87edd92a0916389535b2e2bf37303b20f",
+      "size": 94
+    },
+    {
+      "name": "release-notes.md",
+      "id": 827175660,
+      "sha256": "7f24b9a4373253c60a232a0a4c381fd66801539ff3184f5f2667d5ce4408df12",
+      "size": 2519
+    }
+  ],
+  "checks": {
+    "actual_assets_equal_frozen_assets_and_api_digests": true,
+    "out_of_repo_without_pythonpath_core_commands": true
+  },
+  "commands": [
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-package/agent-workflow/scripts/release_package.py",
+        "verify",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-package/agent-workflow"
+      ],
+      "returncode": 0,
+      "stdout": "交付包操作完成：{\"files\": 87, \"name\": \"agent-workflow\", \"status\": \"verified\", \"version\": \"1.3.0\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-package/agent-workflow/scripts/scaffold_workflow.py",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-smoke/project",
+        "--profile",
+        "standard"
+      ],
+      "returncode": 0,
+      "stdout": "已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-smoke/project/AGENTS.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-smoke/project/.agent-workflow/README.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-smoke/project/.agent-workflow/WORKFLOW_VERSION\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-smoke/project/.agent-workflow/00-core/versioning.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-smoke/project/.agent-workflow/00-core/principles.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-smoke/project/.agent-workflow/00-core/workflow.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-smoke/project/.agent-workflow/00-core/preferences.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-smoke/project/.agent-workflow/00-core/disclosure.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-smoke/project/.agent-workflow/30-records/current-status.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-smoke/project/.agent-workflow/30-records/work-items/README.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-smoke/project/.agent-workflow/30-records/decision-log.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-smoke/project/.agent-workflow/10-project/overview.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-smoke/project/.agent-workflow/10-project/unknowns.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-smoke/project/.agent-workflow/30-records/validation-log.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-smoke/project/.agent-workflow/30-records/risk-log.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-smoke/project/.agent-workflow/30-records/delivery/staging/README.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-smoke/project/.agent-workflow/30-records/delivery/archive/README.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-smoke/project/.agent-workflow/30-records/delivery/published/README.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-smoke/project/.agent-workflow/.capabilities.json\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-package/agent-workflow/scripts/task_context.py",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-smoke/project",
+        "create",
+        "W-published-130",
+        "--title",
+        "正式资产独立运行验证"
+      ],
+      "returncode": 0,
+      "stdout": "已创建工作项：/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-smoke/project/.agent-workflow/30-records/work-items/W-published-130\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-package/agent-workflow/scripts/check_workflow.py",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-smoke/project",
+        "--require-work-items",
+        "--json"
+      ],
+      "returncode": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"project\": \"/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-smoke/project\",\n  \"issues\": []\n}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-package/agent-workflow/scripts/upgrade_workflow.py",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-smoke/project",
+        "plan",
+        "--json"
+      ],
+      "returncode": 0,
+      "stdout": "{\n  \"project\": \"/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-smoke/project\",\n  \"current_version\": 6,\n  \"latest_version\": 6,\n  \"version_source\": \"file\",\n  \"version_path\": [\n    6\n  ],\n  \"version_steps\": [],\n  \"safe_actions\": [],\n  \"migration_actions\": [],\n  \"review_actions\": [],\n  \"conflicts\": [],\n  \"can_apply\": true,\n  \"structure_up_to_date\": true,\n  \"migration_pending\": false,\n  \"review_pending\": false,\n  \"runtime_ready\": true,\n  \"up_to_date\": true,\n  \"plan_fingerprint\": \"c30c0434aceafdda803e365938e813a08c4185fc9e0c6a2a5b4ed249e3faa675\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-package/agent-workflow/scripts/frontier/light_cli.py",
+        "report",
+        "--project",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-smoke/project",
+        "--source-root",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-smoke/project",
+        "--scope",
+        "self",
+        "--start",
+        "2026-12-03",
+        "--end",
+        "2026-12-03",
+        "--output",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-smoke/report.md"
+      ],
+      "returncode": 0,
+      "stdout": "报告已写入：/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-smoke/report.md\n范围：2026-12-03 至 2026-12-03；节点读取：full；成功 1，失败 0，跳过 0。日期缺口请查看报告。\n",
+      "stderr": ""
+    }
+  ],
+  "release_info": {
+    "channel": "stable",
+    "name": "agent-workflow",
+    "schema_version": 1,
+    "source": {
+      "commit": "9b8f0cf40450abcc9c8e2581469b839d64f4e4a1",
+      "content_sha256": "b8894e984f6b85d7b57f16069c2ede9d198b4e6adeb1399db8695e76172af5ad",
+      "dirty": false
+    },
+    "version": "1.3.0",
+    "workflow_version": 6
+  },
+  "status": "passed"
+}

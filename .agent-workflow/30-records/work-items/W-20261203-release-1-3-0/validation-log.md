@@ -16,7 +16,7 @@
 - 已安装 1.2.0 与候选源码分别运行 --require-work-items --json，均 ok=true、issues=[]。18 份文档的 49 个本地链接全部存在，git diff --check 通过。
 - 5668917 的 CI 47108661275 三环境全部成功，干净包再次通过 51 次隔离验收。
 - 项目升级预检发现两处 Markdown 元数据与权威状态不一致；仅修正文档后 up_to_date=true、conflicts=[]。原始前后 JSON 见 progress/project-preflight-before.json、project-preflight-after.json。
-- 最终冻结 SHA 的 CI、发行读回与真实安装仍待执行。
+- 上述为候选阶段记录；最终冻结 CI、发行读回与真实安装现已完成，证据见下文。
 
 ## 能证明与不能证明
 
@@ -28,3 +28,24 @@
 - 摘要：完成1.3.0版本文档、兼容边界与本地候选验收，等待发布分支CI及正式发行门禁
 - 测试：Python3.8.3与3.12.1各1331通过38跳过；隔离验收51命令通过；工作流与文档链接通过
 - 变更文件：.agent-workflow/15-modules/agent-workflow-skill.md, .agent-workflow/30-records/current-status.md, AGENTS.md, CHANGELOG.md, README.md, VERSION, docs/plans/next-stable-release-plan.md, docs/plans/release-version-assessment.md, docs/releasing.md, docs/usage.md, experiments/frontier/test_release_update.py, .agent-workflow/30-records/work-items/W-20261203-release-1-3-0/, docs/compatibility.md
+
+## 正式发行、下载与真实安装
+
+| 验证 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 最终 SHA CI | 9b8f0cf 的候选 47111222376、main 47118178807、标签 47123271067 均三环境成功 | progress/release-ci-evidence.json |
+| 最终冻结包 | source commit=9b8f0cf、dirty=false、1.3.0 / stable / v6；真实 1.2.0→最终包隔离 51 命令通过 | progress/final-package-isolation.json |
+| 正式 Release | 467735553，v1.3.0，非草稿/非预发布；2026-12-03 22:23:15 +08:00 发布，下载核验后设置 Latest 并由 API 读回 | progress/published-release.json |
+| 实际下载资产 | 压缩包、摘要、notes 三文件与 API digest 一致；压缩包与冻结包逐字节一致，notes 与 Release 正文按换行规范化一致 | progress/published-download-verification.json |
+| 下载包独立执行 | 安全解压，完整性/来源/版本正确；仓库外、移除 PYTHONPATH 后初始化、任务、检查、升级计划和 self 汇总等 6 命令通过 | 同上 |
+| 真实安装 | 1.2.0→1.3.0；旧包完整备份哈希一致，安装与下载包逐文件一致；87 个清单文件 verify 及 skill quick_validate 通过 | progress/installed-verification.json |
+| 当前项目 | 新安装版 status/plan 为 complete；v6、up_to_date=true、无冲突/迁移/待审文档；check ok=true | progress/installed-project-status.json、installed-project-plan.json、installed-project-check.json |
+| 数据保护 | 安装更新及上述只读复核没有改变仓库原有 1444 个受管文件 | progress/installed-verification.json |
+
+压缩包 SHA-256：`c01becfc16e0eeba10fcfabcb6f2297bc3fb937bd2dfb9c82464db9276bb942c`。
+
+安装事务：`13fca5d2f7d04181ac7b5e923d6a3c5c`；旧包备份：`/Users/yizhoucp/.codex/skills/.agent-workflow-updates/13fca5d2f7d04181ac7b5e923d6a3c5c/before`。该事务只回滚运行包，不回退项目数据；未对真实安装执行破坏性回滚，回滚能力在隔离副本中验收。
+
+安装前本会话旧版写入已结束，单独进程核查未发现相关运行命令；这不能探测其他 Agent 会话未来是否启动旧写入。统一预检因待工具更新返回 2 / pending，是正确契约；首个辅助封装误断言退出 0，纠正读取后确认仅工具待更新，项目无待办。并未因此修改产品逻辑。
+
+新增证据证明“实际公开资产与已验包一致”“当前安装内容确为正式 1.3.0”“当前项目无需迁移且原文件未因安装改变”。它们仍不证明全部外部项目、私有调用、生产、跨机器并发、任意断电或未启用服务环境通过。API CI 状态未提供逐例统计，不据此编造远端 passed 数量。

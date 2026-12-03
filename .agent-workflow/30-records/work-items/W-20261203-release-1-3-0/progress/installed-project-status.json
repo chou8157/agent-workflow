@@ -1,0 +1,96 @@
+{
+  "summary": {
+    "status": "complete",
+    "exit_code": 0,
+    "checked": [
+      "tool",
+      "project"
+    ],
+    "pending": [],
+    "blockers": [],
+    "plan_fingerprint": "7d6ec5b665db38eec634fea6210c933da732857d05efe4e900e64b368f6f411a"
+  },
+  "tool": {
+    "status": "unchanged",
+    "operation": "update",
+    "path": "/Users/yizhoucp/.codex/skills/agent-workflow",
+    "source": "/private/tmp/agent-workflow-release-130-0ea73dzw/downloaded-package/agent-workflow",
+    "current": {
+      "kind": "manifest",
+      "version": "1.3.0",
+      "fingerprint": "260e1238506b1997e3f5275ec82c624628a2eae88dcf24f5ca4a0e05c5acb6b7",
+      "files": 88
+    },
+    "target": {
+      "kind": "manifest",
+      "version": "1.3.0",
+      "fingerprint": "260e1238506b1997e3f5275ec82c624628a2eae88dcf24f5ca4a0e05c5acb6b7",
+      "files": 88
+    },
+    "expected_current": "260e1238506b1997e3f5275ec82c624628a2eae88dcf24f5ca4a0e05c5acb6b7",
+    "expected_source": "260e1238506b1997e3f5275ec82c624628a2eae88dcf24f5ca4a0e05c5acb6b7",
+    "writers_must_be_stopped": true,
+    "backup_root": "/Users/yizhoucp/.codex/skills/.agent-workflow-updates",
+    "project_data_changed": false
+  },
+  "project": {
+    "project": "/Users/yizhoucp/Documents/agent-workflow",
+    "current_version": 6,
+    "latest_version": 6,
+    "version_source": "file",
+    "version_path": [
+      6
+    ],
+    "version_steps": [],
+    "safe_actions": [],
+    "migration_actions": [],
+    "review_actions": [],
+    "conflicts": [],
+    "can_apply": true,
+    "structure_up_to_date": true,
+    "migration_pending": false,
+    "review_pending": false,
+    "runtime_ready": true,
+    "up_to_date": true,
+    "plan_fingerprint": "7de20faba12df0493572c89795a9d57c323a7b25e01ed6ef3ba973c1a2d98061",
+    "documents": {
+      "status": "unchanged",
+      "baseline": "/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/.document-baseline.json",
+      "actions": [
+        {
+          "path": "/Users/yizhoucp/Documents/agent-workflow/AGENTS.md",
+          "relative": "AGENTS.md",
+          "label": "根入口",
+          "status": "unchanged",
+          "conflicts": []
+        },
+        {
+          "path": "/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/README.md",
+          "relative": ".agent-workflow/README.md",
+          "label": "工作流入口",
+          "status": "unchanged",
+          "conflicts": []
+        },
+        {
+          "path": "/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/00-core/workflow.md",
+          "relative": ".agent-workflow/00-core/workflow.md",
+          "label": "核心流程",
+          "status": "unchanged",
+          "conflicts": []
+        }
+      ],
+      "review": [],
+      "conflicts": [],
+      "up_to_date": true
+    },
+    "transaction": {
+      "status": "ready",
+      "control": "/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/.upgrade-transactions",
+      "lock": "/Users/yizhoucp/Documents/agent-workflow/.agent-workflow/.upgrade-transaction.lock",
+      "write_set": [],
+      "pending": []
+    },
+    "project_fingerprint": "e1b79a8b78cebd88184217afcd44294c5a46bfce30ca7cb994e5f311aae4735f"
+  },
+  "plan_fingerprint": "7d6ec5b665db38eec634fea6210c933da732857d05efe4e900e64b368f6f411a"
+}
