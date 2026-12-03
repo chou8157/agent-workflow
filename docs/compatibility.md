@@ -1,0 +1,50 @@
+# 兼容与支持边界
+
+本表面向 1.2.0 → 1.3.0 的使用者和自动化调用者。产品版本为 1.3.0，项目模板结构仍为 v6。保持原调用入口和正常数据流程，不保证检查诊断集合、提示正文及所有异常输入的可观察结果永远不变。
+
+## CLI 与退出码
+
+路径均相对于完整发行包。参数以相应 `--help` 为准；JSON 应按字段读取，不解析中文提示文字。下表为已实现的正常及受控失败分支，不包含所有未捕获 I/O 异常。
+
+| 入口 | 保持的用途与边界 | 退出码 |
+| --- | --- | --- |
+| scripts/scaffold_workflow.py | 新项目初始化，默认 minimum；CLI 的额外能力追加到 profile；已有项目扩能力用 enable | 成功 0；参数/预检拒绝通常 2 |
+| scripts/capability_context.py | 列表、profile、启用能力；保留有效旧清单和扩展字段 | 成功 0；受控失败 2 |
+| scripts/check_workflow.py | 按已启用能力检查；--json、--fix-low-risk、--require-work-items 保留 | 无问题 0；存在 warning/error 1；无效根/参数 2 |
+| scripts/task_context.py | 创建、列表、查询、状态、迁移预检和迁移 | 正常 0；捕获的操作失败 2 |
+| scripts/upgrade_workflow.py | status/plan/apply-safe；保留旧项目资料 | can_apply 为真 0、假 1；捕获失败 2；是否完成须另看状态与待审项 |
+| scripts/unified_upgrade.py | 工具/项目分别计划和执行，指纹绑定范围 | complete 0、pending 2、blocked 3、failed 4；recover recovered/unchanged 为 0，否则 4 |
+| scripts/delivery_context.py | generate/check/approve/publish/withdraw/archive | 正常 0；检查或受控操作失败 1；参数错误 2 |
+| scripts/finalize_context.py | 对指定工作项记录本次事实及验证 | 正常 0；不提供所有异常的统一业务错误码 |
+| scripts/frontier/light_cli.py、light_report.py | 本地活动与 self/subtree 汇总，保留来源与缺口 | 报告 full 0，partial/失败 2；partial 仍可能已生成报告 |
+| scripts/release_package.py | verify/install/update-plan/update/recover/rollback-plan/rollback；源码另有 build/check-release | 正常命令执行 0，捕获失败 2；计划是否可执行仍须检查返回字段 |
+
+## Python 调用与格式
+
+这些是本轮明确回归的兼容调用，不把“模块中所有无下划线函数”都当作已承诺的独立 SDK，也不撤回以前明确提供的调用。
+
+| 调用或格式 | 保持内容 / 新增能力 |
+| --- | --- |
+| scaffold_project(project, overwrite=False, profile="minimum", capabilities=None) | 非空 capabilities 为精确集合加依赖；None/空列表仍按 profile，不能与 CLI 追加语义混同 |
+| task_context.read_state / validate_state / 工作项查询 | .state.json 为生命周期权威；缺状态仍可由旧文本读取，合法未知日期不补造 |
+| delivery_context.write_artifact 及生命周期调用 | 正常名称、调用形状和元数据保留；危险路径、链接、身份冲突和缺来源写前拒绝 |
+| light_report.write_report(report, destination) | 旧双参数保留；可选关键字 source_root、registry、sources 提供来源保护。旧双参数不等于自动发现并保护所有来源 |
+| mvp_light.render_markdown(result)、render_activity_window(result, start_date, end_date) | 原调用保留，新增 scope="subtree"；显示文字可变化，不作为机器协议 |
+| .capabilities.json | 已有文件必须含合法 enabled；可省略 version，存在时仅支持整数 1；扩展元数据保留，未知版本不降写 |
+| .state.json / activity_records | 原字段、状态枚举、日期/未知日期语义保留；扩展字段保留。JSON 字段顺序和排版不是语义契约 |
+| check JSON / Issue | ok、project、issues 以及 code/path/severity/message/auto_fixable 形状保持；诊断种类可增加，不能按固定 issues 数量判断兼容 |
+| 安装 manifest / 升级协议 | manifest v1、来源与内容摘要、计划指纹、备份/恢复/回滚入口保持；不手工修改生成清单 |
+
+## 1.3.0 的明确升级影响
+
+1. 已启用 work-items、任务缺状态的同一项目，旧版默认检查可能为 0，新版为 1。原因是新增默认迁移诊断；旧任务仍可读、检查不写入。依赖旧成功结果的流水线可能变红，须审阅 migration-check/升级计划，不能把非零全部忽略。
+2. 无清单、旧版本或缺版本项目的低风险补缺收紧。旧说明较宽泛，新版明确区分补缺与升级，不复制新版本标记宣称完成。依赖旧补缺范围的脚本须改走升级计划。
+3. 报告覆盖来源/关系库、交付链接/危险名称及冲突资料以前可能被接受，现在拒绝；为其选择独立目标，不静默修正用户资料。
+
+1.3.0 是用户确认的次版本发布决策，反映兼容能力增强及三阶段改进。它不消除以上行为变化，也不是“所有旧自动化完全兼容”的证明。v1.2.0 文档已要求有效能力清单、状态迁移预检和保留资料，但没有精确冻结所有诊断结果；本次将这些边界集中说明。若外部调用依赖被改变的旧行为，应按具体契约评估，不能事后仅以“内部实现”否认影响。
+
+## 验证与未覆盖范围
+
+发行验收须包含两解释器完整回归、三环境 CI、独立组合包和真实 1.2.0 包更新/重复/回滚，并记录项目文件前后哈希。当前实测证据见 [1.3.0 发布工作项](../.agent-workflow/30-records/work-items/W-20261203-release-1-3-0/README.md)。
+
+不承诺所有外部私有调用、全部操作系统/Python 版本、真实生产、任意断电竞态均已验证；未采集行/分支覆盖率。PostgreSQL/Neo4j 及服务节点环境的跳过项单列。审批与正文绑定/草稿直发、多文件事务/崩溃恢复、归档替代引用、收口幂等与归属仍是后移项，不因发布 1.3.0 宣称解决。
