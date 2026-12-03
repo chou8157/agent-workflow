@@ -1,0 +1,44 @@
+{
+  "id": "W-20261203-main-integration",
+  "title": "合入主线与下一正式版本规划",
+  "type": "任务",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2026-12-03T17:28:41+08:00",
+  "updated_at": "2026-12-03T17:39:42+08:00",
+  "completed_at": "2026-12-03T17:39:41+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "activity-da6116e700c5672a9085ea03",
+      "date": "2026-12-03",
+      "summary": "完成三阶段主线快进合入与推送，主线独立三环境 CI 通过",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261203-main-integration/progress/001-main-integration.md",
+          "sha256": "4777c150788808c165149a6c767f9f918c03c912b4920133c090f7099a257043",
+          "line_start": 4,
+          "line_end": 14,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "activity-793498614fcf1c7913597035",
+      "date": "2026-12-03",
+      "summary": "完成正式版规划与版本规范复核，旧新检查对照确认退出码变化，撤回直接采用 1.2.1 的建议",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261203-main-integration/progress/002-version-policy-review.md",
+          "sha256": "9983e0e747e1d32ae7d81c6caef6f4d5a2567537c78dfa53362c252d3b28c155",
+          "line_start": 4,
+          "line_end": 8,
+          "hash_scope": "lines"
+        }
+      ]
+    }
+  ]
+}
