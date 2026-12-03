@@ -236,6 +236,70 @@ def test_phase1_package_configuration_and_local_chain_outside_repository(package
     release.verify(package)
 
 
+@pytest.mark.parametrize('backend', ['file', 'log', 'sqlite'])
+def test_phase3_package_delivery_and_report_protection(package, tmp_path, backend):
+    outside = tmp_path / 'outside'; outside.mkdir()
+    scripts = package / 'scripts'
+    before_package = _hashes(package)
+    project = tmp_path / 'nodes' / 'root'
+    _assert_ok(_run(scripts / 'scaffold_workflow.py', outside, project, '--profile', 'standard'))
+    _assert_ok(_run(scripts / 'task_context.py', outside, project, 'create', 'W-package-io', '--title', '包内输入输出验收'))
+    content = outside / 'content.md'; content.write_text('# 包内交付正文\n', encoding='utf-8')
+    delivery = scripts / 'delivery_context.py'
+    name = '报告 v1.2-'
+    _assert_ok(_run(delivery, outside, project, 'generate', name, 'weekly', '--audience', '负责人',
+                    '--period', '2026-W49', '--content-file', content))
+    for command in ['approve', 'publish', 'withdraw', 'archive']:
+        _assert_ok(_run(delivery, outside, project, command, name))
+    before = _hashes(project)
+    bad = _run(delivery, outside, project, 'generate', '../escape', 'weekly', '--audience', '负责人',
+               '--period', '2026-W49', '--content-file', content)
+    assert bad.returncode == 1 and _hashes(project) == before
+    # 独立解释器只导入包内 API；无仓库 PYTHONPATH，缺来源新建零写入。
+    probe = outside / 'delivery_api.py'
+    probe.write_text('''import sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import delivery_context as delivery
+root = Path(sys.argv[2])
+try:
+    delivery.write_artifact(root, 'report', 'weekly', '负责人', '2026-W49', '# 正文', [root / 'missing'])
+except ValueError:
+    assert not root.exists()
+else:
+    raise AssertionError('缺来源应拒绝')
+delivery.write_artifact(root, 'report', 'weekly', '负责人', '2026-W49', '# 正文')
+assert (root / '.agent-workflow/30-records/delivery/staging/report.md').read_text() == '# 正文\\n'
+''', encoding='utf-8')
+    environment = dict(os.environ)
+    environment.pop('PYTHONPATH', None)
+    _assert_ok(subprocess.run([sys.executable, '-B', str(probe), str(scripts), str(tmp_path / 'api-project')],
+                              cwd=outside, env=environment, capture_output=True, text=True))
+    registry = tmp_path / 'control' / ('registry.' + backend)
+    node = scripts / 'frontier/node_workflow.py'
+    _assert_ok(_run(node, outside, 'network-init', '--registry', registry, '--backend', backend))
+    _assert_ok(_run(node, outside, 'init', '--project', project, '--node-id', 'root'))
+    _assert_ok(_run(node, outside, 'enable', '--project', project, '--registry', registry, '--backend', backend))
+    _assert_ok(_run(node, outside, 'join', '--project', project))
+    protected = registry / 'head.json' if backend == 'log' else registry
+    before_sources = _hashes(project)
+    original = protected.read_bytes()
+    for entry in ['light-report', 'self', 'subtree']:
+        if entry == 'light-report':
+            script, args = scripts / 'frontier/light_report.py', []
+        else:
+            script = scripts / 'frontier/light_cli.py'
+            args = ['report', '--scope', entry, '--week', 'this']
+        args += ['--project', project, '--source-root', project.parent]
+        _assert_ok(_run(script, outside, *args, '--output', tmp_path / (entry + '.md')))
+        rejected = _run(script, outside, *args, '--output', protected)
+        assert rejected.returncode == 2, rejected.stdout + rejected.stderr
+        assert protected.read_bytes() == original
+    assert _hashes(project) == before_sources
+    assert _hashes(package) == before_package
+    _assert_ok(_run(scripts / 'release_package.py', outside, 'verify', package))
+
+
 @pytest.mark.parametrize("mutation", ["changed", "missing", "extra", "empty-directory", "symlink"])
 def test_verify_and_install_refuse_modified_or_incomplete_package(package, tmp_path, mutation):
     target = package / "scripts/frontier/light_cli.py"

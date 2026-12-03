@@ -46,6 +46,8 @@ python3 path/to/agent-workflow/scripts/check_workflow.py /path/to/project --requ
 
 启用交付能力后，还应检查 `30-records/delivery/` 的草稿和发布物：发布物必须有旁置元数据、报告周期、受众、内容哈希，且正文不得包含内部路径、工作项 ID、未确认判断或敏感字段。
 
+自动交付检查当前针对 published：复用交付名称、目录链、正文/JSON 配对与身份约束；先校验 `superseded_by` 再读取目标，拒绝路径和链接绕过。正常导航 README 跳过；同名旁置 JSON（含悬空链接）作为保留名冲突诊断。检查只读，不改名、修复孤儿或迁移交付物；归档后的替代引用仍按原规则处理。
+
 如果项目存在 `.capabilities.json`，只检查清单中已启用的能力；未启用能力缺失不算错误。能力清单无效时停止并报告，不自动修复。
 
 清单明确启用 work-items 时，默认检查就提示“旧记录仍可读，状态待迁移”，即使任务 README 缺失仍扫描任务。该 warning 沿用 `ok=false`、退出码 1；检查不迁移任务，也不保证所有旧文案都可迁移。已有 `.state.json` 复用 `task_context.read_state` 校验，合法未知历史日期和扩展字段保持兼容。

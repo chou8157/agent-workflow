@@ -18,23 +18,45 @@ else:
     import node_workflow
 
 
-def _outside(path, source_root, registry=None):
+def _outside(path, source_root, registry=None, sources=()):
+    requested = Path(os.path.abspath(os.fspath(path)))
     path = Path(path).resolve()
     source_root = Path(source_root).resolve()
     if path == source_root or source_root in path.parents:
         raise ValueError("派生报告必须写在授权来源目录之外")
-    if registry and registry.get("backend") == "sqlite":
-        database = Path(registry["locator"]).resolve()
-        protected = {database, Path(str(database) + "-wal"), Path(str(database) + "-shm"),
-                     Path(str(database) + "-journal")}
-        if path in protected:
-            raise ValueError("派生报告不能覆盖关系库或其持久化辅助文件")
+    protected = [Path(source["path"]) for source in sources]
+    # 只使用已读上下文及后端路径约定；不连接关系库，也不扫描额外目录。
+    if registry:
+        backend = registry.get("backend", "file")
+        if backend in {"file", "log", "sqlite"}:
+            locator = Path(os.path.abspath(os.fspath(registry["locator"])))
+            if backend == "log":
+                directory = locator.resolve()
+                if (requested == locator or locator in requested.parents or
+                        path == directory or directory in path.parents):
+                    raise ValueError("派生报告不能写入 log 关系资料目录")
+                protected.extend(locator / name for name in ("snapshot.json", "journal.log", "head.json", "lock"))
+            elif backend == "file":
+                protected.extend((locator, Path(str(locator) + ".lock")))
+            else:
+                database = Path(registry["locator"]).resolve()
+                protected.extend([database] + [Path(str(database) + suffix)
+                                               for suffix in ("-wal", "-shm", "-journal")])
+    for source in protected:
+        source = source.resolve()
+        if path == source or (path.exists() and source.exists() and path.samefile(source)):
+            raise ValueError("派生报告不能覆盖关系库、持久化辅助文件或已读来源")
     return path
 
 
-def write_report(report, destination):
-    """原子写入派生报告，避免留下半份结果。"""
-    destination = Path(destination).resolve()
+def write_report(report, destination, *, source_root=None, registry=None, sources=()):
+    """原子写入；提供 source_root 时额外保护已知来源与关系资料。"""
+    if source_root is None and (registry is not None or sources):
+        raise ValueError("受保护的报告保存必须明确提供 source_root")
+    requested = Path(destination)
+    sources = tuple(sources)
+    destination = (_outside(requested, source_root, registry, sources)
+                   if source_root is not None else requested.resolve())
     destination.parent.mkdir(parents=True, exist_ok=True)
     descriptor, temporary = tempfile.mkstemp(prefix=destination.name + ".", dir=str(destination.parent))
     try:
@@ -42,6 +64,10 @@ def write_report(report, destination):
             stream.write(report)
             stream.flush()
             os.fsync(stream.fileno())
+        if source_root is not None:
+            checked = _outside(requested, source_root, registry, sources)
+            if checked != destination:
+                raise ValueError("报告输出路径在保存期间发生变化，请核对后重试")
         os.replace(temporary, str(destination))
     finally:
         if os.path.exists(temporary):
@@ -77,7 +103,7 @@ def generate(project, source_root, denied=(), start_date=None, end_date=None,
         result["gaps"] = {node_id: result["gaps"]} if result["gaps"] else {}
         # 本地报告不连接关系库；仅保留已知库路径以防输出文件覆盖它。
         if config and config.get("registry"):
-            result["_registry"] = {"backend": config.get("backend"), "locator": config["registry"]}
+            result["_registry"] = {"backend": config.get("backend", "file"), "locator": config["registry"]}
     elif scope == "subtree":
         result = node_workflow.aggregate(project, source_root, denied=denied,
                                          max_nodes=max_nodes, max_depth=max_depth)
@@ -93,7 +119,7 @@ def main(argv=None):
     parser.add_argument("--project", required=True, type=Path, help="发起汇总的节点目录")
     parser.add_argument("--source-root", required=True, type=Path, help="本次允许读取的来源根目录")
     parser.add_argument("--deny", action="append", default=[], help="明确拒绝读取的节点，可重复")
-    parser.add_argument("--output", type=Path, help="派生 Markdown 输出路径，必须在来源根之外")
+    parser.add_argument("--output", type=Path, help="派生 Markdown 输出路径，须在来源根外且不覆盖已知来源或关系资料")
     parser.add_argument("--start", help="活动开始日期，YYYY-MM-DD，包含当天；与 --end 同用")
     parser.add_argument("--end", help="活动结束日期，YYYY-MM-DD，包含当天")
     parser.add_argument("--max-nodes", type=int, help="本次最多读取的节点数，超出部分显示为缺口")
@@ -107,8 +133,8 @@ def main(argv=None):
         if args.output is None:
             sys.stdout.write(report)
         else:
-            destination = _outside(args.output, args.source_root, result.get("_registry"))
-            write_report(report, destination)
+            destination = write_report(report, args.output, source_root=args.source_root,
+                                       registry=result.get("_registry"), sources=result.get("_sources", ()))
             sys.stdout.write("报告已写入：{}\n".format(destination))
         return 0 if result["status"] == "full" else 2
     except Exception as error:

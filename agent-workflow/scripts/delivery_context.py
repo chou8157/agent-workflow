@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 from datetime import datetime, timezone
@@ -33,9 +34,71 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def validate_artifact_id(artifact_id: str) -> None:
+    """交付 ID 是原样保留的单个名称；POSIX 字面反斜杠仍合法。"""
+    if (not isinstance(artifact_id, str) or not artifact_id.strip() or
+            artifact_id in {".", ".."} or "\x00" in artifact_id or
+            "/" in artifact_id or (os.altsep and os.altsep in artifact_id) or
+            artifact_id.casefold() == "readme"):
+        raise ValueError("交付名称无效：不能使用路径、空白名称或保留名 README")
+
+
+def artifact_directory(project: Path, directory: str) -> Path:
+    """允许项目根别名；根以下交付目录链必须为真实目录。只读预检。"""
+    if directory not in {STAGING, PUBLISHED, ARCHIVE}:
+        raise ValueError("不支持的交付目录")
+    current = Path(project).resolve()
+    for part in (None, *DELIVERY_REL.parts, directory):
+        if part is not None:
+            current = current / part
+        if current.is_symlink() or (current.exists() and not current.is_dir()):
+            raise ValueError(f"交付目录存在链接或类型冲突：{current}")
+    return current
+
+
+def artifact_pair(project: Path, directory: str, artifact_id: str,
+                  required: bool = False, writable=(), absent: bool = False) -> tuple[Path, Path]:
+    validate_artifact_id(artifact_id)
+    root = artifact_directory(project, directory)
+    paths = (root / f"{artifact_id}.md", root / f"{artifact_id}.json")
+    present = []
+    for path in paths:
+        if path.is_symlink() or (path.exists() and not path.is_file()):
+            raise ValueError(f"交付文件存在链接或类型冲突：{path}")
+        exists = path.exists()
+        present.append(exists)
+        if exists and path.suffix in writable and path.stat().st_nlink > 1:
+            raise ValueError(f"交付改写目标存在多个硬链接：{path}")
+    if absent and any(present):
+        raise ValueError("已发布版本不可原地覆盖，或归档目标已存在（正文或元数据）")
+    if (required and not all(present)) or any(present) != all(present):
+        raise ValueError(f"交付正文与旁置元数据不完整：{artifact_id}")
+    return paths
+
+
+def read_artifact_metadata(path: Path, artifact_id: str) -> dict:
+    metadata = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(metadata, dict) or metadata.get("artifact_id") != artifact_id:
+        raise ValueError("交付元数据身份必须与请求名称及文件名一致")
+    return metadata
+
+
 def ensure_dirs(project: Path) -> None:
-    for name in (STAGING, PUBLISHED, ARCHIVE):
-        (delivery_root(project) / name).mkdir(parents=True, exist_ok=True)
+    paths = [artifact_directory(project, name) for name in (STAGING, PUBLISHED, ARCHIVE)]
+    for path in paths:
+        path.mkdir(parents=True, exist_ok=True)
+
+
+def _metadata_bytes(metadata: dict) -> bytes:
+    return (json.dumps(metadata, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+
+
+def _write_bytes(path: Path, content: bytes, exclusive: bool = False) -> None:
+    try:
+        with path.open("xb" if exclusive else "wb") as stream:
+            stream.write(content)
+    except OSError as error:
+        raise OSError(f"交付写入失败：{path}；此前文件可能已写入，请保留现场核查") from error
 
 
 def validate_metadata(metadata: dict[str, object], published: bool = False) -> None:
@@ -65,105 +128,118 @@ def check_content(content: str) -> list[str]:
 
 def write_artifact(project: Path, artifact_id: str, artifact_type: str, audience: str, period: str, content: str,
                    source_paths: list[Path] | None = None) -> Path:
+    target, meta_path = artifact_pair(project, STAGING, artifact_id, writable=(".md", ".json"))
     if artifact_type not in VALID_TYPES:
         raise ValueError(f"不支持的交付物类型：{artifact_type}")
     findings = check_content(content)
     if findings:
         raise ValueError("；".join(findings))
-    ensure_dirs(project)
-    target = delivery_root(project) / STAGING / f"{artifact_id}.md"
+    if meta_path.exists():
+        validate_metadata(read_artifact_metadata(meta_path, artifact_id))
     metadata = {
-        "artifact_id": artifact_id,
-        "artifact_type": artifact_type,
-        "audience": audience,
-        "period": period,
-        "version": 1,
-        "status": "draft",
-        "created_at": now_iso(),
+        "artifact_id": artifact_id, "artifact_type": artifact_type,
+        "audience": audience, "period": period, "version": 1,
+        "status": "draft", "created_at": now_iso(),
     }
-    target.write_text(content.rstrip() + "\n", encoding="utf-8")
+    validate_metadata(metadata)
     sources = []
     for source in source_paths or []:
-        source = source.resolve()
+        source = Path(source).resolve()
         if not source.is_file():
             raise ValueError(f"找不到来源文件：{source}")
+        if any(source == path or (path.exists() and source.samefile(path)) for path in (target, meta_path)):
+            raise ValueError("显式来源不能同时作为交付正文或元数据写入目标")
         sources.append({"path": str(source), "sha256": sha256(source), "captured_at": now_iso()})
-    metadata["source_snapshot"] = {"content_sha256": sha256(target), "sources": sources, "captured_at": now_iso()}
-    target.with_suffix(".json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    body = (content.rstrip() + "\n").encode("utf-8")
+    metadata["source_snapshot"] = {"content_sha256": hashlib.sha256(body).hexdigest(),
+                                   "sources": sources, "captured_at": now_iso()}
+    raw_metadata = _metadata_bytes(metadata)
+    # 所有输入、来源读取和序列化完成后，才允许创建目录与写入。
+    artifact_pair(project, STAGING, artifact_id, writable=(".md", ".json"))
+    ensure_dirs(project)
+    _write_bytes(target, body, exclusive=not target.exists())
+    _write_bytes(meta_path, raw_metadata, exclusive=not meta_path.exists())
     return target
 
 
 def publish_artifact(project: Path, artifact_id: str) -> Path:
-    ensure_dirs(project)
-    source = delivery_root(project) / STAGING / f"{artifact_id}.md"
-    metadata_path = source.with_suffix(".json")
-    if not source.is_file() or not metadata_path.is_file():
-        raise ValueError(f"找不到交付物草稿：{artifact_id}")
-    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    source, metadata_path = artifact_pair(project, STAGING, artifact_id, required=True)
+    target, target_meta = artifact_pair(project, PUBLISHED, artifact_id, absent=True)
+    metadata = read_artifact_metadata(metadata_path, artifact_id)
     validate_metadata(metadata)
-    findings = check_content(source.read_text(encoding="utf-8"))
+    content = source.read_text(encoding="utf-8")
+    findings = check_content(content)
     if findings:
         raise ValueError("；".join(findings))
     metadata.update({"status": "published", "approved_at": now_iso(), "published_at": now_iso(), "content_sha256": sha256(source)})
     metadata["provenance"] = {"artifact_id": artifact_id, "source_snapshot": metadata.get("source_snapshot", {}), "generated_at": metadata.get("created_at"), "published_at": metadata["published_at"]}
-    target = delivery_root(project) / PUBLISHED / source.name
-    if target.exists():
-        raise ValueError("已发布版本不可原地覆盖")
-    target.write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
-    target.with_suffix(".json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    body, raw_metadata = content.encode("utf-8"), _metadata_bytes(metadata)
+    artifact_pair(project, STAGING, artifact_id, required=True)
+    artifact_pair(project, PUBLISHED, artifact_id, absent=True)
+    ensure_dirs(project)
+    _write_bytes(target, body, exclusive=True)
+    _write_bytes(target_meta, raw_metadata, exclusive=True)
     return target
 
 
 def _artifact_paths(project: Path, artifact_id: str) -> tuple[Path, Path, str]:
-    root = delivery_root(project)
     for directory in (PUBLISHED, STAGING, ARCHIVE):
-        md = root / directory / f"{artifact_id}.md"
-        if md.is_file():
-            return md, md.with_suffix(".json"), directory
+        md, meta = artifact_pair(project, directory, artifact_id)
+        if md.exists():
+            return md, meta, directory
     raise ValueError(f"找不到交付物：{artifact_id}")
 
 
 def _save_metadata(path: Path, metadata: dict[str, object]) -> None:
-    path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    _write_bytes(path, _metadata_bytes(metadata))
 
 
 def approve_artifact(project: Path, artifact_id: str) -> Path:
     md, meta_path, directory = _artifact_paths(project, artifact_id)
     if directory != STAGING:
         raise ValueError("只有 staging 草稿可以批准")
-    metadata = json.loads(meta_path.read_text(encoding="utf-8"))
+    metadata = read_artifact_metadata(meta_path, artifact_id)
     if metadata.get("status") != "draft":
         raise ValueError("只有 draft 状态可以批准")
     metadata.update({"status": "approved", "approved_at": now_iso()})
-    _save_metadata(meta_path, metadata)
+    raw = _metadata_bytes(metadata)
+    artifact_pair(project, directory, artifact_id, required=True, writable=(".json",))
+    _write_bytes(meta_path, raw)
     return md
 
 
-def _transition_published(project: Path, artifact_id: str, status: str, **extra: object) -> Path:
+def _published_metadata(project: Path, artifact_id: str):
     md, meta_path, directory = _artifact_paths(project, artifact_id)
     if directory != PUBLISHED:
         raise ValueError("该操作只适用于 published 目录中的交付物")
-    metadata = json.loads(meta_path.read_text(encoding="utf-8"))
+    metadata = read_artifact_metadata(meta_path, artifact_id)
     if metadata.get("status") != "published":
         raise ValueError("只有 published 状态可以执行该操作")
+    return md, meta_path, metadata
+
+
+def _transition_published(project: Path, artifact_id: str, status: str, **extra: object) -> Path:
+    md, meta_path, metadata = _published_metadata(project, artifact_id)
     metadata.update({"status": status, **extra})
-    _save_metadata(meta_path, metadata)
+    raw = _metadata_bytes(metadata)
+    artifact_pair(project, PUBLISHED, artifact_id, required=True, writable=(".json",))
+    _write_bytes(meta_path, raw)
     return md
 
 
 def supersede_artifact(project: Path, old_id: str, new_id: str) -> Path:
     if old_id == new_id:
         raise ValueError("新旧交付物不能相同")
-    new_md, new_meta, directory = _artifact_paths(project, new_id)
-    if directory != PUBLISHED:
-        raise ValueError("替代版本必须先发布")
-    metadata = json.loads(new_meta.read_text(encoding="utf-8"))
-    if metadata.get("status") != "published":
-        raise ValueError("替代版本必须处于 published 状态")
-    old = _transition_published(project, old_id, "superseded", superseded_by=new_id, superseded_at=now_iso())
-    metadata["supersedes"] = old_id
-    _save_metadata(new_meta, metadata)
-    return old
+    old_md, old_meta, old_data = _published_metadata(project, old_id)
+    _, new_meta, new_data = _published_metadata(project, new_id)
+    old_data.update(status="superseded", superseded_by=new_id, superseded_at=now_iso())
+    new_data["supersedes"] = old_id
+    old_raw, new_raw = _metadata_bytes(old_data), _metadata_bytes(new_data)
+    for artifact_id in (old_id, new_id):
+        artifact_pair(project, PUBLISHED, artifact_id, required=True, writable=(".json",))
+    _write_bytes(old_meta, old_raw)
+    _write_bytes(new_meta, new_raw)
+    return old_md
 
 
 def withdraw_artifact(project: Path, artifact_id: str) -> Path:
@@ -174,17 +250,20 @@ def archive_artifact(project: Path, artifact_id: str) -> Path:
     md, meta_path, directory = _artifact_paths(project, artifact_id)
     if directory not in (PUBLISHED, STAGING):
         raise ValueError("交付物已经归档")
-    metadata = json.loads(meta_path.read_text(encoding="utf-8"))
+    metadata = read_artifact_metadata(meta_path, artifact_id)
     if metadata.get("status") not in {"published", "withdrawn", "superseded", "draft", "approved"}:
         raise ValueError("当前状态不允许归档")
     metadata.update({"status": "archived", "archived_at": now_iso()})
-    target = delivery_root(project) / ARCHIVE / md.name
-    if target.exists():
-        raise ValueError("归档目标已存在")
+    raw = _metadata_bytes(metadata)
+    target, target_meta = artifact_pair(project, ARCHIVE, artifact_id, absent=True)
+    artifact_pair(project, directory, artifact_id, required=True, writable=(".json",))
     target.parent.mkdir(parents=True, exist_ok=True)
-    shutil.move(str(md), str(target))
-    shutil.move(str(meta_path), str(target.with_suffix(".json")))
-    _save_metadata(target.with_suffix(".json"), metadata)
+    try:
+        shutil.move(str(md), str(target))
+        shutil.move(str(meta_path), str(target_meta))
+        _write_bytes(target_meta, raw)
+    except OSError as error:
+        raise OSError("交付归档未全部完成，文件可能已部分移动；请保留现场核查") from error
     return target
 
 

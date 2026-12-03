@@ -13,6 +13,7 @@ from pathlib import Path
 
 import scaffold_workflow
 import task_context
+import delivery_context
 from scaffold_workflow import read_capability_manifest
 
 WORKFLOW_DIR = ".agent-workflow"
@@ -269,17 +270,22 @@ def check_project(project: Path, require_work_items: bool = False) -> list[Issue
             except (OSError, ValueError, TypeError) as error:
                 issues.append(Issue("invalid_work_item_state", str(state_file.relative_to(project)), "error", f"状态文件无效：{error}"))
 
-    delivery_root = workflow / DELIVERY_DIR
-    published_root = delivery_root / "published"
+    published_root = workflow / DELIVERY_DIR / "published"
+    try:
+        published_root = delivery_context.artifact_directory(project, "published")
+    except ValueError as error:
+        issues.append(Issue("invalid_delivery_artifact", str(workflow.relative_to(project) / DELIVERY_DIR / "published"), "error", f"交付物无效：{error}"))
+        return issues
     if published_root.is_dir():
-        for artifact in sorted(published_root.glob("*.md")):
-            if artifact.name == "README.md":
+        names = sorted({path.stem for path in published_root.iterdir() if path.suffix in {".md", ".json"}})
+        for artifact_id in names:
+            artifact = published_root / f"{artifact_id}.md"
+            metadata_file = published_root / f"{artifact_id}.json"
+            if artifact_id.casefold() == "readme" and not (metadata_file.exists() or metadata_file.is_symlink()):
                 continue
-            metadata_file = artifact.with_suffix(".json")
             try:
-                if not metadata_file.is_file():
-                    raise ValueError("缺少旁置元数据")
-                metadata = json.loads(metadata_file.read_text(encoding="utf-8"))
+                artifact, metadata_file = delivery_context.artifact_pair(project, "published", artifact_id, required=True)
+                metadata = delivery_context.read_artifact_metadata(metadata_file, artifact_id)
                 required = {"artifact_id", "artifact_type", "audience", "period", "version", "status", "content_sha256"}
                 missing = sorted(required - metadata.keys())
                 if missing:
@@ -287,11 +293,9 @@ def check_project(project: Path, require_work_items: bool = False) -> list[Issue
                 if metadata["status"] not in ("published", "superseded", "withdrawn"):
                     raise ValueError("发布物状态必须是 published、superseded 或 withdrawn")
                 if metadata["status"] == "superseded":
-                    replacement = str(metadata.get("superseded_by", "")).strip()
-                    if not replacement:
-                        raise ValueError("superseded 交付物缺少 superseded_by")
-                    if not (published_root / f"{replacement}.md").is_file():
-                        raise ValueError(f"替代交付物不存在：{replacement}")
+                    replacement = metadata.get("superseded_by", "")
+                    delivery_context.validate_artifact_id(replacement)
+                    delivery_context.artifact_pair(project, "published", replacement, required=True)
                 content = artifact.read_text(encoding="utf-8", errors="replace")
                 expected_hash = metadata.get("content_sha256")
                 actual_hash = hashlib.sha256(artifact.read_bytes()).hexdigest()
@@ -300,7 +304,8 @@ def check_project(project: Path, require_work_items: bool = False) -> list[Issue
                 if any(marker in content for marker in (".agent-workflow/", "待确认", "未验证")) or INTERNAL_WORK_ITEM.search(content):
                     raise ValueError("正文包含内部路径或未确认判断")
             except (OSError, json.JSONDecodeError, ValueError) as error:
-                issues.append(Issue("invalid_delivery_artifact", str(artifact.relative_to(project)), "error", f"交付物无效：{error}"))
+                relative = Path(DELIVERY_DIR) / "published" / artifact.name
+                issues.append(Issue("invalid_delivery_artifact", str(Path(WORKFLOW_DIR) / relative), "error", f"交付物无效：{error}"))
 
     return issues
 
