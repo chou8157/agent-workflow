@@ -5,7 +5,7 @@
   "status": "completed",
   "parent": null,
   "created_at": "2026-12-03T15:24:19+08:00",
-  "updated_at": "2026-12-03T16:16:40+08:00",
+  "updated_at": "2026-12-03T16:38:24+08:00",
   "completed_at": "2026-12-03T15:56:24+08:00",
   "blocked_reason": null,
   "completed_at_unknown": false,
@@ -36,6 +36,21 @@
           "sha256": "f5d958b50e12b96a56f32163b65dc8e21dd85ae48012a5128537e6e4f79bc38a",
           "line_start": 3,
           "line_end": 9,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "activity-3b4d5eb258f3213942cb59dc",
+      "date": "2026-12-03",
+      "summary": "完成第三阶段开发分支推送，169119e 对应 GitHub CI 三环境全部通过，未发布或安装",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261203-phase3-io-protection/progress/007-remote-acceptance.md",
+          "sha256": "20eb863cb47d10629c63d65e26297fe3f4632d418e95afd4bfdd439c4e9b2357",
+          "line_start": 3,
+          "line_end": 8,
           "hash_scope": "lines"
         }
       ]

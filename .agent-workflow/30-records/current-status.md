@@ -4,7 +4,7 @@
 
 ```yaml
 project_status: maintenance
-current_phase: phase3_local_checkpoint
+current_phase: phase3_remote_accepted
 primary_work_item: W-20261203-phase3-io-protection
 updated_at: 2026-12-03
 ```
@@ -15,7 +15,7 @@ updated_at: 2026-12-03
 
 - 最近更新：2026-12-03
 - 当前目标：开发并稳定 `agent-workflow` Codex skill，用于生成、使用、记录、改进、自检、迁移和恢复多工作项上下文。
-- 当前阶段：第三阶段 `W-20261203-phase3-io-protection` 已完成 3A 交付保护、3B 报告保护及本地验收：Python 3.8.3/3.12.1 各 1331 passed、38 skipped，三后端组合包重放及 87 文件校验通过。实现已提交为 `4b9848d`，工作流资料随本次 checkpoint 归档；尚未推送，第三阶段远端 CI 未运行。基线 b26caa4 / 47056278395 三环境成功仅作历史前置证据。覆盖与边界见该工作项 validation-log.md。
+- 当前阶段：第三阶段 `W-20261203-phase3-io-protection` 已完成 O24/O03/O17 及本地验收，两解释器各 1331 passed、38 skipped。实现 `4b9848d` 与资料 `169119e` 已推送，169119e 对应 CI `47067329089` 三环境完整回归、候选包构建校验与上传全部通过；本次远端验收记录随后续资料提交归档。覆盖与边界见该工作项 validation-log.md。
 - 方案入口：[第一阶段已定稿方案](../../docs/plans/1.2.0-phase-1-capability-and-initialization-plan.md)、[第二阶段已定稿方案](../../docs/plans/1.2.0-phase-2-check-and-record-plan.md)、[第三阶段已定稿方案](../../docs/plans/1.2.0-phase-3-input-output-protection-plan.md)；问题分类和历史证据见[源文档与阶段索引](../../docs/plans/1.2.0-module-review-and-iteration-proposal.md)。
 - 最近升级：本机安装于 2026-12-01 经授权更新为 `1.2.0`，当前仓库自用工作流同步升为 v6，详见已完成的 `W-20261201-local-upgrade`；本轮不变更安装。
 - 版本边界：产品版本为 `1.2.0`；发行包模板和当前仓库结构均为 v6。本次只升级当前仓库，外部项目保持原状。
@@ -43,9 +43,9 @@ updated_at: 2026-12-03
 
 ## 下一步
 
-1. 第三阶段本地已验收并执行授权的 Git checkpoint；实现与工作流资料分两笔归档，见[提交记录](work-items/W-20261203-phase3-io-protection/progress/006-git-checkpoint.md)。
-2. 授权推送当前开发分支后，核对该 HEAD 的远端三环境 CI；不沿用旧提交绿灯。
-3. 全部阶段验收后再安排合入 main、版本发布和安装，各自授权。
+1. 第三阶段已提交推送，169119e 的远端三环境通过，见[远端验收](work-items/W-20261203-phase3-io-protection/progress/007-remote-acceptance.md)。
+2. 本次验收资料提交后核对最终 HEAD 的远端 CI，不沿用旧提交绿灯。
+3. 三阶段交付后评估合入 main、新版本发布及安装方案，各自授权。
 
 ## 当前阻塞
 
@@ -58,7 +58,7 @@ updated_at: 2026-12-03
 - Git 归档快照（2026-12-03）：实现与验收分别保存为 `f7f15c0`、`43aeabc`；`86d795a` 承接本地 main 的 `4b0373e`；`557b602` 完成剩余资料归档并已推送。原 27 份资料全部受 Git 管理。远程 main 读回仍为 `e80b793`；归档提交的 CI 未通过，详见[代码状态](work-items/W-20261202-phase1-capability-init/code-state.md)和[远端证据](work-items/W-20261202-phase1-capability-init/progress/remote-ci-evidence.json)。
 - 工作项核对：原有 12 个已完成工作项保留（包括第一、二阶段）；最近完成 `W-20261203-ci-portability`，先读其当前状态、远端验收与验证记录。第一、二阶段验收和旧 CI 日志保持历史原文，不将历史失败改写为通过。
 - 开工仍须读项目规范、模块索引、[质量门禁中的三阶段开发约束](../20-gates/quality-gates.md#本次三阶段开发约束)、安全门禁及对应源码。质量门禁保留已定稿范围，明确兼容、写入顺序、独立复现和每阶段已知限制更新。测试需说明证明什么、未证明什么；规划期探针是缺陷证据，不是修复后验收。`/private/tmp` 探针不作为接手前提，后续正式测试从方案场景构建。
-- 边界：保留既有架构、默认能力、正常流程和用户资料；范围扩大或影响主要能力时暂停对应子项。前次 CI 修复提交推送及远端验证授权已履行。随后用户已明确授权第三阶段开发、本地验收和本地 Git checkpoint；第三阶段 push、合入或推送 main、安装和发布仍分别安排。
+- 边界：保留既有架构、默认能力、正常流程和用户资料；范围扩大或影响主要能力时暂停对应子项。用户已明确授权第三阶段开发、本地验收、Git checkpoint 及当前开发分支推送/CI 验证；合入或推送 main、安装和发布仍分别安排。
 
 ## 当前风险摘要
 
@@ -69,7 +69,7 @@ updated_at: 2026-12-03
 
 ## 工作项摘要
 
-- 最近完成：`W-20261203-phase3-io-protection`，交付与报告输入输出保护、本地验收及本地 checkpoint；未推送，远端 CI 待后续授权。
+- 最近完成：`W-20261203-phase3-io-protection`，交付与报告输入输出保护、本地验收、checkpoint 及开发分支推送；169119e 的远端三环境通过，未发布或安装。
 - 最近完成：`W-20261203-ci-portability`，系统临时目录与 macOS 执行环境修复，修复提交三环境 CI 成功，见 [远端验收](work-items/W-20261203-ci-portability/progress/003-remote-acceptance.md)。
 - 最近完成：`W-20261203-phase2-check-record`，第二阶段本地实施、验收与两笔 checkpoint，见[checkpoint 记录](work-items/W-20261203-phase2-check-record/progress/004-git-checkpoint.md)。
 - 最近完成：`W-20261202-phase1-capability-init`，第一阶段能力配置与初始化兼容修复；旧提交 CI 失败为历史事实，本次累积修复提交三环境已通过，仍未发布。
@@ -79,4 +79,4 @@ updated_at: 2026-12-03
 - 最近完成：`W-20261125-mainline-promotion`，实验版主线采用、v5 备份与安装核对。
 - 最近完成：`W-20260715-multi-work-items`。
 - 最近完成：`W-20260715-workflow-upgrade`。
-- 跨任务状态：第二阶段及 CI 修复已提交推送；第三阶段开发及本地验收完成，已授权本地 checkpoint，推送和远端 CI 待单独授权。
+- 跨任务状态：前两阶段、CI 修复及第三阶段均已提交推送至原开发分支；三环境 CI 在 169119e 上通过。尚未合并 main 或发行新版本。

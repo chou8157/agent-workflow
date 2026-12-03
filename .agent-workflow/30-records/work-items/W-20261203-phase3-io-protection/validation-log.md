@@ -23,6 +23,8 @@
 
 ## 先红后绿及正常对照
 
+后续远端验证：2026-12-03 推送 169119e 后，GitHub 运行 47067329089 三组任务及全部步骤成功；覆盖 Ubuntu 22.04 / Python 3.8、Ubuntu 24.04 / Python 3.12、macOS 15 / Python 3.12 的完整回归及候选包构建校验。详见 [远端验收](progress/007-remote-acceptance.md)。下文“远端 CI 未验”为开发验收时的历史边界，本次仅更新此项，不解除其他未覆盖限制。
+
 | 批次 | 修复前 / 采用基线 | 修复后 / 对照 | 边界 |
 | --- | --- | --- | --- |
 | 3A 主集合 | 88 failed / 150 passed | 同组 238 passed；基础 607 passed | 包含新增拒绝契约，不是 88 个独立缺陷 |
@@ -54,3 +56,8 @@
 - 测试：10 个实现/说明/测试文件与验收及提交快照一致，29 份原始日志哈希保持；复用两解释器各 1331 passed、38 skipped，未重跑全量; 218 份旧工作项文件保持；仅当前开发分支前进，main、其他分支、远端引用和标签未变；实现暂存 diff 检查通过
 - 收口后检查：安装版和候选版严格工作流检查均 ok=true、issues=[]；40 个本地文件链接有效、33 份 JSON 可解析、两条活动证据行哈希有效。完整测试仍为前述原验收结果，本次未重跑。暂存及历史原始日志的检查边界见 [checkpoint 记录](progress/006-git-checkpoint.md)。
 - 变更文件：.agent-workflow/30-records/current-status.md, .agent-workflow/30-records/work-items/W-20261203-phase3-io-protection/
+
+## 收口 2026-12-03T16:38:01+08:00
+- 摘要：第三阶段两笔 checkpoint 已推送；169119e 对应 CI 47067329089 三环境及全部步骤通过，未合并 main、发布或安装
+- 测试：GitHub API 确认三组完整回归、候选构建校验及产物上传成功；三份候选产物存在，精确绑定 169119e; 推送后远端开发分支读回 169119e，ahead/behind 0/0；工作区字节保持，仅对应远端跟踪引用更新；未重跑本地全量测试
+- 变更文件：.agent-workflow/30-records/current-status.md, .agent-workflow/30-records/work-items/W-20261203-phase3-io-protection/README.md, .agent-workflow/30-records/work-items/W-20261203-phase3-io-protection/code-state.md, .agent-workflow/30-records/work-items/W-20261203-phase3-io-protection/current-status.md, .agent-workflow/30-records/work-items/W-20261203-phase3-io-protection/validation-log.md, .agent-workflow/30-records/work-items/W-20261203-phase3-io-protection/work-item.md, .agent-workflow/30-records/work-items/W-20261203-phase3-io-protection/progress/007-remote-acceptance.md, .agent-workflow/30-records/work-items/W-20261203-phase3-io-protection/progress/remote-ci-evidence.json
