@@ -1,0 +1,44 @@
+{
+  "id": "W-20261203-phase2-check-record",
+  "title": "第二阶段：检查补缺与记录兼容修复",
+  "type": "缺陷",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2026-12-03T12:27:33+08:00",
+  "updated_at": "2026-12-03T14:19:12+08:00",
+  "completed_at": "2026-12-03T13:20:59+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "phase2-local-acceptance-20261203",
+      "date": "2026-12-03",
+      "summary": "第二阶段检查补缺、状态读取、Git 路径兼容和报告呈现完成本地验收，CI 与后移问题边界已记录",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261203-phase2-check-record/progress/003-phase2-acceptance.md",
+          "sha256": "3c4fd0793e0757923bef6e468c8132effef1fd3ae69f3a133934ff2a38f4e8c9",
+          "line_start": 3,
+          "line_end": 8,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "phase2-git-checkpoint-20261203",
+      "date": "2026-12-03",
+      "summary": "第二阶段实现提交 6f0b4d7 完成，验收证据与工作流资料归档核查通过，未推送",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261203-phase2-check-record/progress/004-git-checkpoint.md",
+          "sha256": "f404933e149ef7d9985e1b0d9fa7300159769df0e04caf1d85b42b03ca82fdb0",
+          "line_start": 3,
+          "line_end": 9,
+          "hash_scope": "lines"
+        }
+      ]
+    }
+  ]
+}
