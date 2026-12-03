@@ -1,0 +1,17 @@
+﻿2026-12-03T07:00:36.5980800Z ##[group]Run python -B experiments/frontier/build_release.py build --require-clean --output "$RUNNER_TEMP/agent-workflow" --archive "$RUNNER_TEMP/agent-workflow.tar.gz"
+2026-12-03T07:00:36.5981990Z [36;1mpython -B experiments/frontier/build_release.py build --require-clean --output "$RUNNER_TEMP/agent-workflow" --archive "$RUNNER_TEMP/agent-workflow.tar.gz"[0m
+2026-12-03T07:00:36.5982770Z [36;1mpython -B "$RUNNER_TEMP/agent-workflow/scripts/release_package.py" verify "$RUNNER_TEMP/agent-workflow"[0m
+2026-12-03T07:00:36.5983670Z [36;1mpython -c 'import hashlib, os, pathlib; p=pathlib.Path(os.environ["RUNNER_TEMP"])/"agent-workflow.tar.gz"; p.with_suffix(p.suffix+".sha256").write_text(hashlib.sha256(p.read_bytes()).hexdigest()+"  "+p.name+"\n")'[0m
+2026-12-03T07:00:36.6252520Z shell: /bin/bash -e {0}
+2026-12-03T07:00:36.6253050Z env:
+2026-12-03T07:00:36.6253890Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T07:00:36.6254770Z   pythonLocation: /Users/runner/hostedtoolcache/Python/3.12.10/arm64
+2026-12-03T07:00:36.6256170Z   PKG_CONFIG_PATH: /Users/runner/hostedtoolcache/Python/3.12.10/arm64/lib/pkgconfig
+2026-12-03T07:00:36.6257470Z   Python_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.12.10/arm64
+2026-12-03T07:00:36.6258580Z   Python2_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.12.10/arm64
+2026-12-03T07:00:36.6259790Z   Python3_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.12.10/arm64
+2026-12-03T07:00:36.6260670Z ##[endgroup]
+2026-12-03T07:00:36.8582900Z /Users/runner/work/agent-workflow/agent-workflow/experiments/frontier/build_release.py:309: DeprecationWarning: ast.Str is deprecated and will be removed in Python 3.14; use ast.Constant instead
+2026-12-03T07:00:36.8585480Z   isinstance(statement.value, (ast.Str, ast.Constant))) or
+2026-12-03T07:00:37.0313800Z 交付包操作完成：{"archive": {"path": "/Users/runner/work/_temp/agent-workflow.tar.gz", "sha256": "2ac50ec67afddfee156df328649715e8737e06aa0ee47101b831e36e9353bcd9", "status": "created"}, "channel": "stable", "files": 87, "manifest_sha256": "c2a6a6b2a9ed18d1d20669700ef6e6af141740c614b50e10ed30f9c901c0683b", "name": "agent-workflow", "path": "/Users/runner/work/_temp/agent-workflow", "source": {"commit": "7dda479cf804292919dbb8b4bbd7513f70f1e06b", "content_sha256": "343dfde893d5b98c8f374e733fc69ee62e9b8a6d36b627a1384817caaeef7ff1", "dirty": false}, "status": "created", "version": "1.2.0", "workflow_version": 6}
+2026-12-03T07:00:37.1064550Z 交付包操作完成：{"files": 87, "name": "agent-workflow", "status": "verified", "version": "1.2.0"}

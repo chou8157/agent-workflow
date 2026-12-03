@@ -1,0 +1,519 @@
+{
+  "observed_at": "2026-12-03T15:07:43.043474+08:00",
+  "source": "GitHub Actions 公共 API 和登录 Chrome 下载的原始日志",
+  "run": {
+    "id": 47054138958,
+    "name": "发行检查",
+    "event": "push",
+    "head_sha": "7dda479cf804292919dbb8b4bbd7513f70f1e06b",
+    "head_branch": "fix-phase1-capability-init-20261202",
+    "status": "completed",
+    "conclusion": "success",
+    "run_attempt": 1,
+    "check_suite_id": 127257904657,
+    "created_at": "2026-12-03T06:58:20Z",
+    "updated_at": "2026-12-03T07:01:30Z",
+    "html_url": "https://github.com/chou8157/agent-workflow/actions/runs/47054138958"
+  },
+  "jobs": [
+    {
+      "id": 144073188088,
+      "name": "macos-15 / Python 3.12",
+      "head_sha": "7dda479cf804292919dbb8b4bbd7513f70f1e06b",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-03T06:58:22Z",
+      "completed_at": "2026-12-03T07:00:42Z",
+      "html_url": "https://github.com/chou8157/agent-workflow/actions/runs/47054138958/job/144073188088",
+      "labels": [
+        "macos-15"
+      ],
+      "runner_name": "GitHub Actions 1000000030",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-03T06:58:23Z",
+          "completed_at": "2026-12-03T06:58:26Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-03T06:58:26Z",
+          "completed_at": "2026-12-03T06:58:29Z"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-03T06:58:29Z",
+          "completed_at": "2026-12-03T06:58:29Z"
+        },
+        {
+          "name": "安装测试依赖",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-03T06:58:29Z",
+          "completed_at": "2026-12-03T06:58:32Z"
+        },
+        {
+          "name": "检查发行输入",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-03T06:58:32Z",
+          "completed_at": "2026-12-03T06:58:32Z"
+        },
+        {
+          "name": "运行回归",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-03T06:58:32Z",
+          "completed_at": "2026-12-03T07:00:36Z"
+        },
+        {
+          "name": "构建并核验独立候选包",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-03T07:00:36Z",
+          "completed_at": "2026-12-03T07:00:37Z"
+        },
+        {
+          "name": "保存候选产物",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-03T07:00:37Z",
+          "completed_at": "2026-12-03T07:00:38Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-03T07:00:38Z",
+          "completed_at": "2026-12-03T07:00:38Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-03T07:00:38Z",
+          "completed_at": "2026-12-03T07:00:39Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-03T07:00:39Z",
+          "completed_at": "2026-12-03T07:00:40Z"
+        }
+      ],
+      "actual_python": "3.12.10",
+      "log_evidence": [
+        {
+          "path": "remote-macos-15-regression.log",
+          "archive_entry": "macos-15 _ Python 3.12/6_运行回归.txt",
+          "sha256": "40135f9493010ee07a99a99af29048f4735837dcdf28ca2e0fdd2feee0ea23ca"
+        },
+        {
+          "path": "remote-macos-15-package.log",
+          "archive_entry": "macos-15 _ Python 3.12/7_构建并核验独立候选包.txt",
+          "sha256": "d31b3cb91876ce3f5a40fd019a5e44ae0606753295f5b8e1952ec30031bf224c"
+        }
+      ],
+      "test_summary": "1042 passed, 38 skipped, 1587 warnings in 123.18s (0:02:03)",
+      "package_operations": [
+        {
+          "archive": {
+            "path": "/Users/runner/work/_temp/agent-workflow.tar.gz",
+            "sha256": "2ac50ec67afddfee156df328649715e8737e06aa0ee47101b831e36e9353bcd9",
+            "status": "created"
+          },
+          "channel": "stable",
+          "files": 87,
+          "manifest_sha256": "c2a6a6b2a9ed18d1d20669700ef6e6af141740c614b50e10ed30f9c901c0683b",
+          "name": "agent-workflow",
+          "path": "/Users/runner/work/_temp/agent-workflow",
+          "source": {
+            "commit": "7dda479cf804292919dbb8b4bbd7513f70f1e06b",
+            "content_sha256": "343dfde893d5b98c8f374e733fc69ee62e9b8a6d36b627a1384817caaeef7ff1",
+            "dirty": false
+          },
+          "status": "created",
+          "version": "1.2.0",
+          "workflow_version": 6
+        },
+        {
+          "files": 87,
+          "name": "agent-workflow",
+          "status": "verified",
+          "version": "1.2.0"
+        }
+      ]
+    },
+    {
+      "id": 144073188433,
+      "name": "ubuntu-22.04 / Python 3.8",
+      "head_sha": "7dda479cf804292919dbb8b4bbd7513f70f1e06b",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-03T06:58:23Z",
+      "completed_at": "2026-12-03T07:01:30Z",
+      "html_url": "https://github.com/chou8157/agent-workflow/actions/runs/47054138958/job/144073188433",
+      "labels": [
+        "ubuntu-22.04"
+      ],
+      "runner_name": "GitHub Actions 1000000031",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-03T06:58:23Z",
+          "completed_at": "2026-12-03T06:58:25Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-03T06:58:25Z",
+          "completed_at": "2026-12-03T06:58:27Z"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-03T06:58:27Z",
+          "completed_at": "2026-12-03T06:58:34Z"
+        },
+        {
+          "name": "安装测试依赖",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-03T06:58:34Z",
+          "completed_at": "2026-12-03T06:58:36Z"
+        },
+        {
+          "name": "检查发行输入",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-03T06:58:36Z",
+          "completed_at": "2026-12-03T06:58:36Z"
+        },
+        {
+          "name": "运行回归",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-03T06:58:36Z",
+          "completed_at": "2026-12-03T07:01:24Z"
+        },
+        {
+          "name": "构建并核验独立候选包",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-03T07:01:24Z",
+          "completed_at": "2026-12-03T07:01:25Z"
+        },
+        {
+          "name": "保存候选产物",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-03T07:01:25Z",
+          "completed_at": "2026-12-03T07:01:26Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-03T07:01:26Z",
+          "completed_at": "2026-12-03T07:01:26Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-03T07:01:26Z",
+          "completed_at": "2026-12-03T07:01:27Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-03T07:01:27Z",
+          "completed_at": "2026-12-03T07:01:27Z"
+        }
+      ],
+      "actual_python": "3.8.18",
+      "log_evidence": [
+        {
+          "path": "remote-ubuntu-22.04-regression.log",
+          "archive_entry": "ubuntu-22.04 _ Python 3.8/6_运行回归.txt",
+          "sha256": "7222b784ec695b5a4ba42f1f472cbd9193939ff66d06c6c317338f3b2d3d2e53"
+        },
+        {
+          "path": "remote-ubuntu-22.04-package.log",
+          "archive_entry": "ubuntu-22.04 _ Python 3.8/7_构建并核验独立候选包.txt",
+          "sha256": "25950db95e7df52f22aa4a180b469c77ee605af8436c61ad18ba28ae2f718a61"
+        }
+      ],
+      "test_summary": "1034 passed, 46 skipped in 167.92s (0:02:47)",
+      "package_operations": [
+        {
+          "archive": {
+            "path": "/home/runner/work/_temp/agent-workflow.tar.gz",
+            "sha256": "b5c73518ed9226997ded49f3ee722bf89cffca61fa16ee1f1779688d05d0a62d",
+            "status": "created"
+          },
+          "channel": "stable",
+          "files": 87,
+          "manifest_sha256": "c2a6a6b2a9ed18d1d20669700ef6e6af141740c614b50e10ed30f9c901c0683b",
+          "name": "agent-workflow",
+          "path": "/home/runner/work/_temp/agent-workflow",
+          "source": {
+            "commit": "7dda479cf804292919dbb8b4bbd7513f70f1e06b",
+            "content_sha256": "343dfde893d5b98c8f374e733fc69ee62e9b8a6d36b627a1384817caaeef7ff1",
+            "dirty": false
+          },
+          "status": "created",
+          "version": "1.2.0",
+          "workflow_version": 6
+        },
+        {
+          "files": 87,
+          "name": "agent-workflow",
+          "status": "verified",
+          "version": "1.2.0"
+        }
+      ]
+    },
+    {
+      "id": 144073188474,
+      "name": "ubuntu-24.04 / Python 3.12",
+      "head_sha": "7dda479cf804292919dbb8b4bbd7513f70f1e06b",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-03T06:58:23Z",
+      "completed_at": "2026-12-03T06:59:51Z",
+      "html_url": "https://github.com/chou8157/agent-workflow/actions/runs/47054138958/job/144073188474",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_name": "GitHub Actions 1000000032",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-03T06:58:24Z",
+          "completed_at": "2026-12-03T06:58:27Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-03T06:58:27Z",
+          "completed_at": "2026-12-03T06:58:31Z"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-03T06:58:31Z",
+          "completed_at": "2026-12-03T06:58:31Z"
+        },
+        {
+          "name": "安装测试依赖",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-03T06:58:31Z",
+          "completed_at": "2026-12-03T06:58:38Z"
+        },
+        {
+          "name": "检查发行输入",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-03T06:58:38Z",
+          "completed_at": "2026-12-03T06:58:38Z"
+        },
+        {
+          "name": "运行回归",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-03T06:58:38Z",
+          "completed_at": "2026-12-03T06:59:46Z"
+        },
+        {
+          "name": "构建并核验独立候选包",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-03T06:59:46Z",
+          "completed_at": "2026-12-03T06:59:46Z"
+        },
+        {
+          "name": "保存候选产物",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-03T06:59:46Z",
+          "completed_at": "2026-12-03T06:59:48Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-03T06:59:48Z",
+          "completed_at": "2026-12-03T06:59:48Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-03T06:59:48Z",
+          "completed_at": "2026-12-03T06:59:48Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-03T06:59:48Z",
+          "completed_at": "2026-12-03T06:59:49Z"
+        }
+      ],
+      "actual_python": "3.12.16",
+      "log_evidence": [
+        {
+          "path": "remote-ubuntu-24.04-regression.log",
+          "archive_entry": "ubuntu-24.04 _ Python 3.12/6_运行回归.txt",
+          "sha256": "52b7e2dbc0156f66453da753e202201a7550d59926f8aa5704b461a4434bb8e4"
+        },
+        {
+          "path": "remote-ubuntu-24.04-package.log",
+          "archive_entry": "ubuntu-24.04 _ Python 3.12/7_构建并核验独立候选包.txt",
+          "sha256": "481970c798ebc83d1209ea43e548fe00a9aac949739c91e5cecee3d582ec482c"
+        }
+      ],
+      "test_summary": "1034 passed, 46 skipped, 1587 warnings in 67.10s (0:01:07)",
+      "package_operations": [
+        {
+          "archive": {
+            "path": "/home/runner/work/_temp/agent-workflow.tar.gz",
+            "sha256": "2ac50ec67afddfee156df328649715e8737e06aa0ee47101b831e36e9353bcd9",
+            "status": "created"
+          },
+          "channel": "stable",
+          "files": 87,
+          "manifest_sha256": "c2a6a6b2a9ed18d1d20669700ef6e6af141740c614b50e10ed30f9c901c0683b",
+          "name": "agent-workflow",
+          "path": "/home/runner/work/_temp/agent-workflow",
+          "source": {
+            "commit": "7dda479cf804292919dbb8b4bbd7513f70f1e06b",
+            "content_sha256": "343dfde893d5b98c8f374e733fc69ee62e9b8a6d36b627a1384817caaeef7ff1",
+            "dirty": false
+          },
+          "status": "created",
+          "version": "1.2.0",
+          "workflow_version": 6
+        },
+        {
+          "files": 87,
+          "name": "agent-workflow",
+          "status": "verified",
+          "version": "1.2.0"
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15695315002,
+      "name": "candidate-ubuntu-22.04-python-3.8",
+      "size_in_bytes": 114919,
+      "digest": "sha256:6e78cde1884ba7dfda039ec9ae3e1d77e1a0f5d93afbec2d519305ca44f86e88",
+      "expired": false,
+      "created_at": "2026-12-03T07:01:26Z",
+      "expires_at": "2027-03-03T06:58:20Z",
+      "workflow_run": {
+        "id": 47054138958,
+        "repository_id": 1363843946,
+        "head_repository_id": 1363843946,
+        "head_branch": "fix-phase1-capability-init-20261202",
+        "head_sha": "7dda479cf804292919dbb8b4bbd7513f70f1e06b"
+      }
+    },
+    {
+      "id": 15694995704,
+      "name": "candidate-ubuntu-24.04-python-3.12",
+      "size_in_bytes": 114909,
+      "digest": "sha256:ff5797750530a6bedb4c7a004fb492277c322d48b2478023878c707b8313dc40",
+      "expired": false,
+      "created_at": "2026-12-03T06:59:48Z",
+      "expires_at": "2027-03-03T06:58:20Z",
+      "workflow_run": {
+        "id": 47054138958,
+        "repository_id": 1363843946,
+        "head_repository_id": 1363843946,
+        "head_branch": "fix-phase1-capability-init-20261202",
+        "head_sha": "7dda479cf804292919dbb8b4bbd7513f70f1e06b"
+      }
+    },
+    {
+      "id": 15694472420,
+      "name": "candidate-macos-15-python-3.12",
+      "size_in_bytes": 114909,
+      "digest": "sha256:f637bdc4a88f9f305d4f33aa5e97164d82708b00c1ef73e3fe610ea0133a29c3",
+      "expired": false,
+      "created_at": "2026-12-03T07:00:38Z",
+      "expires_at": "2027-03-03T06:58:20Z",
+      "workflow_run": {
+        "id": 47054138958,
+        "repository_id": 1363843946,
+        "head_repository_id": 1363843946,
+        "head_branch": "fix-phase1-capability-init-20261202",
+        "head_sha": "7dda479cf804292919dbb8b4bbd7513f70f1e06b"
+      }
+    }
+  ],
+  "logs_archive": {
+    "filename": "logs_127257904657.zip",
+    "sha256": "76a825d5ceebfc70a052bc5af7b8aa819c7b8a2f8847dc3272c740fc24d6a721",
+    "check_suite_id": 127257904657,
+    "selection": "仅归档回归与构建校验原始日志，其他日志保留在下载压缩包。"
+  },
+  "limits": [
+    "38 项 PostgreSQL/Neo4j 专用环境测试未执行；Ubuntu 另有 8 项 Darwin 专属场景按原条件跳过，macOS 已执行这些场景。",
+    "本轮未采集行或分支覆盖率，未验证所有外部项目、Windows、其他 Python 版本或生产环境。",
+    "候选包构建和校验在 CI 执行；未下载候选包做第二次本机独立校验；未发布或安装。"
+  ]
+}

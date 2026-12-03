@@ -1,0 +1,16 @@
+﻿2026-12-03T07:01:24.7747223Z ##[group]Run python -B experiments/frontier/build_release.py build --require-clean --output "$RUNNER_TEMP/agent-workflow" --archive "$RUNNER_TEMP/agent-workflow.tar.gz"
+2026-12-03T07:01:24.7748184Z [36;1mpython -B experiments/frontier/build_release.py build --require-clean --output "$RUNNER_TEMP/agent-workflow" --archive "$RUNNER_TEMP/agent-workflow.tar.gz"[0m
+2026-12-03T07:01:24.7749374Z [36;1mpython -B "$RUNNER_TEMP/agent-workflow/scripts/release_package.py" verify "$RUNNER_TEMP/agent-workflow"[0m
+2026-12-03T07:01:24.7750208Z [36;1mpython -c 'import hashlib, os, pathlib; p=pathlib.Path(os.environ["RUNNER_TEMP"])/"agent-workflow.tar.gz"; p.with_suffix(p.suffix+".sha256").write_text(hashlib.sha256(p.read_bytes()).hexdigest()+"  "+p.name+"\n")'[0m
+2026-12-03T07:01:24.7805148Z shell: /usr/bin/bash -e {0}
+2026-12-03T07:01:24.7805369Z env:
+2026-12-03T07:01:24.7805563Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T07:01:24.7805826Z   pythonLocation: /opt/hostedtoolcache/Python/3.8.18/x64
+2026-12-03T07:01:24.7806218Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.8.18/x64/lib/pkgconfig
+2026-12-03T07:01:24.7806543Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.8.18/x64
+2026-12-03T07:01:24.7806841Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.8.18/x64
+2026-12-03T07:01:24.7807130Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.8.18/x64
+2026-12-03T07:01:24.7807419Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.8.18/x64/lib
+2026-12-03T07:01:24.7807674Z ##[endgroup]
+2026-12-03T07:01:25.0406972Z 交付包操作完成：{"archive": {"path": "/home/runner/work/_temp/agent-workflow.tar.gz", "sha256": "b5c73518ed9226997ded49f3ee722bf89cffca61fa16ee1f1779688d05d0a62d", "status": "created"}, "channel": "stable", "files": 87, "manifest_sha256": "c2a6a6b2a9ed18d1d20669700ef6e6af141740c614b50e10ed30f9c901c0683b", "name": "agent-workflow", "path": "/home/runner/work/_temp/agent-workflow", "source": {"commit": "7dda479cf804292919dbb8b4bbd7513f70f1e06b", "content_sha256": "343dfde893d5b98c8f374e733fc69ee62e9b8a6d36b627a1384817caaeef7ff1", "dirty": false}, "status": "created", "version": "1.2.0", "workflow_version": 6}
+2026-12-03T07:01:25.1041472Z 交付包操作完成：{"files": 87, "name": "agent-workflow", "status": "verified", "version": "1.2.0"}

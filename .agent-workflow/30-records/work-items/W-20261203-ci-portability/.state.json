@@ -2,11 +2,11 @@
   "id": "W-20261203-ci-portability",
   "title": "CI 兼容修复：系统临时目录与 macOS 执行环境",
   "type": "缺陷",
-  "status": "in_progress",
+  "status": "completed",
   "parent": null,
   "created_at": "2026-12-03T14:34:33+08:00",
-  "updated_at": "2026-12-03T14:49:46+08:00",
-  "completed_at": null,
+  "updated_at": "2026-12-03T15:10:05+08:00",
+  "completed_at": "2026-12-03T15:09:32+08:00",
   "blocked_reason": null,
   "completed_at_unknown": false,
   "activity_records": [
@@ -19,6 +19,21 @@
         {
           "path": ".agent-workflow/30-records/work-items/W-20261203-ci-portability/progress/002-local-acceptance.md",
           "sha256": "ed2c1093a5089ea8b5c92312c71899061b0fa7206668f547d6a41c61d4512f06",
+          "line_start": 3,
+          "line_end": 9,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "ci-portability-remote-20261203",
+      "date": "2026-12-03",
+      "summary": "CI 兼容修复已推送，修复提交三环境回归及候选包构建校验通过",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261203-ci-portability/progress/003-remote-acceptance.md",
+          "sha256": "afe60efbaf4222a541281cf926975489f976c04814f2024f0523e357800b654a",
           "line_start": 3,
           "line_end": 9,
           "hash_scope": "lines"

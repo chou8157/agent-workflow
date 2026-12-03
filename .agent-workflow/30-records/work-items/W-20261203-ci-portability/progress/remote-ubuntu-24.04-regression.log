@@ -1,0 +1,45 @@
+﻿2026-12-03T06:58:38.6372792Z ##[group]Run python -B -m pytest tests experiments/frontier -q -p no:cacheprovider
+2026-12-03T06:58:38.6373307Z [36;1mpython -B -m pytest tests experiments/frontier -q -p no:cacheprovider[0m
+2026-12-03T06:58:38.6401801Z shell: /usr/bin/bash -e {0}
+2026-12-03T06:58:38.6402487Z env:
+2026-12-03T06:58:38.6402717Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T06:58:38.6403028Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T06:58:38.6403489Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-03T06:58:38.6403858Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T06:58:38.6404367Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T06:58:38.6404716Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T06:58:38.6405094Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-03T06:58:38.6405411Z ##[endgroup]
+2026-12-03T06:58:40.3624710Z ........................................................................ [  6%]
+2026-12-03T06:58:42.4620983Z ........................................................................ [ 13%]
+2026-12-03T06:58:44.0051468Z ........................................................................ [ 20%]
+2026-12-03T06:58:45.5849986Z ........................................................................ [ 26%]
+2026-12-03T06:58:47.4774987Z ........................................................................ [ 33%]
+2026-12-03T06:58:48.6013516Z ........................................................................ [ 40%]
+2026-12-03T06:58:51.0737727Z ........................................................................ [ 46%]
+2026-12-03T06:58:51.1791135Z ...................................s.s.s.sss..ss........................ [ 53%]
+2026-12-03T06:58:55.5506505Z ........................................................................ [ 60%]
+2026-12-03T06:59:01.0374306Z ........................................................................ [ 66%]
+2026-12-03T06:59:05.2519459Z ........................................................................ [ 73%]
+2026-12-03T06:59:17.7208858Z ..............................................ss........................ [ 80%]
+2026-12-03T06:59:22.3158324Z ........................................................................ [ 86%]
+2026-12-03T06:59:42.5879522Z ........................................................................ [ 93%]
+2026-12-03T06:59:46.3388871Z ..ssssssssssssssssssssssssssssssssssss.................................. [100%]
+2026-12-03T06:59:46.3389608Z =============================== warnings summary ===============================
+2026-12-03T06:59:46.3390269Z tests/test_unified_upgrade.py: 25 warnings
+2026-12-03T06:59:46.3390663Z experiments/frontier/test_release_governance.py: 192 warnings
+2026-12-03T06:59:46.3391062Z experiments/frontier/test_release_package.py: 432 warnings
+2026-12-03T06:59:46.3391540Z experiments/frontier/test_release_update.py: 936 warnings
+2026-12-03T06:59:46.3392665Z   /home/runner/work/agent-workflow/agent-workflow/experiments/frontier/build_release.py:309: DeprecationWarning: ast.Str is deprecated and will be removed in Python 3.14; use ast.Constant instead
+2026-12-03T06:59:46.3393413Z     isinstance(statement.value, (ast.Str, ast.Constant))) or
+2026-12-03T06:59:46.3393611Z 
+2026-12-03T06:59:46.3394127Z experiments/frontier/test_release_package.py::test_archive_is_repeatable_and_can_be_extracted_independently
+2026-12-03T06:59:46.3395099Z   /home/runner/work/agent-workflow/agent-workflow/experiments/frontier/test_release_package.py:321: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.
+2026-12-03T06:59:46.3396108Z     bundle.extractall(extracted)
+2026-12-03T06:59:46.3396257Z 
+2026-12-03T06:59:46.3396554Z experiments/frontier/test_release_update.py::test_extracted_archive_and_build_directory_have_identical_update_identity
+2026-12-03T06:59:46.3397479Z   /home/runner/work/agent-workflow/agent-workflow/experiments/frontier/test_release_update.py:416: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.
+2026-12-03T06:59:46.3398369Z     bundle.extractall(extracted)
+2026-12-03T06:59:46.3398552Z 
+2026-12-03T06:59:46.3398720Z -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2026-12-03T06:59:46.3399155Z 1034 passed, 46 skipped, 1587 warnings in 67.10s (0:01:07)
