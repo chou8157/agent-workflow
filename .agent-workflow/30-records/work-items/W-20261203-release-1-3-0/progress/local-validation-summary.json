@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-03",
+  "base_commit": "4651f8c5cb9f58645499d020487fb0bbe79908ce",
+  "version": "1.3.0",
+  "python38": {
+    "executable": "/Users/yizhoucp/.pyenv/shims/python3",
+    "version": "Python 3.8.3",
+    "exit_code": 0,
+    "passed": 1331,
+    "skipped": 38,
+    "seconds": 383.54
+  },
+  "python312": {
+    "executable": "/private/tmp/agent-workflow-phase1-dev-zu6t26pb/py312/bin/python",
+    "version": "Python 3.12.1",
+    "exit_code": 0,
+    "passed": 1331,
+    "skipped": 38,
+    "warnings": 1659,
+    "seconds": 264.35
+  },
+  "scope": "本地 macOS 源码完整集合与候选；远端 CI、发行资产和安装另验",
+  "command_tail": [
+    "-B",
+    "-m",
+    "pytest",
+    "tests",
+    "experiments/frontier",
+    "-q",
+    "-p",
+    "no:cacheprovider"
+  ],
+  "log_sha256": {
+    "full-python38.log": "b4229a627688c8fba3558c3742e085b485453ae772f03e29b94f03909dcca3fa",
+    "full-python312-venv.log": "e93a02b50ddb83906c37a038a4edf4ebf20995b9d06278a7215677bbc0f1da68"
+  }
+}

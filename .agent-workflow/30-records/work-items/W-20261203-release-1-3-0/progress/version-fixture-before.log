@@ -1,0 +1,63 @@
+.F..................F.........F...........                               [100%]
+=================================== FAILURES ===================================
+__ test_multiple_versions_verify_and_update_without_current_version_constant ___
+
+package = PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-77/test_multiple_versions_verify_0/package')
+legacy = PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-77/test_multiple_versions_verify_0/skills')
+tmp_path = PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-77/test_multiple_versions_verify_0')
+
+    def test_multiple_versions_verify_and_update_without_current_version_constant(package, legacy, tmp_path):
+        first = _apply(package, legacy)
+        newer = _new_version(package, tmp_path / "next", "1.3.0")
+        newest = _new_version(package, tmp_path / "newest", "2.0.0-beta.2")
+        second, third = _apply(newer, legacy), _apply(newest, legacy)
+>       assert len({first["transaction"], second["transaction"], third["transaction"]}) == 3
+E       KeyError: 'transaction'
+
+experiments/frontier/test_release_update.py:93: KeyError
+______________ test_rollback_refuses_later_update_or_manual_edit _______________
+
+package = PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-77/test_rollback_refuses_later_up0/package')
+legacy = PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-77/test_rollback_refuses_later_up0/skills')
+tmp_path = PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-77/test_rollback_refuses_later_up0')
+
+    def test_rollback_refuses_later_update_or_manual_edit(package, legacy, tmp_path):
+        first = _apply(package, legacy)
+        newer = _new_version(package, tmp_path / "newer", "1.3.0")
+        second = _apply(newer, legacy)
+        with pytest.raises(ValueError, match="当前安装内容已变化"):
+>           updater.rollback_plan(legacy, first["transaction"])
+E           Failed: DID NOT RAISE <class 'ValueError'>
+
+experiments/frontier/test_release_update.py:223: Failed
+____ test_concurrent_different_candidates_cannot_overwrite_with_stale_plan _____
+
+package = PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-77/test_concurrent_different_cand0/package')
+legacy = PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-77/test_concurrent_different_cand0/skills')
+tmp_path = PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-77/test_concurrent_different_cand0')
+
+    def test_concurrent_different_candidates_cannot_overwrite_with_stale_plan(package, legacy, tmp_path):
+        later = _new_version(package, tmp_path / "later", "1.3.0")
+        candidates = [package, later]
+        plans = [updater.update_plan(candidate, legacy) for candidate in candidates]
+        processes = []
+        for candidate, plan in zip(candidates, plans):
+            command = [sys.executable, "-B", str(package / "scripts/release_package.py"), "update", str(candidate),
+                       "--skills-root", str(legacy), "--expected-current", plan["expected_current"],
+                       "--expected-source", plan["expected_source"], "--writers-stopped"]
+            processes.append(subprocess.Popen(command, cwd=tmp_path, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True))
+        outputs = [process.communicate(timeout=30) for process in processes]
+>       assert sorted(process.returncode for process in processes) == [0, 2], outputs
+E       AssertionError: [('交付包操作完成：{"backup": "/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-77/test_conc.../T/pytest-of-yizhoucp/pytest-77/test_concurrent_different_cand0/skills/agent-workflow", "status": "unchanged"}
+E         ', '')]
+E       assert [0, 0] == [0, 2]
+E         
+E         At index 1 diff: 0 != 2
+E         Use -v to get more diff
+
+experiments/frontier/test_release_update.py:338: AssertionError
+=========================== short test summary info ============================
+FAILED experiments/frontier/test_release_update.py::test_multiple_versions_verify_and_update_without_current_version_constant
+FAILED experiments/frontier/test_release_update.py::test_rollback_refuses_later_update_or_manual_edit
+FAILED experiments/frontier/test_release_update.py::test_concurrent_different_candidates_cannot_overwrite_with_stale_plan
+3 failed, 39 passed in 46.65s

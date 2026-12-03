@@ -1,0 +1,860 @@
+{
+  "date": "2026-12-03",
+  "version_target": "1.3.0",
+  "scope": "公开入口、代表性退出码、状态格式和旧项目兼容行为；不声称扫描所有外部私有调用",
+  "public_cli_surfaces": [
+    "agent-workflow/scripts/scaffold_workflow.py",
+    "agent-workflow/scripts/check_workflow.py",
+    "agent-workflow/scripts/capability_context.py",
+    "agent-workflow/scripts/task_context.py",
+    "agent-workflow/scripts/upgrade_workflow.py",
+    "agent-workflow/scripts/unified_upgrade.py",
+    "agent-workflow/scripts/delivery_context.py",
+    "agent-workflow/scripts/finalize_context.py",
+    "experiments/frontier/light_cli.py",
+    "experiments/frontier/light_report.py"
+  ],
+  "python_function_inventory": {
+    "agent-workflow/scripts/scaffold_workflow.py": [
+      {
+        "name": "validate_capabilities",
+        "args": [
+          "data",
+          "path"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "read_capability_manifest",
+        "args": [
+          "path"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "copy_missing",
+        "args": [
+          "src",
+          "dst",
+          "overwrite"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "scaffold_project",
+        "args": [
+          "project",
+          "overwrite",
+          "profile",
+          "capabilities"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "scaffold_shared",
+        "args": [
+          "project",
+          "name",
+          "overwrite"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "main",
+        "args": [
+          "argv"
+        ],
+        "keyword_only": []
+      }
+    ],
+    "agent-workflow/scripts/check_workflow.py": [
+      {
+        "name": "requirements",
+        "args": [
+          "enabled",
+          "require_work_items"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "path_problem",
+        "args": [
+          "project",
+          "path",
+          "kind"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "neutral_status",
+        "args": [],
+        "keyword_only": []
+      },
+      {
+        "name": "repair_actions",
+        "args": [
+          "workflow",
+          "requirement"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "structure_plan",
+        "args": [
+          "project",
+          "require_work_items"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "check_project",
+        "args": [
+          "project",
+          "require_work_items"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "fix_low_risk",
+        "args": [
+          "project",
+          "require_work_items"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "format_text",
+        "args": [
+          "project",
+          "issues"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "main",
+        "args": [
+          "argv"
+        ],
+        "keyword_only": []
+      }
+    ],
+    "agent-workflow/scripts/capability_context.py": [
+      {
+        "name": "closure",
+        "args": [
+          "names"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "state_path",
+        "args": [
+          "project"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "read_state",
+        "args": [
+          "project"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "write_state",
+        "args": [
+          "project",
+          "enabled",
+          "state"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "enable",
+        "args": [
+          "project",
+          "names",
+          "profile"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "suggest",
+        "args": [
+          "project"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "main",
+        "args": [
+          "argv"
+        ],
+        "keyword_only": []
+      }
+    ],
+    "agent-workflow/scripts/task_context.py": [
+      {
+        "name": "work_items_dir",
+        "args": [
+          "project"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "now_iso",
+        "args": [],
+        "keyword_only": []
+      },
+      {
+        "name": "state_path",
+        "args": [
+          "item_path"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "state_lock",
+        "args": [
+          "path",
+          "timeout"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "write_json_atomic",
+        "args": [
+          "path",
+          "payload"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "validate_state",
+        "args": [
+          "state",
+          "expected_id"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "read_state",
+        "args": [
+          "item_path"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "copy_template_tree",
+        "args": [
+          "source",
+          "destination",
+          "replacements"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "ensure_work_items_root",
+        "args": [
+          "project"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "validate_work_item_id",
+        "args": [
+          "item_id"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "create_work_item",
+        "args": [
+          "project",
+          "item_id",
+          "title",
+          "item_type",
+          "parent"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "read_work_item",
+        "args": [
+          "path"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "list_work_items",
+        "args": [
+          "project",
+          "status"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "get_work_item",
+        "args": [
+          "project",
+          "item_id"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "set_status",
+        "args": [
+          "project",
+          "item_id",
+          "status",
+          "reason"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "read_work_item_legacy",
+        "args": [
+          "path"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "validate_migration_paths",
+        "args": [
+          "project"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "legacy_state_payload",
+        "args": [
+          "item_path"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "migration_report",
+        "args": [
+          "project"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "migrate_legacy_items",
+        "args": [
+          "project"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "format_item",
+        "args": [
+          "item"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "main",
+        "args": [
+          "argv"
+        ],
+        "keyword_only": []
+      }
+    ],
+    "agent-workflow/scripts/upgrade_workflow.py": [
+      {
+        "name": "read_latest_version",
+        "args": [],
+        "keyword_only": []
+      },
+      {
+        "name": "workflow_path",
+        "args": [
+          "project"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "check_path",
+        "args": [
+          "project",
+          "path",
+          "kind"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "read_structure_version",
+        "args": [
+          "project"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "suggestion_path",
+        "args": [
+          "target"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "review_targets",
+        "args": [
+          "project"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "capability_plan",
+        "args": [
+          "project"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "build_upgrade_plan",
+        "args": [
+          "project"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "write_atomic",
+        "args": [
+          "path",
+          "content",
+          "replace"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "apply_safe_upgrade",
+        "args": [
+          "project",
+          "expected_plan_fingerprint"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "format_plan",
+        "args": [
+          "plan"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "main",
+        "args": [
+          "argv"
+        ],
+        "keyword_only": []
+      }
+    ],
+    "agent-workflow/scripts/unified_upgrade.py": [
+      {
+        "name": "build_plan",
+        "args": [
+          "project",
+          "package",
+          "skills_root"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "summarize",
+        "args": [
+          "plan"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "apply_plan",
+        "args": [
+          "plan",
+          "project",
+          "package",
+          "skills_root",
+          "update_tool",
+          "upgrade_project",
+          "writers_stopped"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "main",
+        "args": [
+          "argv"
+        ],
+        "keyword_only": []
+      }
+    ],
+    "agent-workflow/scripts/delivery_context.py": [
+      {
+        "name": "now_iso",
+        "args": [],
+        "keyword_only": []
+      },
+      {
+        "name": "delivery_root",
+        "args": [
+          "project"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "sha256",
+        "args": [
+          "path"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "validate_artifact_id",
+        "args": [
+          "artifact_id"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "artifact_directory",
+        "args": [
+          "project",
+          "directory"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "artifact_pair",
+        "args": [
+          "project",
+          "directory",
+          "artifact_id",
+          "required",
+          "writable",
+          "absent"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "read_artifact_metadata",
+        "args": [
+          "path",
+          "artifact_id"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "ensure_dirs",
+        "args": [
+          "project"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "validate_metadata",
+        "args": [
+          "metadata",
+          "published"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "check_content",
+        "args": [
+          "content"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "write_artifact",
+        "args": [
+          "project",
+          "artifact_id",
+          "artifact_type",
+          "audience",
+          "period",
+          "content",
+          "source_paths"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "publish_artifact",
+        "args": [
+          "project",
+          "artifact_id"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "approve_artifact",
+        "args": [
+          "project",
+          "artifact_id"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "supersede_artifact",
+        "args": [
+          "project",
+          "old_id",
+          "new_id"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "withdraw_artifact",
+        "args": [
+          "project",
+          "artifact_id"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "archive_artifact",
+        "args": [
+          "project",
+          "artifact_id"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "main",
+        "args": [
+          "argv"
+        ],
+        "keyword_only": []
+      }
+    ],
+    "agent-workflow/scripts/finalize_context.py": [
+      {
+        "name": "now_iso",
+        "args": [],
+        "keyword_only": []
+      },
+      {
+        "name": "changed_files",
+        "args": [
+          "project"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "legacy_changed_files",
+        "args": [
+          "project"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "render_paths",
+        "args": [
+          "files"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "fingerprint_for",
+        "args": [
+          "payload"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "update_current_status",
+        "args": [
+          "item_path",
+          "summary"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "finalize",
+        "args": [
+          "project",
+          "item_id",
+          "summary",
+          "tests"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "main",
+        "args": [],
+        "keyword_only": []
+      }
+    ],
+    "experiments/frontier/light_cli.py": [
+      {
+        "name": "connect",
+        "args": [
+          "project",
+          "registry",
+          "parent",
+          "node_id"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "record",
+        "args": [
+          "project",
+          "item_id",
+          "activity_date",
+          "summary",
+          "status",
+          "evidence",
+          "line_start",
+          "line_end",
+          "activity_id"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "week_range",
+        "args": [
+          "week",
+          "today"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "main",
+        "args": [
+          "argv"
+        ],
+        "keyword_only": []
+      }
+    ],
+    "experiments/frontier/light_report.py": [
+      {
+        "name": "write_report",
+        "args": [
+          "report",
+          "destination"
+        ],
+        "keyword_only": [
+          "source_root",
+          "registry",
+          "sources"
+        ]
+      },
+      {
+        "name": "generate",
+        "args": [
+          "project",
+          "source_root",
+          "denied",
+          "start_date",
+          "end_date",
+          "max_nodes",
+          "max_depth",
+          "scope"
+        ],
+        "keyword_only": []
+      },
+      {
+        "name": "main",
+        "args": [
+          "argv"
+        ],
+        "keyword_only": []
+      }
+    ]
+  },
+  "help_probes": [
+    {
+      "file": "agent-workflow/scripts/scaffold_workflow.py",
+      "exit_code": 0,
+      "has_usage": true,
+      "stderr": ""
+    },
+    {
+      "file": "agent-workflow/scripts/check_workflow.py",
+      "exit_code": 0,
+      "has_usage": true,
+      "stderr": ""
+    },
+    {
+      "file": "agent-workflow/scripts/capability_context.py",
+      "exit_code": 0,
+      "has_usage": true,
+      "stderr": ""
+    },
+    {
+      "file": "agent-workflow/scripts/task_context.py",
+      "exit_code": 0,
+      "has_usage": true,
+      "stderr": ""
+    },
+    {
+      "file": "agent-workflow/scripts/upgrade_workflow.py",
+      "exit_code": 0,
+      "has_usage": true,
+      "stderr": ""
+    },
+    {
+      "file": "agent-workflow/scripts/unified_upgrade.py",
+      "exit_code": 0,
+      "has_usage": true,
+      "stderr": ""
+    },
+    {
+      "file": "agent-workflow/scripts/delivery_context.py",
+      "exit_code": 0,
+      "has_usage": true,
+      "stderr": ""
+    },
+    {
+      "file": "agent-workflow/scripts/finalize_context.py",
+      "exit_code": 0,
+      "has_usage": true,
+      "stderr": ""
+    },
+    {
+      "file": "experiments/frontier/light_cli.py",
+      "exit_code": 0,
+      "has_usage": true,
+      "stderr": ""
+    },
+    {
+      "file": "experiments/frontier/light_report.py",
+      "exit_code": 0,
+      "has_usage": true,
+      "stderr": ""
+    }
+  ],
+  "exit_code_probes": {
+    "scaffold_new_project": 0,
+    "check_healthy_project": 0,
+    "check_legacy_missing_state": 1,
+    "check_legacy_missing_state_json": {
+      "ok": false,
+      "project": "/private/tmp/release-compat-ep3gatoh",
+      "issues": [
+        {
+          "code": "missing_work_item_state",
+          "path": ".agent-workflow/30-records/work-items/W-legacy",
+          "severity": "warning",
+          "message": "工作项缺少 .state.json：旧记录仍可读，状态待迁移；请先执行 task_context.py migration-check 核对，不保证可自动迁移。",
+          "auto_fixable": false
+        }
+      ]
+    }
+  },
+  "state_format_contract": {
+    "capability_manifest": ".agent-workflow/.capabilities.json; enabled required when manifest exists; version if present must be integer 1",
+    "workflow_version": ".agent-workflow/WORKFLOW_VERSION; missing/old/unknown is diagnosed and sent to upgrade plan, not silently repaired",
+    "work_item_state": ".agent-workflow/30-records/work-items/W-*/.state.json; required fields validated by task_context.read_state; missing file is migration warning when work-items enabled",
+    "product_version": "VERSION is product version; WORKFLOW_VERSION remains structure version v6"
+  },
+  "decisions": {
+    "1.3.0": "retain intentional compatibility additions and explicit diagnostics; document incomplete legacy state as migration boundary",
+    "2.0.0": "only if a supported public CLI/API behavior is confirmed broken",
+    "1.2.1": "not selected because current change set includes observable behavior and capability additions"
+  },
+  "project_files_unchanged": null,
+  "project_files_unchanged_note": "该早期探针未采集前后哈希，不能作为零写入证据；后续隔离验收单独实测。",
+  "python_function_inventory_note": "AST 定义清单仅用于审查索引，不等于全部函数均为公共 SDK。"
+}

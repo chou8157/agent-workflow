@@ -1,0 +1,707 @@
+{
+  "python": "3.8.3 (v3.8.3:6f8c8320e9, May 13 2020, 16:29:34) \n[Clang 6.0 (clang-600.0.57)]",
+  "commands": [
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/old-release/agent-workflow/scripts/release_package.py",
+        "verify",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/old-release/agent-workflow"
+      ],
+      "exit_code": 0,
+      "stdout": "交付包操作完成：{\"files\": 87, \"name\": \"agent-workflow\", \"status\": \"verified\", \"version\": \"1.2.0\"}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow/scripts/release_package.py",
+        "verify",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow"
+      ],
+      "exit_code": 0,
+      "stdout": "交付包操作完成：{\"files\": 87, \"name\": \"agent-workflow\", \"status\": \"verified\", \"version\": \"1.3.0\"}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow/scripts/release_package.py",
+        "install",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow",
+        "--skills-root",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/fresh-skills"
+      ],
+      "exit_code": 0,
+      "stdout": "交付包操作完成：{\"path\": \"/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/fresh-skills/agent-workflow\", \"status\": \"created\"}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow/scripts/release_package.py",
+        "verify",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/fresh-skills/agent-workflow"
+      ],
+      "exit_code": 0,
+      "stdout": "交付包操作完成：{\"files\": 87, \"name\": \"agent-workflow\", \"status\": \"verified\", \"version\": \"1.3.0\"}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow/scripts/release_package.py",
+        "install",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow",
+        "--skills-root",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/fresh-skills"
+      ],
+      "exit_code": 0,
+      "stdout": "交付包操作完成：{\"path\": \"/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/fresh-skills/agent-workflow\", \"status\": \"unchanged\"}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/old-release/agent-workflow/scripts/release_package.py",
+        "install",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/old-release/agent-workflow",
+        "--skills-root",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/update-skills"
+      ],
+      "exit_code": 0,
+      "stdout": "交付包操作完成：{\"path\": \"/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/update-skills/agent-workflow\", \"status\": \"created\"}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/update-skills/agent-workflow/scripts/scaffold_workflow.py",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project",
+        "--profile",
+        "standard"
+      ],
+      "exit_code": 0,
+      "stdout": "已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project/AGENTS.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project/.agent-workflow/README.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project/.agent-workflow/WORKFLOW_VERSION\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project/.agent-workflow/00-core/versioning.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project/.agent-workflow/00-core/principles.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project/.agent-workflow/00-core/workflow.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project/.agent-workflow/00-core/preferences.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project/.agent-workflow/00-core/disclosure.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project/.agent-workflow/30-records/current-status.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project/.agent-workflow/30-records/work-items/README.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project/.agent-workflow/30-records/decision-log.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project/.agent-workflow/10-project/overview.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project/.agent-workflow/10-project/unknowns.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project/.agent-workflow/30-records/validation-log.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project/.agent-workflow/30-records/risk-log.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project/.agent-workflow/30-records/delivery/staging/README.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project/.agent-workflow/30-records/delivery/archive/README.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project/.agent-workflow/30-records/delivery/published/README.md\n已创建：/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project/.agent-workflow/.capabilities.json\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/update-skills/agent-workflow/scripts/task_context.py",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project",
+        "create",
+        "W-release-check",
+        "--title",
+        "发行验收旧任务"
+      ],
+      "exit_code": 0,
+      "stdout": "已创建工作项：/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project/.agent-workflow/30-records/work-items/W-release-check\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/update-skills/agent-workflow/scripts/frontier/light_cli.py",
+        "record",
+        "--project",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project",
+        "--item",
+        "W-release-check",
+        "--date",
+        "2026-12-03",
+        "--summary",
+        "完成旧包临时初始化",
+        "--status",
+        "completed",
+        "--evidence",
+        ".agent-workflow/30-records/work-items/W-release-check/progress/fixture.md",
+        "--line-start",
+        "2",
+        "--line-end",
+        "2"
+      ],
+      "exit_code": 0,
+      "stdout": "本地活动已记录：activity-597237df56534317fbc70f04（created）\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/update-skills/agent-workflow/scripts/frontier/node_workflow.py",
+        "init",
+        "--project",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project",
+        "--node-id",
+        "release-project"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"backend\":\"file\",\"network_enabled\":false,\"node_id\":\"release-project\",\"registry\":null,\"schema_version\":1}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/update-skills/agent-workflow/scripts/check_workflow.py",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"project\": \"/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project\",\n  \"issues\": []\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow/scripts/release_package.py",
+        "update-plan",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow",
+        "--skills-root",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/update-skills"
+      ],
+      "exit_code": 0,
+      "stdout": "交付包操作完成：{\"backup_root\": \"/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/update-skills/.agent-workflow-updates\", \"current\": {\"files\": 88, \"fingerprint\": \"a1c6144cd40627c45c6b2b89ff19c00d7679def5aaab036d516dbf71daadc2d8\", \"kind\": \"manifest\", \"version\": \"1.2.0\"}, \"expected_current\": \"a1c6144cd40627c45c6b2b89ff19c00d7679def5aaab036d516dbf71daadc2d8\", \"expected_source\": \"58d9e176588d86ffeff178a7b0f61378c75d0ede7f849a3c068a8b0cfa4af67c\", \"operation\": \"update\", \"path\": \"/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/update-skills/agent-workflow\", \"project_data_changed\": false, \"source\": \"/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow\", \"status\": \"planned\", \"target\": {\"files\": 88, \"fingerprint\": \"58d9e176588d86ffeff178a7b0f61378c75d0ede7f849a3c068a8b0cfa4af67c\", \"kind\": \"manifest\", \"version\": \"1.3.0\"}, \"writers_must_be_stopped\": true}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow/scripts/release_package.py",
+        "update",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow",
+        "--skills-root",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/update-skills",
+        "--expected-current",
+        "a1c6144cd40627c45c6b2b89ff19c00d7679def5aaab036d516dbf71daadc2d8",
+        "--expected-source",
+        "58d9e176588d86ffeff178a7b0f61378c75d0ede7f849a3c068a8b0cfa4af67c",
+        "--writers-stopped"
+      ],
+      "exit_code": 0,
+      "stdout": "交付包操作完成：{\"backup\": \"/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/update-skills/.agent-workflow-updates/e6c479e67fe644c6b309d33fb1e81e64/before\", \"current\": {\"files\": 88, \"fingerprint\": \"58d9e176588d86ffeff178a7b0f61378c75d0ede7f849a3c068a8b0cfa4af67c\", \"kind\": \"manifest\", \"version\": \"1.3.0\"}, \"path\": \"/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/update-skills/agent-workflow\", \"project_data_changed\": false, \"status\": \"updated\", \"transaction\": \"e6c479e67fe644c6b309d33fb1e81e64\"}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow/scripts/release_package.py",
+        "update",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow",
+        "--skills-root",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/update-skills",
+        "--expected-current",
+        "a1c6144cd40627c45c6b2b89ff19c00d7679def5aaab036d516dbf71daadc2d8",
+        "--expected-source",
+        "58d9e176588d86ffeff178a7b0f61378c75d0ede7f849a3c068a8b0cfa4af67c",
+        "--writers-stopped"
+      ],
+      "exit_code": 0,
+      "stdout": "交付包操作完成：{\"current\": {\"files\": 88, \"fingerprint\": \"58d9e176588d86ffeff178a7b0f61378c75d0ede7f849a3c068a8b0cfa4af67c\", \"kind\": \"manifest\", \"version\": \"1.3.0\"}, \"path\": \"/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/update-skills/agent-workflow\", \"status\": \"unchanged\"}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow/scripts/release_package.py",
+        "verify",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/update-skills/agent-workflow"
+      ],
+      "exit_code": 0,
+      "stdout": "交付包操作完成：{\"files\": 87, \"name\": \"agent-workflow\", \"status\": \"verified\", \"version\": \"1.3.0\"}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/update-skills/agent-workflow/scripts/check_workflow.py",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"project\": \"/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project\",\n  \"issues\": []\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/update-skills/agent-workflow/scripts/task_context.py",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project",
+        "show",
+        "W-release-check"
+      ],
+      "exit_code": 0,
+      "stdout": "工作项：W-release-check\n标题：发行验收旧任务\n类型：任务\n状态：planned\n路径：/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project/.agent-workflow/30-records/work-items/W-release-check\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/update-skills/agent-workflow/scripts/upgrade_workflow.py",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project",
+        "plan",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"project\": \"/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project\",\n  \"current_version\": 6,\n  \"latest_version\": 6,\n  \"version_source\": \"file\",\n  \"version_path\": [\n    6\n  ],\n  \"version_steps\": [],\n  \"safe_actions\": [],\n  \"migration_actions\": [],\n  \"review_actions\": [],\n  \"conflicts\": [],\n  \"can_apply\": true,\n  \"structure_up_to_date\": true,\n  \"migration_pending\": false,\n  \"review_pending\": false,\n  \"runtime_ready\": true,\n  \"up_to_date\": true,\n  \"plan_fingerprint\": \"a39eff2f6b7218766dfc9da1bbfb83f1ede0709b43eac26385230826ce2be9d0\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/update-skills/agent-workflow/scripts/frontier/light_cli.py",
+        "report",
+        "--project",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project",
+        "--source-root",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project",
+        "--scope",
+        "self",
+        "--start",
+        "2026-12-03",
+        "--end",
+        "2026-12-03",
+        "--output",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/normal-report.md"
+      ],
+      "exit_code": 0,
+      "stdout": "报告已写入：/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/normal-report.md\n范围：2026-12-03 至 2026-12-03；节点读取：full；成功 1，失败 0，跳过 0。日期缺口请查看报告。\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/old-release/agent-workflow/scripts/check_workflow.py",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/legacy-project",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"project\": \"/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/legacy-project\",\n  \"issues\": []\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow/scripts/check_workflow.py",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/legacy-project",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "{\n  \"ok\": false,\n  \"project\": \"/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/legacy-project\",\n  \"issues\": [\n    {\n      \"code\": \"missing_work_item_state\",\n      \"path\": \".agent-workflow/30-records/work-items/W-legacy\",\n      \"severity\": \"warning\",\n      \"message\": \"工作项缺少 .state.json：旧记录仍可读，状态待迁移；请先执行 task_context.py migration-check 核对，不保证可自动迁移。\",\n      \"auto_fixable\": false\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow/scripts/task_context.py",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/legacy-project",
+        "show",
+        "W-legacy"
+      ],
+      "exit_code": 0,
+      "stdout": "工作项：W-legacy\n标题：待补充\n类型：待补充\n状态：invalid\n路径：/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/legacy-project/.agent-workflow/30-records/work-items/W-legacy\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/old_api_probe.py",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/old-release/agent-workflow/scripts",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/api-old"
+      ],
+      "exit_code": 0,
+      "stdout": "旧位置参数 API、精确能力集合、正常名称与报告写入均通过\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/old-release/agent-workflow/scripts/scaffold_workflow.py",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "usage: scaffold_workflow.py [-h] [--shared] [--shared-name SHARED_NAME]\n                            [--overwrite]\n                            [--profile {advanced,minimum,standard}]\n                            [--capability CAPABILITIES]\n                            [project]\n\n从内置模板生成 智能体工作流文件。\n\npositional arguments:\n  project               目标项目目录。\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --shared              生成多项目共享工作流目录。\n  --shared-name SHARED_NAME\n                        共享工作流目录名称。\n  --overwrite           覆盖已有模板文件，请谨慎使用。\n  --profile {advanced,minimum,standard}\n                        初始化能力组合，默认 minimum。\n  --capability CAPABILITIES\n                        额外启用能力，可重复指定。\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/old-release/agent-workflow/scripts/check_workflow.py",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "usage: check_workflow.py [-h] [--json] [--fix-low-risk] [--require-work-items]\n                         [project]\n\n检查 智能体工作流目录结构是否完整。\n\npositional arguments:\n  project               要检查的项目目录。\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --json                输出机器可读 JSON。\n  --fix-low-risk        补齐缺失的工作流目录和占位核心文件；不会修改 AGENTS.md。\n  --require-work-items  要求多工作项入口存在，用于启用多需求工作流的项目。\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/old-release/agent-workflow/scripts/capability_context.py",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "usage: capability_context.py [-h] [project] {list,suggest,enable} ...\n\n按需启用项目工作流能力模块。\n\npositional arguments:\n  project\n  {list,suggest,enable}\n\noptional arguments:\n  -h, --help            show this help message and exit\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/old-release/agent-workflow/scripts/task_context.py",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "usage: task_context.py [-h]\n                       [project]\n                       {create,list,show,set-status,migration-check,migration-apply}\n                       ...\n\n创建和检查项目工作项上下文。\n\npositional arguments:\n  project               项目控制根目录。\n  {create,list,show,set-status,migration-check,migration-apply}\n    create              创建工作项。\n    list                列出工作项。\n    show                查看工作项元数据。\n    set-status          更新工作项生命周期状态。\n    migration-check     检查旧工作项是否缺少状态文件。\n    migration-apply     为无冲突旧工作项生成状态文件。\n\noptional arguments:\n  -h, --help            show this help message and exit\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/old-release/agent-workflow/scripts/upgrade_workflow.py",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "usage: upgrade_workflow.py [-h] [project] {status,plan,apply-safe} ...\n\n按版本预检和连续升级既有工作流，保留已有文档与历史日期。\n\npositional arguments:\n  project               项目控制根目录。\n  {status,plan,apply-safe}\n    status              只读查看版本、迁移和审阅状态。\n    plan                只读生成连续版本升级计划。\n    apply-safe          整体预检后补缺和迁移，不覆盖已有文档。\n\noptional arguments:\n  -h, --help            show this help message and exit\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/old-release/agent-workflow/scripts/unified_upgrade.py",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "usage: unified_upgrade.py [-h] {status,plan,apply,recover-project} ...\n\n统一检查和执行 agent-workflow 工具及项目升级。 本入口只编排已有的安装更新器和项目升级器，不替换旧命令，也不自动下载、\n扫描或迁移未指定的项目。\n\npositional arguments:\n  {status,plan,apply,recover-project}\n    status              只读查看指定工具和项目的当前状态。\n    plan                只读生成绑定当前内容的统一升级计划。\n    apply               按明确指定的范围执行工具更新和/或项目升级。\n    recover-project     恢复指定项目未完成的升级事务。\n\noptional arguments:\n  -h, --help            show this help message and exit\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/old-release/agent-workflow/scripts/delivery_context.py",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "usage: delivery_context.py [-h]\n                           [project]\n                           {generate,publish,approve,supersede,withdraw,archive}\n                           ...\n\n生成、检查和发布独立的外部交付文档。\n\npositional arguments:\n  project\n  {generate,publish,approve,supersede,withdraw,archive}\n\noptional arguments:\n  -h, --help            show this help message and exit\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/old-release/agent-workflow/scripts/finalize_context.py",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "usage: finalize_context.py [-h] --summary SUMMARY [--test TEST]\n                           project item_id\n\n收口开发事实\n\npositional arguments:\n  project\n  item_id\n\noptional arguments:\n  -h, --help         show this help message and exit\n  --summary SUMMARY\n  --test TEST\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/old-release/agent-workflow/scripts/release_package.py",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "usage: release_package.py [-h]\n                          {build,check-release,verify,install,update-plan,update,rollback-plan,rollback,recover}\n                          ...\n\n构建、校验、安装和连续更新 agent-workflow；更新前生成绑定当前内容的计划。\n\npositional arguments:\n  {build,check-release,verify,install,update-plan,update,rollback-plan,rollback,recover}\n    build               从完整源码构建独立交付包\n    check-release       只读检查版本、发布说明和源码状态\n    verify              检查包名、版本、文件集合和全部哈希\n    install             首次安装 agent-workflow；已有不同内容时请使用 update\n    update-plan         只读检查来源和安装内容，生成绑定指纹的更新计划\n    update              备份并连续更新技能运行包；不修改项目工作流\n    rollback-plan       只读检查指定更新的回滚条件\n    rollback            恢复指定事务前的技能运行包，保留全部备份\n    recover             恢复未完成事务之前的运行包，不覆盖后来修改的内容\n\noptional arguments:\n  -h, --help            show this help message and exit\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/old-release/agent-workflow/scripts/frontier/light_cli.py",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "usage: light_cli.py [-h] {connect,record,report,leave} ...\n\n轻量实验入口：接入项目、本地记录、按日期汇总、退出关联。\n\npositional arguments:\n  {connect,record,report,leave}\n    connect             把当前项目接入 SQLite 节点关系\n    record              只向当前工作项追加活动，无需接入网络\n    report              按起止日期只读汇总当前节点及下级活动\n    leave               退出关联，保留单节点工作流和活动\n\noptional arguments:\n  -h, --help            show this help message and exit\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/old-release/agent-workflow/scripts/frontier/light_report.py",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "usage: light_report.py [-h] --project PROJECT --source-root SOURCE_ROOT\n                       [--deny DENY] [--output OUTPUT] [--start START]\n                       [--end END] [--max-nodes MAX_NODES]\n                       [--max-depth MAX_DEPTH]\n\n轻量多节点只读报告入口。 该入口只读取节点工作流并生成派生 Markdown，不向任何节点写回内容。\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --project PROJECT     发起汇总的节点目录\n  --source-root SOURCE_ROOT\n                        本次允许读取的来源根目录\n  --deny DENY           明确拒绝读取的节点，可重复\n  --output OUTPUT       派生 Markdown 输出路径，必须在来源根之外\n  --start START         活动开始日期，YYYY-MM-DD，包含当天；与 --end 同用\n  --end END             活动结束日期，YYYY-MM-DD，包含当天\n  --max-nodes MAX_NODES\n                        本次最多读取的节点数，超出部分显示为缺口\n  --max-depth MAX_DEPTH\n                        本次最多读取的层数，当前节点为第 0 层\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/old_api_probe.py",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow/scripts",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/api-new"
+      ],
+      "exit_code": 0,
+      "stdout": "旧位置参数 API、精确能力集合、正常名称与报告写入均通过\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow/scripts/scaffold_workflow.py",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "usage: scaffold_workflow.py [-h] [--shared] [--shared-name SHARED_NAME]\n                            [--overwrite]\n                            [--profile {advanced,minimum,standard}]\n                            [--capability CAPABILITIES]\n                            [project]\n\n从内置模板生成 智能体工作流文件。\n\npositional arguments:\n  project               目标项目目录。\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --shared              生成多项目共享工作流目录。\n  --shared-name SHARED_NAME\n                        共享工作流目录名称。\n  --overwrite           显式替换已有模板及请求配置；日常扩展请用 enable，请谨慎使用。\n  --profile {advanced,minimum,standard}\n                        初始化能力组合，默认 minimum。\n  --capability CAPABILITIES\n                        在 profile 预设上追加能力和依赖，可重复指定；已有项目请用 enable。\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow/scripts/check_workflow.py",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "usage: check_workflow.py [-h] [--json] [--fix-low-risk] [--require-work-items]\n                         [project]\n\n检查 智能体工作流目录结构是否完整。\n\npositional arguments:\n  project               要检查的项目目录。\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --json                输出机器可读 JSON。\n  --fix-low-risk        仅补同版本、有效清单中已启用能力的缺失结构；不恢复历史事实、不迁移任务或修改已有文件。\n  --require-work-items  要求多工作项入口存在，用于启用多需求工作流的项目。\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow/scripts/capability_context.py",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "usage: capability_context.py [-h] [project] {list,suggest,enable} ...\n\n按需启用项目工作流能力模块。\n\npositional arguments:\n  project\n  {list,suggest,enable}\n\noptional arguments:\n  -h, --help            show this help message and exit\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow/scripts/task_context.py",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "usage: task_context.py [-h]\n                       [project]\n                       {create,list,show,set-status,migration-check,migration-apply}\n                       ...\n\n创建和检查项目工作项上下文。\n\npositional arguments:\n  project               项目控制根目录。\n  {create,list,show,set-status,migration-check,migration-apply}\n    create              创建工作项。\n    list                列出工作项。\n    show                查看工作项元数据。\n    set-status          更新工作项生命周期状态。\n    migration-check     检查旧工作项是否缺少状态文件。\n    migration-apply     为无冲突旧工作项生成状态文件。\n\noptional arguments:\n  -h, --help            show this help message and exit\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow/scripts/upgrade_workflow.py",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "usage: upgrade_workflow.py [-h] [project] {status,plan,apply-safe} ...\n\n按版本预检和连续升级既有工作流，保留已有文档与历史日期。\n\npositional arguments:\n  project               项目控制根目录。\n  {status,plan,apply-safe}\n    status              只读查看版本、迁移和审阅状态。\n    plan                只读生成连续版本升级计划。\n    apply-safe          整体预检后补缺和迁移，不覆盖已有文档。\n\noptional arguments:\n  -h, --help            show this help message and exit\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow/scripts/unified_upgrade.py",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "usage: unified_upgrade.py [-h] {status,plan,apply,recover-project} ...\n\n统一检查和执行 agent-workflow 工具及项目升级。 本入口只编排已有的安装更新器和项目升级器，不替换旧命令，也不自动下载、\n扫描或迁移未指定的项目。\n\npositional arguments:\n  {status,plan,apply,recover-project}\n    status              只读查看指定工具和项目的当前状态。\n    plan                只读生成绑定当前内容的统一升级计划。\n    apply               按明确指定的范围执行工具更新和/或项目升级。\n    recover-project     恢复指定项目未完成的升级事务。\n\noptional arguments:\n  -h, --help            show this help message and exit\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow/scripts/delivery_context.py",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "usage: delivery_context.py [-h]\n                           [project]\n                           {generate,publish,approve,supersede,withdraw,archive}\n                           ...\n\n生成、检查和发布独立的外部交付文档。\n\npositional arguments:\n  project\n  {generate,publish,approve,supersede,withdraw,archive}\n\noptional arguments:\n  -h, --help            show this help message and exit\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow/scripts/finalize_context.py",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "usage: finalize_context.py [-h] --summary SUMMARY [--test TEST]\n                           project item_id\n\n收口开发事实\n\npositional arguments:\n  project\n  item_id\n\noptional arguments:\n  -h, --help         show this help message and exit\n  --summary SUMMARY\n  --test TEST\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow/scripts/release_package.py",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "usage: release_package.py [-h]\n                          {build,check-release,verify,install,update-plan,update,rollback-plan,rollback,recover}\n                          ...\n\n构建、校验、安装和连续更新 agent-workflow；更新前生成绑定当前内容的计划。\n\npositional arguments:\n  {build,check-release,verify,install,update-plan,update,rollback-plan,rollback,recover}\n    build               从完整源码构建独立交付包\n    check-release       只读检查版本、发布说明和源码状态\n    verify              检查包名、版本、文件集合和全部哈希\n    install             首次安装 agent-workflow；已有不同内容时请使用 update\n    update-plan         只读检查来源和安装内容，生成绑定指纹的更新计划\n    update              备份并连续更新技能运行包；不修改项目工作流\n    rollback-plan       只读检查指定更新的回滚条件\n    rollback            恢复指定事务前的技能运行包，保留全部备份\n    recover             恢复未完成事务之前的运行包，不覆盖后来修改的内容\n\noptional arguments:\n  -h, --help            show this help message and exit\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow/scripts/frontier/light_cli.py",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "usage: light_cli.py [-h] {connect,record,report,leave} ...\n\n轻量实验入口：接入项目、本地记录、按日期汇总、退出关联。\n\npositional arguments:\n  {connect,record,report,leave}\n    connect             把当前项目接入 SQLite 节点关系\n    record              只向当前工作项追加活动，无需接入网络\n    report              按起止日期只读汇总当前节点及下级活动\n    leave               退出关联，保留单节点工作流和活动\n\noptional arguments:\n  -h, --help            show this help message and exit\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow/scripts/frontier/light_report.py",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "usage: light_report.py [-h] --project PROJECT --source-root SOURCE_ROOT\n                       [--deny DENY] [--output OUTPUT] [--start START]\n                       [--end END] [--max-nodes MAX_NODES]\n                       [--max-depth MAX_DEPTH]\n\n轻量多节点只读报告入口。 该入口只读取节点工作流并生成派生 Markdown，不向任何节点写回内容。\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --project PROJECT     发起汇总的节点目录\n  --source-root SOURCE_ROOT\n                        本次允许读取的来源根目录\n  --deny DENY           明确拒绝读取的节点，可重复\n  --output OUTPUT       派生 Markdown 输出路径，须在来源根外且不覆盖已知来源或关系资料\n  --start START         活动开始日期，YYYY-MM-DD，包含当天；与 --end 同用\n  --end END             活动结束日期，YYYY-MM-DD，包含当天\n  --max-nodes MAX_NODES\n                        本次最多读取的节点数，超出部分显示为缺口\n  --max-depth MAX_DEPTH\n                        本次最多读取的层数，当前节点为第 0 层\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow/scripts/release_package.py",
+        "rollback-plan",
+        "--skills-root",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/update-skills",
+        "--transaction",
+        "e6c479e67fe644c6b309d33fb1e81e64"
+      ],
+      "exit_code": 0,
+      "stdout": "交付包操作完成：{\"backup\": \"/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/update-skills/.agent-workflow-updates/e6c479e67fe644c6b309d33fb1e81e64/before\", \"current\": {\"files\": 88, \"fingerprint\": \"58d9e176588d86ffeff178a7b0f61378c75d0ede7f849a3c068a8b0cfa4af67c\", \"kind\": \"manifest\", \"version\": \"1.3.0\"}, \"expected_current\": \"58d9e176588d86ffeff178a7b0f61378c75d0ede7f849a3c068a8b0cfa4af67c\", \"operation\": \"rollback\", \"project_data_changed\": false, \"status\": \"planned\", \"target\": {\"files\": 88, \"fingerprint\": \"a1c6144cd40627c45c6b2b89ff19c00d7679def5aaab036d516dbf71daadc2d8\", \"kind\": \"manifest\", \"version\": \"1.2.0\"}, \"transaction\": \"e6c479e67fe644c6b309d33fb1e81e64\", \"writers_must_be_stopped\": true}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow/scripts/release_package.py",
+        "rollback",
+        "--skills-root",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/update-skills",
+        "--transaction",
+        "e6c479e67fe644c6b309d33fb1e81e64",
+        "--expected-current",
+        "58d9e176588d86ffeff178a7b0f61378c75d0ede7f849a3c068a8b0cfa4af67c",
+        "--writers-stopped"
+      ],
+      "exit_code": 0,
+      "stdout": "交付包操作完成：{\"backup\": \"/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/update-skills/.agent-workflow-updates/ebb2c0c158d2418d951ee149cd50dd6e/before\", \"current\": {\"files\": 88, \"fingerprint\": \"a1c6144cd40627c45c6b2b89ff19c00d7679def5aaab036d516dbf71daadc2d8\", \"kind\": \"manifest\", \"version\": \"1.2.0\"}, \"path\": \"/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/update-skills/agent-workflow\", \"project_data_changed\": false, \"status\": \"rolled_back\", \"transaction\": \"ebb2c0c158d2418d951ee149cd50dd6e\"}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow/scripts/release_package.py",
+        "verify",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/update-skills/agent-workflow"
+      ],
+      "exit_code": 0,
+      "stdout": "交付包操作完成：{\"files\": 87, \"name\": \"agent-workflow\", \"status\": \"verified\", \"version\": \"1.2.0\"}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/update-skills/agent-workflow/scripts/check_workflow.py",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"project\": \"/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/projects/custom-project\",\n  \"issues\": []\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.8/bin/python3",
+        "-B",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/candidate/agent-workflow/scripts/release_package.py",
+        "rollback",
+        "--skills-root",
+        "/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/update-skills",
+        "--transaction",
+        "e6c479e67fe644c6b309d33fb1e81e64",
+        "--expected-current",
+        "58d9e176588d86ffeff178a7b0f61378c75d0ede7f849a3c068a8b0cfa4af67c",
+        "--writers-stopped"
+      ],
+      "exit_code": 0,
+      "stdout": "交付包操作完成：{\"current\": {\"files\": 88, \"fingerprint\": \"a1c6144cd40627c45c6b2b89ff19c00d7679def5aaab036d516dbf71daadc2d8\", \"kind\": \"manifest\", \"version\": \"1.2.0\"}, \"path\": \"/private/tmp/agent-workflow-release-130-0ea73dzw/isolation-1/update-skills/agent-workflow\", \"project_data_changed\": false, \"status\": \"unchanged\"}\n",
+      "stderr": ""
+    }
+  ],
+  "assertions": {
+    "fresh_install_repeat_unchanged": true,
+    "update_repeat_read_only_project_and_metadata_preserved": true,
+    "legacy_diagnostic_0_to_1_readable_zero_writes": true,
+    "old_normal_api_calls_and_11_cli_help_both_versions": true,
+    "rollback_repeat_original_package_project_unchanged": true
+  },
+  "project_snapshot": {
+    ".agent-workflow/.capabilities.json": "8c0a10be5a9dee17ea0bbc5e4ad21c0b778e0ed37df99ae7354c57f0002b721e",
+    ".agent-workflow/00-core/disclosure.md": "2a647fdf6444285767f88f515c4b0672516d2dae96d728950d5783cc34526100",
+    ".agent-workflow/00-core/preferences.md": "4acbd09d0655f687a3f8fa9a99f4b7ade6c569b80e15b75bb6909d936e08a6d0",
+    ".agent-workflow/00-core/principles.md": "aeb1530bc83bbe5af18e18747f8bb1526ddddc3e913c4bf62be071e240086df5",
+    ".agent-workflow/00-core/versioning.md": "05007502424d878fce884d14d27eeb9c7f6443f173242a3726915b154dc54f72",
+    ".agent-workflow/00-core/workflow.md": "a5313ea85f2bcbd1c828290a572bfec9868bacb9fd7086de15ce11ae574784d0",
+    ".agent-workflow/10-project/overview.md": "f0204becf646146b00d13f5cfbe7267beb5fd8b9ea245fac4fda7570e1153968",
+    ".agent-workflow/10-project/unknowns.md": "315fd8af2a34225831d64c1e7f54167d4ded497e000cd21a89499e6d9136f17e",
+    ".agent-workflow/30-records/current-status.md": "b94d4419ffc84c3796a3590bd94896b5d579a0df5458833d2ffba76da4d40275",
+    ".agent-workflow/30-records/decision-log.md": "1b0b14cc6826f8fdef56ff776847b75a33f5ebe0bf468719b6bf771ed3905cb9",
+    ".agent-workflow/30-records/delivery/archive/README.md": "b5ae0d021815ec6694236c21993e291b83ebb72d317f6ada7dd5fa96556b5671",
+    ".agent-workflow/30-records/delivery/published/README.md": "d24364c25d9204a2b670649d82e9c112225b200d1fee12183afb7e0a4fccf43f",
+    ".agent-workflow/30-records/delivery/staging/README.md": "4074121c20e48a0a00c6ed3d15908a64fb595dde727a7afe54a7ec0e015398e7",
+    ".agent-workflow/30-records/risk-log.md": "3357930f11ac4d50c073e7f97047268145624e1784222a581c6b842ca3972fd4",
+    ".agent-workflow/30-records/validation-log.md": "0985d0a8a248b66091415590f7e08a492fe5c9730af9e9d5bc9feb9480af273b",
+    ".agent-workflow/30-records/work-items/README.md": "4986e1630fb6001045d82401b63c218cf8ad9fd24b6b37b9bcb30eb95ee97390",
+    ".agent-workflow/30-records/work-items/W-release-check/.state.json": "352812a66ec180b0b1ecd12cf2e1996fa93da9bc3fdc757eb4068747d240ba9a",
+    ".agent-workflow/30-records/work-items/W-release-check/.state.json.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".agent-workflow/30-records/work-items/W-release-check/README.md": "3c953ab56c23973370ab193e60fa008bff966214a91d36930397bf919ce87dfe",
+    ".agent-workflow/30-records/work-items/W-release-check/changes/README.md": "83258f9548186955a9f5672806cf4b772d1a536f114b6eb1a04b0f2edddcdb1a",
+    ".agent-workflow/30-records/work-items/W-release-check/current-status.md": "32edccd479e9a8260e03cdd30c7d7b414b105c0484a9dbc6e2f47ae96fcb1ddc",
+    ".agent-workflow/30-records/work-items/W-release-check/progress/README.md": "056d95656236b7d3e5d5552251437f5983858402183b4785ba90760c6ab6a91f",
+    ".agent-workflow/30-records/work-items/W-release-check/progress/fixture.md": "0d214d0d677d79f2baccb9ce49fa53a019288dd6cde0e86f2e6dd9cde89d92e7",
+    ".agent-workflow/30-records/work-items/W-release-check/work-item.md": "ac3d1f9c9a0dbfd17f801bdbc12213b0e0d9860577854d79ca7e7826c1b83691",
+    ".agent-workflow/README.md": "ed914b9a1c116eb26aab587283cb03d608a470605de4944d401a9b638db744a3",
+    ".agent-workflow/WORKFLOW_VERSION": "06e9d52c1720fca412803e3b07c4b228ff113e303f4c7ab94665319d832bbfb7",
+    ".frontier-node.json": "6ce94b354104760932560111fbde3b02f7e26c6055bc31096296167a9ab75c57",
+    "AGENTS.md": "ddd2b6d300c64a4d4695a3e8b0773418dc8eb26c969f0a5b09f4bc2dff5037cd",
+    "business.txt": "98b6224e19dca4488df72832e1e5ae7850955e4fc9e58dafe9a79e5961ca281c"
+  },
+  "status": "passed"
+}

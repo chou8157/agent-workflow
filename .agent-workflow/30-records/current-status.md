@@ -4,8 +4,8 @@
 
 ```yaml
 project_status: maintenance
-current_phase: main_integrated_release_planned
-primary_work_item: W-20261203-main-integration
+current_phase: release_1_3_0_preparation
+primary_work_item: W-20261203-release-1-3-0
 updated_at: 2026-12-03
 ```
 
@@ -15,10 +15,10 @@ updated_at: 2026-12-03
 
 - 最近更新：2026-12-03
 - 当前目标：开发并稳定 `agent-workflow` Codex skill，用于生成、使用、记录、改进、自检、迁移和恢复多工作项上下文。
-- 当前阶段：三阶段与 CI 修复已从原开发分支快进合入 main，4b0373e → 516e7b8，共 12 笔提交，已推送并读回。main 独立 CI 47075994155 的三环境全部通过；证据见 [主线整合工作项](work-items/W-20261203-main-integration/README.md)。版本复核已撤回直接采用 1.2.1 的建议；先判断公共契约兼容性，再确认版本，尚未改版本或发布。
+- 当前阶段：三阶段已快进合入并推送 main，最终资料提交 4651f8c 的 CI 47082085734 三环境通过。用户已选定 1.3.0 并授权完整发布清单；当前在 chore-release-1-3-0 准备版本、文档和验收，见 [发布工作项](work-items/W-20261203-release-1-3-0/README.md)。
 - 方案入口：[第一阶段已定稿方案](../../docs/plans/1.2.0-phase-1-capability-and-initialization-plan.md)、[第二阶段已定稿方案](../../docs/plans/1.2.0-phase-2-check-and-record-plan.md)、[第三阶段已定稿方案](../../docs/plans/1.2.0-phase-3-input-output-protection-plan.md)；问题分类和历史证据见[源文档与阶段索引](../../docs/plans/1.2.0-module-review-and-iteration-proposal.md)。
-- 最近升级：本机安装于 2026-12-01 经授权更新为 `1.2.0`，当前仓库自用工作流同步升为 v6，详见已完成的 `W-20261201-local-upgrade`；本轮不变更安装。
-- 版本边界：源码 VERSION、正式发行与本机安装仍为 `1.2.0`；发行包模板和当前仓库结构均为 v6。本次合入代码与规划，不进行版本发布或安装更新。
+- 最近升级：本机安装于 2026-12-01 经授权更新为 `1.2.0`，当前仓库自用工作流同步升为 v6，详见已完成的 `W-20261201-local-upgrade`；本轮在正式资产核验后按授权更新安装。
+- 版本边界：源码候选 VERSION 为 1.3.0；本轮开始时正式发行与本机安装仍为 1.2.0，发行模板和仓库结构均为 v6。发布、安装和项目检查分别验收，不由源码版本号推断完成。
 
 ## 已完成
 
@@ -44,9 +44,9 @@ updated_at: 2026-12-03
 
 ## 下一步
 
-1. 核对主线合入及本次资料提交最终 HEAD 的远端 CI，不沿用开发分支旧提交绿灯。
-2. 先按 [版本规范评估](../../docs/plans/release-version-assessment.md) 确认公共契约与版本级别，再按 [发布计划](../../docs/plans/next-stable-release-plan.md) 开始版本、CHANGELOG 和候选验收。
-3. 候选通过后再安排正式标签/Release；下载发行物核验与实际本机安装分别执行。
+1. 完成 1.3.0 文档、兼容边界、本地回归与真实旧包隔离验收。
+2. 发布准备 checkpoint/push，核对三环境 CI，再快进合入 main 并冻结精确发布 SHA。
+3. 创建 v1.3.0/Release，下载核验后更新真实 skill，仅检查/升级当前项目；收口发布与安装事实。
 
 ## 当前阻塞
 
@@ -54,12 +54,12 @@ updated_at: 2026-12-03
 
 ## 新会话开发接手
 
-- 工作目录：`/Users/yizhoucp/Documents/agent-workflow`；当前在 main。三阶段累计开发分支 `fix-phase1-capability-init-20261202` 已合入并保留。下一轮发布准备按 [下一正式版本发布计划](../../docs/plans/next-stable-release-plan.md) 从最新 main 新建单层发布准备分支，待用户确认后实施。
-- 阅读顺序：`AGENTS.md` → `.agent-workflow/README.md` → 本文件 → `W-20261203-main-integration` 的入口、当前状态和需求 → 下一正式版本发布计划。三阶段方案和原验收作为历史依据，按需展开，不重复审批已确认取舍。
+- 工作目录：`/Users/yizhoucp/Documents/agent-workflow`；当前分支 `chore-release-1-3-0`，基于 main/origin/main@4651f8c。原三阶段分支保留。
+- 阅读顺序：AGENTS.md → 工作流 README → 本文件 → W-20261203-release-1-3-0 → docs/compatibility.md 与发布计划。已有完整清单授权，不重复索要业务授权；按实际验证门禁推进。
 - 历史 Git 归档快照（2026-12-03，第一阶段推送时）：实现与验收分别保存为 `f7f15c0`、`43aeabc`；`86d795a` 承接本地 main 的 `4b0373e`；`557b602` 完成剩余资料归档并已推送。原 27 份资料全部受 Git 管理。远程 main 读回仍为 `e80b793`；归档提交的 CI 未通过，详见[代码状态](work-items/W-20261202-phase1-capability-init/code-state.md)和[远端证据](work-items/W-20261202-phase1-capability-init/progress/remote-ci-evidence.json)。
 - 工作项核对：原工作项及其验收证据保持；本次以 `W-20261203-main-integration` 承接跨阶段整合和发布规划。旧 CI 失败与当时“尚未推送/合并”记录保留为历史事实，当前状态以本工作项为准。
 - 开工仍须读项目规范、模块索引、[质量门禁中的三阶段开发约束](../20-gates/quality-gates.md#本次三阶段开发约束)、安全门禁及对应源码。质量门禁保留已定稿范围，明确兼容、写入顺序、独立复现和每阶段已知限制更新。测试需说明证明什么、未证明什么；规划期探针是缺陷证据，不是修复后验收。`/private/tmp` 探针不作为接手前提，后续正式测试从方案场景构建。
-- 边界：本轮已获授权执行合并、推送 main、CI 核查和发布规划归档；产品版本仍为 1.2.0。修改版本、创建发布准备分支、标签/Release 与实际安装尚未执行，按计划分别推进。
+- 边界：本轮授权含准备分支、版本/文档/必要验收、提交推送、主线整合、正式标签/Release、读回及发布后安装；不扩展后移功能修复、外部项目迁移或分支清理。
 
 ## 当前风险摘要
 
@@ -70,7 +70,8 @@ updated_at: 2026-12-03
 
 ## 工作项摘要
 
-- 最近完成：`W-20261203-main-integration`，main 合并推送及三环境 CI 已完成，发布计划与版本规范复核已归档；1.2.1 初步建议撤回，正式版本未定。
+- 正在进行：`W-20261203-release-1-3-0`，用户确认 1.3.0，文档同步和候选验收进行中。
+- 最近完成：`W-20261203-main-integration`，main 合并推送及三环境 CI 已完成，发布计划与初始版本评估已归档。
 - 最近完成：`W-20261203-phase3-io-protection`，交付与报告输入输出保护、本地验收、checkpoint 及开发分支推送；169119e 的远端三环境通过，未发布或安装。
 - 最近完成：`W-20261203-ci-portability`，系统临时目录与 macOS 执行环境修复，修复提交三环境 CI 成功，见 [远端验收](work-items/W-20261203-ci-portability/progress/003-remote-acceptance.md)。
 - 最近完成：`W-20261203-phase2-check-record`，第二阶段本地实施、验收与两笔 checkpoint，见[checkpoint 记录](work-items/W-20261203-phase2-check-record/progress/004-git-checkpoint.md)。
@@ -81,4 +82,4 @@ updated_at: 2026-12-03
 - 最近完成：`W-20261125-mainline-promotion`，实验版主线采用、v5 备份与安装核对。
 - 最近完成：`W-20260715-multi-work-items`。
 - 最近完成：`W-20260715-workflow-upgrade`。
-- 跨任务状态：第一、二、三阶段与 CI 修复已合入并推送 main；新的正式版本仅完成发布与版本判定规划，当前安装与已发布版本仍为 1.2.0。
+- 跨任务状态：第一、二、三阶段与 CI 修复已合入并推送 main；1.3.0 已进入发布准备，真实安装须等正式资产核验后切换。

@@ -1,0 +1,35 @@
+........................................................................ [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 15%]
+........................................................................ [ 21%]
+........................................................................ [ 26%]
+........................................................................ [ 31%]
+........................................................................ [ 36%]
+........................................................................ [ 42%]
+........................................................................ [ 47%]
+........................................................................ [ 52%]
+........................................................................ [ 57%]
+........................................................................ [ 63%]
+........................................................................ [ 68%]
+........................................................................ [ 73%]
+........................................................................ [ 78%]
+............................................ss.......................... [ 84%]
+........................................................................ [ 89%]
+........................................................................ [ 94%]
+...ssssssssssssssssssssssssssssssssssss................................. [ 99%]
+.                                                                        [100%]
+=============================== warnings summary ===============================
+tests/test_unified_upgrade.py: 25 warnings
+experiments/frontier/test_release_governance.py: 192 warnings
+experiments/frontier/test_release_package.py: 504 warnings
+experiments/frontier/test_release_update.py: 936 warnings
+  /Users/yizhoucp/Documents/agent-workflow/experiments/frontier/build_release.py:309: DeprecationWarning: ast.Str is deprecated and will be removed in Python 3.14; use ast.Constant instead
+    isinstance(statement.value, (ast.Str, ast.Constant))) or
+
+experiments/frontier/test_release_package.py::test_archive_is_repeatable_and_can_be_extracted_independently
+experiments/frontier/test_release_update.py::test_extracted_archive_and_build_directory_have_identical_update_identity
+  /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/tarfile.py:2220: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1331 passed, 38 skipped, 1659 warnings in 264.35s (0:04:24)
