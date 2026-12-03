@@ -156,7 +156,7 @@ def main(argv=None):
     report.add_argument("--max-nodes", type=int, default=100, help="最多读取的节点数，默认 100，其他节点显示为缺口")
     report.add_argument("--max-depth", type=int, default=10, help="最多读取的层数，默认 10，当前节点为第 0 层")
     destination = report.add_mutually_exclusive_group()
-    destination.add_argument("--output", type=Path, help="报告文件，必须位于来源根目录之外；默认输出到终端")
+    destination.add_argument("--output", type=Path, help="报告文件，须在来源根外且不覆盖已知来源或关系资料；默认输出到终端")
     destination.add_argument("--save", action="store_true", help="自动保存到独立临时报告目录，仅输出路径和覆盖统计，避免加载全文")
     detach = commands.add_parser("leave", help="退出关联，保留单节点工作流和活动")
     detach.add_argument("--project", type=Path, default=Path.cwd(), help="项目目录，默认当前目录")
@@ -189,12 +189,14 @@ def main(argv=None):
             result, report = light_report.generate(args.project, args.source_root, args.deny,
                                                   args.start, args.end, args.max_nodes, args.max_depth, args.scope)
             if args.save:
+                light_report._outside(Path(tempfile.gettempdir()) / "frontier-report", args.source_root,
+                                      result.get("_registry"), result.get("_sources", ()))
                 args.output = Path(tempfile.mkdtemp(prefix="agent-workflow-report-")) / "report.md"
             if args.output is None:
                 sys.stdout.write(report)
             else:
-                destination = light_report._outside(args.output, args.source_root, result.get("_registry"))
-                light_report.write_report(report, destination)
+                light_report.write_report(report, args.output, source_root=args.source_root,
+                                          registry=result.get("_registry"), sources=result.get("_sources", ()))
                 sys.stdout.write("报告已写入：{}\n".format(args.output.resolve()))
                 coverage = result["coverage"]
                 sys.stdout.write("范围：{} 至 {}；节点读取：{}；成功 {}，失败 {}，跳过 {}。日期缺口请查看报告。\n".format(
