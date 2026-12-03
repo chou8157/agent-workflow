@@ -64,7 +64,7 @@ python3 path/to/agent-workflow/scripts/upgrade_workflow.py /path/to/project appl
 
 `scaffold_workflow.py` 用于首次初始化，CLI 在 profile 上追加额外能力。已有项目新增能力使用 `capability_context.py enable`，缺结构先检查/升级，不重复初始化。首次接入已有 `AGENTS.md` 且缺少工作流入口时，保留原文并生成 `AGENTS.md.agent-workflow-suggestion` 供确认。
 
-`check_workflow.py` 会检查必需结构。`--fix-low-risk` 可以补齐缺失的工作流目录和占位核心文件，但不会修改 `AGENTS.md`。
+`check_workflow.py` 按已启用能力检查结构，并复用任务权威状态读取。`--fix-low-risk` 仅为同版本、有效清单补缺，不修改已有正文或启用能力；缺版本/旧结构先生成升级计划。缺项目状态仅补“事实待核对”的中性骨架，已启用任务缺状态只提醒迁移预检。详见检查模式。
 
 `task_context.py` 用于创建、列出、查看和更新工作项生命周期状态。生命周期状态唯一保存在工作项目录的 `.state.json`；旧工作项先用 `migration-check` 做只读检查。它不执行 Git 操作，也不替代记录模式中的真实事实判断。
 

@@ -84,8 +84,8 @@ def generate(project, source_root, denied=(), start_date=None, end_date=None,
     else:
         raise ValueError("报告范围必须是 self 或 subtree")
     if start_date is None:
-        return result, mvp_light.render_markdown(result)
-    return result, mvp_light.render_activity_window(result, start_date, end_date)
+        return result, mvp_light.render_markdown(result, scope=scope)
+    return result, mvp_light.render_activity_window(result, start_date, end_date, scope=scope)
 
 
 def main(argv=None):

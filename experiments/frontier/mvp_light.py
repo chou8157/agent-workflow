@@ -53,7 +53,15 @@ def summarize(result):
     }
 
 
-def render_markdown(result):
+def relation_version(result, scope):
+    """范围只影响呈现，不改来源版本或访问关系库。"""
+    if scope == "self":
+        return "不适用（仅本项目）"
+    value = result.get("registry_revision")
+    return "未提供" if value is None else str(value)
+
+
+def render_markdown(result, scope="subtree"):
     """渲染可读摘要；没有日期时明确写未知，不用文件时间补造。"""
     data = summarize(result)
     coverage = data["coverage"]
@@ -61,7 +69,7 @@ def render_markdown(result):
         "# 多项目工作摘要",
         "",
         "- 聚合状态：{}".format(data["status"]),
-        "- 关系版本：{}".format(data["registry_revision"]),
+        "- 关系版本：{}".format(relation_version(result, scope)),
         "- 计划覆盖：{} 个节点；成功读取：{} 个；缺口：{} 个".format(
             len(coverage["expected"]), len(coverage["succeeded"]),
             len(coverage["failed"]) + len(coverage["skipped"])),
@@ -149,7 +157,7 @@ def activity_window(result, start_date, end_date):
     }
 
 
-def render_activity_window(result, start_date, end_date):
+def render_activity_window(result, start_date, end_date, scope="subtree"):
     """渲染日期窗口；窗口外或无日期只作为缺口提示，不声称没有工作。"""
     window = activity_window(result, start_date, end_date)
     coverage = result.get("coverage", {})
@@ -157,7 +165,7 @@ def render_activity_window(result, start_date, end_date):
         "# 记录活动摘要",
         "",
         "- 查询范围：{} 至 {}（包含起止日）".format(start_date, end_date),
-        "- 节点读取状态：{}；关系版本：{}".format(result["status"], result.get("registry_revision")),
+        "- 节点读取状态：{}；关系版本：{}".format(result["status"], relation_version(result, scope)),
         "- 计划覆盖：{} 个节点；成功读取：{} 个；失败：{} 个；跳过：{} 个".format(
             len(coverage.get("expected", [])), len(coverage.get("succeeded", [])),
             len(coverage.get("failed", {})), len(coverage.get("skipped", {}))),
