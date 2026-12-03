@@ -105,3 +105,51 @@ def test_complete_trial_preserves_sources_and_redacts_business_content(tmp_path)
     assert "W-2026" not in serialized
     assert json.loads(serialized) == result
     assert {command["command"] for command in result["commands"]} == {"connect", "record", "report", "leave"}
+
+
+@pytest.mark.parametrize("copy_fails", [False, True])
+def test_trial_uses_system_tempdir_and_cleans_up_without_macos_path(tmp_path, monkeypatch, copy_fails):
+    sources = _sources(tmp_path)
+    before = {role: trial._manifest(source) for role, source in sources.items()}
+    system_temp = tmp_path / "系统临时目录 with spaces"
+    system_temp.mkdir()
+    monkeypatch.setenv("TMPDIR", str(system_temp))
+    monkeypatch.setattr(trial.tempfile, "tempdir", None)
+    real_mkdtemp = trial.tempfile.mkdtemp
+    created = []
+
+    def available_tempdir(suffix=None, prefix=None, dir=None):
+        # 模拟 Linux 没有 /private/tmp，不改动宿主机目录。
+        if dir is not None and Path(dir) == Path("/private/tmp"):
+            raise FileNotFoundError("模拟系统不存在 macOS 专属临时目录")
+        directory = real_mkdtemp(suffix=suffix, prefix=prefix, dir=dir)
+        created.append(Path(directory))
+        return directory
+
+    monkeypatch.setattr(trial.tempfile, "mkdtemp", available_tempdir)
+    if copy_fails:
+        def fail_copy(source, destination):
+            raise OSError("模拟副本创建失败")
+        monkeypatch.setattr(trial, "_copy_workflow", fail_copy)
+    output = tmp_path / "safe-evidence" / "report.json"
+
+    result = trial.run_trial(sources, output)
+
+    if copy_fails:
+        assert result["status"] == "needs_attention"
+        assert result["failure_type"] == "OSError"
+        assert result["commands"] == []
+    else:
+        assert result["status"] == "passed", result["failure_type"]
+        assert result["failure_type"] is None
+        assert all(result["checks"].values())
+        assert {command["command"] for command in result["commands"]} == {"connect", "record", "report", "leave"}
+    assert len(created) == 1
+    assert created[0].parent.resolve() == system_temp.resolve()
+    assert not created[0].exists()
+    assert not list(system_temp.iterdir())
+    assert result["checks"]["original_workflows_unchanged"]
+    assert {role: trial._manifest(source) for role, source in sources.items()} == before
+    serialized = output.read_text(encoding="utf-8")
+    assert str(system_temp) not in serialized and str(tmp_path) not in serialized
+    assert json.loads(serialized) == result
