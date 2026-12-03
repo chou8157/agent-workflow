@@ -1,0 +1,130 @@
+{
+  "baseline": [
+    {
+      "backend": "file",
+      "member": "data",
+      "entry": "light-report",
+      "normal_code": 0,
+      "unsafe_code": 0,
+      "protected_unchanged": false,
+      "nodes_unchanged": true,
+      "error": ""
+    },
+    {
+      "backend": "file",
+      "member": ".lock",
+      "entry": "self",
+      "normal_code": 0,
+      "unsafe_code": 0,
+      "protected_unchanged": false,
+      "nodes_unchanged": true,
+      "error": ""
+    },
+    {
+      "backend": "log",
+      "member": "snapshot.json",
+      "entry": "light-report",
+      "normal_code": 0,
+      "unsafe_code": 0,
+      "protected_unchanged": false,
+      "nodes_unchanged": true,
+      "error": ""
+    },
+    {
+      "backend": "log",
+      "member": "lock",
+      "entry": "self",
+      "normal_code": 0,
+      "unsafe_code": 0,
+      "protected_unchanged": false,
+      "nodes_unchanged": true,
+      "error": ""
+    },
+    {
+      "backend": "sqlite",
+      "member": "data",
+      "entry": "subtree",
+      "normal_code": 0,
+      "unsafe_code": 2,
+      "protected_unchanged": true,
+      "nodes_unchanged": true,
+      "error": "操作失败：派生报告不能覆盖关系库或其持久化辅助文件"
+    },
+    {
+      "backend": "sqlite",
+      "member": "alias",
+      "entry": "self",
+      "normal_code": 0,
+      "unsafe_code": 2,
+      "protected_unchanged": true,
+      "nodes_unchanged": true,
+      "error": "操作失败：派生报告不能覆盖关系库或其持久化辅助文件"
+    }
+  ],
+  "fixed": [
+    {
+      "backend": "file",
+      "member": "data",
+      "entry": "light-report",
+      "normal_code": 0,
+      "unsafe_code": 2,
+      "protected_unchanged": true,
+      "nodes_unchanged": true,
+      "error": "报告生成失败：派生报告不能覆盖关系库、持久化辅助文件或已读来源"
+    },
+    {
+      "backend": "file",
+      "member": ".lock",
+      "entry": "self",
+      "normal_code": 0,
+      "unsafe_code": 2,
+      "protected_unchanged": true,
+      "nodes_unchanged": true,
+      "error": "操作失败：派生报告不能覆盖关系库、持久化辅助文件或已读来源"
+    },
+    {
+      "backend": "log",
+      "member": "snapshot.json",
+      "entry": "light-report",
+      "normal_code": 0,
+      "unsafe_code": 2,
+      "protected_unchanged": true,
+      "nodes_unchanged": true,
+      "error": "报告生成失败：派生报告不能写入 log 关系资料目录"
+    },
+    {
+      "backend": "log",
+      "member": "lock",
+      "entry": "self",
+      "normal_code": 0,
+      "unsafe_code": 2,
+      "protected_unchanged": true,
+      "nodes_unchanged": true,
+      "error": "操作失败：派生报告不能写入 log 关系资料目录"
+    },
+    {
+      "backend": "sqlite",
+      "member": "data",
+      "entry": "subtree",
+      "normal_code": 0,
+      "unsafe_code": 2,
+      "protected_unchanged": true,
+      "nodes_unchanged": true,
+      "error": "操作失败：派生报告不能覆盖关系库、持久化辅助文件或已读来源"
+    },
+    {
+      "backend": "sqlite",
+      "member": "alias",
+      "entry": "self",
+      "normal_code": 0,
+      "unsafe_code": 2,
+      "protected_unchanged": true,
+      "nodes_unchanged": true,
+      "error": "操作失败：派生报告不能覆盖关系库、持久化辅助文件或已读来源"
+    }
+  ],
+  "limits": [
+    "隔离临时项目和真实子进程；无 PYTHONPATH、仓库外 cwd",
+    "SQLite 原有保护保持；未验证服务数据库、并发后果或真实项目"
+  ]
+}

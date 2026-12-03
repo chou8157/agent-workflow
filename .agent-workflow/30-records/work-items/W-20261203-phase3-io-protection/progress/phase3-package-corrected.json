@@ -1,0 +1,17 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "pytest",
+    "experiments/frontier/test_release_package.py",
+    "-k",
+    "phase3",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "--tb=short"
+  ],
+  "exit_code": 1,
+  "seconds": 16.94
+}

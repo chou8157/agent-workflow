@@ -1,0 +1,9 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_phase3_symlink_then_parent_keeps_real_path_semantics ___________
+experiments/frontier/test_light_report.py:398: in test_phase3_symlink_then_parent_keeps_real_path_semantics
+    light_report._outside(alias / '..' / 'source.md', root)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+=========================== short test summary info ============================
+FAILED experiments/frontier/test_light_report.py::test_phase3_symlink_then_parent_keeps_real_path_semantics
+1 failed, 129 deselected in 0.20s

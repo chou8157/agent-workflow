@@ -1,0 +1,12 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "/Users/yizhoucp/.codex/skills/agent-workflow/scripts/check_workflow.py",
+    ".",
+    "--require-work-items",
+    "--json"
+  ],
+  "exit_code": 0,
+  "seconds": 0.7
+}

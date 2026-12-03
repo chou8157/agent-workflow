@@ -1,0 +1,34 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+___________ test_phase3_package_delivery_and_report_protection[file] ___________
+experiments/frontier/test_release_package.py:296: in test_phase3_package_delivery_and_report_protection
+    assert _hashes(package) == before_package
+E   AssertionError: assert {'SKILL.md': ...8d52406', ...} == {'SKILL.md': ...8d52406', ...}
+E     
+E     Omitting 88 identical items, use -vv to show
+E     Left contains 1 more item:
+E     {'scripts/__pycache__/delivery_context.cpython-38.pyc': 'eb15d43a12a681a5042ba181393276e7d669a4dcc7de7424cf6121c26939c386'}
+E     Use -v to get more diff
+___________ test_phase3_package_delivery_and_report_protection[log] ____________
+experiments/frontier/test_release_package.py:296: in test_phase3_package_delivery_and_report_protection
+    assert _hashes(package) == before_package
+E   AssertionError: assert {'SKILL.md': ...8d52406', ...} == {'SKILL.md': ...8d52406', ...}
+E     
+E     Omitting 88 identical items, use -vv to show
+E     Left contains 1 more item:
+E     {'scripts/__pycache__/delivery_context.cpython-38.pyc': 'c4f313d814cec6266788332ff23762ba2294cea762aa8ff7056d4d374638dbe5'}
+E     Use -v to get more diff
+__________ test_phase3_package_delivery_and_report_protection[sqlite] __________
+experiments/frontier/test_release_package.py:296: in test_phase3_package_delivery_and_report_protection
+    assert _hashes(package) == before_package
+E   AssertionError: assert {'SKILL.md': ...8d52406', ...} == {'SKILL.md': ...8d52406', ...}
+E     
+E     Omitting 88 identical items, use -vv to show
+E     Left contains 1 more item:
+E     {'scripts/__pycache__/delivery_context.cpython-38.pyc': '9d45b8a2c9dfb3905f9737a1c5b7bbb8b6836eae789e8db97d7a4690e023483f'}
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED experiments/frontier/test_release_package.py::test_phase3_package_delivery_and_report_protection[file]
+FAILED experiments/frontier/test_release_package.py::test_phase3_package_delivery_and_report_protection[log]
+FAILED experiments/frontier/test_release_package.py::test_phase3_package_delivery_and_report_protection[sqlite]
+3 failed, 18 deselected in 14.46s

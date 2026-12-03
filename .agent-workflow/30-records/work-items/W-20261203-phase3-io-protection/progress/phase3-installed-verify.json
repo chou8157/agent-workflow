@@ -1,0 +1,11 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "/Users/yizhoucp/.codex/skills/agent-workflow/scripts/release_package.py",
+    "verify",
+    "/Users/yizhoucp/.codex/skills/agent-workflow"
+  ],
+  "exit_code": 0,
+  "seconds": 2.17
+}

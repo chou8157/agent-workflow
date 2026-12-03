@@ -1,0 +1,10 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_phase3_checker_uses_safe_identity_and_paths[reserved-dangling] ______
+tests/test_delivery_context.py:274: in test_phase3_checker_uses_safe_identity_and_paths
+    assert any(x.code == 'invalid_delivery_artifact' for x in issues)
+E   assert False
+E    +  where False = any(<generator object test_phase3_checker_uses_safe_identity_and_paths.<locals>.<genexpr> at 0x7fe7183c4e40>)
+=========================== short test summary info ============================
+FAILED tests/test_delivery_context.py::test_phase3_checker_uses_safe_identity_and_paths[reserved-dangling]
+1 failed, 182 deselected in 0.26s

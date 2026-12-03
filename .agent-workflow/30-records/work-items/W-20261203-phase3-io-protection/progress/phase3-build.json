@@ -1,0 +1,12 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "experiments/frontier/build_release.py",
+    "build",
+    "--output",
+    "/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/agent-workflow-phase3-odpwlgs8/candidate"
+  ],
+  "exit_code": 0,
+  "seconds": 1.57
+}

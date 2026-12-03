@@ -1,0 +1,9 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "/private/tmp/phase3_independent_3b.py"
+  ],
+  "exit_code": 0,
+  "seconds": 21.34
+}

@@ -1,0 +1,10 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "-c",
+    "import re,subprocess; from pathlib import Path; names=subprocess.check_output([\"git\",\"diff\",\"--name-only\"]).decode().splitlines(); item=Path(\".agent-workflow/30-records/work-items/W-20261203-phase3-io-protection\"); paths=[Path(p) for p in names if p.endswith(\".md\")]+list(item.rglob(\"*.md\")); bad=[]; count=0\nfor path in paths:\n for target in re.findall(r\"\\]\\(([^)]+)\\)\",path.read_text()):\n  if \"://\" in target or target.startswith(\"#\"): continue\n  target=target.split(\"#\",1)[0]; count+=1\n  if not (path.parent/target).exists(): bad.append((str(path),target))\nassert not bad,bad\nprint(\"本轮资料本地链接检查通过：{} 个链接\".format(count))"
+  ],
+  "exit_code": 0,
+  "seconds": 0.76
+}

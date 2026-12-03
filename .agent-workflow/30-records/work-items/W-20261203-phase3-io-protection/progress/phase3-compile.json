@@ -1,0 +1,10 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "-c",
+    "import py_compile; from pathlib import Path; cache=Path(\"/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/agent-workflow-phase3-odpwlgs8/compile\"); cache.mkdir(exist_ok=True); files=[\"agent-workflow/scripts/check_workflow.py\",\"agent-workflow/scripts/scaffold_workflow.py\",\"agent-workflow/scripts/task_context.py\",\"agent-workflow/scripts/delivery_context.py\",\"experiments/frontier/light_report.py\",\"experiments/frontier/light_cli.py\"]; [py_compile.compile(p,cfile=str(cache / (Path(p).name+\"c\")),doraise=True) for p in files]; print(\"6 个脚本编译通过；缓存仅写临时目录\")"
+  ],
+  "exit_code": 0,
+  "seconds": 1.96
+}

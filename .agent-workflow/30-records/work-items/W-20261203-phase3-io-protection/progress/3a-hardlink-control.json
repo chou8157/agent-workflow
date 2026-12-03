@@ -1,0 +1,10 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "-c",
+    "import importlib.util,json,tempfile,os; from pathlib import Path; outputs={}; paths={\"baseline\":Path(\"/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/agent-workflow-phase3-odpwlgs8/baseline/agent-workflow/scripts/delivery_context.py\"),\"fixed\":Path(\"agent-workflow/scripts/delivery_context.py\").resolve()};\nfor label,path in paths.items():\n spec=importlib.util.spec_from_file_location(label,path); module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)\n with tempfile.TemporaryDirectory() as folder:\n  root=Path(folder); md=module.write_artifact(root / \"project\",\"report\",\"weekly\",\"负责人\",\"2026-W49\",\"# 正文\"); alias=root / \"alias\"; os.link(str(md),str(alias)); before=alias.read_bytes(); archived=module.archive_artifact(root / \"project\",\"report\"); assert alias.read_bytes()==before==archived.read_bytes(); assert alias.samefile(archived); outputs[label]=\"只移动正文硬链接：原字节和文件身份保持\"\nprint(json.dumps(outputs,ensure_ascii=False))"
+  ],
+  "exit_code": 0,
+  "seconds": 2.8
+}

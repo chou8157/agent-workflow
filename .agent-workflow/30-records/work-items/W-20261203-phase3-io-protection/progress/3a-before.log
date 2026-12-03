@@ -1,0 +1,695 @@
+.............F......F......F......F......F......F......F......F......... [ 30%]
+....FFFFFFFFFFFFFFFF.FFFFFFFFFFFFF.FFFFFFFFFFF..FFF....FF.FFF....FFFFFFF [ 60%]
+FFFFFFFFFFFFFFFFFFF.FFFFFF.F............................................ [ 90%]
+......................                                                   [100%]
+=================================== FAILURES ===================================
+_________ test_phase3_invalid_names_rejected_without_writes[-generate] _________
+tests/test_delivery_context.py:131: in test_phase3_invalid_names_rejected_without_writes
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+________ test_phase3_invalid_names_rejected_without_writes[ -generate] _________
+tests/test_delivery_context.py:131: in test_phase3_invalid_names_rejected_without_writes
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+________ test_phase3_invalid_names_rejected_without_writes[.-generate] _________
+tests/test_delivery_context.py:131: in test_phase3_invalid_names_rejected_without_writes
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+________ test_phase3_invalid_names_rejected_without_writes[..-generate] ________
+tests/test_delivery_context.py:131: in test_phase3_invalid_names_rejected_without_writes
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+____ test_phase3_invalid_names_rejected_without_writes[../escape-generate] _____
+tests/test_delivery_context.py:131: in test_phase3_invalid_names_rejected_without_writes
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_____ test_phase3_invalid_names_rejected_without_writes[absolute-generate] _____
+tests/test_delivery_context.py:131: in test_phase3_invalid_names_rejected_without_writes
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+______ test_phase3_invalid_names_rejected_without_writes[README-generate] ______
+tests/test_delivery_context.py:131: in test_phase3_invalid_names_rejected_without_writes
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+______ test_phase3_invalid_names_rejected_without_writes[readme-generate] ______
+tests/test_delivery_context.py:131: in test_phase3_invalid_names_rejected_without_writes
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_____ test_phase3_alias_and_type_conflicts_are_read_only[md-link-generate] _____
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_____ test_phase3_alias_and_type_conflicts_are_read_only[md-link-approve] ______
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_____ test_phase3_alias_and_type_conflicts_are_read_only[md-link-publish] ______
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_____ test_phase3_alias_and_type_conflicts_are_read_only[md-link-withdraw] _____
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_____ test_phase3_alias_and_type_conflicts_are_read_only[md-link-archive] ______
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+__ test_phase3_alias_and_type_conflicts_are_read_only[md-link-supersede-old] ___
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+__ test_phase3_alias_and_type_conflicts_are_read_only[md-link-supersede-new] ___
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+____ test_phase3_alias_and_type_conflicts_are_read_only[json-link-generate] ____
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+____ test_phase3_alias_and_type_conflicts_are_read_only[json-link-approve] _____
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+____ test_phase3_alias_and_type_conflicts_are_read_only[json-link-publish] _____
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+____ test_phase3_alias_and_type_conflicts_are_read_only[json-link-withdraw] ____
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+____ test_phase3_alias_and_type_conflicts_are_read_only[json-link-archive] _____
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_ test_phase3_alias_and_type_conflicts_are_read_only[json-link-supersede-old] __
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_ test_phase3_alias_and_type_conflicts_are_read_only[json-link-supersede-new] __
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+____ test_phase3_alias_and_type_conflicts_are_read_only[dangling-generate] _____
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_____ test_phase3_alias_and_type_conflicts_are_read_only[dangling-approve] _____
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+tests/test_delivery_context.py:99: in _phase3_call
+    return getattr(delivery_context, operation + '_artifact')(project, name)
+agent-workflow/scripts/delivery_context.py:134: in approve_artifact
+    metadata = json.loads(meta_path.read_text(encoding="utf-8"))
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1232: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1218: in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1074: in _opener
+    return self._accessor.open(self, flags, mode)
+E   FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-57/test_phase3_alias_and_type_con15/project/.agent-workflow/30-records/delivery/staging/report.json'
+____ test_phase3_alias_and_type_conflicts_are_read_only[dangling-withdraw] _____
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+tests/test_delivery_context.py:99: in _phase3_call
+    return getattr(delivery_context, operation + '_artifact')(project, name)
+agent-workflow/scripts/delivery_context.py:170: in withdraw_artifact
+    return _transition_published(project, artifact_id, "withdrawn", withdrawn_at=now_iso())
+agent-workflow/scripts/delivery_context.py:146: in _transition_published
+    metadata = json.loads(meta_path.read_text(encoding="utf-8"))
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1232: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1218: in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1074: in _opener
+    return self._accessor.open(self, flags, mode)
+E   FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-57/test_phase3_alias_and_type_con17/project/.agent-workflow/30-records/delivery/published/report.json'
+_____ test_phase3_alias_and_type_conflicts_are_read_only[dangling-archive] _____
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+tests/test_delivery_context.py:99: in _phase3_call
+    return getattr(delivery_context, operation + '_artifact')(project, name)
+agent-workflow/scripts/delivery_context.py:177: in archive_artifact
+    metadata = json.loads(meta_path.read_text(encoding="utf-8"))
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1232: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1218: in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1074: in _opener
+    return self._accessor.open(self, flags, mode)
+E   FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-57/test_phase3_alias_and_type_con18/project/.agent-workflow/30-records/delivery/published/report.json'
+__ test_phase3_alias_and_type_conflicts_are_read_only[dangling-supersede-old] __
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+tests/test_delivery_context.py:96: in _phase3_call
+    return delivery_context.supersede_artifact(project, name, 'replacement')
+agent-workflow/scripts/delivery_context.py:163: in supersede_artifact
+    old = _transition_published(project, old_id, "superseded", superseded_by=new_id, superseded_at=now_iso())
+agent-workflow/scripts/delivery_context.py:146: in _transition_published
+    metadata = json.loads(meta_path.read_text(encoding="utf-8"))
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1232: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1218: in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1074: in _opener
+    return self._accessor.open(self, flags, mode)
+E   FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-57/test_phase3_alias_and_type_con19/project/.agent-workflow/30-records/delivery/published/report.json'
+__ test_phase3_alias_and_type_conflicts_are_read_only[dangling-supersede-new] __
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+tests/test_delivery_context.py:98: in _phase3_call
+    return delivery_context.supersede_artifact(project, 'report', name)
+agent-workflow/scripts/delivery_context.py:160: in supersede_artifact
+    metadata = json.loads(new_meta.read_text(encoding="utf-8"))
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1232: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1218: in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1074: in _opener
+    return self._accessor.open(self, flags, mode)
+E   FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-57/test_phase3_alias_and_type_con20/project/.agent-workflow/30-records/delivery/published/replacement.json'
+____ test_phase3_alias_and_type_conflicts_are_read_only[hardlink-generate] _____
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_____ test_phase3_alias_and_type_conflicts_are_read_only[hardlink-approve] _____
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_____ test_phase3_alias_and_type_conflicts_are_read_only[hardlink-publish] _____
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+____ test_phase3_alias_and_type_conflicts_are_read_only[hardlink-withdraw] _____
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_____ test_phase3_alias_and_type_conflicts_are_read_only[hardlink-archive] _____
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+__ test_phase3_alias_and_type_conflicts_are_read_only[hardlink-supersede-old] __
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+__ test_phase3_alias_and_type_conflicts_are_read_only[hardlink-supersede-new] __
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+____ test_phase3_alias_and_type_conflicts_are_read_only[directory-generate] ____
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+tests/test_delivery_context.py:94: in _phase3_call
+    return _phase3_draft(project, name, '# 更新正文')
+tests/test_delivery_context.py:89: in _phase3_draft
+    return delivery_context.write_artifact(project, name, 'weekly', '负责人', '2026-W49', content)
+agent-workflow/scripts/delivery_context.py:92: in write_artifact
+    target.with_suffix(".json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1251: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors) as f:
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1218: in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1074: in _opener
+    return self._accessor.open(self, flags, mode)
+E   IsADirectoryError: [Errno 21] Is a directory: '/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-57/test_phase3_alias_and_type_con28/project/.agent-workflow/30-records/delivery/staging/report.json'
+____ test_phase3_alias_and_type_conflicts_are_read_only[directory-approve] _____
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+tests/test_delivery_context.py:99: in _phase3_call
+    return getattr(delivery_context, operation + '_artifact')(project, name)
+agent-workflow/scripts/delivery_context.py:134: in approve_artifact
+    metadata = json.loads(meta_path.read_text(encoding="utf-8"))
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1232: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1218: in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+E   IsADirectoryError: [Errno 21] Is a directory: '/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-57/test_phase3_alias_and_type_con29/project/.agent-workflow/30-records/delivery/staging/report.json'
+____ test_phase3_alias_and_type_conflicts_are_read_only[directory-withdraw] ____
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+tests/test_delivery_context.py:99: in _phase3_call
+    return getattr(delivery_context, operation + '_artifact')(project, name)
+agent-workflow/scripts/delivery_context.py:170: in withdraw_artifact
+    return _transition_published(project, artifact_id, "withdrawn", withdrawn_at=now_iso())
+agent-workflow/scripts/delivery_context.py:146: in _transition_published
+    metadata = json.loads(meta_path.read_text(encoding="utf-8"))
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1232: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1218: in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+E   IsADirectoryError: [Errno 21] Is a directory: '/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-57/test_phase3_alias_and_type_con31/project/.agent-workflow/30-records/delivery/published/report.json'
+____ test_phase3_alias_and_type_conflicts_are_read_only[directory-archive] _____
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+tests/test_delivery_context.py:99: in _phase3_call
+    return getattr(delivery_context, operation + '_artifact')(project, name)
+agent-workflow/scripts/delivery_context.py:177: in archive_artifact
+    metadata = json.loads(meta_path.read_text(encoding="utf-8"))
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1232: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1218: in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+E   IsADirectoryError: [Errno 21] Is a directory: '/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-57/test_phase3_alias_and_type_con32/project/.agent-workflow/30-records/delivery/published/report.json'
+_ test_phase3_alias_and_type_conflicts_are_read_only[directory-supersede-old] __
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+tests/test_delivery_context.py:96: in _phase3_call
+    return delivery_context.supersede_artifact(project, name, 'replacement')
+agent-workflow/scripts/delivery_context.py:163: in supersede_artifact
+    old = _transition_published(project, old_id, "superseded", superseded_by=new_id, superseded_at=now_iso())
+agent-workflow/scripts/delivery_context.py:146: in _transition_published
+    metadata = json.loads(meta_path.read_text(encoding="utf-8"))
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1232: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1218: in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+E   IsADirectoryError: [Errno 21] Is a directory: '/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-57/test_phase3_alias_and_type_con33/project/.agent-workflow/30-records/delivery/published/report.json'
+_ test_phase3_alias_and_type_conflicts_are_read_only[directory-supersede-new] __
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+tests/test_delivery_context.py:98: in _phase3_call
+    return delivery_context.supersede_artifact(project, 'report', name)
+agent-workflow/scripts/delivery_context.py:160: in supersede_artifact
+    metadata = json.loads(new_meta.read_text(encoding="utf-8"))
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1232: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1218: in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+E   IsADirectoryError: [Errno 21] Is a directory: '/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-57/test_phase3_alias_and_type_con34/project/.agent-workflow/30-records/delivery/published/replacement.json'
+___ test_phase3_alias_and_type_conflicts_are_read_only[parent-link-generate] ___
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+___ test_phase3_alias_and_type_conflicts_are_read_only[parent-link-approve] ____
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+___ test_phase3_alias_and_type_conflicts_are_read_only[parent-link-publish] ____
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+___ test_phase3_alias_and_type_conflicts_are_read_only[parent-link-withdraw] ___
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+___ test_phase3_alias_and_type_conflicts_are_read_only[parent-link-archive] ____
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_ test_phase3_alias_and_type_conflicts_are_read_only[parent-link-supersede-old] _
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_ test_phase3_alias_and_type_conflicts_are_read_only[parent-link-supersede-new] _
+tests/test_delivery_context.py:159: in test_phase3_alias_and_type_conflicts_are_read_only
+    with pytest.raises(ValueError): _phase3_call(project, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+__ test_phase3_destination_pair_collision_preserves_everything[.json-publish] __
+tests/test_delivery_context.py:170: in test_phase3_destination_pair_collision_preserves_everything
+    with pytest.raises(ValueError): _phase3_call(tmp_path, operation, 'report')
+E   Failed: DID NOT RAISE <class 'ValueError'>
+__ test_phase3_destination_pair_collision_preserves_everything[.json-archive] __
+tests/test_delivery_context.py:170: in test_phase3_destination_pair_collision_preserves_everything
+    with pytest.raises(ValueError): _phase3_call(tmp_path, operation, 'report')
+E   Failed: DID NOT RAISE <class 'ValueError'>
+__ test_phase3_incomplete_or_unknown_identity_preserved[missing-md-generate] ___
+tests/test_delivery_context.py:191: in test_phase3_incomplete_or_unknown_identity_preserved
+    with pytest.raises(ValueError): _phase3_call(tmp_path, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_ test_phase3_incomplete_or_unknown_identity_preserved[missing-json-generate] __
+tests/test_delivery_context.py:191: in test_phase3_incomplete_or_unknown_identity_preserved
+    with pytest.raises(ValueError): _phase3_call(tmp_path, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+__ test_phase3_incomplete_or_unknown_identity_preserved[missing-json-approve] __
+tests/test_delivery_context.py:191: in test_phase3_incomplete_or_unknown_identity_preserved
+    with pytest.raises(ValueError): _phase3_call(tmp_path, operation, name)
+tests/test_delivery_context.py:99: in _phase3_call
+    return getattr(delivery_context, operation + '_artifact')(project, name)
+agent-workflow/scripts/delivery_context.py:134: in approve_artifact
+    metadata = json.loads(meta_path.read_text(encoding="utf-8"))
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1232: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1218: in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1074: in _opener
+    return self._accessor.open(self, flags, mode)
+E   FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-57/test_phase3_incomplete_or_unkn6/.agent-workflow/30-records/delivery/staging/report.json'
+__ test_phase3_incomplete_or_unknown_identity_preserved[missing-json-archive] __
+tests/test_delivery_context.py:191: in test_phase3_incomplete_or_unknown_identity_preserved
+    with pytest.raises(ValueError): _phase3_call(tmp_path, operation, name)
+tests/test_delivery_context.py:99: in _phase3_call
+    return getattr(delivery_context, operation + '_artifact')(project, name)
+agent-workflow/scripts/delivery_context.py:177: in archive_artifact
+    metadata = json.loads(meta_path.read_text(encoding="utf-8"))
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1232: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1218: in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1074: in _opener
+    return self._accessor.open(self, flags, mode)
+E   FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-57/test_phase3_incomplete_or_unkn8/.agent-workflow/30-records/delivery/staging/report.json'
+_ test_phase3_incomplete_or_unknown_identity_preserved[missing-json-supersede-new] _
+tests/test_delivery_context.py:191: in test_phase3_incomplete_or_unknown_identity_preserved
+    with pytest.raises(ValueError): _phase3_call(tmp_path, operation, name)
+tests/test_delivery_context.py:98: in _phase3_call
+    return delivery_context.supersede_artifact(project, 'report', name)
+agent-workflow/scripts/delivery_context.py:160: in supersede_artifact
+    metadata = json.loads(new_meta.read_text(encoding="utf-8"))
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1232: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1218: in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1074: in _opener
+    return self._accessor.open(self, flags, mode)
+E   FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-57/test_phase3_incomplete_or_unkn9/.agent-workflow/30-records/delivery/published/replacement.json'
+_ test_phase3_incomplete_or_unknown_identity_preserved[invalid-json-generate] __
+tests/test_delivery_context.py:191: in test_phase3_incomplete_or_unknown_identity_preserved
+    with pytest.raises(ValueError): _phase3_call(tmp_path, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+___ test_phase3_incomplete_or_unknown_identity_preserved[wrong-id-generate] ____
+tests/test_delivery_context.py:191: in test_phase3_incomplete_or_unknown_identity_preserved
+    with pytest.raises(ValueError): _phase3_call(tmp_path, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+____ test_phase3_incomplete_or_unknown_identity_preserved[wrong-id-approve] ____
+tests/test_delivery_context.py:191: in test_phase3_incomplete_or_unknown_identity_preserved
+    with pytest.raises(ValueError): _phase3_call(tmp_path, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+____ test_phase3_incomplete_or_unknown_identity_preserved[wrong-id-publish] ____
+tests/test_delivery_context.py:191: in test_phase3_incomplete_or_unknown_identity_preserved
+    with pytest.raises(ValueError): _phase3_call(tmp_path, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+____ test_phase3_incomplete_or_unknown_identity_preserved[wrong-id-archive] ____
+tests/test_delivery_context.py:191: in test_phase3_incomplete_or_unknown_identity_preserved
+    with pytest.raises(ValueError): _phase3_call(tmp_path, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_ test_phase3_incomplete_or_unknown_identity_preserved[wrong-id-supersede-new] _
+tests/test_delivery_context.py:191: in test_phase3_incomplete_or_unknown_identity_preserved
+    with pytest.raises(ValueError): _phase3_call(tmp_path, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+___ test_phase3_incomplete_or_unknown_identity_preserved[nonobject-generate] ___
+tests/test_delivery_context.py:191: in test_phase3_incomplete_or_unknown_identity_preserved
+    with pytest.raises(ValueError): _phase3_call(tmp_path, operation, name)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+___ test_phase3_incomplete_or_unknown_identity_preserved[nonobject-approve] ____
+tests/test_delivery_context.py:191: in test_phase3_incomplete_or_unknown_identity_preserved
+    with pytest.raises(ValueError): _phase3_call(tmp_path, operation, name)
+tests/test_delivery_context.py:99: in _phase3_call
+    return getattr(delivery_context, operation + '_artifact')(project, name)
+agent-workflow/scripts/delivery_context.py:135: in approve_artifact
+    if metadata.get("status") != "draft":
+E   AttributeError: 'list' object has no attribute 'get'
+___ test_phase3_incomplete_or_unknown_identity_preserved[nonobject-publish] ____
+tests/test_delivery_context.py:191: in test_phase3_incomplete_or_unknown_identity_preserved
+    with pytest.raises(ValueError): _phase3_call(tmp_path, operation, name)
+tests/test_delivery_context.py:99: in _phase3_call
+    return getattr(delivery_context, operation + '_artifact')(project, name)
+agent-workflow/scripts/delivery_context.py:103: in publish_artifact
+    validate_metadata(metadata)
+agent-workflow/scripts/delivery_context.py:43: in validate_metadata
+    missing = sorted(required - metadata.keys())
+E   AttributeError: 'list' object has no attribute 'keys'
+___ test_phase3_incomplete_or_unknown_identity_preserved[nonobject-archive] ____
+tests/test_delivery_context.py:191: in test_phase3_incomplete_or_unknown_identity_preserved
+    with pytest.raises(ValueError): _phase3_call(tmp_path, operation, name)
+tests/test_delivery_context.py:99: in _phase3_call
+    return getattr(delivery_context, operation + '_artifact')(project, name)
+agent-workflow/scripts/delivery_context.py:178: in archive_artifact
+    if metadata.get("status") not in {"published", "withdrawn", "superseded", "draft", "approved"}:
+E   AttributeError: 'list' object has no attribute 'get'
+_ test_phase3_incomplete_or_unknown_identity_preserved[nonobject-supersede-new] _
+tests/test_delivery_context.py:191: in test_phase3_incomplete_or_unknown_identity_preserved
+    with pytest.raises(ValueError): _phase3_call(tmp_path, operation, name)
+tests/test_delivery_context.py:98: in _phase3_call
+    return delivery_context.supersede_artifact(project, 'report', name)
+agent-workflow/scripts/delivery_context.py:161: in supersede_artifact
+    if metadata.get("status") != "published":
+E   AttributeError: 'list' object has no attribute 'get'
+____ test_phase3_source_or_preparation_failure_has_no_writes[missing-False] ____
+tests/test_delivery_context.py:221: in test_phase3_source_or_preparation_failure_has_no_writes
+    assert _phase3_snapshot(tmp_path) == before
+E   AssertionError: assert {'project': (...0932, 5), ...} == {'source': (3... 77170928, 1)}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Left contains 8 more items:
+E     {'project': (16384, None, 77170929, 3),
+E      'project/.agent-workflow': (16384, None, 77170930, 3),
+E      'project/.agent-workflow/30-records': (16384, None, 77170931, 3),
+E      'project/.agent-workflow/30-records/delivery': (16384, None, 77170932, 5),...
+E     
+E     ...Full output truncated (17 lines hidden), use '-vv' to show
+____ test_phase3_source_or_preparation_failure_has_no_writes[missing-True] _____
+tests/test_delivery_context.py:221: in test_phase3_source_or_preparation_failure_has_no_writes
+    assert _phase3_snapshot(tmp_path) == before
+E   AssertionError: assert {'project': (...0942, 5), ...} == {'project': (...0942, 5), ...}
+E     
+E     Omitting 9 identical items, use -vv to show
+E     Differing items:
+E     {'project/.agent-workflow/30-records/delivery/staging/report.md': (32768, '23d4e1f8faba482e00e0122d223716e349843d6351d47b8cdb978b22d15fc493', 77170946, 1)} != {'project/.agent-workflow/30-records/delivery/staging/report.md': (32768, '91788d46ebe8bfee482819e057e2c08c1a38ba1eb336ad04a1b8cb61a27a399e', 77170946, 1)}
+E     Use -v to get more diff
+___ test_phase3_source_or_preparation_failure_has_no_writes[directory-False] ___
+tests/test_delivery_context.py:221: in test_phase3_source_or_preparation_failure_has_no_writes
+    assert _phase3_snapshot(tmp_path) == before
+E   AssertionError: assert {'project': (...0956, 5), ...} == {'second': (1... 77170951, 1)}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Left contains 8 more items:
+E     {'project': (16384, None, 77170953, 3),
+E      'project/.agent-workflow': (16384, None, 77170954, 3),
+E      'project/.agent-workflow/30-records': (16384, None, 77170955, 3),
+E      'project/.agent-workflow/30-records/delivery': (16384, None, 77170956, 5),...
+E     
+E     ...Full output truncated (17 lines hidden), use '-vv' to show
+___ test_phase3_source_or_preparation_failure_has_no_writes[directory-True] ____
+tests/test_delivery_context.py:221: in test_phase3_source_or_preparation_failure_has_no_writes
+    assert _phase3_snapshot(tmp_path) == before
+E   AssertionError: assert {'project': (...0966, 5), ...} == {'project': (...0966, 5), ...}
+E     
+E     Omitting 10 identical items, use -vv to show
+E     Differing items:
+E     {'project/.agent-workflow/30-records/delivery/staging/report.md': (32768, '23d4e1f8faba482e00e0122d223716e349843d6351d47b8cdb978b22d15fc493', 77170970, 1)} != {'project/.agent-workflow/30-records/delivery/staging/report.md': (32768, '91788d46ebe8bfee482819e057e2c08c1a38ba1eb336ad04a1b8cb61a27a399e', 77170970, 1)}
+E     Use -v to get more diff
+__ test_phase3_source_or_preparation_failure_has_no_writes[unreadable-False] ___
+tests/test_delivery_context.py:221: in test_phase3_source_or_preparation_failure_has_no_writes
+    assert _phase3_snapshot(tmp_path) == before
+E   AssertionError: assert {'project': (...0981, 5), ...} == {'second': (3... 77170976, 1)}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Left contains 8 more items:
+E     {'project': (16384, None, 77170978, 3),
+E      'project/.agent-workflow': (16384, None, 77170979, 3),
+E      'project/.agent-workflow/30-records': (16384, None, 77170980, 3),
+E      'project/.agent-workflow/30-records/delivery': (16384, None, 77170981, 5),...
+E     
+E     ...Full output truncated (17 lines hidden), use '-vv' to show
+___ test_phase3_source_or_preparation_failure_has_no_writes[unreadable-True] ___
+tests/test_delivery_context.py:221: in test_phase3_source_or_preparation_failure_has_no_writes
+    assert _phase3_snapshot(tmp_path) == before
+E   AssertionError: assert {'project': (...0991, 5), ...} == {'project': (...0991, 5), ...}
+E     
+E     Omitting 10 identical items, use -vv to show
+E     Differing items:
+E     {'project/.agent-workflow/30-records/delivery/staging/report.md': (32768, '23d4e1f8faba482e00e0122d223716e349843d6351d47b8cdb978b22d15fc493', 77170995, 1)} != {'project/.agent-workflow/30-records/delivery/staging/report.md': (32768, '91788d46ebe8bfee482819e057e2c08c1a38ba1eb336ad04a1b8cb61a27a399e', 77170995, 1)}
+E     Use -v to get more diff
+__ test_phase3_source_or_preparation_failure_has_no_writes[hash-error-False] ___
+tests/test_delivery_context.py:221: in test_phase3_source_or_preparation_failure_has_no_writes
+    assert _phase3_snapshot(tmp_path) == before
+E   AssertionError: assert {'project': (...1006, 5), ...} == {'second': (3... 77171001, 1)}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Left contains 8 more items:
+E     {'project': (16384, None, 77171003, 3),
+E      'project/.agent-workflow': (16384, None, 77171004, 3),
+E      'project/.agent-workflow/30-records': (16384, None, 77171005, 3),
+E      'project/.agent-workflow/30-records/delivery': (16384, None, 77171006, 5),...
+E     
+E     ...Full output truncated (17 lines hidden), use '-vv' to show
+___ test_phase3_source_or_preparation_failure_has_no_writes[hash-error-True] ___
+tests/test_delivery_context.py:221: in test_phase3_source_or_preparation_failure_has_no_writes
+    assert _phase3_snapshot(tmp_path) == before
+E   AssertionError: assert {'project': (...1016, 5), ...} == {'project': (...1016, 5), ...}
+E     
+E     Omitting 10 identical items, use -vv to show
+E     Differing items:
+E     {'project/.agent-workflow/30-records/delivery/staging/report.md': (32768, '23d4e1f8faba482e00e0122d223716e349843d6351d47b8cdb978b22d15fc493', 77171020, 1)} != {'project/.agent-workflow/30-records/delivery/staging/report.md': (32768, '91788d46ebe8bfee482819e057e2c08c1a38ba1eb336ad04a1b8cb61a27a399e', 77171020, 1)}
+E     Use -v to get more diff
+_ test_phase3_source_or_preparation_failure_has_no_writes[serialization-False] _
+tests/test_delivery_context.py:221: in test_phase3_source_or_preparation_failure_has_no_writes
+    assert _phase3_snapshot(tmp_path) == before
+E   AssertionError: assert {'project': (...1031, 5), ...} == {'second': (3... 77171026, 1)}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Left contains 8 more items:
+E     {'project': (16384, None, 77171028, 3),
+E      'project/.agent-workflow': (16384, None, 77171029, 3),
+E      'project/.agent-workflow/30-records': (16384, None, 77171030, 3),
+E      'project/.agent-workflow/30-records/delivery': (16384, None, 77171031, 5),...
+E     
+E     ...Full output truncated (17 lines hidden), use '-vv' to show
+_ test_phase3_source_or_preparation_failure_has_no_writes[serialization-True] __
+tests/test_delivery_context.py:221: in test_phase3_source_or_preparation_failure_has_no_writes
+    assert _phase3_snapshot(tmp_path) == before
+E   AssertionError: assert {'project': (...1041, 5), ...} == {'project': (...1041, 5), ...}
+E     
+E     Omitting 10 identical items, use -vv to show
+E     Differing items:
+E     {'project/.agent-workflow/30-records/delivery/staging/report.md': (32768, '23d4e1f8faba482e00e0122d223716e349843d6351d47b8cdb978b22d15fc493', 77171045, 1)} != {'project/.agent-workflow/30-records/delivery/staging/report.md': (32768, '91788d46ebe8bfee482819e057e2c08c1a38ba1eb336ad04a1b8cb61a27a399e', 77171045, 1)}
+E     Use -v to get more diff
+_________ test_phase3_explicit_source_cannot_be_an_output[direct-.md] __________
+tests/test_delivery_context.py:235: in test_phase3_explicit_source_cannot_be_an_output
+    delivery_context.write_artifact(tmp_path / 'project', 'report', 'weekly', '负责人', '2026-W49', '# 更新', [source])
+E   Failed: DID NOT RAISE <class 'ValueError'>
+________ test_phase3_explicit_source_cannot_be_an_output[direct-.json] _________
+tests/test_delivery_context.py:235: in test_phase3_explicit_source_cannot_be_an_output
+    delivery_context.write_artifact(tmp_path / 'project', 'report', 'weekly', '负责人', '2026-W49', '# 更新', [source])
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_________ test_phase3_explicit_source_cannot_be_an_output[symlink-.md] _________
+tests/test_delivery_context.py:235: in test_phase3_explicit_source_cannot_be_an_output
+    delivery_context.write_artifact(tmp_path / 'project', 'report', 'weekly', '负责人', '2026-W49', '# 更新', [source])
+E   Failed: DID NOT RAISE <class 'ValueError'>
+________ test_phase3_explicit_source_cannot_be_an_output[symlink-.json] ________
+tests/test_delivery_context.py:235: in test_phase3_explicit_source_cannot_be_an_output
+    delivery_context.write_artifact(tmp_path / 'project', 'report', 'weekly', '负责人', '2026-W49', '# 更新', [source])
+E   Failed: DID NOT RAISE <class 'ValueError'>
+________ test_phase3_explicit_source_cannot_be_an_output[hardlink-.md] _________
+tests/test_delivery_context.py:235: in test_phase3_explicit_source_cannot_be_an_output
+    delivery_context.write_artifact(tmp_path / 'project', 'report', 'weekly', '负责人', '2026-W49', '# 更新', [source])
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_______ test_phase3_explicit_source_cannot_be_an_output[hardlink-.json] ________
+tests/test_delivery_context.py:235: in test_phase3_explicit_source_cannot_be_an_output
+    delivery_context.write_artifact(tmp_path / 'project', 'report', 'weekly', '负责人', '2026-W49', '# 更新', [source])
+E   Failed: DID NOT RAISE <class 'ValueError'>
+__________ test_phase3_checker_uses_safe_identity_and_paths[identity] __________
+tests/test_delivery_context.py:267: in test_phase3_checker_uses_safe_identity_and_paths
+    assert any(x.code == 'invalid_delivery_artifact' for x in issues)
+E   assert False
+E    +  where False = any(<generator object test_phase3_checker_uses_safe_identity_and_paths.<locals>.<genexpr> at 0x7f9358605d60>)
+______ test_phase3_checker_uses_safe_identity_and_paths[replacement-path] ______
+tests/test_delivery_context.py:267: in test_phase3_checker_uses_safe_identity_and_paths
+    assert any(x.code == 'invalid_delivery_artifact' for x in issues)
+E   assert False
+E    +  where False = any(<generator object test_phase3_checker_uses_safe_identity_and_paths.<locals>.<genexpr> at 0x7f935853c970>)
+__________ test_phase3_checker_uses_safe_identity_and_paths[reserved] __________
+tests/test_delivery_context.py:267: in test_phase3_checker_uses_safe_identity_and_paths
+    assert any(x.code == 'invalid_delivery_artifact' for x in issues)
+E   assert False
+E    +  where False = any(<generator object test_phase3_checker_uses_safe_identity_and_paths.<locals>.<genexpr> at 0x7f9358542660>)
+__________ test_phase3_checker_uses_safe_identity_and_paths[symlink] ___________
+tests/test_delivery_context.py:267: in test_phase3_checker_uses_safe_identity_and_paths
+    assert any(x.code == 'invalid_delivery_artifact' for x in issues)
+E   assert False
+E    +  where False = any(<generator object test_phase3_checker_uses_safe_identity_and_paths.<locals>.<genexpr> at 0x7f9358605cf0>)
+_______ test_phase3_checker_uses_safe_identity_and_paths[directory-link] _______
+tests/test_delivery_context.py:267: in test_phase3_checker_uses_safe_identity_and_paths
+    assert any(x.code == 'invalid_delivery_artifact' for x in issues)
+E   assert False
+E    +  where False = any(<generator object test_phase3_checker_uses_safe_identity_and_paths.<locals>.<genexpr> at 0x7f935853c740>)
+____________ test_phase3_cli_rejects_paths_without_writes[generate] ____________
+tests/test_delivery_context.py:280: in test_phase3_cli_rejects_paths_without_writes
+    assert result.returncode == 1
+E   AssertionError: assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '-B', '/Users/yizhoucp/Documen...test-57/test_phase3_cli_rejects_paths_0/project/.agent-workflow/30-records/delivery/staging/../escape.md\n', stderr='').returncode
+____________ test_phase3_cli_rejects_paths_without_writes[publish] _____________
+tests/test_delivery_context.py:282: in test_phase3_cli_rejects_paths_without_writes
+    assert _phase3_snapshot(tmp_path) == before
+E   AssertionError: assert {'content': (...1219, 3), ...} == {'content': (... 77171216, 2)}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'project': (16384, None, 77171216, 3)} != {'project': (16384, None, 77171216, 2)}
+E     Left contains 6 more items:
+E     {'project/.agent-workflow': (16384, None, 77171218, 3),
+E      'project/.agent-workflow/30-records': (16384, None, 77171219, 3),...
+E     
+E     ...Full output truncated (14 lines hidden), use '-vv' to show
+=========================== short test summary info ============================
+FAILED tests/test_delivery_context.py::test_phase3_invalid_names_rejected_without_writes[-generate]
+FAILED tests/test_delivery_context.py::test_phase3_invalid_names_rejected_without_writes[ -generate]
+FAILED tests/test_delivery_context.py::test_phase3_invalid_names_rejected_without_writes[.-generate]
+FAILED tests/test_delivery_context.py::test_phase3_invalid_names_rejected_without_writes[..-generate]
+FAILED tests/test_delivery_context.py::test_phase3_invalid_names_rejected_without_writes[../escape-generate]
+FAILED tests/test_delivery_context.py::test_phase3_invalid_names_rejected_without_writes[absolute-generate]
+FAILED tests/test_delivery_context.py::test_phase3_invalid_names_rejected_without_writes[README-generate]
+FAILED tests/test_delivery_context.py::test_phase3_invalid_names_rejected_without_writes[readme-generate]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[md-link-generate]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[md-link-approve]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[md-link-publish]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[md-link-withdraw]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[md-link-archive]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[md-link-supersede-old]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[md-link-supersede-new]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[json-link-generate]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[json-link-approve]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[json-link-publish]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[json-link-withdraw]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[json-link-archive]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[json-link-supersede-old]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[json-link-supersede-new]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[dangling-generate]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[dangling-approve]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[dangling-withdraw]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[dangling-archive]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[dangling-supersede-old]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[dangling-supersede-new]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[hardlink-generate]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[hardlink-approve]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[hardlink-publish]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[hardlink-withdraw]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[hardlink-archive]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[hardlink-supersede-old]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[hardlink-supersede-new]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[directory-generate]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[directory-approve]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[directory-withdraw]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[directory-archive]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[directory-supersede-old]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[directory-supersede-new]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[parent-link-generate]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[parent-link-approve]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[parent-link-publish]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[parent-link-withdraw]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[parent-link-archive]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[parent-link-supersede-old]
+FAILED tests/test_delivery_context.py::test_phase3_alias_and_type_conflicts_are_read_only[parent-link-supersede-new]
+FAILED tests/test_delivery_context.py::test_phase3_destination_pair_collision_preserves_everything[.json-publish]
+FAILED tests/test_delivery_context.py::test_phase3_destination_pair_collision_preserves_everything[.json-archive]
+FAILED tests/test_delivery_context.py::test_phase3_incomplete_or_unknown_identity_preserved[missing-md-generate]
+FAILED tests/test_delivery_context.py::test_phase3_incomplete_or_unknown_identity_preserved[missing-json-generate]
+FAILED tests/test_delivery_context.py::test_phase3_incomplete_or_unknown_identity_preserved[missing-json-approve]
+FAILED tests/test_delivery_context.py::test_phase3_incomplete_or_unknown_identity_preserved[missing-json-archive]
+FAILED tests/test_delivery_context.py::test_phase3_incomplete_or_unknown_identity_preserved[missing-json-supersede-new]
+FAILED tests/test_delivery_context.py::test_phase3_incomplete_or_unknown_identity_preserved[invalid-json-generate]
+FAILED tests/test_delivery_context.py::test_phase3_incomplete_or_unknown_identity_preserved[wrong-id-generate]
+FAILED tests/test_delivery_context.py::test_phase3_incomplete_or_unknown_identity_preserved[wrong-id-approve]
+FAILED tests/test_delivery_context.py::test_phase3_incomplete_or_unknown_identity_preserved[wrong-id-publish]
+FAILED tests/test_delivery_context.py::test_phase3_incomplete_or_unknown_identity_preserved[wrong-id-archive]
+FAILED tests/test_delivery_context.py::test_phase3_incomplete_or_unknown_identity_preserved[wrong-id-supersede-new]
+FAILED tests/test_delivery_context.py::test_phase3_incomplete_or_unknown_identity_preserved[nonobject-generate]
+FAILED tests/test_delivery_context.py::test_phase3_incomplete_or_unknown_identity_preserved[nonobject-approve]
+FAILED tests/test_delivery_context.py::test_phase3_incomplete_or_unknown_identity_preserved[nonobject-publish]
+FAILED tests/test_delivery_context.py::test_phase3_incomplete_or_unknown_identity_preserved[nonobject-archive]
+FAILED tests/test_delivery_context.py::test_phase3_incomplete_or_unknown_identity_preserved[nonobject-supersede-new]
+FAILED tests/test_delivery_context.py::test_phase3_source_or_preparation_failure_has_no_writes[missing-False]
+FAILED tests/test_delivery_context.py::test_phase3_source_or_preparation_failure_has_no_writes[missing-True]
+FAILED tests/test_delivery_context.py::test_phase3_source_or_preparation_failure_has_no_writes[directory-False]
+FAILED tests/test_delivery_context.py::test_phase3_source_or_preparation_failure_has_no_writes[directory-True]
+FAILED tests/test_delivery_context.py::test_phase3_source_or_preparation_failure_has_no_writes[unreadable-False]
+FAILED tests/test_delivery_context.py::test_phase3_source_or_preparation_failure_has_no_writes[unreadable-True]
+FAILED tests/test_delivery_context.py::test_phase3_source_or_preparation_failure_has_no_writes[hash-error-False]
+FAILED tests/test_delivery_context.py::test_phase3_source_or_preparation_failure_has_no_writes[hash-error-True]
+FAILED tests/test_delivery_context.py::test_phase3_source_or_preparation_failure_has_no_writes[serialization-False]
+FAILED tests/test_delivery_context.py::test_phase3_source_or_preparation_failure_has_no_writes[serialization-True]
+FAILED tests/test_delivery_context.py::test_phase3_explicit_source_cannot_be_an_output[direct-.md]
+FAILED tests/test_delivery_context.py::test_phase3_explicit_source_cannot_be_an_output[direct-.json]
+FAILED tests/test_delivery_context.py::test_phase3_explicit_source_cannot_be_an_output[symlink-.md]
+FAILED tests/test_delivery_context.py::test_phase3_explicit_source_cannot_be_an_output[symlink-.json]
+FAILED tests/test_delivery_context.py::test_phase3_explicit_source_cannot_be_an_output[hardlink-.md]
+FAILED tests/test_delivery_context.py::test_phase3_explicit_source_cannot_be_an_output[hardlink-.json]
+FAILED tests/test_delivery_context.py::test_phase3_checker_uses_safe_identity_and_paths[identity]
+FAILED tests/test_delivery_context.py::test_phase3_checker_uses_safe_identity_and_paths[replacement-path]
+FAILED tests/test_delivery_context.py::test_phase3_checker_uses_safe_identity_and_paths[reserved]
+FAILED tests/test_delivery_context.py::test_phase3_checker_uses_safe_identity_and_paths[symlink]
+FAILED tests/test_delivery_context.py::test_phase3_checker_uses_safe_identity_and_paths[directory-link]
+FAILED tests/test_delivery_context.py::test_phase3_cli_rejects_paths_without_writes[generate]
+FAILED tests/test_delivery_context.py::test_phase3_cli_rejects_paths_without_writes[publish]
+89 failed, 149 passed in 14.26s

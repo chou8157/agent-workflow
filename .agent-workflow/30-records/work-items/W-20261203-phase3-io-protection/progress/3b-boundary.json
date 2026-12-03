@@ -1,0 +1,17 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "pytest",
+    "tests/test_delivery_context.py",
+    "experiments/frontier/test_light_report.py",
+    "experiments/frontier/test_light_cli.py",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "--tb=short"
+  ],
+  "exit_code": 0,
+  "seconds": 27.18
+}

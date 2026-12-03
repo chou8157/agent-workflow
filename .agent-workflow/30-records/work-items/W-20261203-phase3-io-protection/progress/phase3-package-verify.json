@@ -1,0 +1,11 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/agent-workflow-phase3-odpwlgs8/candidate/scripts/release_package.py",
+    "verify",
+    "/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/agent-workflow-phase3-odpwlgs8/candidate"
+  ],
+  "exit_code": 0,
+  "seconds": 2.27
+}

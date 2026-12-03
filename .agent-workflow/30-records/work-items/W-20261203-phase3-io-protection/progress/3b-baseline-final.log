@@ -1,0 +1,396 @@
+....................FFFFFFFFFFFFFFFFFFFFF............FF.FFFFF.FF.FFFFF.F [ 66%]
+F.FFFFF..........FFF................                                     [100%]
+=================================== FAILURES ===================================
+_ test_phase3_cli_protects_registry_and_auxiliary_paths[file-data-light-report] _
+experiments/frontier/test_light_report.py:200: in test_phase3_cli_protects_registry_and_auxiliary_paths
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('light-report', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis0/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis0/control/registry.file'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis0/control/registry.file
+____ test_phase3_cli_protects_registry_and_auxiliary_paths[file-data-self] _____
+experiments/frontier/test_light_report.py:200: in test_phase3_cli_protects_registry_and_auxiliary_paths
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('self', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis1/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis1/control/registry.file'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis1/control/registry.file
+范围：2026-10-13 至 2026-10-19；节点读取：full；成功 1，失败 0，跳过 0。日期缺口请查看报告。
+___ test_phase3_cli_protects_registry_and_auxiliary_paths[file-data-subtree] ___
+experiments/frontier/test_light_report.py:200: in test_phase3_cli_protects_registry_and_auxiliary_paths
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('subtree', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis2/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis2/control/registry.file'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis2/control/registry.file
+范围：2026-10-13 至 2026-10-19；节点读取：full；成功 3，失败 0，跳过 0。日期缺口请查看报告。
+_ test_phase3_cli_protects_registry_and_auxiliary_paths[file-.lock-light-report] _
+experiments/frontier/test_light_report.py:200: in test_phase3_cli_protects_registry_and_auxiliary_paths
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('light-report', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis3/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis3/control/registry.file.lock'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis3/control/registry.file.lock
+____ test_phase3_cli_protects_registry_and_auxiliary_paths[file-.lock-self] ____
+experiments/frontier/test_light_report.py:200: in test_phase3_cli_protects_registry_and_auxiliary_paths
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('self', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis4/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis4/control/registry.file.lock'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis4/control/registry.file.lock
+范围：2026-10-13 至 2026-10-19；节点读取：full；成功 1，失败 0，跳过 0。日期缺口请查看报告。
+__ test_phase3_cli_protects_registry_and_auxiliary_paths[file-.lock-subtree] ___
+experiments/frontier/test_light_report.py:200: in test_phase3_cli_protects_registry_and_auxiliary_paths
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('subtree', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis5/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis5/control/registry.file.lock'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis5/control/registry.file.lock
+范围：2026-10-13 至 2026-10-19；节点读取：full；成功 3，失败 0，跳过 0。日期缺口请查看报告。
+_ test_phase3_cli_protects_registry_and_auxiliary_paths[log-snapshot.json-light-report] _
+experiments/frontier/test_light_report.py:200: in test_phase3_cli_protects_registry_and_auxiliary_paths
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('light-report', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis6/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis6/control/registry.log/snapshot.json'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis6/control/registry.log/snapshot.json
+_ test_phase3_cli_protects_registry_and_auxiliary_paths[log-snapshot.json-self] _
+experiments/frontier/test_light_report.py:200: in test_phase3_cli_protects_registry_and_auxiliary_paths
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('self', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis7/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis7/control/registry.log/snapshot.json'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis7/control/registry.log/snapshot.json
+范围：2026-10-13 至 2026-10-19；节点读取：full；成功 1，失败 0，跳过 0。日期缺口请查看报告。
+_ test_phase3_cli_protects_registry_and_auxiliary_paths[log-snapshot.json-subtree] _
+experiments/frontier/test_light_report.py:200: in test_phase3_cli_protects_registry_and_auxiliary_paths
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('subtree', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis8/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis8/control/registry.log/snapshot.json'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis8/control/registry.log/snapshot.json
+范围：2026-10-13 至 2026-10-19；节点读取：full；成功 3，失败 0，跳过 0。日期缺口请查看报告。
+_ test_phase3_cli_protects_registry_and_auxiliary_paths[log-journal.log-light-report] _
+experiments/frontier/test_light_report.py:200: in test_phase3_cli_protects_registry_and_auxiliary_paths
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('light-report', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis9/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis9/control/registry.log/journal.log'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis9/control/registry.log/journal.log
+_ test_phase3_cli_protects_registry_and_auxiliary_paths[log-journal.log-self] __
+experiments/frontier/test_light_report.py:200: in test_phase3_cli_protects_registry_and_auxiliary_paths
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('self', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis10/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis10/control/registry.log/journal.log'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis10/control/registry.log/journal.log
+范围：2026-10-13 至 2026-10-19；节点读取：full；成功 1，失败 0，跳过 0。日期缺口请查看报告。
+_ test_phase3_cli_protects_registry_and_auxiliary_paths[log-journal.log-subtree] _
+experiments/frontier/test_light_report.py:200: in test_phase3_cli_protects_registry_and_auxiliary_paths
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('subtree', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis11/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis11/control/registry.log/journal.log'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis11/control/registry.log/journal.log
+范围：2026-10-13 至 2026-10-19；节点读取：full；成功 3，失败 0，跳过 0。日期缺口请查看报告。
+_ test_phase3_cli_protects_registry_and_auxiliary_paths[log-head.json-light-report] _
+experiments/frontier/test_light_report.py:200: in test_phase3_cli_protects_registry_and_auxiliary_paths
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('light-report', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis12/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis12/control/registry.log/head.json'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis12/control/registry.log/head.json
+__ test_phase3_cli_protects_registry_and_auxiliary_paths[log-head.json-self] ___
+experiments/frontier/test_light_report.py:200: in test_phase3_cli_protects_registry_and_auxiliary_paths
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('self', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis13/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis13/control/registry.log/head.json'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis13/control/registry.log/head.json
+范围：2026-10-13 至 2026-10-19；节点读取：full；成功 1，失败 0，跳过 0。日期缺口请查看报告。
+_ test_phase3_cli_protects_registry_and_auxiliary_paths[log-head.json-subtree] _
+experiments/frontier/test_light_report.py:200: in test_phase3_cli_protects_registry_and_auxiliary_paths
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('subtree', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis14/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis14/control/registry.log/head.json'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis14/control/registry.log/head.json
+范围：2026-10-13 至 2026-10-19；节点读取：full；成功 3，失败 0，跳过 0。日期缺口请查看报告。
+_ test_phase3_cli_protects_registry_and_auxiliary_paths[log-lock-light-report] _
+experiments/frontier/test_light_report.py:200: in test_phase3_cli_protects_registry_and_auxiliary_paths
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('light-report', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis15/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis15/control/registry.log/lock'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis15/control/registry.log/lock
+_____ test_phase3_cli_protects_registry_and_auxiliary_paths[log-lock-self] _____
+experiments/frontier/test_light_report.py:200: in test_phase3_cli_protects_registry_and_auxiliary_paths
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('self', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis16/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis16/control/registry.log/lock'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis16/control/registry.log/lock
+范围：2026-10-13 至 2026-10-19；节点读取：full；成功 1，失败 0，跳过 0。日期缺口请查看报告。
+___ test_phase3_cli_protects_registry_and_auxiliary_paths[log-lock-subtree] ____
+experiments/frontier/test_light_report.py:200: in test_phase3_cli_protects_registry_and_auxiliary_paths
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('subtree', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis17/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis17/control/registry.log/lock'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis17/control/registry.log/lock
+范围：2026-10-13 至 2026-10-19；节点读取：full；成功 3，失败 0，跳过 0。日期缺口请查看报告。
+_ test_phase3_cli_protects_registry_and_auxiliary_paths[log-new/sub/report.md-light-report] _
+experiments/frontier/test_light_report.py:200: in test_phase3_cli_protects_registry_and_auxiliary_paths
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('light-report', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis18/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis18/control/registry.log/new/sub/report.md'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis18/control/registry.log/new/sub/report.md
+_ test_phase3_cli_protects_registry_and_auxiliary_paths[log-new/sub/report.md-self] _
+experiments/frontier/test_light_report.py:200: in test_phase3_cli_protects_registry_and_auxiliary_paths
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('self', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis19/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis19/control/registry.log/new/sub/report.md'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis19/control/registry.log/new/sub/report.md
+范围：2026-10-13 至 2026-10-19；节点读取：full；成功 1，失败 0，跳过 0。日期缺口请查看报告。
+_ test_phase3_cli_protects_registry_and_auxiliary_paths[log-new/sub/report.md-subtree] _
+experiments/frontier/test_light_report.py:200: in test_phase3_cli_protects_registry_and_auxiliary_paths
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('subtree', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis20/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis20/control/registry.log/new/sub/report.md'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis20/control/registry.log/new/sub/report.md
+范围：2026-10-13 至 2026-10-19；节点读取：full；成功 3，失败 0，跳过 0。日期缺口请查看报告。
+_____ test_phase3_cli_protects_registry_aliases[light-report-symlink-file] _____
+experiments/frontier/test_light_report.py:217: in test_phase3_cli_protects_registry_aliases
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('light-report', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis33/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis33/alias'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis33/control/registry.file
+_____ test_phase3_cli_protects_registry_aliases[light-report-symlink-log] ______
+experiments/frontier/test_light_report.py:217: in test_phase3_cli_protects_registry_aliases
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('light-report', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis34/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis34/alias'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis34/control/registry.log/head.json
+____ test_phase3_cli_protects_registry_aliases[light-report-hardlink-file] _____
+experiments/frontier/test_light_report.py:217: in test_phase3_cli_protects_registry_aliases
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('light-report', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis36/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis36/alias'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis36/alias
+_____ test_phase3_cli_protects_registry_aliases[light-report-hardlink-log] _____
+experiments/frontier/test_light_report.py:217: in test_phase3_cli_protects_registry_aliases
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('light-report', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis37/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis37/alias'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis37/alias
+___ test_phase3_cli_protects_registry_aliases[light-report-hardlink-sqlite] ____
+experiments/frontier/test_light_report.py:217: in test_phase3_cli_protects_registry_aliases
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('light-report', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis38/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis38/alias'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis38/alias
+__ test_phase3_cli_protects_registry_aliases[light-report-parent-alias-file] ___
+experiments/frontier/test_light_report.py:217: in test_phase3_cli_protects_registry_aliases
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('light-report', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis39/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis39/alias/registry.file'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis39/control/registry.file
+___ test_phase3_cli_protects_registry_aliases[light-report-parent-alias-log] ___
+experiments/frontier/test_light_report.py:217: in test_phase3_cli_protects_registry_aliases
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('light-report', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis40/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis40/alias/head.json'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis40/control/registry.log/head.json
+_________ test_phase3_cli_protects_registry_aliases[self-symlink-file] _________
+experiments/frontier/test_light_report.py:217: in test_phase3_cli_protects_registry_aliases
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('self', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis42/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis42/alias'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis42/control/registry.file
+范围：2026-10-13 至 2026-10-19；节点读取：full；成功 1，失败 0，跳过 0。日期缺口请查看报告。
+_________ test_phase3_cli_protects_registry_aliases[self-symlink-log] __________
+experiments/frontier/test_light_report.py:217: in test_phase3_cli_protects_registry_aliases
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('self', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis43/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis43/alias'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis43/control/registry.log/head.json
+范围：2026-10-13 至 2026-10-19；节点读取：full；成功 1，失败 0，跳过 0。日期缺口请查看报告。
+________ test_phase3_cli_protects_registry_aliases[self-hardlink-file] _________
+experiments/frontier/test_light_report.py:217: in test_phase3_cli_protects_registry_aliases
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('self', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis45/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis45/alias'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis45/alias
+范围：2026-10-13 至 2026-10-19；节点读取：full；成功 1，失败 0，跳过 0。日期缺口请查看报告。
+_________ test_phase3_cli_protects_registry_aliases[self-hardlink-log] _________
+experiments/frontier/test_light_report.py:217: in test_phase3_cli_protects_registry_aliases
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('self', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis46/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis46/alias'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis46/alias
+范围：2026-10-13 至 2026-10-19；节点读取：full；成功 1，失败 0，跳过 0。日期缺口请查看报告。
+_______ test_phase3_cli_protects_registry_aliases[self-hardlink-sqlite] ________
+experiments/frontier/test_light_report.py:217: in test_phase3_cli_protects_registry_aliases
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('self', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis47/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis47/alias'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis47/alias
+范围：2026-10-13 至 2026-10-19；节点读取：full；成功 1，失败 0，跳过 0。日期缺口请查看报告。
+______ test_phase3_cli_protects_registry_aliases[self-parent-alias-file] _______
+experiments/frontier/test_light_report.py:217: in test_phase3_cli_protects_registry_aliases
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('self', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis48/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis48/alias/registry.file'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis48/control/registry.file
+范围：2026-10-13 至 2026-10-19；节点读取：full；成功 1，失败 0，跳过 0。日期缺口请查看报告。
+_______ test_phase3_cli_protects_registry_aliases[self-parent-alias-log] _______
+experiments/frontier/test_light_report.py:217: in test_phase3_cli_protects_registry_aliases
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('self', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis49/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis49/alias/head.json'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis49/control/registry.log/head.json
+范围：2026-10-13 至 2026-10-19；节点读取：full；成功 1，失败 0，跳过 0。日期缺口请查看报告。
+_______ test_phase3_cli_protects_registry_aliases[subtree-symlink-file] ________
+experiments/frontier/test_light_report.py:217: in test_phase3_cli_protects_registry_aliases
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('subtree', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis51/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis51/alias'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis51/control/registry.file
+范围：2026-10-13 至 2026-10-19；节点读取：full；成功 3，失败 0，跳过 0。日期缺口请查看报告。
+________ test_phase3_cli_protects_registry_aliases[subtree-symlink-log] ________
+experiments/frontier/test_light_report.py:217: in test_phase3_cli_protects_registry_aliases
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('subtree', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis52/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis52/alias'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis52/control/registry.log/head.json
+范围：2026-10-13 至 2026-10-19；节点读取：full；成功 3，失败 0，跳过 0。日期缺口请查看报告。
+_______ test_phase3_cli_protects_registry_aliases[subtree-hardlink-file] _______
+experiments/frontier/test_light_report.py:217: in test_phase3_cli_protects_registry_aliases
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('subtree', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis54/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis54/alias'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis54/alias
+范围：2026-10-13 至 2026-10-19；节点读取：full；成功 3，失败 0，跳过 0。日期缺口请查看报告。
+_______ test_phase3_cli_protects_registry_aliases[subtree-hardlink-log] ________
+experiments/frontier/test_light_report.py:217: in test_phase3_cli_protects_registry_aliases
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('subtree', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis55/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis55/alias'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis55/alias
+范围：2026-10-13 至 2026-10-19；节点读取：full；成功 3，失败 0，跳过 0。日期缺口请查看报告。
+______ test_phase3_cli_protects_registry_aliases[subtree-hardlink-sqlite] ______
+experiments/frontier/test_light_report.py:217: in test_phase3_cli_protects_registry_aliases
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('subtree', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis56/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis56/alias'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis56/alias
+范围：2026-10-13 至 2026-10-19；节点读取：full；成功 3，失败 0，跳过 0。日期缺口请查看报告。
+_____ test_phase3_cli_protects_registry_aliases[subtree-parent-alias-file] _____
+experiments/frontier/test_light_report.py:217: in test_phase3_cli_protects_registry_aliases
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('subtree', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis57/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis57/alias/registry.file'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis57/control/registry.file
+范围：2026-10-13 至 2026-10-19；节点读取：full；成功 3，失败 0，跳过 0。日期缺口请查看报告。
+_____ test_phase3_cli_protects_registry_aliases[subtree-parent-alias-log] ______
+experiments/frontier/test_light_report.py:217: in test_phase3_cli_protects_registry_aliases
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('subtree', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis58/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis58/alias/head.json'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_cli_protects_regis58/control/registry.log/head.json
+范围：2026-10-13 至 2026-10-19；节点读取：full；成功 3，失败 0，跳过 0。日期缺口请查看报告。
+____ test_phase3_legacy_missing_backend_protects_file_without_registry_read ____
+experiments/frontier/test_light_report.py:245: in test_phase3_legacy_missing_backend_protects_file_without_registry_read
+    assert _phase3_report('self', nodes, registry) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('self', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_legacy_missing_bac0/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_legacy_missing_bac0/control/registry.file'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_legacy_missing_bac0/control/registry.file
+范围：2026-10-13 至 2026-10-19；节点读取：full；成功 1，失败 0，跳过 0。日期缺口请查看报告。
+_______ test_phase3_source_file_hardlink_alias_is_protected_by_both_clis _______
+experiments/frontier/test_light_report.py:256: in test_phase3_source_file_hardlink_alias_is_protected_by_both_clis
+    assert _phase3_report(entry, nodes, target) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = _phase3_report('light-report', PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_source_file_hardli0/nodes'), PosixPath('/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_source_file_hardli0/source-alias.md'))
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_source_file_hardli0/source-alias.md
+_____ test_phase3_save_checks_registry_before_creating_temporary_directory _____
+experiments/frontier/test_light_report.py:266: in test_phase3_save_checks_registry_before_creating_temporary_directory
+    assert light_cli.main(args) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = <function main at 0x7fd7e8057310>(['report', '--project', '/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_ph...2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_save_checks_regist0/nodes', '--scope', ...])
+E    +    where <function main at 0x7fd7e8057310> = light_cli.main
+----------------------------- Captured stdout call -----------------------------
+报告已写入：/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-64/test_phase3_save_checks_regist0/control/registry.log/agent-workflow-report-b8i6t5w0/report.md
+范围：2026-11-30 至 2026-12-06；节点读取：full；成功 1，失败 0，跳过 0。日期缺口请查看报告。
+=========================== short test summary info ============================
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_and_auxiliary_paths[file-data-light-report]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_and_auxiliary_paths[file-data-self]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_and_auxiliary_paths[file-data-subtree]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_and_auxiliary_paths[file-.lock-light-report]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_and_auxiliary_paths[file-.lock-self]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_and_auxiliary_paths[file-.lock-subtree]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_and_auxiliary_paths[log-snapshot.json-light-report]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_and_auxiliary_paths[log-snapshot.json-self]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_and_auxiliary_paths[log-snapshot.json-subtree]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_and_auxiliary_paths[log-journal.log-light-report]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_and_auxiliary_paths[log-journal.log-self]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_and_auxiliary_paths[log-journal.log-subtree]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_and_auxiliary_paths[log-head.json-light-report]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_and_auxiliary_paths[log-head.json-self]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_and_auxiliary_paths[log-head.json-subtree]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_and_auxiliary_paths[log-lock-light-report]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_and_auxiliary_paths[log-lock-self]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_and_auxiliary_paths[log-lock-subtree]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_and_auxiliary_paths[log-new/sub/report.md-light-report]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_and_auxiliary_paths[log-new/sub/report.md-self]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_and_auxiliary_paths[log-new/sub/report.md-subtree]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_aliases[light-report-symlink-file]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_aliases[light-report-symlink-log]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_aliases[light-report-hardlink-file]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_aliases[light-report-hardlink-log]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_aliases[light-report-hardlink-sqlite]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_aliases[light-report-parent-alias-file]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_aliases[light-report-parent-alias-log]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_aliases[self-symlink-file]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_aliases[self-symlink-log]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_aliases[self-hardlink-file]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_aliases[self-hardlink-log]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_aliases[self-hardlink-sqlite]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_aliases[self-parent-alias-file]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_aliases[self-parent-alias-log]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_aliases[subtree-symlink-file]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_aliases[subtree-symlink-log]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_aliases[subtree-hardlink-file]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_aliases[subtree-hardlink-log]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_aliases[subtree-hardlink-sqlite]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_aliases[subtree-parent-alias-file]
+FAILED experiments/frontier/test_light_report.py::test_phase3_cli_protects_registry_aliases[subtree-parent-alias-log]
+FAILED experiments/frontier/test_light_report.py::test_phase3_legacy_missing_backend_protects_file_without_registry_read
+FAILED experiments/frontier/test_light_report.py::test_phase3_source_file_hardlink_alias_is_protected_by_both_clis
+FAILED experiments/frontier/test_light_report.py::test_phase3_save_checks_registry_before_creating_temporary_directory
+45 failed, 63 passed in 26.95s

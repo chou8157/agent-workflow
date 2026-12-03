@@ -1,0 +1,36 @@
+{
+  "baseline": {
+    "normal_lifecycle_codes": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "archive_status": "archived",
+    "draft_direct_publish_code": 0,
+    "unsafe_name_code": 0,
+    "escaped_body_exists": true,
+    "missing_source_code": 1,
+    "missing_source_project_exists": true
+  },
+  "fixed": {
+    "normal_lifecycle_codes": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "archive_status": "archived",
+    "draft_direct_publish_code": 0,
+    "unsafe_name_code": 1,
+    "escaped_body_exists": false,
+    "missing_source_code": 1,
+    "missing_source_project_exists": false
+  },
+  "limits": [
+    "O02 草稿直发仍存在，未把它定义为完整审批保证",
+    "真实独立 CLI/API，均为临时项目；没有生产或跨文件事务验收"
+  ]
+}

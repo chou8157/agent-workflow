@@ -1,0 +1,67 @@
+FFFFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+_ test_phase3_entire_delivery_directory_chain_precedes_writes[symlink-.agent-workflow] _
+tests/test_delivery_context.py:300: in test_phase3_entire_delivery_directory_chain_precedes_writes
+    with pytest.raises(ValueError): _phase3_draft(project)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_ test_phase3_entire_delivery_directory_chain_precedes_writes[symlink-.agent-workflow/30-records] _
+tests/test_delivery_context.py:300: in test_phase3_entire_delivery_directory_chain_precedes_writes
+    with pytest.raises(ValueError): _phase3_draft(project)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_ test_phase3_entire_delivery_directory_chain_precedes_writes[symlink-.agent-workflow/30-records/delivery] _
+tests/test_delivery_context.py:300: in test_phase3_entire_delivery_directory_chain_precedes_writes
+    with pytest.raises(ValueError): _phase3_draft(project)
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_ test_phase3_entire_delivery_directory_chain_precedes_writes[file-.agent-workflow] _
+tests/test_delivery_context.py:300: in test_phase3_entire_delivery_directory_chain_precedes_writes
+    with pytest.raises(ValueError): _phase3_draft(project)
+tests/test_delivery_context.py:89: in _phase3_draft
+    return delivery_context.write_artifact(project, name, 'weekly', '负责人', '2026-W49', content)
+agent-workflow/scripts/delivery_context.py:73: in write_artifact
+    ensure_dirs(project)
+agent-workflow/scripts/delivery_context.py:38: in ensure_dirs
+    (delivery_root(project) / name).mkdir(parents=True, exist_ok=True)
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1284: in mkdir
+    self._accessor.mkdir(self, mode)
+E   NotADirectoryError: [Errno 20] Not a directory: '/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-61/test_phase3_entire_delivery_di3/project/.agent-workflow/30-records/delivery/staging'
+_ test_phase3_entire_delivery_directory_chain_precedes_writes[file-.agent-workflow/30-records] _
+tests/test_delivery_context.py:300: in test_phase3_entire_delivery_directory_chain_precedes_writes
+    with pytest.raises(ValueError): _phase3_draft(project)
+tests/test_delivery_context.py:89: in _phase3_draft
+    return delivery_context.write_artifact(project, name, 'weekly', '负责人', '2026-W49', content)
+agent-workflow/scripts/delivery_context.py:73: in write_artifact
+    ensure_dirs(project)
+agent-workflow/scripts/delivery_context.py:38: in ensure_dirs
+    (delivery_root(project) / name).mkdir(parents=True, exist_ok=True)
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1284: in mkdir
+    self._accessor.mkdir(self, mode)
+E   NotADirectoryError: [Errno 20] Not a directory: '/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-61/test_phase3_entire_delivery_di4/project/.agent-workflow/30-records/delivery/staging'
+_ test_phase3_entire_delivery_directory_chain_precedes_writes[file-.agent-workflow/30-records/delivery] _
+tests/test_delivery_context.py:300: in test_phase3_entire_delivery_directory_chain_precedes_writes
+    with pytest.raises(ValueError): _phase3_draft(project)
+tests/test_delivery_context.py:89: in _phase3_draft
+    return delivery_context.write_artifact(project, name, 'weekly', '负责人', '2026-W49', content)
+agent-workflow/scripts/delivery_context.py:73: in write_artifact
+    ensure_dirs(project)
+agent-workflow/scripts/delivery_context.py:38: in ensure_dirs
+    (delivery_root(project) / name).mkdir(parents=True, exist_ok=True)
+/Library/Frameworks/Python.framework/Versions/3.8/lib/python3.8/pathlib.py:1284: in mkdir
+    self._accessor.mkdir(self, mode)
+E   NotADirectoryError: [Errno 20] Not a directory: '/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-61/test_phase3_entire_delivery_di5/project/.agent-workflow/30-records/delivery/staging'
+_____________ test_phase3_checker_does_not_read_unsafe_replacement _____________
+tests/test_delivery_context.py:314: in test_phase3_checker_does_not_read_unsafe_replacement
+    assert any(x.code == 'invalid_delivery_artifact' for x in check_workflow.check_project(tmp_path))
+agent-workflow/scripts/check_workflow.py:293: in check_project
+    if not (published_root / f"{replacement}.md").is_file():
+tests/test_delivery_context.py:311: in reject_probe
+    if 'outside' in str(path): pytest.fail('检查器不应沿危险引用探测来源')
+E   Failed: 检查器不应沿危险引用探测来源
+=========================== short test summary info ============================
+FAILED tests/test_delivery_context.py::test_phase3_entire_delivery_directory_chain_precedes_writes[symlink-.agent-workflow]
+FAILED tests/test_delivery_context.py::test_phase3_entire_delivery_directory_chain_precedes_writes[symlink-.agent-workflow/30-records]
+FAILED tests/test_delivery_context.py::test_phase3_entire_delivery_directory_chain_precedes_writes[symlink-.agent-workflow/30-records/delivery]
+FAILED tests/test_delivery_context.py::test_phase3_entire_delivery_directory_chain_precedes_writes[file-.agent-workflow]
+FAILED tests/test_delivery_context.py::test_phase3_entire_delivery_directory_chain_precedes_writes[file-.agent-workflow/30-records]
+FAILED tests/test_delivery_context.py::test_phase3_entire_delivery_directory_chain_precedes_writes[file-.agent-workflow/30-records/delivery]
+FAILED tests/test_delivery_context.py::test_phase3_checker_does_not_read_unsafe_replacement
+7 failed, 175 deselected in 0.56s

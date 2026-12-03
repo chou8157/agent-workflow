@@ -1,0 +1,10 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "-c",
+    "import json,platform,sys; print(json.dumps({\"python\":sys.version,\"executable\":sys.executable,\"platform\":platform.platform(),\"machine\":platform.machine()},ensure_ascii=False))"
+  ],
+  "exit_code": 0,
+  "seconds": 1.3
+}

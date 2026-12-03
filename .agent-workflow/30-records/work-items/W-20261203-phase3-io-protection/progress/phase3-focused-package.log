@@ -1,0 +1,38 @@
+........................................................................ [ 20%]
+........................................................................ [ 41%]
+........................................................................ [ 61%]
+........................................................................ [ 82%]
+.................................................FFF...........          [100%]
+=================================== FAILURES ===================================
+___________ test_phase3_package_delivery_and_report_protection[file] ___________
+experiments/frontier/test_release_package.py:278: in test_phase3_package_delivery_and_report_protection
+    _assert_ok(_run(node, outside, 'enable', '--project', project, '--registry', registry, '--backend', backend))
+experiments/frontier/test_release_package.py:38: in _assert_ok
+    assert result.returncode == 0, result.stdout + result.stderr
+E   AssertionError: {"error":"[Errno 2] No such file or directory: '/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-69/test_phase3_package_delivery_a0/nodes/root/.frontier-node.json'","status":"failed"}
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '/private/var/folders/s2/3nkj6...-yizhoucp/pytest-69/test_phase3_package_delivery_a0/nodes/root/.frontier-node.json\'","status":"failed"}\n', stderr='').returncode
+___________ test_phase3_package_delivery_and_report_protection[log] ____________
+experiments/frontier/test_release_package.py:278: in test_phase3_package_delivery_and_report_protection
+    _assert_ok(_run(node, outside, 'enable', '--project', project, '--registry', registry, '--backend', backend))
+experiments/frontier/test_release_package.py:38: in _assert_ok
+    assert result.returncode == 0, result.stdout + result.stderr
+E   AssertionError: {"error":"[Errno 2] No such file or directory: '/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-69/test_phase3_package_delivery_a1/nodes/root/.frontier-node.json'","status":"failed"}
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '/private/var/folders/s2/3nkj6...-yizhoucp/pytest-69/test_phase3_package_delivery_a1/nodes/root/.frontier-node.json\'","status":"failed"}\n', stderr='').returncode
+__________ test_phase3_package_delivery_and_report_protection[sqlite] __________
+experiments/frontier/test_release_package.py:278: in test_phase3_package_delivery_and_report_protection
+    _assert_ok(_run(node, outside, 'enable', '--project', project, '--registry', registry, '--backend', backend))
+experiments/frontier/test_release_package.py:38: in _assert_ok
+    assert result.returncode == 0, result.stdout + result.stderr
+E   AssertionError: {"error":"[Errno 2] No such file or directory: '/private/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/pytest-of-yizhoucp/pytest-69/test_phase3_package_delivery_a2/nodes/root/.frontier-node.json'","status":"failed"}
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/Library/Frameworks/Python.framework/Versions/3.8/bin/python3', '/private/var/folders/s2/3nkj6...-yizhoucp/pytest-69/test_phase3_package_delivery_a2/nodes/root/.frontier-node.json\'","status":"failed"}\n', stderr='').returncode
+=========================== short test summary info ============================
+FAILED experiments/frontier/test_release_package.py::test_phase3_package_delivery_and_report_protection[file]
+FAILED experiments/frontier/test_release_package.py::test_phase3_package_delivery_and_report_protection[log]
+FAILED experiments/frontier/test_release_package.py::test_phase3_package_delivery_and_report_protection[sqlite]
+3 failed, 348 passed in 83.81s (0:01:23)

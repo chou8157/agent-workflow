@@ -1,0 +1,19 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "/Users/yizhoucp/.codex/skills/agent-workflow/scripts/finalize_context.py",
+    ".",
+    "W-20261203-phase3-io-protection",
+    "--summary",
+    "第三阶段 O24/O03/O17 开发及本地验收完成；覆盖与未覆盖已记录，Git 交付和远端 CI 待授权",
+    "--test",
+    "Python 3.8.3：1331 passed，38 skipped；专用服务环境未验",
+    "--test",
+    "Python 3.12.1：1331 passed，38 skipped，1659 warnings",
+    "--test",
+    "三后端独立组合包重放 3 passed；87 文件校验、六脚本编译和 skill 校验通过"
+  ],
+  "exit_code": 0,
+  "seconds": 0.94
+}
