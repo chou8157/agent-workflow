@@ -2,11 +2,11 @@
   "id": "W-20261203-release-1-3-0",
   "title": "1.3.0 正式版本发布准备与验证",
   "type": "发布",
-  "status": "in_progress",
+  "status": "completed",
   "parent": null,
   "created_at": "2026-12-03T19:20:23+08:00",
-  "updated_at": "2026-12-03T20:42:40+08:00",
-  "completed_at": null,
+  "updated_at": "2026-12-03T23:32:49+08:00",
+  "completed_at": "2026-12-03T23:32:23+08:00",
   "blocked_reason": null,
   "completed_at_unknown": false,
   "activity_records": [
@@ -19,6 +19,21 @@
         {
           "path": ".agent-workflow/30-records/work-items/W-20261203-release-1-3-0/progress/002-local-acceptance.md",
           "sha256": "fd12529942a884afe6c2f121ebdb5cd62607a1fa7343a1e08e8872a78e784afc",
+          "line_start": 5,
+          "line_end": 9,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "activity-2942e06a86fd50aa47987099",
+      "date": "2026-12-03",
+      "summary": "完成1.3.0正式发行、下载核验、真实安装与主线记录归档",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261203-release-1-3-0/progress/005-release-closeout.md",
+          "sha256": "b931b51ff6a4b636070c1185df661dec22ee79c14f3deaf9fc57f71cd8ee2b46",
           "line_start": 5,
           "line_end": 9,
           "hash_scope": "lines"

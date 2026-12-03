@@ -14,3 +14,4 @@
 - [本地验收](002-local-acceptance.md)
 - [候选 CI 与项目预检](003-candidate-ci-and-project-preflight.md)
 - [正式发行与实际安装](004-published-and-installed.md)
+- [发布工作项收口](005-release-closeout.md)

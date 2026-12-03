@@ -4,8 +4,8 @@
 
 ```yaml
 project_status: maintenance
-current_phase: release_1_3_0_recording
-primary_work_item: W-20261203-release-1-3-0
+current_phase: release_1_3_0_completed
+primary_work_item: null
 updated_at: 2026-12-03
 ```
 
@@ -15,7 +15,7 @@ updated_at: 2026-12-03
 
 - 最近更新：2026-12-03
 - 当前目标：开发并稳定 `agent-workflow` Codex skill，用于生成、使用、记录、改进、自检、迁移和恢复多工作项上下文。
-- 当前阶段：1.3.0 已正式发布为 Latest，发行标签固定于 9b8f0cf；正式资产下载核验及本机安装完成，正在归档发布后记录，见[发布工作项](work-items/W-20261203-release-1-3-0/README.md)。
+- 当前阶段：1.3.0 已正式发布为 Latest，发行标签固定于 9b8f0cf；正式资产下载核验、本机安装及发布记录归档完成，见[发布工作项](work-items/W-20261203-release-1-3-0/README.md)。
 - 方案入口：[第一阶段已定稿方案](../../docs/plans/1.2.0-phase-1-capability-and-initialization-plan.md)、[第二阶段已定稿方案](../../docs/plans/1.2.0-phase-2-check-and-record-plan.md)、[第三阶段已定稿方案](../../docs/plans/1.2.0-phase-3-input-output-protection-plan.md)；问题分类和历史证据见[源文档与阶段索引](../../docs/plans/1.2.0-module-review-and-iteration-proposal.md)。
 - 最近升级：本机安装于 2026-12-03 使用已核验正式下载资产更新为 `1.3.0`，保留 `1.2.0` 完整备份。新安装版检查当前项目为 complete / v6，无迁移与文档审阅待办；2026-12-01 的结构升级历史见 `W-20261201-local-upgrade`。
 - 版本边界：源码 VERSION、正式发行和真实安装均为 1.3.0，发行模板及仓库结构均为 v6；下载资产、真实安装和项目状态均有独立证据。后续记录提交不改变 v1.3.0 标签或发行来源。
@@ -24,7 +24,7 @@ updated_at: 2026-12-03
 
 - 2026-12-03 正式发布并安装 `1.3.0`：两解释器各 1331 passed / 38 skipped，最终包 51 命令隔离验收；发行 SHA 的候选/main/标签三环境 CI 成功，实际下载及 87 文件完整性通过，见 `W-20261203-release-1-3-0`。
 
-- 2026-12-03 三阶段与 CI 修复已快进合入 main 并推送；同日形成 下一正式版本计划，尚未发布或安装，见 `W-20261203-main-integration`。
+- 2026-12-03 三阶段与 CI 修复已快进合入 main 并推送；同日形成下一正式版本计划，该工作项结束时尚未发布或安装，见 `W-20261203-main-integration`。
 - 2026-12-01 使用本地 `v1.2.0` 标签构建完整包，SHA-256 与正式资产一致；本机安装更新与 87 文件校验通过，项目升级事务完成，三份定制入口增量合并并记录审阅模板基线。统一状态 `complete`、工作流检查通过，原有 9 个工作项及历史不变，见 `W-20261201-local-upgrade`。
 - 2026-11-27 正式发布 `1.2.0`：`v1.2.0` 对应 `00b34b6`，GitHub Release 标记 Latest；实际下载的 87 文件发行包通过完整性、版本、结构、来源提交和 SHA-256 校验。
 - 2026-11-25 完成第一批版本集中、发行信息与一致性检查、公开文档和 CI 配置；完整回归 657 项通过、38 项专用环境跳过。候选与真实 beta 副本更新/回滚通过，详见 `W-20261125-release-governance`。
@@ -46,9 +46,9 @@ updated_at: 2026-12-03
 
 ## 下一步
 
-1. 将正式发行、下载核验、真实安装和项目复核记录归档提交并推送。
-2. 核对记录提交的精确 SHA CI，完成工作项收口。
-3. 后续按实际反馈规划新版本；外部项目迁移与已后移功能保持独立范围。
+1. 新会话直接加载已安装 1.3.0；当前项目无需重新初始化或迁移。
+2. 根据实际使用反馈独立规划后续版本；外部项目升级先只读计划。
+3. 已后移功能、服务环境验证及许可证治理继续保留，不自动开展新开发。
 
 ## 当前阻塞
 
@@ -56,7 +56,7 @@ updated_at: 2026-12-03
 
 ## 新会话开发接手
 
-- 工作目录：`/Users/yizhoucp/Documents/agent-workflow`；发行 SHA 为 9b8f0cf，发布后的记录在现有 `chore-release-1-3-0` 归档后快进 main。接手先核对实际 Git 状态；原三阶段分支保留。
+- 工作目录：`/Users/yizhoucp/Documents/agent-workflow`；发行 SHA 为 9b8f0cf，发布记录 91990b7 已快进推送 main，分支/main 三环境 CI 均成功。最后收口提交与发行来源分离；接手先核对实际 Git 状态。原开发和发布准备分支保留。
 - 阅读顺序：AGENTS.md → 工作流 README → 本文件 → W-20261203-release-1-3-0 → docs/compatibility.md 与发布计划。已有完整清单授权，不重复索要业务授权；按实际验证门禁推进。
 - 历史 Git 归档快照（2026-12-03，第一阶段推送时）：实现与验收分别保存为 `f7f15c0`、`43aeabc`；`86d795a` 承接本地 main 的 `4b0373e`；`557b602` 完成剩余资料归档并已推送。原 27 份资料全部受 Git 管理。远程 main 读回仍为 `e80b793`；归档提交的 CI 未通过，详见[代码状态](work-items/W-20261202-phase1-capability-init/code-state.md)和[远端证据](work-items/W-20261202-phase1-capability-init/progress/remote-ci-evidence.json)。
 - 工作项核对：原工作项及其验收证据保持；本次以 `W-20261203-main-integration` 承接跨阶段整合和发布规划。旧 CI 失败与当时“尚未推送/合并”记录保留为历史事实，当前状态以本工作项为准。
@@ -72,12 +72,13 @@ updated_at: 2026-12-03
 
 ## 工作项摘要
 
-- 正在进行：`W-20261203-release-1-3-0`，正式发布与安装完成，正在归档最终记录。
+- 正在进行：无。
+- 最近完成：`W-20261203-release-1-3-0`，1.3.0 正式发行、下载核验、实际安装、当前项目复核及 Git 记录归档。
 - 最近完成：`W-20261203-main-integration`，main 合并推送及三环境 CI 已完成，发布计划与初始版本评估已归档。
-- 最近完成：`W-20261203-phase3-io-protection`，交付与报告输入输出保护、本地验收、checkpoint 及开发分支推送；169119e 的远端三环境通过，未发布或安装。
+- 最近完成：`W-20261203-phase3-io-protection`，交付与报告输入输出保护、本地验收、checkpoint 及开发分支推送；169119e 的远端三环境通过；当时尚未发布或安装，现已纳入 1.3.0。
 - 最近完成：`W-20261203-ci-portability`，系统临时目录与 macOS 执行环境修复，修复提交三环境 CI 成功，见 [远端验收](work-items/W-20261203-ci-portability/progress/003-remote-acceptance.md)。
 - 最近完成：`W-20261203-phase2-check-record`，第二阶段本地实施、验收与两笔 checkpoint，见[checkpoint 记录](work-items/W-20261203-phase2-check-record/progress/004-git-checkpoint.md)。
-- 最近完成：`W-20261202-phase1-capability-init`，第一阶段能力配置与初始化兼容修复；旧提交 CI 失败为历史事实，本次累积修复提交三环境已通过，仍未发布。
+- 最近完成：`W-20261202-phase1-capability-init`，第一阶段能力配置与初始化兼容修复；旧提交 CI 失败为历史事实，本次累积修复提交三环境已通过；当时未发布，现已纳入 1.3.0。
 - 最近完成：`W-20261201-local-upgrade`，本机安装与当前仓库工作流升级。
 - 最近完成：`W-20261125-release-governance`，第一批发布治理与本地候选验证。
 - 最近完成：`W-20261126-upgrade-experience`，统一升级体验与保护，并完成 `1.2.0` 正式发布。
