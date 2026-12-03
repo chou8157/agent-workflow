@@ -5,7 +5,7 @@
   "status": "completed",
   "parent": null,
   "created_at": "2026-12-02T18:25:04+08:00",
-  "updated_at": "2026-12-03T11:57:08+08:00",
+  "updated_at": "2026-12-03T12:07:00+08:00",
   "completed_at": "2026-12-02T19:18:37+08:00",
   "blocked_reason": null,
   "completed_at_unknown": false,
@@ -66,6 +66,21 @@
           "sha256": "2834f4083db336fd1b0e440ca7dbc6bea44818e9944f0b194f0e15806061220b",
           "line_start": 4,
           "line_end": 7,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "activity-e406f2fd969b595c3502ff86",
+      "date": "2026-12-03",
+      "summary": "完成开发分支推送及 CI 核对，记录 Ubuntu 回归失败和 macOS 运行环境缺口",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261202-phase1-capability-init/progress/004-workflow-git-delivery.md",
+          "sha256": "d2d9b4f2044b5422c1081df8b7fdfe8f3f8dda5c09546ada22d4b12d08dff240",
+          "line_start": 13,
+          "line_end": 17,
           "hash_scope": "lines"
         }
       ]

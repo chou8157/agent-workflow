@@ -113,3 +113,11 @@
 - 12 个产品相关文件和 12 份原始验收证据仍与 acceptance-evidence.json 一致；原有其他文件和分支/标签引用保护通过。四份规划正文与原哈希一致，产品实现没有新增修改。
 - 安装版严格工作流检查 `ok=true`、`issues=[]`；13 份待归档 Markdown 的 94 处本地链接、代码围栏和折叠结构检查通过；`git diff --check` 通过。
 - 本次没有重跑本地产品测试，远端推送和 CI 待实际结果。详细核验见 [归档核验清单](progress/workflow-git-delivery-evidence.json)；前文“未提交/未推送”等保留对应历史时点，不代表本轮追加授权后的最终状态。
+
+## 远端 CI 核对（2026-12-03）
+
+- 当前开发分支已推送，精确提交为 `557b602178352d351e3cb854457c9aec0492719e`；原 27 份资料全部受管，推送前工作区干净，远程 main 读回仍为 `e80b793`。Git 交付完成不等于远端验收通过。
+- Actions run `47032062008` 已结束，整体 conclusion 为 cancelled。Ubuntu 22.04/Python 3.8、Ubuntu 24.04/Python 3.12 均通过发行输入检查，但回归步骤 failure/退出 1；构建、包核验和产物保存被跳过。
+- macOS 14/Python 3.12 在执行测试前取消，平台诊断为 `The configuration 'macos-14-arm64-us-default' is not supported`。不能把取消、跳过或本机通过当作该环境通过。
+- 公开日志下载 API 返回 403，网页要求登录，当前浏览器服务不可用。尚无具体失败用例、断言和数量，不能声称是产品回归或只是环境误差。原 2026-12-02 的本地结果仍有效，但不足以覆盖远端失败。
+- 已保存 run、job、step 和平台 annotations，见 [远端 CI 证据](progress/remote-ci-evidence.json)。该证据只对应 `557b602`；本轮后续仅提交结果记录，再次触发的 CI 须按新提交单独核对。下一步先取得失败日志并核查，第二阶段仍未开始。

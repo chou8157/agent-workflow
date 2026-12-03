@@ -6,4 +6,13 @@
 - 时间线：2026-11-27 的远程 main 为 `e80b793`；2026-12-01 本地 main 新增 `4b0373e`；2026-12-02 开发分支从 `origin/main=e80b793` 创建；2026-12-03 读取远程 main 仍为 `e80b793`。现有 reflog 未找到 `4b0373e` 推送记录，不据此断言历史上从未推送。
 - 第一阶段实现和验收证据分别为 `f7f15c0`、`43aeabc`；本轮只做资料与 Git 交付，未修改产品源码、重跑本地产品测试或开始第二阶段。
 - 本地保护备份：`/private/tmp/agent-workflow-phase1-push-zih7ae18`；自建安全 stash `0e4dd9e` 保留且未 apply/pop，不应在恢复时重复套用。
-- 本记录的后续核验见 [归档核验清单](workflow-git-delivery-evidence.json)；推送及远端 CI 尚待后续真实结果回填。
+- 本记录的归档前核验见 [归档核验清单](workflow-git-delivery-evidence.json)；推送和远端结果见下文。
+
+## 推送和远端 CI 实际结果
+
+- `557b602178352d351e3cb854457c9aec0492719e` 已推送当前开发分支，upstream 已建立；推送前工作区干净，原 27 份资料全部受管，产品文件与验收哈希一致。
+- 推送后直接读取远程：开发分支为 `557b602`，main 仍为 `e80b793`；本地 main 保持 `4b0373e`。
+- 精确对应此提交的 Actions run `47032062008` 已结束，整体为 cancelled；Ubuntu 22.04/Python 3.8 和 Ubuntu 24.04/Python 3.12 的回归步骤均 failure/退出 1，后续构建及产物保存跳过。
+- macOS 14/Python 3.12 启动前取消，无测试步骤，平台诊断为 `The configuration 'macos-14-arm64-us-default' is not supported`。该结果不是测试通过。
+- 日志下载 API 返回 403，网页提示登录后查看，当前浏览器访问服务不可用；未取得具体失败断言或数量，不能归因为本阶段实现，也不能归为既有问题。原本地验收结论保留，远端验收明确未通过。
+- 证据见 [远端 CI 记录](remote-ci-evidence.json)。本轮只补充事实记录，未修改 CI 配置、修复未定位的问题或开始第二阶段；后续记录提交会重新触发 CI，按其精确提交核对结果。
