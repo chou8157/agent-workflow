@@ -1,0 +1,290 @@
+{
+  "date": "2026-12-03",
+  "head_sha": "557b602178352d351e3cb854457c9aec0492719e",
+  "branch": "fix-phase1-capability-init-20261202",
+  "run_id": 47032062008,
+  "run_url": "https://github.com/chou8157/agent-workflow/actions/runs/47032062008",
+  "status": "completed",
+  "conclusion": "cancelled",
+  "created_at": "2026-12-03T04:01:08Z",
+  "updated_at": "2026-12-03T04:04:14Z",
+  "jobs": [
+    {
+      "id": 143999055389,
+      "name": "macos-14 / Python 3.12",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-12-03T04:01:09Z",
+      "completed_at": "2026-12-03T04:01:10Z",
+      "html_url": "https://github.com/chou8157/agent-workflow/actions/runs/47032062008/job/143999055389",
+      "steps": [],
+      "annotations": [
+        {
+          "path": ".github",
+          "blob_href": "https://github.com/chou8157/agent-workflow/blob/557b602178352d351e3cb854457c9aec0492719e/.github",
+          "start_line": 1,
+          "start_column": null,
+          "end_line": 1,
+          "end_column": null,
+          "annotation_level": "failure",
+          "title": "",
+          "message": "The configuration 'macos-14-arm64-us-default' is not supported",
+          "raw_details": ""
+        }
+      ]
+    },
+    {
+      "id": 143999055607,
+      "name": "ubuntu-24.04 / Python 3.12",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-03T04:01:11Z",
+      "completed_at": "2026-12-03T04:02:58Z",
+      "html_url": "https://github.com/chou8157/agent-workflow/actions/runs/47032062008/job/143999055607",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-03T04:01:12Z",
+          "completed_at": "2026-12-03T04:01:13Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-03T04:01:13Z",
+          "completed_at": "2026-12-03T04:01:15Z"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-03T04:01:15Z",
+          "completed_at": "2026-12-03T04:01:15Z"
+        },
+        {
+          "name": "安装测试依赖",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-03T04:01:15Z",
+          "completed_at": "2026-12-03T04:01:19Z"
+        },
+        {
+          "name": "检查发行输入",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-03T04:01:19Z",
+          "completed_at": "2026-12-03T04:01:19Z"
+        },
+        {
+          "name": "运行回归",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 6,
+          "started_at": "2026-12-03T04:01:19Z",
+          "completed_at": "2026-12-03T04:02:55Z"
+        },
+        {
+          "name": "构建并核验独立候选包",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7,
+          "started_at": "2026-12-03T04:02:55Z",
+          "completed_at": "2026-12-03T04:02:55Z"
+        },
+        {
+          "name": "保存候选产物",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8,
+          "started_at": "2026-12-03T04:02:55Z",
+          "completed_at": "2026-12-03T04:02:55Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 15,
+          "started_at": "2026-12-03T04:02:55Z",
+          "completed_at": "2026-12-03T04:02:55Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-03T04:02:55Z",
+          "completed_at": "2026-12-03T04:02:55Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-03T04:02:55Z",
+          "completed_at": "2026-12-03T04:02:56Z"
+        }
+      ],
+      "annotations": [
+        {
+          "path": ".github",
+          "blob_href": "https://github.com/chou8157/agent-workflow/blob/557b602178352d351e3cb854457c9aec0492719e/.github",
+          "start_line": 2,
+          "start_column": null,
+          "end_line": 2,
+          "end_column": null,
+          "annotation_level": "warning",
+          "title": "",
+          "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+          "raw_details": ""
+        },
+        {
+          "path": ".github",
+          "blob_href": "https://github.com/chou8157/agent-workflow/blob/557b602178352d351e3cb854457c9aec0492719e/.github",
+          "start_line": 80,
+          "start_column": null,
+          "end_line": 80,
+          "end_column": null,
+          "annotation_level": "failure",
+          "title": "",
+          "message": "Process completed with exit code 1.",
+          "raw_details": ""
+        }
+      ]
+    },
+    {
+      "id": 143999055662,
+      "name": "ubuntu-22.04 / Python 3.8",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-03T04:01:16Z",
+      "completed_at": "2026-12-03T04:04:14Z",
+      "html_url": "https://github.com/chou8157/agent-workflow/actions/runs/47032062008/job/143999055662",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-03T04:01:17Z",
+          "completed_at": "2026-12-03T04:01:18Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-03T04:01:18Z",
+          "completed_at": "2026-12-03T04:01:20Z"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-03T04:01:20Z",
+          "completed_at": "2026-12-03T04:01:30Z"
+        },
+        {
+          "name": "安装测试依赖",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-03T04:01:30Z",
+          "completed_at": "2026-12-03T04:01:32Z"
+        },
+        {
+          "name": "检查发行输入",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-03T04:01:32Z",
+          "completed_at": "2026-12-03T04:01:32Z"
+        },
+        {
+          "name": "运行回归",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 6,
+          "started_at": "2026-12-03T04:01:32Z",
+          "completed_at": "2026-12-03T04:04:11Z"
+        },
+        {
+          "name": "构建并核验独立候选包",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7,
+          "started_at": "2026-12-03T04:04:11Z",
+          "completed_at": "2026-12-03T04:04:11Z"
+        },
+        {
+          "name": "保存候选产物",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8,
+          "started_at": "2026-12-03T04:04:11Z",
+          "completed_at": "2026-12-03T04:04:11Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 15,
+          "started_at": "2026-12-03T04:04:11Z",
+          "completed_at": "2026-12-03T04:04:11Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-03T04:04:11Z",
+          "completed_at": "2026-12-03T04:04:11Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-03T04:04:11Z",
+          "completed_at": "2026-12-03T04:04:11Z"
+        }
+      ],
+      "annotations": [
+        {
+          "path": ".github",
+          "blob_href": "https://github.com/chou8157/agent-workflow/blob/557b602178352d351e3cb854457c9aec0492719e/.github",
+          "start_line": 2,
+          "start_column": null,
+          "end_line": 2,
+          "end_column": null,
+          "annotation_level": "warning",
+          "title": "",
+          "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+          "raw_details": ""
+        },
+        {
+          "path": ".github",
+          "blob_href": "https://github.com/chou8157/agent-workflow/blob/557b602178352d351e3cb854457c9aec0492719e/.github",
+          "start_line": 63,
+          "start_column": null,
+          "end_line": 63,
+          "end_column": null,
+          "annotation_level": "failure",
+          "title": "",
+          "message": "Process completed with exit code 1.",
+          "raw_details": ""
+        }
+      ]
+    }
+  ],
+  "remote_main_readback": "e80b7931def4c3cf9971c77f24108b6983577c01",
+  "log_access": "公开日志下载 API 返回 HTTP 403；页面要求登录；当前浏览器访问服务不可用。未取得测试断言、失败用例或通过/失败数量，不能据此归因。",
+  "boundary": "本证据对应 557b602；后续仅补充工作流记录的提交会重新触发 CI，不把本记录当作后续提交的结果。"
+}
