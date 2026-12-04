@@ -6,14 +6,14 @@
 project_status: maintenance
 current_phase: release_1_3_0_completed
 primary_work_item: null
-updated_at: 2026-12-03
+updated_at: 2026-12-04
 ```
 
 以上字段用于机器读取；项目目标、阶段判断、风险和下一步仍记录在下文。
 
 ## 基本信息
 
-- 最近更新：2026-12-03
+- 最近更新：2026-12-04
 - 当前目标：开发并稳定 `agent-workflow` Codex skill，用于生成、使用、记录、改进、自检、迁移和恢复多工作项上下文。
 - 当前阶段：1.3.0 已正式发布为 Latest，发行标签固定于 9b8f0cf；正式资产下载核验、本机安装及发布记录归档完成，见[发布工作项](work-items/W-20261203-release-1-3-0/README.md)。
 - 方案入口：[第一阶段已定稿方案](../../docs/plans/1.2.0-phase-1-capability-and-initialization-plan.md)、[第二阶段已定稿方案](../../docs/plans/1.2.0-phase-2-check-and-record-plan.md)、[第三阶段已定稿方案](../../docs/plans/1.2.0-phase-3-input-output-protection-plan.md)；问题分类和历史证据见[源文档与阶段索引](../../docs/plans/1.2.0-module-review-and-iteration-proposal.md)。
@@ -49,6 +49,17 @@ updated_at: 2026-12-03
 1. 新会话直接加载已安装 1.3.0；当前项目无需重新初始化或迁移。
 2. 根据实际使用反馈独立规划后续版本；外部项目升级先只读计划。
 3. 已后移功能、服务环境验证及许可证治理继续保留，不自动开展新开发。
+
+## 本项目发布治理
+
+- 本项目的[发布流程](../10-project/release-process.md)已接入工作流入口，具体发行要求继续引用 `docs/releasing.md`；按实际状态恢复，不要求重复创建分支或从头执行。
+- 后续实际使用按工作项留事实，并更新[发布经验索引](release-experience.md)；目前仅有历史案例起点，新增流程尚无后续真实发布的使用效果证据。
+- 本次为项目文档维护，不开启新版本发布或通用能力开发。未来执行使用当前请求与对应工作项的授权，旧发布清单不自动延续到新版本。
+
+## 讨论中的候选能力
+
+- 当前讨论形成三条可能的能力主线：项目状态迁移、并行工作、多节点编排；用户想法、初步建议和现状观察见[候选能力想法记录](capability-ideas.md)。
+- 这些内容目前只作为讨论记录保存，尚未形成正式需求、版本安排或实施授权。
 
 ## 当前阻塞
 
