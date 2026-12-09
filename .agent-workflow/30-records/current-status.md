@@ -15,7 +15,7 @@ updated_at: 2026-12-09
 
 - 最近更新：2026-12-09
 - 当前目标：开发并稳定 `agent-workflow` Codex skill，用于生成、使用、记录、改进、自检、迁移和恢复多工作项上下文。
-- 当前阶段：1.3.0 已正式发布并安装；下一主工作项为[全局工作流登记簿 P1](work-items/W-20261209-global-registry-p1/README.md)，开发前准备已完成，生命周期保持 `planned`，等待明确开发指示。
+- 当前阶段：1.3.0 已正式发布并安装；下一主工作项为[全局工作流登记簿 P1](work-items/W-20261209-global-registry-p1/README.md)，准备基线已冻结，用户授权先归档 main，再创建 `feat-global-registry-p1-20261209` 独立实验分支。main 保留准备快照，实施状态以实验分支工作项为准。
 - 方案入口：[第一阶段已定稿方案](../../docs/plans/1.2.0-phase-1-capability-and-initialization-plan.md)、[第二阶段已定稿方案](../../docs/plans/1.2.0-phase-2-check-and-record-plan.md)、[第三阶段已定稿方案](../../docs/plans/1.2.0-phase-3-input-output-protection-plan.md)；问题分类和历史证据见[源文档与阶段索引](../../docs/plans/1.2.0-module-review-and-iteration-proposal.md)。
 - 最近升级：本机安装于 2026-12-03 使用已核验正式下载资产更新为 `1.3.0`，保留 `1.2.0` 完整备份。新安装版检查当前项目为 complete / v6，无迁移与文档审阅待办；2026-12-01 的结构升级历史见 `W-20261201-local-upgrade`。
 - 版本边界：源码 VERSION、正式发行和真实安装均为 1.3.0，发行模板及仓库结构均为 v6；下载资产、真实安装和项目状态均有独立证据。后续记录提交不改变 v1.3.0 标签或发行来源。
@@ -46,7 +46,7 @@ updated_at: 2026-12-09
 
 ## 下一步
 
-1. 新会话收到明确开发指示后实施 `W-20261209-global-registry-p1`，先完成独立存储与 CLI 及 V04–V10，再接三个既有流程；不得把原型结果当作正式验收。
+1. `W-20261209-global-registry-p1` 后续实施仅在 `feat-global-registry-p1-20261209` 推进；先完成独立存储与 CLI 及 V04–V10，再接三个既有流程。两个未验收草稿与正式验收分开，禁止把原型或草稿当作交付。
 2. 开工严格使用[开发前准备](work-items/W-20261209-global-registry-p1/development-readiness.md)冻结的 25 文件、11 个功能点、3 个接入点和 V01–V12；Git 提交、推送、安装同步、发布及真实项目原件迁移分别授权。
 3. 当前项目无需重新初始化或迁移；外部项目升级先只读计划。已后移功能、服务环境验证及许可证治理继续保留，不自动开展。
 4. 1.3.0 遗留问题继续按[公共看板](fix-backlog/README.md)申领，不混入 P1。
@@ -66,17 +66,17 @@ updated_at: 2026-12-09
 
 ## 当前阻塞
 
-- P1 无需求、方案或实现约束阻塞，仅等待用户明确开发指示。
+- P1 无待澄清的需求或方案分叉；已授权先完成 main 归档与实验分支隔离，后续合并需验证通过、效果确认并另行授权。
 - 历史发布的服务环境、外部真实项目及 R06-01/R06-02 等后移边界继续保留，不视为 P1 已验证范围。
 
 ## 新会话开发接手
 
-- 工作目录：`/Users/yizhoucp/Documents/agent-workflow`。P1 准备基线为 `main`、HEAD `686f788`、源码版本 `1.3.0`、Python `3.8.3`；接手先核对实际 Git 状态并保护已有 dirty/untracked 文件。
+- 工作目录：`/Users/yizhoucp/Documents/agent-workflow`。原准备基线为 `main`、HEAD `686f788`、源码版本 `1.3.0`、Python `3.8.3`；准备资料已在 `3e8f33d` 推送 main，后续从补齐审查记录的 main 建立实验分支。接手先核对实际分支与 `code-state.md`，保护已有改动。
 - 阅读顺序：`AGENTS.md` → `.agent-workflow/README.md` → 本文件 → P1 的 `README.md` / `current-status.md` / `work-item.md` → `development-readiness.md` → [最终方案](../../docs/research/2026-12-08-global-workflow-registry-route-selection.md)及对应门禁。
 - 已冻结边界：旧 frontier 独立网络不进入 P1 迁移；只有统一事务升级自动补登记，直接 `apply-safe` 后续显式 `reconcile`。无待澄清的开发前置项。
 - 修改前基线：稳定脚本 `609 passed in 69.17s`；frontier 基础 `179 passed, 2 skipped in 93.95s`。这些结果只证明基线可复现，正式实现后必须重新执行 V01–V12。
 - 开工仍须读项目规范、模块索引、质量门禁、安全门禁及对应源码；测试需说明证明什么、未证明什么。历史发布记录和 `/private/tmp` 探针均不是 P1 接手前提。
-- 授权边界：新会话收到明确开发指示后可按 P1 工作项实施；Git checkpoint、推送、版本准备、发布、真实项目原件迁移和工作区外安装同步仍分别授权。
+- 授权边界：本次已授权准备资料提交/推送 main 与创建独立实验分支，后续实现只在新分支；功能合并 main、版本准备、发布、真实项目原件迁移和工作区外安装同步仍分别授权。
 
 ## 当前风险摘要
 
