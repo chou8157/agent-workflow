@@ -5,7 +5,7 @@
   "status": "planned",
   "parent": null,
   "created_at": "2026-12-09T11:29:36+08:00",
-  "updated_at": "2026-12-09T14:35:57+08:00",
+  "updated_at": "2026-12-09T14:41:17+08:00",
   "completed_at": null,
   "blocked_reason": null,
   "activity_records": [
@@ -18,6 +18,21 @@
         {
           "path": ".agent-workflow/30-records/work-items/W-20261209-global-registry-p1/progress/002-main-baseline-and-branch-boundary.md",
           "sha256": "70f2275af46dc14b5448211b535bda5816663448802ee95ee4196f238a1f713d",
+          "line_start": 7,
+          "line_end": 10,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "activity-p1-branch-isolation-20261209",
+      "date": "2026-12-09",
+      "summary": "从已推送 main 创建独立实验分支，原样隔离未验收草稿，并通过往返切换核对 main 产品源码不变",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261209-global-registry-p1/progress/003-development-branch-isolation.md",
+          "sha256": "c1f49c1cd91f80b81bf8e0d67a3790ba56a4afc1c701841c1312ffdcd2d84139",
           "line_start": 7,
           "line_end": 10,
           "hash_scope": "lines"
