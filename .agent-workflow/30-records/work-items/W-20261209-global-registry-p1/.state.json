@@ -5,7 +5,24 @@
   "status": "planned",
   "parent": null,
   "created_at": "2026-12-09T11:29:36+08:00",
-  "updated_at": "2026-12-09T11:29:36+08:00",
+  "updated_at": "2026-12-09T14:35:57+08:00",
   "completed_at": null,
-  "blocked_reason": null
+  "blocked_reason": null,
+  "activity_records": [
+    {
+      "id": "activity-p1-main-preparation-20261209",
+      "date": "2026-12-09",
+      "summary": "完成方案、三路线证据和 P1 准备资料的 main 归档与远端读回，排除未验收实现草稿",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261209-global-registry-p1/progress/002-main-baseline-and-branch-boundary.md",
+          "sha256": "70f2275af46dc14b5448211b535bda5816663448802ee95ee4196f238a1f713d",
+          "line_start": 7,
+          "line_end": 10,
+          "hash_scope": "lines"
+        }
+      ]
+    }
+  ]
 }
