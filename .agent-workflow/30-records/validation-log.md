@@ -158,3 +158,33 @@
 
 - 对本次归档的记录文档执行范围核对与检查：安装版 `check_workflow.py . --require-work-items --json` 返回 `ok`、`issues=[]`；`git diff --check` 与暂存内容空白检查无诊断；看板总表 14 处链接目标全部存在；工作树变更限定为白名单（4 份记录更新、`fix-backlog/` 13 份、`docs/research/` 1 份），暂存区无产品实现或其他文件混入。
 - 本次只验证文档与本地归档条件，未运行产品回归、实际发布或远端 CI；归档内容不构成任何修复、集成或立项授权。
+
+### 2026-12-08 - 全局登记三路线最终验证
+
+- 验证对象：隔离实验 `experiments/global-registry-route-validation/` 的扫描、JSON、SQLite 三路线及组合，以及现有 `node_workflow/file_store/sqlite_store/storage_common` 基础回归。
+- 最终实际执行：从仓库根目录运行五个三路线测试文件，`83 passed in 14.17s`；运行四个现有基础测试文件，`179 passed, 2 skipped in 61.25s`。原始结果分别为 `results/final-routes.junit.xml` 与 `results/final-frontier-reuse.junit.xml`；跳过项为未启用的 PostgreSQL/Neo4j 服务环境。
+- 三路线测试覆盖统一初始化/发现/迁址/DAG/分页/只读/8 进程并发/备份/损坏契约，以及各路线锁、原子替换或事务、SIGKILL 提交断点、恢复和组合迁移；100 项目、99 边浅层星形 DAG 微基准已独立执行三轮，原始 JSON 与汇总一致。
+- 未覆盖：稳定版正式接入、真实项目副本、完整发行包、真实断电/整盘故障、网络文件系统、Windows、多用户、跨设备、多 worktree 和大规模压力。测试数包含公共与专项重叠场景，不代表同等数量的独立故障。
+
+### 2026-12-09 - 全局登记最终方案文档复核
+
+- 验证对象：最终合并方案、P1 文件/功能/接入/验收预算及成本表达偏好。
+- 实际执行：方案代码围栏、25 文件预算、V01–V12 完整性和工期估算残留检查；`git diff --check`；工作区 `python3 -B agent-workflow/scripts/check_workflow.py . --require-work-items --json`。
+- 结果：文档结构与预算核对通过，差异空白检查无诊断；工作流检查返回 `ok=true`、`issues=[]`。此前误用当前脚本不支持的 `--strict` 参数，已改用实际支持的命令，不记为内容检查失败。
+- 证明范围：只证明方案文档和当前工作流结构可检查；未开始正式功能实施，未以原型结果替代 P1 的 12 组正式验收，未修改稳定运行代码、安装版或真实外部项目。
+
+### 2026-12-09 - 全局登记 P1 开发前准备验证
+
+- 验证对象：`W-20261209-global-registry-p1` 的需求、25 文件预算、CLI/JSON/存储/接入约束、V01–V12 映射和开工边界。
+- 修改前产品基线已执行：稳定 `tests/` 为 `609 passed in 69.17s`；frontier node/file/sqlite/storage 四个测试文件为 `179 passed, 2 skipped in 93.95s`，跳过项为未启用的 PostgreSQL/Neo4j 服务场景。
+- 文档实际执行：25 文件连续编号、V01–V12、代码围栏和占位符检查；`git diff --check`；`python3 -B agent-workflow/scripts/check_workflow.py . --require-work-items --json`；`task_context.py show` 及运行代码目录 diff 核对。
+- 结果：文档结构检查通过，差异空白检查无诊断；工作流检查 `ok=true`、`issues=[]`；工作项仍为 `planned`，`agent-workflow/` 与 `experiments/frontier/` 没有本轮运行代码 diff。
+- 证明范围：证明开发输入和修改前基线已准备好，不证明 P1 功能或 V01–V12 已完成。未开始开发，未提交、推送、发布、迁移真实项目或同步安装版。
+- 后续范围确认归档：用户确认旧独立 frontier 网络不进入 P1 迁移，只有统一事务升级自动补登记；直接 `apply-safe` 后续显式 `reconcile`。更新后再次执行工作流检查和 `git diff --check` 均通过，无待澄清的开发前置项，工作项仍为 `planned`。
+
+### 2026-12-09 - 全局登记 P1 新会话接手入口复核
+
+- 发现公共状态仍指向旧 1.3.0 发布工作项，已改为指向 `W-20261209-global-registry-p1`，并补齐最终方案、开发前准备、两项范围确认和修改前基线入口；P1 生命周期继续保持 `planned`。
+- 实际执行 `git diff --check`，无诊断；`python3 -B agent-workflow/scripts/check_workflow.py . --require-work-items --json` 返回 `ok=true`、`issues=[]`。
+- 实际执行 `python3 -B agent-workflow/scripts/task_context.py . show W-20261209-global-registry-p1 --json`，读取到主工作项且状态为 `planned`；`git diff -- agent-workflow experiments/frontier` 无输出。
+- 证明范围：公共入口已能从项目状态恢复到 P1 的权威准备文档，且未改动运行代码；不证明 P1 已实现、V01–V12 已通过或真实新会话已经执行开发。本轮未重跑产品测试，未提交、推送、发布或同步安装版。

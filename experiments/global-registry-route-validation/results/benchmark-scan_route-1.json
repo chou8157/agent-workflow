@@ -1,0 +1,39 @@
+{
+  "artifact_bytes_including_projects_and_backup": 85666,
+  "backup_bytes": 57861,
+  "backup_result": {
+    "backup_type": "scan_derived_view",
+    "path": "/var/folders/s2/3nkj65b96gbg9jqlhm9db2k00000gp/T/registry-route-benchmark-0uy1wpic/backup/registry.backup",
+    "registry_revision": "sha256:03f8accf1482c1206e31feacfc182051b5e39f213d503dcb277bbf494361bf53",
+    "restorable": false,
+    "status": "exported"
+  },
+  "backup_seconds": 0.029691167000000185,
+  "boundary": "本机临时目录微基准，不代表生产性能、真实断电或跨设备能力",
+  "control_bytes_excluding_backup": 0,
+  "cpu_arch": "x86_64",
+  "create_total_seconds": 5.281059125,
+  "created_at": "2026-12-08T10:54:34.146556+00:00",
+  "edges": 99,
+  "identity_bytes": 27805,
+  "implementation_files": {
+    "__init__.py": "2986caa6fcaad25107b098659fdbf9cdf35236c2a4c1a395774d0fe61f371f7b",
+    "route.py": "3064c1b2d032e0f87e379bd321de9dfb3cd4f8a0d840a659693e244ff587d222"
+  },
+  "implementation_python_lines": 655,
+  "list_items_verified": 100,
+  "list_max_seconds": 0.03409820899999971,
+  "list_mean_seconds": 0.026455593750000082,
+  "list_min_seconds": 0.0256736670000004,
+  "platform": "macOS-10.16-x86_64-i386-64bit",
+  "projects": 100,
+  "python": "3.8.3",
+  "repeat": 20,
+  "route": "scan_route",
+  "sqlite": "3.31.1",
+  "subtree_edges_verified": 99,
+  "subtree_items_verified": 100,
+  "subtree_max_seconds": 0.03387120800000076,
+  "subtree_mean_seconds": 0.026847164599999963,
+  "subtree_min_seconds": 0.02600200000000008
+}
