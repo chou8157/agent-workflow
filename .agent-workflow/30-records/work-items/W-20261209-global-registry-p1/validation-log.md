@@ -16,4 +16,4 @@
 - 返回实验分支后，两份草稿与隔离前 SHA-256 完全一致，且被 `46df242` 管理；本轮没有继续修改功能内容。
 - 两份草稿的差异空白检查报告各一处末尾额外空行，随未验收 checkpoint 原样保留。
 - 补充审查记录的暂存空白检查通过，安装版工作流检查 `ok=true`、`issues=[]`。正式验收仍未运行。
-- main/a0c4569 的 GitHub Actions run `48245091824` 查询为 `in_progress`，不是通过证据；实验分支未推送，也没有对应远端 CI。
+- main/a0c4569 的 GitHub Actions run `48245091824` 最终查询为 `completed/success`，关键字段保存于 `progress/main-preparation-ci.json`；实验分支未推送，没有对应远端 CI，P1 验收仍待执行。

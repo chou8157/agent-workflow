@@ -15,7 +15,7 @@
 - `experiments/frontier/global_registry.py`、`global_registry_cli.py` 原样保留，哈希与分支隔离前一致；初始化已有失败，V01–V12 全部待正式实施验收。
 - 实际切回 main 后工作树干净且两份草稿不存在；main 与 `686f788` 在 `agent-workflow/`、`experiments/frontier/`、`VERSION` 下无差异。随后已返回实验分支。
 - 草稿 checkpoint 不是功能完成、验证通过或候选发行的证明；后续修复必须按冻结的 25 文件、11 功能点、3 接入点和阶段门禁执行。
-- main/a0c4569 的 CI run `48245091824` 在本次查询时仍为 `in_progress`，未将其记为通过。恢复时按精确 SHA 再查；main 的 CI 不能替代实验分支 P1 验收。
+- main/a0c4569 的 CI run `48245091824` 最终读回为 `completed/success`，关键字段证据见 `progress/main-preparation-ci.json`；main 的 CI 不能替代实验分支 P1 验收。
 
 ## 后续操作约定
 

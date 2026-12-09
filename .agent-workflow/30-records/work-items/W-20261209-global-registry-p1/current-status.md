@@ -21,6 +21,7 @@
 - 准备文档的最终结构、链接、差异和工作流检查结果见 `progress/001-development-readiness.md`。
 - main 准备归档 `3e8f33d` 已推送并读回；后续审查及隔离边界见 `progress/002-main-baseline-and-branch-boundary.md`。
 - main 补充记录 `a0c4569` 已推送并读回；实际往返切换证明 main 无两份草稿且产品源码未变，返回实验分支后草稿哈希相同，见 `progress/003-development-branch-isolation.md`。
+- main/a0c4569 的 CI run `48245091824` 已成功完成；该结果只对应主线准备基点，不代表实验分支或 P1 功能通过。
 
 ## 关联阅读
 
