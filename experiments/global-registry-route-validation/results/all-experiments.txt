@@ -1,0 +1,4 @@
+........................................................................ [ 86%]
+...........                                                              [100%]
+- generated xml file: /Users/yizhoucp/Documents/agent-workflow/experiments/global-registry-route-validation/results/all-experiments.junit.xml -
+83 passed in 12.60s

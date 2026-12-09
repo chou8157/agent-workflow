@@ -1,0 +1,44 @@
+{
+  "id": "W-20261208-global-registry-route-validation",
+  "title": "全局工作流登记三路线实验验证与选型",
+  "type": "任务",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2026-12-08T18:31:19+08:00",
+  "updated_at": "2026-12-09T11:07:23+08:00",
+  "completed_at": "2026-12-08T19:10:02+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "activity-cd0639d567b2edaf745d1f99",
+      "date": "2026-12-08",
+      "summary": "完成三路线真实验证与最终选型",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261208-global-registry-route-validation/progress/001-three-route-validation.md",
+          "sha256": "ff134922eb6c0bcf33027d16e6e803cf457e3dfc403b4ef296ad5e7cc5236794",
+          "line_start": 23,
+          "line_end": 45,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "activity-6edf05cce3bd78192a488bf6",
+      "date": "2026-12-09",
+      "summary": "完成全局登记最终方案合并与实施基线",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261208-global-registry-route-validation/progress/002-final-implementation-baseline.md",
+          "sha256": "6682203e026612a6aa3937cb71d22bddca7f4bb780f2e7a27c778992d5ab9f39",
+          "line_start": 3,
+          "line_end": 20,
+          "hash_scope": "lines"
+        }
+      ]
+    }
+  ]
+}

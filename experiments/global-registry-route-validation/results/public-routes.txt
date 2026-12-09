@@ -1,0 +1,3 @@
+...........................                                              [100%]
+- generated xml file: /Users/yizhoucp/Documents/agent-workflow/experiments/global-registry-route-validation/results/public-routes.junit.xml -
+27 passed in 2.32s
