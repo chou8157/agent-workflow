@@ -5,7 +5,7 @@
   "status": "in_progress",
   "parent": null,
   "created_at": "2026-12-10T17:08:43+08:00",
-  "updated_at": "2026-12-10T18:16:33+08:00",
+  "updated_at": "2026-12-10T18:34:15+08:00",
   "completed_at": null,
   "blocked_reason": null,
   "completed_at_unknown": false,
@@ -51,6 +51,21 @@
           "sha256": "8c7000adfde500a798f06058d912926ab0c1c02dd172a9dba3ee8a3920052cf6",
           "line_start": 7,
           "line_end": 11,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "activity-bed0ff90bb8c621da4e767c6",
+      "date": "2026-12-10",
+      "summary": "完成本地 Git checkpoint：实现与验收提交 0b7e368，29 文件逐项核对，已忽略项无遗漏交付，未推送或安装",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261210-adaptive-collaboration/progress/005-Git-checkpoint.md",
+          "sha256": "c8ab51bd748263b275ef710c4393bf8282e9ecf652c1a0a95212b213b01d8bec",
+          "line_start": 7,
+          "line_end": 12,
           "hash_scope": "lines"
         }
       ]
