@@ -5,7 +5,7 @@
   "status": "completed",
   "parent": null,
   "created_at": "2026-12-09T11:29:36+08:00",
-  "updated_at": "2026-12-09T17:47:42+08:00",
+  "updated_at": "2026-12-10T10:57:44+08:00",
   "completed_at": "2026-12-09T17:45:52+08:00",
   "blocked_reason": null,
   "activity_records": [
@@ -80,6 +80,21 @@
           "sha256": "79215a1a4c110d41af24fdc5f0024a46c8d0812c71f59f1c015292d2eb44b711",
           "line_start": 7,
           "line_end": 10,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "activity-p1-local-checkpoint-20261210",
+      "date": "2026-12-10",
+      "summary": "完成 P1 正式实现与独立 PF-003 记录的本地 Git checkpoint，核对提交白名单、产品摘要和 main 隔离；原始临时产物未提交，推送合并安装发布另行授权",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261209-global-registry-p1/validation-log.md",
+          "sha256": "07b28a97efa33ad9385b25fe8c85eb3615826a898800e602e061e38c7ca8ed1e",
+          "line_start": 110,
+          "line_end": 114,
           "hash_scope": "lines"
         }
       ]
