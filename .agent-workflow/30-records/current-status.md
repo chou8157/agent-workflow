@@ -4,7 +4,7 @@
 
 ```yaml
 project_status: maintenance
-current_phase: progress_artifact_governance_checkpoint
+current_phase: progress_artifact_governance_pushed
 primary_work_item: W-20261210-progress-artifact-governance
 updated_at: 2026-12-10
 ```
@@ -15,7 +15,7 @@ updated_at: 2026-12-10
 
 - 最近更新：2026-12-10
 - 当前目标：开发并稳定 `agent-workflow` Codex skill，用于生成、使用、记录、改进、自检、迁移和恢复多工作项上下文。
-- 当前阶段：PF-003 已在当前开发分支完成本地修复、验证、历史清理和修复 checkpoint `873fe5f`。1.3.0 已正式发布并安装；[全局工作流登记簿 P1](work-items/W-20261209-global-registry-p1/README.md)已在 `feat-global-registry-p1-20261209` 完成本地开发、验收、用户确认的收尾与 Git checkpoint。正式实现提交为 `fb0a372`，尚未推送、合并或安装发布；main 仍保留准备快照。
+- 当前阶段：PF-003 已完成本地修复、验证、历史清理和修复 checkpoint `873fe5f`，已随 `0d4c5b6` 推送实验分支。1.3.0 已正式发布并安装；[全局工作流登记簿 P1](work-items/W-20261209-global-registry-p1/README.md)已在 `feat-global-registry-p1-20261209` 完成本地开发、验收、用户确认的收尾与 Git checkpoint。原实现提交 `fb0a372` 在清理后对应 `cbc656d`，已随实验分支推送；尚未合并或安装发布，main 仍保留准备快照。
 - 方案入口：[第一阶段已定稿方案](../../docs/plans/1.2.0-phase-1-capability-and-initialization-plan.md)、[第二阶段已定稿方案](../../docs/plans/1.2.0-phase-2-check-and-record-plan.md)、[第三阶段已定稿方案](../../docs/plans/1.2.0-phase-3-input-output-protection-plan.md)；问题分类和历史证据见[源文档与阶段索引](../../docs/plans/1.2.0-module-review-and-iteration-proposal.md)。
 - 最近升级：本机安装于 2026-12-03 使用已核验正式下载资产更新为 `1.3.0`，保留 `1.2.0` 完整备份。新安装版检查当前项目为 complete / v6，无迁移与文档审阅待办；2026-12-01 的结构升级历史见 `W-20261201-local-upgrade`。
 - 版本边界：源码 VERSION、正式发行和真实安装均为 1.3.0；正式发行模板与安装版为 v6，本分支源码模板及自用规则已因 PF-003 进入 v7（未发布）；下载资产、真实安装和项目状态均有独立证据。后续记录提交不改变 v1.3.0 标签或发行来源。
@@ -48,10 +48,10 @@ updated_at: 2026-12-10
 ## 下一步
 
 1. P1 本地工作项已完成；其历史 checkpoint `fb0a372` 在清理分支对应 `cbc656d`，后续从该实现 及其后的[代码状态](work-items/W-20261209-global-registry-p1/code-state.md)继续，保护已有改动，不重新开发或把早期草稿作为当前成果。
-2. 实验分支推送及对应 CI、合并 main、安装同步、发布和真实项目原件迁移按后续分别授权执行；保留未验证环境和最终实际使用效果的边界。
+2. 实验分支已推送；按精确 SHA 核对远端 CI，见 [推送记录](work-items/W-20261210-progress-artifact-governance/progress/003-开发分支推送.md)。合并 main、安装同步、发布和真实项目原件迁移仍分别授权，保留最终实际使用效果边界。
 3. 当前项目无需重新初始化或迁移；外部项目升级先只读计划。已后移功能、服务环境验证及许可证治理继续保留，不自动开展。
 4. 1.3.0 遗留问题继续按[公共看板](fix-backlog/README.md)申领，不混入 P1。
-5. [PF-003 产物治理](work-items/W-20261210-progress-artifact-governance/README.md)已完成本地修复、验证与 checkpoint `873fe5f`，后续推送、安装及主线整合分别授权；旧 SHA 对应关系见该项代码状态。
+5. [PF-003 产物治理](work-items/W-20261210-progress-artifact-governance/README.md)已完成本地修复、验证与 checkpoint `873fe5f`，已推送开发分支，后续安装及主线整合分别授权；旧 SHA 对应关系见该项代码状态。
 
 ## 本项目发布治理
 
@@ -68,7 +68,7 @@ updated_at: 2026-12-10
 
 ## 当前阻塞
 
-- P1 本地收尾和 Git checkpoint 已完成；实验分支推送、对应远端 CI、跨平台发行验收和实际使用效果确认尚未完成，合并需另行授权。
+- P1 与治理修复已完成开发分支推送；对应远端 CI 需按精确 SHA 读回，跨平台发行验收和实际使用效果确认尚未完成，合并需另行授权。
 - 历史发布的服务环境、外部真实项目及 R06-01/R06-02 等后移边界继续保留，不视为 P1 已验证范围。
 
 ## 新会话开发接手
@@ -78,7 +78,7 @@ updated_at: 2026-12-10
 - 已冻结边界：旧 frontier 独立网络不进入 P1 迁移；只有统一事务升级自动补登记，直接 `apply-safe` 后续显式 `reconcile`。无待澄清的开发前置项。
 - 修改前基线仅保留为历史；当前 P1 正式本地验收及未验证项统一见工作项 `validation-log.md`，不把路线原型或准备基点 CI 当作当前功能证据。
 - 开工仍须读项目规范、模块索引、质量门禁、安全门禁及对应源码；测试需说明证明什么、未证明什么。历史发布记录和 `/private/tmp` 探针均不是 P1 接手前提。
-- 授权边界：准备资料提交/推送 main、独立分支建立、P1 本地实施、收尾与本地 checkpoint，以及 PF-003 修复、当前分支历史治理和本地 checkpoint 已获授权；实验分支推送、功能合并 main、版本准备、发布、真实项目原件迁移和工作区外安装同步仍分别授权。
+- 授权边界：准备资料提交/推送 main、独立分支建立、P1 本地实施、收尾与本地 checkpoint，以及 PF-003 修复、当前分支历史治理和本地 checkpoint 已获授权；实验分支推送已获后续授权并执行，功能合并 main、版本准备、发布、真实项目原件迁移和工作区外安装同步仍分别授权。
 
 ## 当前风险摘要
 
@@ -91,8 +91,8 @@ updated_at: 2026-12-10
 ## 工作项摘要
 
 - 正在进行：无。
-- 最近完成：`W-20261210-progress-artifact-governance`；157 个产物清理、v7 门禁及当前分支历史重写完成，修复 checkpoint 为 `873fe5f`；其他 refs、安装与远端保持。
-- 最近完成：`W-20261209-global-registry-p1`，用户确认本地开发与验收收尾并已完成本地 checkpoint；正式实现 `fb0a372` 未推送，未合并 main 或安装发布。
+- 最近完成：`W-20261210-progress-artifact-governance`；157 个产物清理、v7 门禁及当前分支历史重写完成，修复 checkpoint 为 `873fe5f`，已随开发分支推送；main、其他分支/标签及安装保持。
+- 最近完成：`W-20261209-global-registry-p1`，用户确认本地开发与验收收尾并已完成本地 checkpoint；原实现 `fb0a372` 在清理后对应 `cbc656d`，已随实验分支推送；未合并 main 或安装发布。
 - 最近完成：`W-20261208-global-registry-route-validation`，扫描、JSON、SQLite 三路线真实实验、组合验证、微基准和最终选型；未接入稳定版或安装版。
 - 最近完成：`W-20261203-release-1-3-0`，1.3.0 正式发行、下载核验、实际安装、当前项目复核及 Git 记录归档。
 - 最近完成：`W-20261203-main-integration`，main 合并推送及三环境 CI 已完成，发布计划与初始版本评估已归档。
