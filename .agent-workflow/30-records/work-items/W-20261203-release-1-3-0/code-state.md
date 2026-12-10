@@ -13,8 +13,8 @@
 
 - 冻结提交：9b8f0cf40450abcc9c8e2581469b839d64f4e4a1；从 4651f8c 快进 main 并推送，无冲突。
 - 标签：v1.3.0；tag object bf3584011cd2668efd2a4f81e32893568f8e81e8，peeled commit 为上述冻结提交。
-- 最终候选 / main / 标签 CI：47111222376 / 47118178807 / 47123271067，三环境全部成功，见 progress/release-ci-evidence.json。
-- 发行资产已公开、下载核验通过、Latest 已读回；安装事务与备份见 progress/installed-verification.json。
+- 最终候选 / main / 标签 CI：47111222376 / 47118178807 / 47123271067，三环境全部成功，见 `progress/release-ci-evidence.json`（历史文件，已清理）。
+- 发行资产已公开、下载核验通过、Latest 已读回；安装事务与备份见 `progress/installed-verification.json`（历史文件，已清理）。
 - 发布后记录提交：91990b7a1ff09beb44aaec23d6f1849112c87266，已推送 chore-release-1-3-0 并快进推送 main；分支 CI 47137439535、main CI 47138508046 三环境成功。
 - 最后收口提交仅更新完成状态和本次远端证据；其 SHA 可由本文件 Git 历史定位，交付时独立读回对应 CI，不以本文件中的既有运行替代，也不改动 v1.3.0 来源。
 - 原开发分支、旧标签、stash 保留；不强推，不修改已发布资产，不删除备份。

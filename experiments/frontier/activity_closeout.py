@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -19,10 +20,21 @@ else:
 
 
 ACTIVITY_STATUSES = node_workflow.ACTIVITY_STATUSES
+_policy_spec = importlib.util.spec_from_file_location(
+    "_activity_artifact_policy", node_workflow.STABLE_SCRIPT.with_name("artifact_policy.py"))
+_artifact_policy = importlib.util.module_from_spec(_policy_spec)
+_policy_spec.loader.exec_module(_artifact_policy)
 
 
 class CloseoutError(ValueError):
     """收口输入或目标状态不满足实验契约。"""
+
+
+def _require_clean(item):
+    try:
+        _artifact_policy.require_clean(item)
+    except ValueError as error:
+        raise CloseoutError(str(error)) from error
 
 
 def _now():
@@ -62,10 +74,10 @@ def _evidence(project, ref):
     relative_path = Path(relative)
     if not relative_path.parts or ".." in relative_path.parts:
         raise CloseoutError("证据路径不能包含 ..")
-    if relative_path.parts[0] != ".agent-workflow" or relative_path.suffix not in (".md", ".json"):
-        raise CloseoutError("证据必须是 .agent-workflow 内的 Markdown 或 JSON 文件")
     if relative_path.name == ".state.json":
         raise CloseoutError("证据不能引用 .state.json，请引用独立验证记录，避免状态写入使自身证据失效")
+    if relative_path.parts[0] != ".agent-workflow" or relative_path.suffix != ".md":
+        raise CloseoutError("新活动证据必须是 .agent-workflow 内的 Markdown 结论")
     if not isinstance(expected_hash, str) or len(expected_hash) != 64:
         raise CloseoutError("证据必须提供 SHA-256")
     try:
@@ -157,11 +169,14 @@ def append_activity(project, item_id, payload, lock_timeout=5.0):
         raise CloseoutError("工作项目录不存在或不是普通目录")
     if any(part.is_symlink() for part in item.parents if part != project):
         raise CloseoutError("工作项路径不能包含符号链接")
+    _require_clean(item)
+    _record(project, payload)  # 已知无效输入在创建锁文件前拒绝。
     with node_workflow._stable.state_lock(item / ".state.json", timeout=lock_timeout):
         return _append_locked(project, item_id, item, payload)
 
 
 def _append_locked(project, item_id, item, payload):
+    _require_clean(item)
     state = _load_state(item)
     try:
         node_workflow.activity_records(state, item_id, {"source": {"path": str(item / ".state.json"),

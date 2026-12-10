@@ -8,4 +8,4 @@
 - 187 个既有工作项受管文件及其他范围外文件哈希保持，Git refs 保持，第三阶段未开始。
 - 当前仅本地验收完成，远端三环境尚未运行；未推送、合并 main、安装或发布。
 
-详细命令、原始日志与证明边界见 ../validation-log.md；机器证据见 local-acceptance-evidence.json。
+详细命令、原始日志与证明边界见 ../validation-log.md；机器证据见 `local-acceptance-evidence.json`（历史文件，已清理）。

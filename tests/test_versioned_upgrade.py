@@ -49,13 +49,13 @@ def project_with_version(root: Path, version: int | None) -> Path:
     return root
 
 
-@pytest.mark.parametrize("version", [None, 1, 2, 3, 4, 5, 6])
+@pytest.mark.parametrize("version", [None, 1, 2, 3, 4, 5, 6, 7])
 def test_every_supported_version_upgrades_without_reinitializing(tmp_path: Path, version: int | None) -> None:
     project_with_version(tmp_path, version)
     item = legacy_item(tmp_path, status="completed")
     before = snapshot(tmp_path)
     plan = upgrade_workflow.build_upgrade_plan(tmp_path)
-    assert plan["version_path"] == list(range(version or 1, 7))
+    assert plan["version_path"] == list(range(version or 1, 8))
     assert plan["version_source"] == ("file" if version else "legacy_unversioned")
     assert plan["migration_pending"] and not plan["up_to_date"]
     assert snapshot(tmp_path) == before
@@ -64,7 +64,7 @@ def test_every_supported_version_upgrades_without_reinitializing(tmp_path: Path,
 
     assert result["applied"] and result["structure_up_to_date"] and result["runtime_ready"]
     assert not result["migration_pending"] and not result["conflicts"]
-    assert (tmp_path / ".agent-workflow/WORKFLOW_VERSION").read_text() == "6\n"
+    assert (tmp_path / ".agent-workflow/WORKFLOW_VERSION").read_text() == "7\n"
     assert (tmp_path / ".agent-workflow/00-core/versioning.md").is_file()
     for rel, digest in before.items():
         if rel != ".agent-workflow/WORKFLOW_VERSION":
@@ -84,7 +84,7 @@ def test_every_supported_version_upgrades_without_reinitializing(tmp_path: Path,
 
 
 def test_latest_structure_does_not_hide_missing_state_or_review(tmp_path: Path) -> None:
-    project_with_version(tmp_path, 6)
+    project_with_version(tmp_path, 7)
     legacy_item(tmp_path)
     plan = upgrade_workflow.build_upgrade_plan(tmp_path)
     assert plan["structure_up_to_date"]
@@ -93,7 +93,7 @@ def test_latest_structure_does_not_hide_missing_state_or_review(tmp_path: Path) 
     assert result["up_to_date"]
 
 
-@pytest.mark.parametrize("version", ["0", "-1", "7", "1.0", "abc", "", "01", "１"])
+@pytest.mark.parametrize("version", ["0", "-1", "8", "1.0", "abc", "", "01", "１"])
 def test_invalid_or_future_version_never_writes(tmp_path: Path, version: str) -> None:
     project_with_version(tmp_path, 5)
     (tmp_path / ".agent-workflow/WORKFLOW_VERSION").write_text(version, encoding="utf-8")
@@ -250,7 +250,7 @@ def test_existing_profiles_upgrade_and_pass_workflow_check(tmp_path: Path, profi
 
 
 def test_latest_version_repairs_declared_capability_dependencies_and_missing_files(tmp_path: Path) -> None:
-    project_with_version(tmp_path, 6)
+    project_with_version(tmp_path, 7)
     manifest = tmp_path / ".agent-workflow/.capabilities.json"
     manifest.write_text(json.dumps({"version": 1, "enabled": ["core", "work-items", "delivery"], "custom": "preserved"}), encoding="utf-8")
     plan = upgrade_workflow.build_upgrade_plan(tmp_path)
@@ -269,7 +269,7 @@ def test_latest_version_repairs_declared_capability_dependencies_and_missing_fil
 ])
 @pytest.mark.parametrize("version_present", [False, True])
 def test_phase1_normal_upgrade_keeps_metadata_and_existing_dependency_policy(tmp_path, enabled, expected, version_present):
-    project_with_version(tmp_path, 6)
+    project_with_version(tmp_path, 7)
     manifest = tmp_path / ".agent-workflow/.capabilities.json"
     data = {"enabled": enabled, "profile": None, "inferred_from": "既有资料", "custom": {"中文": [None, True]}}
     if version_present:

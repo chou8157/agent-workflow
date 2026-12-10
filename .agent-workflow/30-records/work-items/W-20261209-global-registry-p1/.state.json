@@ -47,7 +47,7 @@
       "evidence_refs": [
         {
           "path": ".agent-workflow/30-records/work-items/W-20261209-global-registry-p1/validation-log.md",
-          "sha256": "c224473c9a79cd30929e44778eb7e0f1098b36284011961912875ed39dccb01a",
+          "sha256": "35c3806b22a8ab6c0b3083f9b15c5fa54326ac21667d5becd67f1814b862ce7f",
           "line_start": 21,
           "line_end": 49,
           "hash_scope": "lines"

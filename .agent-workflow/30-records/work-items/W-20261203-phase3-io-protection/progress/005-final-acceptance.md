@@ -10,5 +10,5 @@
 详细结果见本工作项 validation-log.md、003-3b-acceptance.md、004-coverage-and-limits.md；原始日志与命令元数据保留。
 
 - 收口后安装版工作流检查 `--require-work-items --json`：ok=true，issues=[]。
-- 文件保护审计：原 218 份工作项文件及全部本地 refs 保持；变更仅限白名单，新文件仅在本工作项。diff 检查通过，来源及原始日志哈希见 final-audit.json。
+- 文件保护审计：原 218 份工作项文件及全部本地 refs 保持；变更仅限白名单，新文件仅在本工作项。diff 检查通过，来源及原始日志哈希见 `final-audit.json`（历史文件，已清理）。
 - 安装版 finalize 已记录，本地活动 activity-4de730a1bce51b059aa7df71 已追加，工作项状态 completed。安装版返回的 pending_confirmation=true 是新增记录固定提示；实际 Git/发布等权限仍按本工作项明确边界处理。

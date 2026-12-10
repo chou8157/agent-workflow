@@ -10,11 +10,11 @@
 
 ## 证据入口
 
-- release-ci-evidence.json：最终候选、main、tag 的精确 SHA、任务和步骤结论。
-- final-package-isolation.json：真实旧包至最终包的 51 命令隔离验收。
-- published-release.json、published-download-verification.json：Release、摘要、实际下载和独立执行。
-- installed-verification.json、installed-project-status.json、installed-project-plan.json、installed-project-check.json：真实安装、备份与项目复核。
-- installation-plan.json、writer-preflight.json：安装前计划指纹、写入进程核查与证据边界。
+- `release-ci-evidence.json`（历史文件，已清理）：最终候选、main、tag 的精确 SHA、任务和步骤结论。
+- `final-package-isolation.json`（历史文件，已清理）：真实旧包至最终包的 51 命令隔离验收。
+- `published-release.json`（历史文件，已清理）、`published-download-verification.json`（历史文件，已清理）：Release、摘要、实际下载和独立执行。
+- `installed-verification.json`（历史文件，已清理）、`installed-project-status.json`（历史文件，已清理）、`installed-project-plan.json`（历史文件，已清理）、`installed-project-check.json`（历史文件，已清理）：真实安装、备份与项目复核。
+- `installation-plan.json`（历史文件，已清理）、`writer-preflight.json`（历史文件，已清理）：安装前计划指纹、写入进程核查与证据边界。
 
 ## 未覆盖
 

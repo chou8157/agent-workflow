@@ -9,10 +9,10 @@
 
 ## 证据入口
 
-- 2A：2a-baseline.log、2a-regression.log；正式测试最终 63 例，初始 61 例旧 HEAD 回归为 42 failed、19 passed；补充的模板类型和混合问题用例见 baseline-additional.log。
-- 2B：2b-baseline.log、2b-independent-cases.json；另补真实 Git copy 样例，旧版返回 source→target 拼接串的失败证据见 baseline-additional.log。
-- 阶段整体：base-suite.log、full-py312.log、full-py38.log（以真实终态输出为准），组合包见 candidate-package.json。
-- CI：ci-preflight.json、ci-log-diagnosis.json、002-ci-diagnosis.md。用户 Chrome 登录有效，已取得完整日志；不再以无 gh/API Token 认定无法访问日志。
+- 2A：`2a-baseline.log`（历史文件，已清理）、`2a-regression.log`（历史文件，已清理）；正式测试最终 63 例，初始 61 例旧 HEAD 回归为 42 failed、19 passed；补充的模板类型和混合问题用例见 `baseline-additional.log`（历史文件，已清理）。
+- 2B：`2b-baseline.log`（历史文件，已清理）、`2b-independent-cases.json`（历史文件，已清理）；另补真实 Git copy 样例，旧版返回 source→target 拼接串的失败证据见 `baseline-additional.log`（历史文件，已清理）。
+- 阶段整体：`base-suite.log`（历史文件，已清理）、`full-py312.log`（历史文件，已清理）、`full-py38.log`（历史文件，已清理）（以真实终态输出为准），组合包见 `candidate-package.json`（历史文件，已清理）。
+- CI：`ci-preflight.json`（历史文件，已清理）、`ci-log-diagnosis.json`（历史文件，已清理）、002-ci-diagnosis.md。用户 Chrome 登录有效，已取得完整日志；不再以无 gh/API Token 认定无法访问日志。
 
 ## 已解决
 

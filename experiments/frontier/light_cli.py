@@ -100,11 +100,11 @@ def record(project, item_id, activity_date, summary, status, evidence,
     relative = Path(evidence)
     if relative.is_absolute() or ".." in relative.parts:
         raise ValueError("证据必须是项目内相对路径，且不能包含 ..")
-    if (not relative.parts or relative.parts[0] != ".agent-workflow" or
-            relative.suffix not in (".md", ".json")):
-        raise ValueError("证据必须是 .agent-workflow 内的 Markdown 或 JSON 文件")
     if relative.name == ".state.json":
         raise ValueError("请引用独立的进展或验证证据，不能把活动状态文件作为自身证据")
+    if (not relative.parts or relative.parts[0] != ".agent-workflow" or
+            relative.suffix != ".md"):
+        raise ValueError("活动证据必须是 .agent-workflow 内的 Markdown 结论；原始文件按 evidence/ 授权规则保留")
     ref = activity_closeout.evidence_ref(project, relative.as_posix(),
                                         line_start=line_start, line_end=line_end, hash_scope="lines")
     payload = {"date": normalized_date, "summary": summary.strip(), "status": status, "evidence_refs": [ref]}
@@ -142,7 +142,7 @@ def main(argv=None):
     local.add_argument("--date", required=True, help="实际活动日期 YYYY-MM-DD，不从日志推断")
     local.add_argument("--summary", required=True, help="本次活动的事实摘要")
     local.add_argument("--status", required=True, choices=sorted(activity_closeout.ACTIVITY_STATUSES), help="本次活动状态，不更改工作项生命周期")
-    local.add_argument("--evidence", required=True, help=".agent-workflow 内证据文件的项目相对路径")
+    local.add_argument("--evidence", required=True, help=".agent-workflow 内 Markdown 结论的项目相对路径")
     local.add_argument("--line-start", required=True, type=int, help="证据起始行，包含该行")
     local.add_argument("--line-end", required=True, type=int, help="证据结束行，包含该行")
     report = commands.add_parser("report", help="按起止日期只读汇总当前节点及下级活动")

@@ -14,6 +14,7 @@ from pathlib import Path
 import scaffold_workflow
 import task_context
 import delivery_context
+import artifact_policy
 from scaffold_workflow import read_capability_manifest
 
 WORKFLOW_DIR = ".agent-workflow"
@@ -270,8 +271,16 @@ def check_project(project: Path, require_work_items: bool = False) -> list[Issue
                 if primary and primary not in {path.name for path in work_items_root.glob("W-*") if path.is_dir()} and primary not in ("null", "待补充"):
                     issues.append(Issue("unknown_primary_work_item", str(current_status.relative_to(project)), "warning", f"项目主工作项不存在：{primary}。"))
 
-    if work_items_root.is_dir():
+    artifact_problem = path_problem(project, work_items_root, "directory")
+    if artifact_problem:
+        issues.append(Issue("unsafe_artifact_path", artifact_problem.path, "error", artifact_problem.message))
+    elif work_items_root.is_dir():
         for item_path in sorted(work_items_root.glob("W-*")):
+            for finding in artifact_policy.inspect_work_item(item_path):
+                issues.append(Issue(finding["code"], str(Path(finding["path"]).relative_to(project.absolute())),
+                                    "error", finding["message"]))
+            if item_path.is_symlink():
+                continue
             if not item_path.is_dir():
                 continue
             state_file = item_path / STATE_FILENAME

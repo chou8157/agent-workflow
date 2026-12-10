@@ -12,6 +12,7 @@ import tempfile
 from pathlib import Path
 
 import task_context
+import artifact_policy
 from scaffold_workflow import CAPABILITY_DEPENDS, CAPABILITY_PATHS, read_capability_manifest
 
 
@@ -26,6 +27,7 @@ VERSION_STEPS = {
     4: "保留已有交付资料；仅维护已使用的可选能力，不发布或搬迁历史交付物。",
     5: "依据已有能力清单或实际存在的模块补齐结构，不自动启用新模块。",
     6: "补齐连续升级和本地活动规则；既有入口只生成增量建议。",
+    7: "增加工作项产物边界和用户授权证据规则；历史资料只诊断，不自动删除。",
 }
 V6_MARKER = "<!-- agent-workflow:versioned-upgrade-v6 -->"
 
@@ -99,6 +101,10 @@ def review_targets(project: Path) -> list[dict[str, str]]:
                 "实际工作只在本项目记录活动，旧历史日期缺失时保持未知，跨项目关联按需启用。"
             )
     reviews = []
+    policy_target = workflow / "00-core/versioning.md"
+    check_path(project, policy_target)
+    if policy_target.is_file() and artifact_policy.POLICY_MARKER not in policy_target.read_text(encoding="utf-8"):
+        additions.setdefault(policy_target, []).append(artifact_policy.POLICY_TEXT)
     for target, paragraphs in additions.items():
         suggestion = suggestion_path(target)
         check_path(project, suggestion)
@@ -179,16 +185,25 @@ def build_upgrade_plan(project: Path) -> dict[str, object]:
     except (ValueError, OSError, UnicodeError) as error:
         conflicts.append({"finding": str(error)})
     structure_actions = list(actions)
+    artifact_issues = []
+    items_root = task_context.work_items_dir(project)
+    try:
+        check_path(project, items_root, "directory")
+        for item in sorted(items_root.glob("W-*")):
+            artifact_issues.extend(artifact_policy.inspect_work_item(item))
+    except (OSError, ValueError) as error:
+        artifact_issues.append({"code": "unsafe_artifact_path", "path": str(items_root), "message": str(error)})
     if current_version < LATEST_VERSION:
         actions.append({"action": "write_version", "target": str(workflow / VERSION_FILE), "message": f"全部结构和状态迁移完成后记录结构版本 {LATEST_VERSION}。"})
     structure_up_to_date = structure_checked and current_version == LATEST_VERSION and not structure_actions
-    ready = not conflicts and not migrations and not structure_actions
+    ready = not conflicts and not migrations and not structure_actions and not artifact_issues
     result = {
         "project": str(project), "current_version": current_version, "latest_version": LATEST_VERSION,
         "version_source": "file" if (workflow / VERSION_FILE).exists() else "legacy_unversioned",
         "version_path": list(range(current_version, LATEST_VERSION + 1)),
         "version_steps": [{"from": version - 1, "to": version, "message": VERSION_STEPS[version]} for version in range(current_version + 1, LATEST_VERSION + 1)],
         "safe_actions": actions, "migration_actions": migrations, "review_actions": reviews, "conflicts": conflicts,
+        "artifact_issues": artifact_issues,
         "can_apply": not conflicts, "structure_up_to_date": structure_up_to_date,
         "migration_pending": bool(migrations), "review_pending": bool(reviews), "runtime_ready": ready,
         "up_to_date": structure_up_to_date and ready and not reviews,
@@ -234,7 +249,7 @@ def _digest(value: object) -> str:
 def _plan_fingerprint(plan: dict[str, object]) -> str:
     payload = {key: plan[key] for key in (
         "project", "current_version", "latest_version", "safe_actions",
-        "migration_actions", "review_actions", "conflicts",
+        "migration_actions", "review_actions", "conflicts", "artifact_issues",
     )}
     return _digest(payload)
 
@@ -283,7 +298,7 @@ def apply_safe_upgrade(project: Path, expected_plan_fingerprint: str | None = No
 
 def format_plan(plan: dict[str, object]) -> str:
     lines = [f"项目：{plan['project']}", f"工作流结构版本：{plan['current_version']} -> {plan['latest_version']}", "升级路径：" + " -> ".join(str(version) for version in plan["version_path"])]
-    for key, title in (("safe_actions", "安全补缺"), ("migration_actions", "状态迁移"), ("review_actions", "文档待审"), ("conflicts", "阻断问题")):
+    for key, title in (("safe_actions", "安全补缺"), ("migration_actions", "状态迁移"), ("review_actions", "文档待审"), ("conflicts", "阻断问题"), ("artifact_issues", "产物治理待办（不自动删除）")):
         lines.append(title + "：" + ("" if plan[key] else "无。"))
         for item in plan[key]:
             lines.append("- " + (f"{item['target']}，建议文件：{item['suggestion']}" if key == "review_actions" else item.get("message", item.get("finding", ""))))

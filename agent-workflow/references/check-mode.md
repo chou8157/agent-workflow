@@ -53,3 +53,9 @@ python3 path/to/agent-workflow/scripts/check_workflow.py /path/to/project --requ
 清单明确启用 work-items 时，默认检查就提示“旧记录仍可读，状态待迁移”，即使任务 README 缺失仍扫描任务。该 warning 沿用 `ok=false`、退出码 1；检查不迁移任务，也不保证所有旧文案都可迁移。已有 `.state.json` 复用 `task_context.read_state` 校验，合法未知历史日期和扩展字段保持兼容。
 
 直接 Python API `fix_low_risk(project, require_work_items=False)` 同样预检，返回值仍为 `None`。CLI 补缺后复查并报告剩余项；发生中途 I/O 失败时不承诺整体回滚，需核对已写入项与剩余缺口。
+
+## 工作项产物治理（v7）
+
+已有工作项的 `progress/` 递归检查普通、可读的 Markdown；原始输出不能用忽略规则跳过检查。`evidence/` 是按用户请求创建的可选目录，README 六列清单必须精确覆盖文件，并有授权、用途、期限、敏感性及内容哈希。拒绝未登记、重复/越界路径、过期、哈希变化、符号链接和特殊文件；不跟随链接读取外部内容。
+
+产物问题为 error、`auto_fixable=false`，CLI 退出 1；`--fix-low-risk` 不迁移、不删除、不补造授权。正式 `.state.json`、能力清单、交付物元数据和事务资料仍由各自规则管理。检查器不能替用户判断“授权是否真实”或 Markdown 结论是否有价值。

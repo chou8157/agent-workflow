@@ -7,4 +7,4 @@
 - O04 补缺缺陷仍与基线一致，列入第二阶段；远端矩阵、真实项目、并发和断电未验。
 - 未提交、推送、合并、安装或发布；第二阶段尚未实施，后续先安排 2A 检查与补缺，验收后再处理 2B。
 
-详细命令、证据和限制见本工作项 validation-log.md；证据摘要及哈希见 acceptance-evidence.json。
+详细命令、证据和限制见本工作项 validation-log.md；证据摘要及哈希见 `acceptance-evidence.json`（历史文件，已清理）。

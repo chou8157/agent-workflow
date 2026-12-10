@@ -12,8 +12,8 @@
 
 - 第一笔保存实现、测试和说明；第二笔保存公共状态、当前工作项、原始证据及本记录。精确暂存文件清单，不使用 git add .。
 - 第二笔提交包含本记录，不写自引用提交号；通过本文件的 Git 历史定位。两个提交号、最终工作区及引用检查结果在会话交付中列出。
-- 机器证据见 [git-checkpoint-evidence.json](git-checkpoint-evidence.json)，其快照为实现提交之后、资料提交之前，不代表资料提交后或远端状态。
-- 保留 final-audit.json、005-final-acceptance.md 及先前失败日志的历史原文；旧记录的“尚未提交”是当时事实，本次状态见本记录与 code-state.md。
+- 机器证据见 [git-checkpoint-evidence.json（原文件已清理，见摘要）](../validation-log.md#原始产物治理说明)，其快照为实现提交之后、资料提交之前，不代表资料提交后或远端状态。
+- 保留 `final-audit.json`（历史文件，已清理）、005-final-acceptance.md 及先前失败日志的历史原文；旧记录的“尚未提交”是当时事实，本次状态见本记录与 code-state.md。
 
 ## 验证边界
 
@@ -26,4 +26,4 @@
 - 安装版和候选版 `check_workflow.py --require-work-items --json` 均返回 ok=true、issues=[]。
 - 17 份 Markdown 中 40 个本地文件链接目标有效，33 份 JSON 可解析；两条活动证据的行范围哈希有效。未检查外部链接可用性。
 - 安装版 finalize 与活动记录成功；本次活动 ID 为 activity-d6427604e7bc7f8a7716af8c。开发活动的旧证据行保持不变。
-- 资料白名单共 79 份文件（本工作项 78 份、公共状态 1 份），全部纳入本次资料提交。完整暂存检查发现 5 份原始 pytest 日志共 52 处自带尾空白：3a-baseline.log（17）、3a-before.log（17）、3b-baseline.log（12）、phase3-focused-package.log（3）、phase3-package-corrected.log（3）。保留原字节与哈希；精确排除这 5 份日志后，其他暂存文件的 `git diff --cached --check` 通过。
+- 资料白名单共 79 份文件（本工作项 78 份、公共状态 1 份），全部纳入本次资料提交。完整暂存检查发现 5 份原始 pytest 日志共 52 处自带尾空白：`3a-baseline.log`（历史文件，已清理）（17）、`3a-before.log`（历史文件，已清理）（17）、`3b-baseline.log`（历史文件，已清理）（12）、`phase3-focused-package.log`（历史文件，已清理）（3）、`phase3-package-corrected.log`（历史文件，已清理）（3）。保留原字节与哈希；精确排除这 5 份日志后，其他暂存文件的 `git diff --cached --check` 通过。

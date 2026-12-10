@@ -13,12 +13,12 @@
 
 ## 当前阻塞
 
-- `557b602` 的 Ubuntu 3.8/3.12 回归均失败；未取得具体失败用例。公开日志 API 为 403、页面要求登录，当前浏览器服务不可用。macOS runner 配置不受支持，未执行测试；详见 progress/remote-ci-evidence.json。
+- `557b602` 的 Ubuntu 3.8/3.12 回归均失败；未取得具体失败用例。公开日志 API 为 403、页面要求登录，当前浏览器服务不可用。macOS runner 配置不受支持，未执行测试；详见 `progress/remote-ci-evidence.json`（历史文件，已清理）。
 
 ## 近期验证
 
 - Python 3.8.3：基础回归 356 passed；全量 946 passed、38 skipped。Python 3.12.1：全量 946 passed、38 skipped（1563 个弃用警告）。独立包三 profile 用例 3 passed，87 文件完整性通过。
-- 原安装 88 个文件、历史工作项 138 个文件哈希未变；保护证据见 progress/acceptance-evidence.json。
+- 原安装 88 个文件、历史工作项 138 个文件哈希未变；保护证据见 `progress/acceptance-evidence.json`（历史文件，已清理）。
 
 ## 已知限制
 

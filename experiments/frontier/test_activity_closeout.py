@@ -38,6 +38,30 @@ def _hashes(root):
     }
 
 
+def test_legacy_json_activity_still_aggregates_but_new_json_is_rejected(tmp_path):
+    nodes, _ = _copy_network(tmp_path)
+    leaf, item = nodes / "leaf", _item(nodes, "leaf")
+    old_file = item / "progress/legacy.json"
+    old_file.parent.mkdir(exist_ok=True)
+    old_file.write_text('{"result": "历史验证通过"}\n', encoding="utf-8")
+    payload = _payload(nodes, "leaf", "legacy-json")
+    payload["evidence_refs"] = [{"path": old_file.relative_to(leaf).as_posix(),
+                                 "sha256": hashlib.sha256(old_file.read_bytes()).hexdigest(),
+                                 "line_start": 1, "line_end": 1}]
+    state_path = item / ".state.json"
+    state = json.loads(state_path.read_text())
+    state["activity_records"] = [payload]
+    state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+    before = _hashes(nodes)
+    result = workflow.aggregate(nodes / "root", nodes)
+    assert result["status"] == "full"
+    assert len(mvp_light.extract_activity_records(result)) == 1
+    assert _hashes(nodes) == before
+    with pytest.raises(activity_closeout.CloseoutError, match="Markdown"):
+        activity_closeout.evidence_ref(leaf, old_file.relative_to(leaf).as_posix())
+    assert _hashes(nodes) == before
+
+
 def test_closeout_is_single_source_and_idempotent(tmp_path):
     nodes, _ = _copy_network(tmp_path)
     leaf = nodes / "leaf"
@@ -215,7 +239,7 @@ def test_closeout_rejects_symlinked_workflow_and_out_of_inventory_evidence(tmp_p
         activity_closeout.append_activity(other, item.name, _payload(nodes, "leaf"))
     outside = leaf / "outside.md"
     outside.write_text("非工作流证据\n", encoding="utf-8")
-    with pytest.raises(activity_closeout.CloseoutError, match="Markdown 或 JSON"):
+    with pytest.raises(activity_closeout.CloseoutError, match="Markdown"):
         activity_closeout.evidence_ref(leaf, "outside.md")
     assert (item / ".state.json").read_bytes() == before
 

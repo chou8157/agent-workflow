@@ -17,7 +17,7 @@
 
 - 原试跑集合（未修复源码）：Python 3.8.3，5 passed，4.70 秒；不是缺陷修复后验收。
 - 本地验收结果、命令、覆盖和未覆盖范围见 validation-log.md 与 progress/002-local-acceptance.md；187 个既有工作项文件及其他范围外受管文件保持。
-- 远端验收、证明边界及跳过差异见 progress/003-remote-acceptance.md；机器证据见 progress/remote-ci-evidence.json。
+- 远端验收、证明边界及跳过差异见 progress/003-remote-acceptance.md；机器证据见 `progress/remote-ci-evidence.json`（历史文件，已清理）。
 
 ## 关联阅读
 

@@ -134,7 +134,7 @@ def test_v03_unified_upgrade_waits_for_commit_and_warnings_do_not_rollback(tmp_p
     def after_commit(project, warnings):
         journals = list((project / ".agent-workflow/.upgrade-transactions").glob("*/journal.json"))
         assert journals and json.loads(journals[-1].read_text())["state"] == "committed"
-        assert (project / ".agent-workflow/WORKFLOW_VERSION").read_text().strip() == "6"
+        assert (project / ".agent-workflow/WORKFLOW_VERSION").read_text().strip() == "7"
         original(project, warnings)
     monkeypatch.setattr(scaffold, "reconcile_global_registry", after_commit)
     plan = unified_upgrade.build_plan(project=p)

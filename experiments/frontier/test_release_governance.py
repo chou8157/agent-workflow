@@ -38,7 +38,7 @@ def test_selected_repository_is_only_version_source_and_package_is_independent(r
     result = release.build(package, repository)
     assert result["version"] == "9.2.3-beta.4"
     assert result["channel"] == "preview"
-    assert result["workflow_version"] == 6
+    assert result["workflow_version"] == 7
     assert result["source"]["commit"] is None and result["source"]["dirty"] is None
     assert (package / "VERSION").read_text() == "9.2.3-beta.4\n"
     notes = (package / release.RELEASE_NOTES).read_text(encoding="utf-8")
@@ -94,7 +94,7 @@ def test_resealed_but_inconsistent_release_information_is_rejected(repository, t
     elif mutation == "channel":
         info["channel"] = "stable"
     elif mutation == "workflow":
-        info["workflow_version"] = 7
+        info["workflow_version"] += 1
     elif mutation == "digest":
         info["source"]["content_sha256"] = "0" * 64
     else:

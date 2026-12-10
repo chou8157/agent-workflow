@@ -12,8 +12,8 @@
 
 - 第一笔提交保存实现、回归测试和使用说明；第二笔提交保存架构/方案入口、项目状态、工作项、验证日志及独立证据。
 - 第二笔提交包含本记录，因此不在正文写入自引用提交号；通过本文件的 Git 历史定位。最终两个提交号及工作区检查结果在会话交付中列出。
-- 精确暂存文件清单，不使用 git add .；保留 acceptance-evidence.json 和先前进展中的历史快照。
-- 机器证据：[git-checkpoint-evidence.json](git-checkpoint-evidence.json)。此文件记录实现提交之后、资料提交之前的保护核查，不冒充远端 CI 结果。
+- 精确暂存文件清单，不使用 git add .；保留 `acceptance-evidence.json`（历史文件，已清理） 和先前进展中的历史快照。
+- 机器证据：[git-checkpoint-evidence.json（原文件已清理，见摘要）](../validation-log.md#原始产物治理说明)。此文件记录实现提交之后、资料提交之前的保护核查，不冒充远端 CI 结果。
 
 ## 后续
 
@@ -25,5 +25,5 @@
 - 当前待归档 Markdown 的 29 条本地文件链接有效；git diff --check 通过。
 - 当前运行源码未变，因此复用原始验收日志并核对哈希，不把本轮静态归档检查计为一次新的全量回归。
 
-- 全量暂存检查补充：3 份原始 pytest 失败日志共含 35 处输出自带行尾空格（2a-baseline.log、2b-baseline.log、baseline-additional.log）；保留原字节及 SHA-256，不清洗证据。除这三份原始日志外，全部暂存路径的 git diff --cached --check 通过。
+- 全量暂存检查补充：3 份原始 pytest 失败日志共含 35 处输出自带行尾空格（`2a-baseline.log`（历史文件，已清理）、`2b-baseline.log`（历史文件，已清理）、`baseline-additional.log`（历史文件，已清理））；保留原字节及 SHA-256，不清洗证据。除这三份原始日志外，全部暂存路径的 git diff --cached --check 通过。
 - 两条活动证据的行范围哈希均有效；哈希计算保留行末换行。

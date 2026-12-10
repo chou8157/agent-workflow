@@ -92,7 +92,7 @@ def test_apply_project_keeps_existing_safe_upgrade_and_reports_review(tmp_path: 
     result = unified_upgrade.apply_plan(plan, project, None, None, False, True, False)
 
     assert result["results"]["project"]["applied"] is True
-    assert (project / ".agent-workflow/WORKFLOW_VERSION").read_text(encoding="utf-8") == "6\n"
+    assert (project / ".agent-workflow/WORKFLOW_VERSION").read_text(encoding="utf-8") == "7\n"
     assert task_context.read_state(item)["status"] == "in_progress"
     assert result["status"] == "pending"
     assert result["after"]["project"]["review_pending"] is True

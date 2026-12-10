@@ -16,7 +16,7 @@
 - 返回实验分支后，两份草稿与隔离前 SHA-256 完全一致，且被 `46df242` 管理；本轮没有继续修改功能内容。
 - 两份草稿的差异空白检查报告各一处末尾额外空行，随未验收 checkpoint 原样保留。
 - 补充审查记录的暂存空白检查通过，安装版工作流检查 `ok=true`、`issues=[]`。正式验收仍未运行。
-- main/a0c4569 的 GitHub Actions run `48245091824` 最终查询为 `completed/success`，关键字段保存于 `progress/main-preparation-ci.json`；实验分支未推送，没有对应远端 CI，P1 验收仍待执行。
+- main/a0c4569 的 GitHub Actions run `48245091824` 最终查询为 `completed/success`，关键字段保存于 `progress/main-preparation-ci.json`（历史文件，已清理）；实验分支未推送，没有对应远端 CI，P1 验收仍待执行。
 
 ## 2026-12-09：P1 实施与正式验收
 
@@ -46,8 +46,8 @@
 
 - 功能只在实验分支实现，未提交、未推送、未安装同步、未发布、未迁移真实项目原件。
 - P1 未覆盖真实断电、网络文件系统、跨设备同步、多用户服务和生产环境；旧独立 frontier 网络保持原样。
-- 最终定向回归（包含全局、旧 SQLite、node/light CLI、三个接入点）：`python3 -B -m pytest ... -q`，`563 passed, 2 skipped`，见 `progress/final-targeted-python38.log`。
-- 最后一次全量回归（包含代码调整后完整 `tests/` 与 `experiments/frontier/`）：`python3 -B -m pytest tests experiments/frontier -q`，`1384 passed, 38 skipped`，见 `progress/full-python38-final.log`。
+- 最终定向回归（包含全局、旧 SQLite、node/light CLI、三个接入点）：`python3 -B -m pytest ... -q`，`563 passed, 2 skipped`，见 `progress/final-targeted-python38.log`（历史文件，已清理）。
+- 最后一次全量回归（包含代码调整后完整 `tests/` 与 `experiments/frontier/`）：`python3 -B -m pytest tests experiments/frontier -q`，`1384 passed, 38 skipped`，见 `progress/full-python38-final.log`（历史文件，已清理）。
 
 ## 2026-12-09：收尾前证据复核
 
@@ -112,3 +112,9 @@ CLI 的 `test_cli_all_eleven_functions_and_partial_exit` 对应 init、register�
 - `fb0a372` 中 25 个产品文件与收尾验收的逐文件 SHA-256 一致，组合摘要仍为 `a5f5729feec6d663f00b8e40a92c8a6ce3dcfd6479f69d8b3e279e8e7a85f2c3`；本轮只做 Git 交付及记录，未修改产品或重复运行功能测试。
 - 提交后安装版工作流严格检查返回 `ok=true, issues=[]`，此前 5 条活动证据行哈希均匹配；工作项保持 `completed`，原完成时间不变。
 - 本地 main 仍为 `a0c45691a2bfc890ed91d5c84022549a63082914`；实验分支没有 upstream。本次未查询远端，未推送、合并、安装同步、发布或迁移真实项目原件，原有未验证边界继续保留。
+
+## 原始产物治理说明
+
+2026-12-10 按用户授权清理本工作项 15 个原始输出/临时产物。以上命令、结论、验收边界与阶段 Markdown 继续保留；原始文件名明确标为历史，原文件链接改为摘要说明。此处不再提供原日志逐字节复核，也不表示重新执行过历史测试。
+
+历史变更清单和命令中的路径只说明当时发生的操作；正文中“已归档”等措辞为当时状态。清理明细、备份与历史映射见 [PF-003 治理工作项](../W-20261210-progress-artifact-governance/README.md)。

@@ -5,6 +5,7 @@ import argparse, hashlib, json, os, subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 import task_context
+import artifact_policy
 
 def now_iso() -> str:
     return datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
@@ -70,6 +71,8 @@ def update_current_status(item_path: Path, summary: str) -> None:
 def finalize(project: Path, item_id: str, summary: str, tests: list[str] | None = None) -> dict[str, object]:
     if not summary.strip():
         raise ValueError("收口摘要不能为空")
+    task_context.validate_work_item_id(item_id)
+    artifact_policy.require_clean(task_context.work_items_dir(project) / item_id)
     item = task_context.get_work_item(project, item_id)
     if not item:
         raise ValueError(f"找不到工作项：{item_id}")

@@ -42,3 +42,7 @@
 
 - 模板新增目录、入口路由或强制规则时，必须同步更新 `WORKFLOW_VERSION`、`upgrade_workflow.py`、测试和升级说明。
 - 升级已有工作流时，先生成计划；只自动补齐缺失结构，已有文档通过建议文件供用户确认。
+
+## 工作项产物规范（PF-003）
+
+`progress/` 只存可读 Markdown 结论，原始输出使用系统临时目录；用户明确要求保留才创建同级 `evidence/` 并逐文件填写授权清单。测试命令不要把 stdout/stderr 重定向到工作流目录，不用 Git 忽略规则掩盖违规产物。清理与例外字段按 `00-core/versioning.md` 和产品 `references/record-mode.md` 执行。

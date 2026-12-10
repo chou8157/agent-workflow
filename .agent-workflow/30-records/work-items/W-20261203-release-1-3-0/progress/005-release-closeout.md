@@ -10,4 +10,4 @@
 
 本次最终收口提交只归档这些事实与完成状态；其 SHA 和 CI 在推送后独立核对，不用既有 CI 替代。发行标签与资产不因记录提交移动。
 
-证据：004-published-and-installed.md、record-ci-evidence.json、preservation-check.json、validation-log.md。
+证据：004-published-and-installed.md、`record-ci-evidence.json`（历史文件，已清理）、`preservation-check.json`（历史文件，已清理）、validation-log.md。

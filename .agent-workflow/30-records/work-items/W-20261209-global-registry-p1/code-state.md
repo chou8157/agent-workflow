@@ -17,7 +17,7 @@
 - 相对 main 的产品差异与开发前准备中的 25 文件清单完全一致，均已提交；产品内容与已通过本地验收的摘要一致，本轮没有修改产品代码。
 - 11 功能点、三个接入点及 V01–V12 的本地证据见 `validation-log.md`；跨平台 CI、正式安装及用户最终效果确认不由本地测试替代。
 - 分支建立时曾实际切回 main 核对产品源码与 `686f788` 无差异，详见 `progress/003-development-branch-isolation.md`；本轮仅推进当前实验分支，本地 main ref 未变。
-- main/a0c4569 的 CI run `48245091824` 最终读回为 `completed/success`，关键字段证据见 `progress/main-preparation-ci.json`；main 的 CI 不能替代实验分支 P1 验收。
+- main/a0c4569 的 CI run `48245091824` 最终读回为 `completed/success`，关键字段证据见 `progress/main-preparation-ci.json`（历史文件，已清理）；main 的 CI 不能替代实验分支 P1 验收。
 
 ## Git checkpoint
 
@@ -31,3 +31,7 @@
 - 所有 P1 实现、测试与实施状态留在本实验分支。不得在 main 上继续功能开发。
 - 只有功能完整、V01–V12 通过、最终效果符合用户预期且另获合并授权后，才考虑合入 main。
 - 安装同步、公开发布、真实项目原件迁移分别授权；实验失败可保留分支与证据，不因失败自动回滚 main 或清理其他分支。
+
+## 2026-12-10 PF-003 历史清理
+
+用户授权只重写当前开发分支：原实现 `fb0a372` 现对应 `cbc656df7eff1abf69825acfdde586d4008ebcea`，原 HEAD `3caa634` 对应 `81cb69d59711c855553103cc251a96741280ba27`。只移除 progress 原始产物，不改变历史产品源码、当时验收或发行事实；main 与其他 refs 保持。当前源码另有未提交的治理修复，接手见 [治理代码状态](../W-20261210-progress-artifact-governance/code-state.md)。

@@ -32,7 +32,7 @@ python3 -B "$SKILL_ROOT/scripts/frontier/light_cli.py" leave --project "$PROJECT
 先按 `references/finalize-mode.md` 在选定工作项正常收口，保留本次实际验证的证据。然后追加一条代表本次收口的活动：
 
 1. 确认工作项、业务日期、简短事实摘要和活动状态。当前发生的操作可使用当前本地日期；补记旧活动必须有用户或原始业务日期依据。多个工作项无法确定时先澄清。
-2. 从本次收口文件中选择准确证据行，引用项目内 `.agent-workflow/` 下的 Markdown/JSON；禁止引用 `.state.json`。用行号工具检查被引内容，不凭记忆填写。
+2. 从本次收口文件中选择准确证据行，新活动只引用项目内 `.agent-workflow/` 下的 Markdown 结论；禁止引用 JSON 或 `.state.json`。用行号工具检查被引内容，不凭记忆填写。原始文件只有用户明确要求时才按 `references/record-mode.md` 的 evidence 清单规则保存；旧 JSON 引用的只读报告兼容保留，不自动迁移历史。
 3. 执行记录命令，保留返回的活动 ID；同一操作失败后使用原参数重试，不另造 ID。摘要只描述证据支持的成果。
 
 ```bash
