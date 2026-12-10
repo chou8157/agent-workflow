@@ -4,7 +4,7 @@
 
 ```yaml
 project_status: maintenance
-current_phase: progress_artifact_governance_pushed
+current_phase: progress_artifact_governance_closed
 primary_work_item: W-20261210-progress-artifact-governance
 updated_at: 2026-12-10
 ```
@@ -15,7 +15,7 @@ updated_at: 2026-12-10
 
 - 最近更新：2026-12-10
 - 当前目标：开发并稳定 `agent-workflow` Codex skill，用于生成、使用、记录、改进、自检、迁移和恢复多工作项上下文。
-- 当前阶段：PF-003 已完成本地修复、验证、历史清理和修复 checkpoint `873fe5f`，已随 `0d4c5b6` 推送实验分支。1.3.0 已正式发布并安装；[全局工作流登记簿 P1](work-items/W-20261209-global-registry-p1/README.md)已在 `feat-global-registry-p1-20261209` 完成本地开发、验收、用户确认的收尾与 Git checkpoint。原实现提交 `fb0a372` 在清理后对应 `cbc656d`，已随实验分支推送；尚未合并或安装发布，main 仍保留准备快照。
+- 当前阶段：PF-003 已完成本地修复、验证、历史清理和修复 checkpoint `873fe5f`，已推送实验分支；交接基线 `e1adac3` 的三环境 CI 已通过，本地开发与远端交付阶段收尾。1.3.0 已正式发布并安装；[全局工作流登记簿 P1](work-items/W-20261209-global-registry-p1/README.md)已在 `feat-global-registry-p1-20261209` 完成本地开发、验收、用户确认的收尾与 Git checkpoint。原实现提交 `fb0a372` 在清理后对应 `cbc656d`，已随实验分支推送；尚未合并或安装发布，main 仍保留准备快照。
 - 方案入口：[第一阶段已定稿方案](../../docs/plans/1.2.0-phase-1-capability-and-initialization-plan.md)、[第二阶段已定稿方案](../../docs/plans/1.2.0-phase-2-check-and-record-plan.md)、[第三阶段已定稿方案](../../docs/plans/1.2.0-phase-3-input-output-protection-plan.md)；问题分类和历史证据见[源文档与阶段索引](../../docs/plans/1.2.0-module-review-and-iteration-proposal.md)。
 - 最近升级：本机安装于 2026-12-03 使用已核验正式下载资产更新为 `1.3.0`，保留 `1.2.0` 完整备份。新安装版检查当前项目为 complete / v6，无迁移与文档审阅待办；2026-12-01 的结构升级历史见 `W-20261201-local-upgrade`。
 - 版本边界：源码 VERSION、正式发行和真实安装均为 1.3.0；正式发行模板与安装版为 v6，本分支源码模板及自用规则已因 PF-003 进入 v7（未发布）；下载资产、真实安装和项目状态均有独立证据。后续记录提交不改变 v1.3.0 标签或发行来源。
@@ -48,7 +48,7 @@ updated_at: 2026-12-10
 ## 下一步
 
 1. P1 本地工作项已完成；其历史 checkpoint `fb0a372` 在清理分支对应 `cbc656d`，后续从该实现 及其后的[代码状态](work-items/W-20261209-global-registry-p1/code-state.md)继续，保护已有改动，不重新开发或把早期草稿作为当前成果。
-2. 实验分支已推送；按精确 SHA 核对远端 CI，见 [推送记录](work-items/W-20261210-progress-artifact-governance/progress/003-开发分支推送.md)。合并 main、安装同步、发布和真实项目原件迁移仍分别授权，保留最终实际使用效果边界。
+2. 实验分支已推送，e1adac3 的远端三环境检查通过，见 [最终交接](work-items/W-20261210-progress-artifact-governance/progress/004-会话收尾与接手.md)。下次先核对实际 HEAD 与后续记录提交的 CI；合并 main、安装同步、发布和真实项目原件迁移仍分别授权。
 3. 当前项目无需重新初始化或迁移；外部项目升级先只读计划。已后移功能、服务环境验证及许可证治理继续保留，不自动开展。
 4. 1.3.0 遗留问题继续按[公共看板](fix-backlog/README.md)申领，不混入 P1。
 5. [PF-003 产物治理](work-items/W-20261210-progress-artifact-governance/README.md)已完成本地修复、验证与 checkpoint `873fe5f`，已推送开发分支，后续安装及主线整合分别授权；旧 SHA 对应关系见该项代码状态。
@@ -68,7 +68,7 @@ updated_at: 2026-12-10
 
 ## 当前阻塞
 
-- P1 与治理修复已完成开发分支推送；对应远端 CI 需按精确 SHA 读回，跨平台发行验收和实际使用效果确认尚未完成，合并需另行授权。
+- P1 与治理修复的本地开发、分支推送及 e1adac3 三环境 CI 已完成，无本阶段未解决的验收失败；真实使用效果、安装与主线整合另行安排，不能由候选 CI 代替。
 - 历史发布的服务环境、外部真实项目及 R06-01/R06-02 等后移边界继续保留，不视为 P1 已验证范围。
 
 ## 新会话开发接手
@@ -82,7 +82,7 @@ updated_at: 2026-12-10
 
 ## 当前风险摘要
 
-- P1 本地实现与验收已完成；Python 3.12、Linux 和当前分支远端 CI 未验，真实断电、网络文件系统、跨设备和多 worktree 仍不在 P1 承诺范围内。
+- P1 本地实现与验收已完成；e1adac3 已通过 Ubuntu 22.04/Python 3.8、Ubuntu 24.04/Python 3.12 和 macOS 15/Python 3.12 的远端回归与候选包校验。真实断电、网络文件系统、跨设备和多 worktree 仍不在 P1 承诺范围内。
 - 三个外部案例尚未迁移或试跑；这不是当前版本发布阻塞，而是后续兼容性验证范围。
 - 本地源码分为基础工作流和多项目模块，必须组合构建发行包；安装内容变化需重新核对，不能只比较版本号。
 - 38 项服务环境、PostgreSQL 和 Neo4j 专用测试本轮跳过；跨机器并发、真实硬件断电不在本轮验收范围。

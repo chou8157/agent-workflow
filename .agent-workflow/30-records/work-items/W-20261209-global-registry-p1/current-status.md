@@ -12,7 +12,7 @@
 ## 未验证与后续边界
 
 - 本地收尾无未解决的验收失败；后续真实使用效果与合并判断仍需独立确认。
-- Python 3.8 最终全量已有证据，当前版本 Python 3.10 全量复核通过；Python 3.12 与 Linux 的远端检查已触发，结果见治理工作项的推送记录；Docker、跨平台正式发行验收仍未覆盖。
+- Python 3.8 最终全量已有证据，当前版本 Python 3.10 全量复核通过；e1adac3 已通过 Linux/macOS、Python 3.8/3.12 三环境远端回归与候选包校验，见治理工作项的最终交接；Docker、正式发布及实际安装后的使用仍未覆盖。
 - 真实生产环境、跨设备、多用户、网络文件系统和物理断电仍不在 P1 验收范围。
 
 ## 最终验收摘要
@@ -33,4 +33,4 @@
 - 完成记录：`progress/005-本地开发收尾.md`
 - 方案：`../../../../docs/research/2026-12-08-global-workflow-registry-route-selection.md`
 
-推送、CI 与保护核验见 [开发分支推送](../W-20261210-progress-artifact-governance/progress/003-开发分支推送.md)。
+推送、CI 与下一会话接手见 [最终交接](../W-20261210-progress-artifact-governance/progress/004-会话收尾与接手.md)。

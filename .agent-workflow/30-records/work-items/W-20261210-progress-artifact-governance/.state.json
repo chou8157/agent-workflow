@@ -5,7 +5,7 @@
   "status": "completed",
   "parent": null,
   "created_at": "2026-12-10T14:44:42+08:00",
-  "updated_at": "2026-12-10T15:28:31+08:00",
+  "updated_at": "2026-12-10T16:39:55+08:00",
   "completed_at": "2026-12-10T15:04:27+08:00",
   "blocked_reason": null,
   "completed_at_unknown": false,
@@ -51,6 +51,21 @@
           "sha256": "8b37ff6f8242bf8ba05ec64b7672b1b5018a057e9c1747bd8bf8356d2fceb40b",
           "line_start": 5,
           "line_end": 8,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "activity-pf003-session-closeout-20261210",
+      "date": "2026-12-10",
+      "summary": "完成远端三环境验收复核和会话收尾交接",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261210-progress-artifact-governance/progress/004-会话收尾与接手.md",
+          "sha256": "0d454a5aa6258a8b87f03a0f01aae71de16dea0e5aa8a77e83a376739f8ec30f",
+          "line_start": 5,
+          "line_end": 7,
           "hash_scope": "lines"
         }
       ]
