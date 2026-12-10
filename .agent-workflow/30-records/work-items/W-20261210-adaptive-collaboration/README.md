@@ -18,4 +18,5 @@
 - [上线前场景补验](progress/003-上线前场景补验.md)
 - [正式验收](progress/004-正式验收.md)
 - [Git checkpoint](progress/005-Git-checkpoint.md)
+- [推送与收尾](progress/006-推送与收尾.md)
 - [代码状态](code-state.md)

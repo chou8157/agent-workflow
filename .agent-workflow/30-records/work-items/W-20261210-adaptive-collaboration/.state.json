@@ -2,11 +2,11 @@
   "id": "W-20261210-adaptive-collaboration",
   "title": "日常任务协作能力与收尾可靠性",
   "type": "需求",
-  "status": "in_progress",
+  "status": "completed",
   "parent": null,
   "created_at": "2026-12-10T17:08:43+08:00",
-  "updated_at": "2026-12-10T18:34:15+08:00",
-  "completed_at": null,
+  "updated_at": "2026-12-10T20:18:06+08:00",
+  "completed_at": "2026-12-10T20:16:33+08:00",
   "blocked_reason": null,
   "completed_at_unknown": false,
   "activity_records": [
@@ -66,6 +66,21 @@
           "sha256": "c8ab51bd748263b275ef710c4393bf8282e9ecf652c1a0a95212b213b01d8bec",
           "line_start": 7,
           "line_end": 12,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "activity-53d5d8e2df1f1ed6acf7a909",
+      "date": "2026-12-10",
+      "summary": "完成开发分支推送与收尾：远端 a515c94 三环境 CI 全部成功，工作项已完成，未合并安装或发布",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261210-adaptive-collaboration/progress/006-推送与收尾.md",
+          "sha256": "2d915d1b5a196e5245ba0ae6350e90dec846b9c74611de3ea1e5d2d9838d86cd",
+          "line_start": 7,
+          "line_end": 11,
           "hash_scope": "lines"
         }
       ]
