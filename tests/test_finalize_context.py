@@ -183,3 +183,193 @@ def test_phase2_legacy_git_failure_does_not_match_empty_historical_marker(tmp_pa
     monkeypatch.setattr(subprocess, "run", fail_legacy)
     result = finalize_context.finalize(tmp_path, "W-finalize", "已有工作")
     assert result["recorded"] and result["path"] != str(marker)
+
+
+def test_tracked_workflow_retries_are_zero_write(tmp_path):
+    repository(tmp_path, ignore_workflow=False)
+    (tmp_path / "unrelated-dirty.txt").write_text("先前已有改动", encoding="utf-8")
+    first = finalize_context.finalize(tmp_path, "W-finalize", "已核验接口", ["真实检查通过"])
+    # Git 自身刷新 stat cache 不属于收口写入；快照排除 .git。
+    def files():
+        return {str(p.relative_to(tmp_path)): (p.read_bytes(), p.stat().st_mtime_ns)
+                for p in tmp_path.rglob("*") if p.is_file() and ".git" not in p.relative_to(tmp_path).parts}
+    before = files()
+    for _ in range(3):
+        retry = finalize_context.finalize(tmp_path, "W-finalize", "已核验接口", ["真实检查通过"])
+        assert retry == {"recorded": False, "pending_confirmation": False, "path": first["path"]}
+        assert files() == before
+    item = tmp_path / ".agent-workflow/30-records/work-items/W-finalize"
+    assert len(list((item / "progress").glob("finalize-*.md"))) == 1
+    assert (item / "validation-log.md").read_text().count("## 收口 ") == 1
+
+
+def test_workspace_snapshot_never_claims_agent_ownership(tmp_path):
+    repository(tmp_path, ignore_workflow=False)
+    (tmp_path / "unrelated-dirty.txt").write_text("别人的改动", encoding="utf-8")
+    result = finalize_context.finalize(tmp_path, "W-finalize", "仅完成检查")
+    record = Path(result["path"]).read_text()
+    validation = (Path(result["path"]).parent.parent / "validation-log.md").read_text()
+    for text in (record, validation):
+        assert "工作区差异快照" in text and "非本轮归属" in text
+        assert "unrelated-dirty.txt" in text
+        assert "实际变更：" not in text and "变更文件：" not in text
+
+
+@pytest.mark.parametrize("tracked", [True, False])
+def test_same_path_new_content_is_a_new_fact(tmp_path, tracked):
+    repository(tmp_path, ignore_workflow=not tracked)
+    (tmp_path / "ordinary.txt").write_text("第一次修改", encoding="utf-8")
+    first = finalize_context.finalize(tmp_path, "W-finalize", "完成修复", ["检查通过"])
+    first_bytes = Path(first["path"]).read_bytes()
+    assert not finalize_context.finalize(tmp_path, "W-finalize", "完成修复", ["检查通过"])["recorded"]
+    (tmp_path / "ordinary.txt").write_text("第二次修改", encoding="utf-8")
+    second = finalize_context.finalize(tmp_path, "W-finalize", "完成修复", ["检查通过"])
+    assert second["recorded"] and second["path"] != first["path"]
+    assert Path(first["path"]).read_bytes() == first_bytes
+    assert not finalize_context.finalize(tmp_path, "W-finalize", "完成修复", ["检查通过"])["recorded"]
+
+
+@pytest.mark.parametrize("name", ["current-status.md", "validation-log.md", "work-item.md"])
+def test_real_workflow_edits_are_not_blanket_excluded(tmp_path, name):
+    repository(tmp_path, ignore_workflow=False)
+    first = finalize_context.finalize(tmp_path, "W-finalize", "完成检查")
+    path = Path(first["path"]).parent.parent / name
+    with path.open("a") as fh:
+        fh.write("\n新的实际结论\n")
+    second = finalize_context.finalize(tmp_path, "W-finalize", "完成检查")
+    assert second["recorded"] and second["path"] != first["path"]
+    assert "新的实际结论" in path.read_text()
+    assert not finalize_context.finalize(tmp_path, "W-finalize", "完成检查")["recorded"]
+
+
+def test_nested_untracked_content_changes_are_detected(tmp_path):
+    repository(tmp_path, ignore_workflow=False)
+    path = tmp_path / "new" / "nested.txt"
+    path.parent.mkdir()
+    path.write_text("第一次")
+    first = finalize_context.finalize(tmp_path, "W-finalize", "检查新增内容")
+    path.write_text("第二次")
+    second = finalize_context.finalize(tmp_path, "W-finalize", "检查新增内容")
+    assert second["recorded"] and second["path"] != first["path"]
+
+
+def test_index_changes_with_unchanged_worktree_are_detected(tmp_path):
+    repository(tmp_path)
+    path = tmp_path / "ordinary.txt"
+    path.write_text("暂存版本一")
+    git(tmp_path, "add", "ordinary.txt")
+    path.write_text("固定工作树")
+    first = finalize_context.finalize(tmp_path, "W-finalize", "核对暂存内容")
+    path.write_text("暂存版本二")
+    git(tmp_path, "add", "ordinary.txt")
+    path.write_text("固定工作树")
+    second = finalize_context.finalize(tmp_path, "W-finalize", "核对暂存内容")
+    assert second["recorded"] and second["path"] != first["path"]
+
+
+def test_interrupted_record_is_not_reported_as_completed(tmp_path, monkeypatch):
+    repository(tmp_path, ignore_workflow=False)
+
+    def failed_update(*args):
+        raise OSError("模拟状态写入失败")
+
+    monkeypatch.setattr(finalize_context, "update_current_status", failed_update)
+    with pytest.raises(OSError, match="模拟"):
+        finalize_context.finalize(tmp_path, "W-finalize", "同一事实")
+    before = tree_snapshot(tmp_path)
+    with pytest.raises(ValueError, match="上次收口未完成"):
+        finalize_context.finalize(tmp_path, "W-finalize", "同一事实")
+    assert tree_snapshot(tmp_path) == before
+
+
+def test_snapshot_failure_before_writing_preserves_project(tmp_path, monkeypatch):
+    repository(tmp_path, ignore_workflow=False)
+    before = tree_snapshot(tmp_path)
+    original = subprocess.run
+
+    def fail_index(command, **kwargs):
+        if command == ["git", "ls-files", "--stage", "-z"]:
+            raise subprocess.CalledProcessError(1, command)
+        return original(command, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", fail_index)
+    with pytest.raises(subprocess.CalledProcessError):
+        finalize_context.finalize(tmp_path, "W-finalize", "快照不可读")
+    assert tree_snapshot(tmp_path) == before
+
+
+def test_git_executable_unavailable_preserves_non_git_usage(tmp_path, monkeypatch):
+    scaffold_workflow.scaffold_project(tmp_path)
+    task_context.create_work_item(tmp_path, "W-finalize", "收口", "任务", "")
+
+    def missing_git(*args, **kwargs):
+        raise FileNotFoundError("git")
+
+    monkeypatch.setattr(subprocess, "run", missing_git)
+    first = finalize_context.finalize(tmp_path, "W-finalize", "非 Git 工作")
+    assert first["recorded"]
+    assert not finalize_context.finalize(tmp_path, "W-finalize", "非 Git 工作")["recorded"]
+
+
+def test_workspace_symlink_is_not_dereferenced(tmp_path):
+    root = tmp_path / "repo"
+    root.mkdir()
+    repository(root, ignore_workflow=False)
+    outside = tmp_path / "outside.txt"
+    outside.write_text("外部内容")
+    (root / "link").symlink_to(outside)
+    first = finalize_context.finalize(root, "W-finalize", "检查链接")
+    outside.write_text("外部变化不属于工作树链接变化")
+    retry = finalize_context.finalize(root, "W-finalize", "检查链接")
+    assert not retry["recorded"] and retry["path"] == first["path"]
+
+
+@pytest.mark.parametrize("suffix", ["\n", "\n\n"])
+def test_repository_name_trailing_newlines_are_preserved(tmp_path, suffix):
+    root = tmp_path / ("repo" + suffix)
+    root.mkdir()
+    repository(root, ignore_workflow=False)
+    first = finalize_context.finalize(root, "W-finalize", "特殊仓库路径")
+    before = tree_snapshot(root)
+    retry = finalize_context.finalize(root, "W-finalize", "特殊仓库路径")
+    assert first["recorded"]
+    assert not retry["recorded"] and retry["path"] == first["path"]
+    assert tree_snapshot(root) == before
+
+
+@pytest.mark.parametrize("depth", [1, 3])
+def test_replaced_directory_symlink_does_not_read_external_children(tmp_path, depth, monkeypatch):
+    root = tmp_path / "repo"
+    root.mkdir()
+    repository(root, ignore_workflow=False)
+    directory = root / "tracked"
+    child = Path(*(["nested"] * (depth - 1))) / "file.txt"
+    tracked = directory / child
+    tracked.parent.mkdir(parents=True)
+    tracked.write_text("原工作树内容", encoding="utf-8")
+    git(root, "add", "tracked")
+    git(root, "commit", "-qm", "跟踪目录")
+    outside = tmp_path / "outside"
+    directory.rename(outside)
+    directory.symlink_to(outside, target_is_directory=True)
+    reads = []
+    real_open = Path.open
+
+    def inspect_open(path, *args, **kwargs):
+        if path == tracked or outside in path.parents:
+            reads.append(path)
+        return real_open(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", inspect_open)
+    first = finalize_context.finalize(root, "W-finalize", "检查目录链接")
+    assert not reads
+    before_status = git(root, "status", "--porcelain=v1", "-z")
+    external = outside / child
+    external.write_text("仓库外变化", encoding="utf-8")
+    assert git(root, "status", "--porcelain=v1", "-z") == before_status
+    before = tree_snapshot(root)
+    reads.clear()
+    retry = finalize_context.finalize(root, "W-finalize", "检查目录链接")
+    assert not reads
+    assert not retry["recorded"] and retry["path"] == first["path"]
+    assert tree_snapshot(root) == before

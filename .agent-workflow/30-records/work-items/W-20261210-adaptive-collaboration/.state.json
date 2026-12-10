@@ -1,0 +1,59 @@
+{
+  "id": "W-20261210-adaptive-collaboration",
+  "title": "日常任务协作能力与收尾可靠性",
+  "type": "需求",
+  "status": "in_progress",
+  "parent": null,
+  "created_at": "2026-12-10T17:08:43+08:00",
+  "updated_at": "2026-12-10T18:16:33+08:00",
+  "completed_at": null,
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "activity-71339162e23b716d15578591",
+      "date": "2026-12-10",
+      "summary": "完成日常任务协作本地实现与验证：全量1430通过、定向82通过及8个隔离行为场景，尚未Git交付或安装",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261210-adaptive-collaboration/progress/002-本地验证与边界.md",
+          "sha256": "487009a2f5f07810622ee4508a200b98b6fddb9e69cdbb55386ffe1740d38217",
+          "line_start": 7,
+          "line_end": 12,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "activity-dd06dc982d0ec7d5701a82a3",
+      "date": "2026-12-10",
+      "summary": "完成上线前独立场景补验：12 个 Agent 场景、2 个原生新会话和独立 HTTP 复核通过，保留正式安装与发布边界",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261210-adaptive-collaboration/progress/003-上线前场景补验.md",
+          "sha256": "d29611fb9bca5d9ccbaa4a0f565b0e613d8931df3ab35d2b12a6b15faeb6de58",
+          "line_start": 7,
+          "line_end": 11,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "activity-bbf676be58761cba72677539",
+      "date": "2026-12-10",
+      "summary": "完成正式验收：两项审查问题已修复复验，全量1434通过、定向86通过及修订包实际运行通过，待Git checkpoint",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261210-adaptive-collaboration/progress/004-正式验收.md",
+          "sha256": "8c7000adfde500a798f06058d912926ab0c1c02dd172a9dba3ee8a3920052cf6",
+          "line_start": 7,
+          "line_end": 11,
+          "hash_scope": "lines"
+        }
+      ]
+    }
+  ]
+}

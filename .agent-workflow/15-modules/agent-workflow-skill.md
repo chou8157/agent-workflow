@@ -53,3 +53,7 @@
 ## PF-003 本地候选（2026-12-10）
 
 产物规则集中在 `agent-workflow/scripts/artifact_policy.py`，由检查、收口和活动写入复用。模板与当前项目进入 v7；旧项目升级只建议和诊断，不自动删除。正式安装仍为 1.3.0/v6，候选规则未安装；详见 W-20261210-progress-artifact-governance。
+
+## 日常任务协作本地候选（2026-12-10）
+
+共用规则在 `agent-workflow/references/collaboration-mode.md`，基础和组合入口均接入；按上下文调用七类能力，不新增阶段状态或项目模板。收尾脚本保留旧指纹，新记录通过写后快照识别重放，全仓文件列表明确为非归属快照。详细实现和验证边界见 W-20261210-adaptive-collaboration；实际安装未更新。

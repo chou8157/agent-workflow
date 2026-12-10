@@ -12,8 +12,8 @@
 
 | 编号 | 问题（简述） | 定级 | 状态 | 详情 | 认领工作项 | 验证证据 | 申领条件/备注 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| #1 | git 仓库中 finalize 幂等失效 | 必须修 | 待认领 | [BUG-01](BUG-01-finalize-idempotent.md) | — | — | 与 #2 同属收口专题；受 **O23 指纹兼容门槛**约束 |
-| #2 | "本轮变更"记入无关脏文件 | 必须修 | 待认领 | [BUG-02](BUG-02-changed-files-scope.md) | — | — | 口径标注部分可单独申领（零风险）；归属语义深入属产品决策 |
+| #1 | git 仓库中 finalize 幂等失效 | 必须修 | 已验证 | [BUG-01](BUG-01-finalize-idempotent.md) | W-20261210-adaptive-collaboration | [正式验收](../work-items/W-20261210-adaptive-collaboration/progress/004-正式验收.md)，未发布 | 与 #2 同属收口专题；受 **O23 指纹兼容门槛**约束 |
+| #2 | "本轮变更"记入无关脏文件 | 必须修 | 已验证 | [BUG-02](BUG-02-changed-files-scope.md) | W-20261210-adaptive-collaboration | [正式验收](../work-items/W-20261210-adaptive-collaboration/progress/004-正式验收.md)，未发布 | 口径标注部分可单独申领（零风险）；归属语义深入属产品决策 |
 | #3 | 禁词表误杀 + 多处判定相反 | 必须修 | 待认领 | [BUG-03](BUG-03-forbidden-words-mismatch.md) | — | — | 申领时需带上"SENSITIVE 是否收紧 check"的小决策 |
 | #4 | 审批门缺失 + 假 `approved_at` | 必须修 | 待认领 | [BUG-04](BUG-04-publish-gate-missing.md) | — | — | 修时同步 phase3 测试夹具（草稿直发铺底改 approve） |
 | #5 | `recover-project` 恢复入口必崩 | 值得修 | 待认领 | [BUG-05](BUG-05-recover-entry-crash.md) | — | — | **必须与 #6 同批申领、联合交付**，禁止单发 |

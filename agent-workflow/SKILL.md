@@ -1,6 +1,6 @@
 ---
 name: agent-workflow
-description: 创建、使用、记录、优化、自检和迁移项目智能体工作流系统。适用于用户要求接手项目、初始化项目、创建或集成 AGENTS.md、生成 .agent-workflow/、记录/归档/沉淀开发进展、更新工作流规则、以后都这样、优化规则、自检、迁移旧 agent_docs/ 或 stack-workflow 目录，以及管理多项目/上下游/共享工作流的场景。
+description: 创建、使用、记录、优化、自检和迁移项目智能体工作流。适用于项目接手、需求对齐、开发准备、进入开发、测试验证、验收、git checkpoint 和任务收尾，以及初始化、升级、记录和多项目关联；按上下文选择所需能力。
 ---
 
 # 智能体工作流
@@ -15,7 +15,9 @@ description: 创建、使用、记录、优化、自检和迁移项目智能体�
 
 把用户的自然语言意图映射到内部模式：
 
-- **init**：用户说“接手项目”“初始化工作流”“新项目”“创建 AGENTS.md”，或要求生成 `.agent-workflow/`。读取 `references/init-mode.md` 和 `references/document-structure.md`。
+- **任务协作**：需求对齐、前期准备、进入开发、测试验证、验收、Git checkpoint、进行收尾，先按 `references/collaboration-mode.md` 判断本次目标、已有授权和适用能力，再复用下列模式。关键词出现在问句、否定或引用中不自动成为执行授权；已有授权内的必要工作连续推进。
+
+- **init**：用户要求首次初始化工作流、创建 AGENTS.md 或生成 `.agent-workflow/`。读取 `references/init-mode.md` 和 `references/document-structure.md`；接手已有工作流用 `use` 恢复，不重新初始化。
 - **init shared**：用户提到“多项目”“上下游”“共享链路”“跨仓库工作流”。读取 `references/shared-workflow.md`。
 - **use**：用户要求按项目工作流开始开发、恢复上下文或查看当前状态。读取 `references/use-mode.md`。
 - **record**：用户说“记录一下”“归档”“沉淀”“更新进展”。读取 `references/record-mode.md`。
