@@ -5,7 +5,7 @@
   "status": "completed",
   "parent": null,
   "created_at": "2026-12-10T14:44:42+08:00",
-  "updated_at": "2026-12-10T15:05:05+08:00",
+  "updated_at": "2026-12-10T15:17:41+08:00",
   "completed_at": "2026-12-10T15:04:27+08:00",
   "blocked_reason": null,
   "completed_at_unknown": false,
@@ -21,6 +21,21 @@
           "sha256": "6a13750e16d6a29e961387afdc7b37df357d2260df94750b5884bb8c8f78053e",
           "line_start": 5,
           "line_end": 9,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "activity-pf003-git-checkpoint-20261210",
+      "date": "2026-12-10",
+      "summary": "完成 PF-003 本地 Git checkpoint 与提交保护核验",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261210-progress-artifact-governance/progress/002-Git-checkpoint.md",
+          "sha256": "b0ccb796bf7f67ccb6284d41a8838b5e18086d1eab47201e8d8eac0fe69beace",
+          "line_start": 5,
+          "line_end": 8,
           "hash_scope": "lines"
         }
       ]

@@ -34,4 +34,4 @@
 
 ## 2026-12-10 PF-003 历史清理
 
-用户授权只重写当前开发分支：原实现 `fb0a372` 现对应 `cbc656df7eff1abf69825acfdde586d4008ebcea`，原 HEAD `3caa634` 对应 `81cb69d59711c855553103cc251a96741280ba27`。只移除 progress 原始产物，不改变历史产品源码、当时验收或发行事实；main 与其他 refs 保持。当前源码另有未提交的治理修复，接手见 [治理代码状态](../W-20261210-progress-artifact-governance/code-state.md)。
+用户授权只重写当前开发分支：原实现 `fb0a372` 现对应 `cbc656df7eff1abf69825acfdde586d4008ebcea`，原 HEAD `3caa634` 对应 `81cb69d59711c855553103cc251a96741280ba27`。只移除 progress 原始产物，不改变历史产品源码、当时验收或发行事实；main 与其他 refs 保持。后续治理修复已形成本地 checkpoint `873fe5f`，接手见 [治理代码状态](../W-20261210-progress-artifact-governance/code-state.md)。

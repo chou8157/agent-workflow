@@ -17,7 +17,7 @@
 - 相关证据：`agent-workflow/references/record-mode.md`、`agent-workflow/scripts/finalize_context.py`、`.agent-workflow/30-records/work-items/W-20261203-ci-portability/progress/README.md`、`.agent-workflow/30-records/work-items/W-20261203-ci-portability/validation-log.md`，以及当前 P1 工作项的 `progress/` 目录。
 - 原修复方向（现已在本地实施）：明确 `progress/` 的文件边界和证据分层，增加原始证据的独立存放、命名与保留规则，并补充检查或收口约束；历史清理按独立治理工作项中的精确清单执行，当前原始活动事实保持。
 - 处理：2026-12-10 在当前开发分支完成 157 个原始产物清理、引用核对、共用门禁与结构 v7，并只重写当前分支 28 个提交。全量 1417 passed / 38 skipped；组合包真实 CLI 通过。详见 [修复工作项](work-items/W-20261210-progress-artifact-governance/README.md)。
-- 状态：`fixed_local` / 本地修复验证完成；修复代码未提交、未合并或安装。其他 refs 及其旧对象保持，后续主线整合单独决定。
+- 状态：`fixed_local` / 本地修复验证完成并已形成 checkpoint `873fe5f`；未推送、合并或安装。其他 refs 及其旧对象保持，后续主线整合单独决定。
 
 ### PF-001 - `agent-workflow` 文档英文内容过多
 
