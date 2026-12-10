@@ -48,3 +48,14 @@
 发行验收须包含两解释器完整回归、三环境 CI、独立组合包和真实 1.2.0 包更新/重复/回滚，并记录项目文件前后哈希。当前实测证据见 [1.3.0 发布工作项](../.agent-workflow/30-records/work-items/W-20261203-release-1-3-0/README.md)。
 
 不承诺所有外部私有调用、全部操作系统/Python 版本、真实生产、任意断电竞态均已验证；未采集行/分支覆盖率。PostgreSQL/Neo4j 及服务节点环境的跳过项单列。审批与正文绑定/草稿直发、多文件事务/崩溃恢复、归档替代引用、收口幂等与归属仍是后移项，不因发布 1.3.0 宣称解决。
+
+## 未发布：全局登记簿 P1
+
+- `global-registry` 依赖 core，三个 profile 均默认关闭；模板仍为 v6。新建、启用、升级提交后才尝试登记。未启用项目没有新身份或中央访问；check/fix 仅核对本地锚点。
+- `scaffold_project()` 保留 `(written, warnings)`；`enable()` 保留新增能力列表，可传 `warnings=[]` 收集登记警告；统一升级仅在需要时增加 `results.registration_warnings`。中央失败不改变本地成功或既有退出码。
+- 全局 CLI 的 JSON schema 为 `aw-global-registry-result/1`，退出码 0/1/2 分别表示完整成功/部分结果/失败；这与旧 light CLI 的 partial=2 不同。只读结果带 snapshot revision，不可用时为 null。
+- SQLite 扩展保留 meta/nodes/edges 的基础 v1 读取与 CAS。全局库的旧快照仅投影 active 节点及其边；DELETE 触发器拒绝硬删，失败回滚事务。旧写入口不承诺维护新增历史字段，正式写操作使用新 CLI。
+- 旧 node_workflow.leave 在全局库保留 partial 语义：中央删除回滚，本地 network_enabled=false 且保留退出备份；它不等于 unregister。普通独立 frontier 库的删除和退出行为保持。
+- 完整包新增两个运行模块与 registry-mode.md，基础源码独立运行缺少模块时只给可见警告。Python 3.8+ 标准库，无新第三方运行依赖；macOS/Linux 使用 fcntl 本机锁。
+- 全局维护锁覆盖当前包的 global/SQLite 入口。恢复前停止旧版本、原始 SQL 及其他不参与锁协议的程序。恢复保存原配置/数据库及 WAL/SHM，未完成标记阻止继续写入；健康目标 revision 不回退，损坏目标的未知历史 revision 不作保证。
+- 旧独立网络、JSON 导入、多 worktree、多父操作界面、后台扫描、跨设备与常驻服务不进入 P1。关闭能力不删除锚点/历史；回退旧程序前停写、备份，不强行降写未知 schema。

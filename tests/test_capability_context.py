@@ -481,3 +481,21 @@ def test_advanced_project_remains_recognized_by_upgrade_and_check(tmp_path):
     assert upgraded["runtime_ready"] is True
     assert manifest.read_bytes() == original
     assert not check_workflow.check_project(tmp_path, require_work_items=True)
+
+
+def test_global_registry_enable_contract_and_cli_warning(tmp_path, monkeypatch):
+    import scaffold_workflow
+    from experiments.frontier.global_registry import GlobalRegistry
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("AGENT_WORKFLOW_REGISTRY_HOME", str(tmp_path / "central"))
+    project = tmp_path / "project"; scaffold_workflow.scaffold_project(project)
+    warnings = []
+    assert capability_context.enable(project, ["global-registry"], warnings=warnings) == ["global-registry"]
+    assert warnings and "登记待补" in warnings[0]
+    assert not GlobalRegistry().home.exists()
+    before = tree_snapshot(project)
+    assert capability_context.enable(project, ["global-registry"], warnings=[]) == []
+    assert tree_snapshot(project) == before
+    another = tmp_path / "another"; scaffold_workflow.scaffold_project(another)
+    result = cli("capability_context.py", another, "enable", "global-registry")
+    assert result.returncode == 0 and "已启用" in result.stdout and "登记待补" in result.stderr

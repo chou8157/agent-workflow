@@ -123,3 +123,20 @@ python3 -B "$PACKAGE/scripts/release_package.py" rollback \
 回滚的 `EXPECTED_CURRENT` 必须来自本次 `rollback-plan`。事务与旧包保存在技能根目录的 `.agent-workflow-updates/`；后续人工修改会阻止自动覆盖。
 
 运行包回滚不会回滚项目任务或关系库。恢复旧运行包后，需先确认它仍支持项目当前结构。项目文件的恢复另行处理，不能用旧运行包备份覆盖项目数据。
+
+## 可选全局登记簿（未发布 P1）
+
+默认关闭，仅在完整组合包内提供。详细命令与恢复限制见 [登记簿说明](../experiments/frontier/skill/references/registry-mode.md)。中央位置默认为 `~/.agent-workflow/global-registry/`，`--registry-home` 优先于环境变量 `AGENT_WORKFLOW_REGISTRY_HOME`；测试同时隔离 HOME。
+
+```bash
+python3 -B "$PACKAGE/scripts/frontier/global_registry_cli.py" --json init
+python3 -B "$PACKAGE/scripts/scaffold_workflow.py" "$NEW_PROJECT" --capability global-registry
+python3 -B "$PACKAGE/scripts/capability_context.py" "$PROJECT" enable global-registry
+python3 -B "$PACKAGE/scripts/frontier/global_registry_cli.py" --json scan "$ROOT" --max-depth 5 --max-nodes 1000
+python3 -B "$PACKAGE/scripts/frontier/global_registry_cli.py" --json reconcile "$PROJECT"
+python3 -B "$PACKAGE/scripts/frontier/global_registry_cli.py" --json query list
+```
+
+新建且启用、历史项目显式启用、已启用项目统一升级提交后是三个自动补登记点。中央故障只产生待补警告；未启用项目保持原流程，扫描不采纳项目。直接 apply-safe 后显式 reconcile，日常记录不写中央。已有独立网络不自动迁移或双写。
+
+移动后使用 repair；副本冲突不会自动合并。注销使用 unregister，保留墓碑与关系历史；reconcile 不复活墓碑。备份/导出/恢复使用独立全局 CLI，恢复前停止写入。真实安装同步、版本发布和项目原件迁移仍按各自流程确认。

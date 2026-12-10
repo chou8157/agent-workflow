@@ -2,11 +2,11 @@
   "id": "W-20261209-global-registry-p1",
   "title": "全局工作流登记簿 P1 实施",
   "type": "需求",
-  "status": "planned",
+  "status": "completed",
   "parent": null,
   "created_at": "2026-12-09T11:29:36+08:00",
-  "updated_at": "2026-12-09T14:41:17+08:00",
-  "completed_at": null,
+  "updated_at": "2026-12-09T17:47:42+08:00",
+  "completed_at": "2026-12-09T17:45:52+08:00",
   "blocked_reason": null,
   "activity_records": [
     {
@@ -38,6 +38,52 @@
           "hash_scope": "lines"
         }
       ]
+    },
+    {
+      "id": "activity-p1-implementation-validation-20261209",
+      "date": "2026-12-09",
+      "summary": "完成全局登记簿 P1 实现、V01-V12 定向验收和完整回归；保留未执行的提交推送安装发布边界",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261209-global-registry-p1/validation-log.md",
+          "sha256": "c224473c9a79cd30929e44778eb7e0f1098b36284011961912875ed39dccb01a",
+          "line_start": 21,
+          "line_end": 49,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "activity-p1-closeout-review-20261209",
+      "date": "2026-12-09",
+      "summary": "完成 P1 收尾前复核：25 文件范围一致，关键复测与当前 Python 3.10 全量回归通过；保留用户效果确认和未验环境边界",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261209-global-registry-p1/progress/004-本地验收复核.md",
+          "sha256": "d7baf416dae8b4d99cbfdf142127ee9620fbcc0a2c7a671ec9461e3d2b14363c",
+          "line_start": 7,
+          "line_end": 10,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "activity-p1-local-closeout-20261209",
+      "date": "2026-12-09",
+      "summary": "按用户指示完成 P1 本地开发收尾，生命周期置为 completed 并更新交接摘要；Git 交付、安装发布与未验证环境另行处理",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261209-global-registry-p1/progress/005-本地开发收尾.md",
+          "sha256": "79215a1a4c110d41af24fdc5f0024a46c8d0812c71f59f1c015292d2eb44b711",
+          "line_start": 7,
+          "line_end": 10,
+          "hash_scope": "lines"
+        }
+      ]
     }
-  ]
+  ],
+  "completed_at_unknown": false
 }

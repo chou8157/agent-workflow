@@ -653,3 +653,22 @@ def test_same_lifecycle_and_unavailable_authority_contract_for_all_candidates(tm
             cleanup = workflow.registry_factory(registry, backend)
             cleanup.delete_test_registry()
             cleanup.close()
+
+
+def test_global_leave_is_partial_and_preserves_central_history(tmp_path, monkeypatch):
+    from experiments.frontier import node_workflow as workflow
+    from experiments.frontier.global_registry import GlobalRegistry
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("AGENT_WORKFLOW_REGISTRY_HOME", str(tmp_path / "global"))
+    registry = GlobalRegistry(); registry.init()
+    project = tmp_path / "project"; (project / ".agent-workflow").mkdir(parents=True)
+    identifier = registry.register(project)["workflow_id"]
+    before = registry.show(identifier)
+    result = workflow.leave(project)
+    assert result["status"] == "partial" and result["registry_cleanup"] == "pending"
+    assert "硬删除" in result["error"]
+    after = registry.show(identifier)
+    assert after["revision"] == before["revision"]
+    assert after["item"] == before["item"]
+    assert workflow.identity(project)["network_enabled"] is False
+    assert list(project.glob(".frontier*"))

@@ -11,3 +11,9 @@
 - 清单读取只校验，不自动补依赖或迁移；启用时才按既有规则补依赖。重复启用无新增内容时不重写清单。单进程预检和字段保留不等于并发更新或 I/O 失败事务保证。
 
 标准流程：`扫描项目 -> 给出能力建议 -> 用户确认 -> 启用能力 -> 补齐结构 -> 自检`。
+
+`global-registry` 是默认关闭的可选能力，依赖 `core`；三个 profile 均不包含它，不复制额外模板。显式启用后复用或创建 `.frontier-node.json`，本地清单写入成功后尝试补登记；失败以警告返回，之后显式 `reconcile`。重复 enable 无新增能力时不重试中央操作。
+
+新建项目可追加 `--capability global-registry`；已有项目使用 `capability_context.py PROJECT enable global-registry`。中央仅由全局 CLI 的 `init` 显式初始化，启用能力不隐式建空库。基础脚本缺少组合模块时保持本地成功并提示使用完整包。
+
+检查只核对本地锚点，不访问中央库；`--fix-low-risk` 不创建身份或补登记。统一升级在本地事务提交后补账；直接 `upgrade_workflow.py apply-safe` 保持本地操作。完整包的详细命令见 `references/registry-mode.md`。

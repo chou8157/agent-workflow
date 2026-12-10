@@ -18,6 +18,7 @@ from typing import Any
 import upgrade_workflow
 import document_baseline
 import project_upgrade_transaction
+import scaffold_workflow
 
 
 def _load_release_update():
@@ -185,6 +186,12 @@ def apply_plan(plan: dict[str, Any], project: Path | None, package: Path | None,
                 project_plan.get("documents", {}),
                 project_plan.get("plan_fingerprint"),
             )
+            manifest = scaffold_workflow.read_capability_manifest(project / ".agent-workflow" / ".capabilities.json")
+            if manifest and "global-registry" in manifest["enabled"]:
+                registration_warnings = []
+                scaffold_workflow.reconcile_global_registry(project, registration_warnings)
+                if registration_warnings:
+                    results["registration_warnings"] = registration_warnings
     except (ImportError, OSError, ValueError, UnicodeError) as error:
         results["error"] = str(error)
         return {"status": "failed", "summary": {**summary, "status": "failed", "exit_code": 4},
@@ -265,6 +272,8 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(output, ensure_ascii=False, indent=2))
         else:
             print(_format(output.get("after", output), output.get("summary", summary)))
+            for warning in output.get("results", {}).get("registration_warnings", []):
+                print("警告：" + warning, file=sys.stderr)
         return exit_code
     except (ImportError, OSError, ValueError, UnicodeError) as error:
         print("统一升级失败：{}".format(error), file=sys.stderr)

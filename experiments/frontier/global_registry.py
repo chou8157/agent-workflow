@@ -9,15 +9,20 @@ from __future__ import annotations
 import contextlib
 import datetime as _datetime
 import fcntl
-import hashlib
 import json
 import os
 import shutil
 import sqlite3
-import tempfile
 import uuid
 from collections import deque
 from pathlib import Path
+
+if __package__:
+    from .sqlite_store import registry_guard
+    from .storage_common import validate
+else:
+    from sqlite_store import registry_guard
+    from storage_common import validate
 
 
 SCHEMA_VERSION = 1
@@ -32,10 +37,6 @@ class RegistryError(ValueError):
     """登记簿输入、结构或权限错误。"""
 
 
-class RevisionConflict(RegistryError):
-    """中央 revision 已变化。"""
-
-
 def _now():
     return _datetime.datetime.now(_datetime.timezone.utc).isoformat()
 
@@ -45,10 +46,18 @@ def _uuid():
 
 
 def _path(value):
-    candidate = Path(value).expanduser()
+    candidate = Path(os.path.abspath(str(Path(value).expanduser())))
     if candidate.is_symlink():
         raise RegistryError("拒绝符号链接路径：{}".format(candidate))
     return candidate.resolve()
+
+
+def _location_exists(value):
+    try:
+        Path(value).lstat()
+        return True
+    except (FileNotFoundError, NotADirectoryError):
+        return False
 
 
 def default_registry_home():
@@ -60,25 +69,49 @@ def _json_bytes(value):
     return (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + "\n").encode("utf-8")
 
 
-def _atomic_json(path, value, mode=0o600):
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.parent / ("." + path.name + ".{}.tmp".format(uuid.uuid4()))
-    descriptor = os.open(str(temporary), os.O_CREAT | os.O_EXCL | os.O_WRONLY, mode)
+def _sync_directory(path):
+    descriptor = os.open(str(path), os.O_RDONLY)
     try:
-        os.write(descriptor, _json_bytes(value))
         os.fsync(descriptor)
     finally:
         os.close(descriptor)
-    os.replace(str(temporary), str(path))
+
+
+def _private_directory(path):
+    if path.is_symlink():
+        raise RegistryError("拒绝符号链接目录：{}".format(path))
+    if not path.exists():
+        _private_directory(path.parent)
+        try:
+            path.mkdir(mode=0o700)
+        except FileExistsError:
+            pass
+
+
+def _atomic_json(path, value, mode=0o600, overwrite=True):
+    path = Path(path)
+    _private_directory(path.parent)
+    temporary = path.parent / ("." + path.name + ".{}.tmp".format(uuid.uuid4()))
+    descriptor = os.open(str(temporary), os.O_CREAT | os.O_EXCL | os.O_WRONLY, mode)
     try:
-        os.chmod(str(path), mode)
-    except OSError:
-        pass
+        with os.fdopen(descriptor, "wb") as stream:
+            stream.write(_json_bytes(value))
+            stream.flush()
+            os.fsync(stream.fileno())
+        if overwrite:
+            os.replace(str(temporary), str(path))
+        else:
+            os.link(str(temporary), str(path))
+        _sync_directory(path.parent)
+    finally:
+        if temporary.exists():
+            temporary.unlink()
 
 
 def _read_json(path):
     try:
+        if Path(path).is_symlink():
+            raise RegistryError("拒绝符号链接文件：{}".format(path))
         with Path(path).open("r", encoding="utf-8") as stream:
             return json.load(stream)
     except (OSError, UnicodeError, ValueError) as error:
@@ -98,27 +131,27 @@ class GlobalRegistry:
         self.exports_dir = self.home / "exports"
         self.quarantine_dir = self.home / "quarantine"
         self.lock_path = self.home / ".registry-init.lock"
+        self.pending_path = self.home / ".restore-pending.json"
 
     # ---------- central lifecycle ----------
-    def _config(self):
+    def _config(self, require_database=True, allow_pending=False):
+        if self.pending_path.exists() and not allow_pending:
+            raise RegistryError("上次恢复尚未完成；停止写入并重新执行 restore，现场保留在 quarantine")
         if not self.config_path.is_file():
             if self.database_path.exists():
                 raise RegistryError("中央登记簿缺少 config.json，拒绝继续写入")
             raise FileNotFoundError("全局登记簿尚未初始化：{}".format(self.home))
         value = _read_json(self.config_path)
-        if (not isinstance(value, dict) or value.get("schema_version") != SCHEMA_VERSION or
+        if (not isinstance(value, dict) or type(value.get("schema_version")) is not int or value.get("schema_version") != SCHEMA_VERSION or
                 not isinstance(value.get("registry_id"), str) or not value.get("registry_id") or
                 value.get("database") != "registry.sqlite3"):
             raise RegistryError("全局登记簿配置无效")
-        if not self.database_path.is_file():
+        if require_database and not self.database_path.is_file():
             raise RegistryError("配置存在但中央数据库缺失，拒绝静默创建空库")
         return value
 
     @staticmethod
     def _create_schema(connection, registry_id):
-        connection.execute("PRAGMA journal_mode=WAL")
-        connection.execute("PRAGMA foreign_keys=ON")
-        connection.execute("PRAGMA synchronous=FULL")
         connection.execute(
             "CREATE TABLE meta (singleton INTEGER PRIMARY KEY CHECK(singleton=1), "
             "revision INTEGER NOT NULL CHECK(revision>=1), schema_version INTEGER NOT NULL CHECK(schema_version=1), "
@@ -145,26 +178,36 @@ class GlobalRegistry:
             "kind TEXT NOT NULL CHECK(kind IN ('contains','related')), PRIMARY KEY(source,target,kind)) WITHOUT ROWID"
         )
         connection.execute("CREATE INDEX edges_target ON edges(target)")
+        connection.execute("CREATE TABLE lifecycle_events (sequence INTEGER PRIMARY KEY, workflow_id TEXT NOT NULL REFERENCES nodes(id), "
+                           "event TEXT NOT NULL, observed_at TEXT NOT NULL, reason TEXT, path TEXT NOT NULL)")
         connection.execute("INSERT INTO meta VALUES (1,1,1,?)", (registry_id,))
         # 旧 SQLiteRegistry.remove_nodes() 不得绕过注销语义。
         connection.execute(
             "CREATE TRIGGER reject_global_node_delete BEFORE DELETE ON nodes "
             "BEGIN SELECT RAISE(ABORT,'全局登记簿禁止硬删除节点，请使用 unregister'); END"
         )
+        connection.execute(
+            "CREATE TRIGGER reject_contains_cycle BEFORE INSERT ON edges WHEN NEW.kind='contains' "
+            "BEGIN SELECT RAISE(ABORT,'contains 会形成环') WHERE NEW.source=NEW.target OR EXISTS ("
+            "WITH RECURSIVE descendants(id) AS (SELECT target FROM edges WHERE source=NEW.target AND kind='contains' "
+            "UNION SELECT e.target FROM edges e JOIN descendants d ON e.source=d.id WHERE e.kind='contains') "
+            "SELECT 1 FROM descendants WHERE id=NEW.source); END"
+        )
+
+    def _prepare_home(self):
+        for directory in (self.home, self.backups_dir, self.exports_dir, self.quarantine_dir):
+            _private_directory(directory)
+        try:
+            descriptor = os.open(str(self.lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError:
+            return
+        os.close(descriptor)
 
     def init(self):
-        self.home.mkdir(parents=True, exist_ok=True)
-        try:
-            os.chmod(str(self.home), 0o700)
-        except OSError:
-            pass
-        self.backups_dir.mkdir(mode=0o700, exist_ok=True)
-        self.exports_dir.mkdir(mode=0o700, exist_ok=True)
-        self.quarantine_dir.mkdir(mode=0o700, exist_ok=True)
-        with self.lock_path.open("a+b") as lock:
-            fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        self._prepare_home()
+        with registry_guard(self.database_path, exclusive=True):
             try:
-                if self.config_path.exists() or self.database_path.exists():
+                if any(os.path.lexists(str(path)) for path in (self.config_path, self.database_path, self.pending_path)):
                     self._config()
                     raise RegistryError("全局登记簿已存在，拒绝覆盖")
                 registry_id = _uuid()
@@ -172,6 +215,9 @@ class GlobalRegistry:
                 os.close(descriptor)
                 connection = sqlite3.connect(str(self.database_path), isolation_level=None)
                 try:
+                    connection.execute("PRAGMA journal_mode=WAL")
+                    connection.execute("PRAGMA foreign_keys=ON")
+                    connection.execute("PRAGMA synchronous=FULL")
                     connection.execute("BEGIN IMMEDIATE")
                     self._create_schema(connection, registry_id)
                     connection.commit()
@@ -184,14 +230,17 @@ class GlobalRegistry:
                     "schema_version": SCHEMA_VERSION, "registry_id": registry_id,
                     "database": "registry.sqlite3", "initialized_at": _now(),
                 })
-            finally:
-                fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+            except sqlite3.Error as error:
+                raise RegistryError("初始化失败，现场已保留：{}".format(error)) from error
         return self.doctor()
 
     def _connect(self, readonly=False):
         config = self._config()
         mode = "ro" if readonly else "rw"
+        connection = None
         try:
+            if self.database_path.is_symlink():
+                raise RegistryError("拒绝符号链接数据库")
             connection = sqlite3.connect(
                 self.database_path.as_uri() + "?mode=" + mode,
                 uri=True, isolation_level=None, timeout=self.BUSY_TIMEOUT_MS / 1000,
@@ -203,30 +252,55 @@ class GlobalRegistry:
             journal = connection.execute("PRAGMA journal_mode").fetchone()[0]
             if str(journal).lower() != "wal":
                 raise RegistryError("中央登记簿未使用 WAL 持久化模式")
-            rows = connection.execute("SELECT singleton,revision,schema_version,registry_id FROM meta").fetchall()
-            if len(rows) != 1 or rows[0][0] != 1 or rows[0][2] != SCHEMA_VERSION or rows[0][3] != config["registry_id"]:
-                raise RegistryError("中央登记簿身份或 schema 不匹配")
+            connection.execute("BEGIN" if readonly else "BEGIN IMMEDIATE")
+            self._validate_database(connection, config["registry_id"])
             return connection
-        except sqlite3.Error as error:
-            raise RegistryError("SQLite 中央登记簿不可用：{}".format(error)) from error
+        except Exception as error:
+            if connection is not None:
+                connection.close()
+            if isinstance(error, sqlite3.Error):
+                raise RegistryError("SQLite 中央登记簿不可用：{}".format(error)) from error
+            raise
+
+    @classmethod
+    def _validate_database(cls, connection, registry_id=None):
+        rows = connection.execute("SELECT singleton,revision,schema_version,registry_id FROM meta").fetchall()
+        if (len(rows) != 1 or rows[0][0] != 1 or rows[0][2] != SCHEMA_VERSION or
+                not isinstance(rows[0][3], str) or not rows[0][3] or
+                (registry_id is not None and rows[0][3] != registry_id)):
+            raise RegistryError("中央登记簿身份或 schema 不匹配")
+        if connection.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+            raise RegistryError("SQLite 完整性检查失败")
+        if connection.execute("PRAGMA foreign_key_check").fetchall():
+            raise RegistryError("SQLite 存在悬空引用")
+        required = {"reject_global_node_delete", "reject_contains_cycle", "nodes_active_path"}
+        installed = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type IN ('trigger','index')")}
+        if not required <= installed:
+            raise RegistryError("全局库约束缺失，拒绝降级写入")
+        connection.execute("SELECT {} FROM nodes LIMIT 0".format(cls._NODE_COLUMNS))
+        connection.execute("SELECT workflow_id,path,first_seen,last_seen FROM path_history LIMIT 0")
+        connection.execute("SELECT sequence,workflow_id,event,observed_at,reason,path FROM lifecycle_events LIMIT 0")
+        validate({"revision": rows[0][1],
+                  "nodes": [{"id": row[0], "locator": row[1]} for row in connection.execute("SELECT id,locator FROM nodes")],
+                  "edges": [{"source": row[0], "target": row[1], "kind": row[2]} for row in connection.execute("SELECT source,target,kind FROM edges")]})
+        return cls._meta(connection)
 
     @contextlib.contextmanager
     def _transaction(self, readonly=False):
-        connection = self._connect(readonly=readonly)
-        try:
-            connection.execute("BEGIN" if readonly else "BEGIN IMMEDIATE")
-            yield connection
-            connection.commit()
-        except Exception as error:
+        if self.config_path.exists() and not self.lock_path.is_file():
+            raise RegistryError("中央维护锁缺失；请先诊断并从备份恢复")
+        with registry_guard(self.database_path, timeout=self.BUSY_TIMEOUT_MS / 1000):
+            connection = self._connect(readonly=readonly)
             try:
+                yield connection
+                connection.commit()
+            except Exception as error:
                 connection.rollback()
-            except sqlite3.Error:
-                pass
-            if isinstance(error, sqlite3.Error):
-                raise RegistryError("SQLite 事务失败：{}".format(error)) from error
-            raise
-        finally:
-            connection.close()
+                if isinstance(error, sqlite3.Error):
+                    raise RegistryError("SQLite 事务失败：{}".format(error)) from error
+                raise
+            finally:
+                connection.close()
 
     @staticmethod
     def _meta(connection):
@@ -245,7 +319,7 @@ class GlobalRegistry:
         return {
             "workflow_id": row[0], "path": row[1], "current_path": row[1],
             "display_name": row[2], "workflow_version": row[3], "lifecycle": row[4],
-            "reachable": bool(row[5]), "created_at": row[6], "updated_at": row[7],
+            "membership": row[4] == "active", "created_at": row[6], "updated_at": row[7],
             "updated_in_revision": row[8], "tombstone_at": row[9], "tombstone_reason": row[10],
         }
 
@@ -260,139 +334,118 @@ class GlobalRegistry:
     def _read_identity(cls, project):
         path = cls._identity_path(project)
         value = _read_json(path)
-        if (not isinstance(value, dict) or value.get("schema_version") != 1 or
+        if (not isinstance(value, dict) or type(value.get("schema_version")) is not int or value.get("schema_version") != 1 or
                 not isinstance(value.get("node_id"), str) or not value["node_id"].strip()):
             raise RegistryError("项目身份锚点无效：{}".format(path))
         return value
 
-    @classmethod
-    def _ensure_identity(cls, project, display_name=None):
-        project = _path(project)
+    @staticmethod
+    def enabled(project):
+        path = Path(project) / ".agent-workflow" / ".capabilities.json"
+        if not path.exists():
+            return False
+        value = _read_json(path)
+        if not isinstance(value, dict) or not isinstance(value.get("enabled"), list):
+            raise RegistryError("项目能力清单无效")
+        if value.get("version", 1) != 1:
+            raise RegistryError("项目能力清单版本不支持")
+        return "global-registry" in value["enabled"]
+
+    def _ensure_identity(self, project, display_name=None):
+        identity_path = self._identity_path(project)
+        if (project / ".frontier-backup.json").exists():
+            raise RegistryError("备份不能作为活动项目登记")
+        if identity_path.exists() or identity_path.is_symlink():
+            value = self._read_identity(project)
+            if value.get("registry") and (value.get("backend", "file") != "sqlite" or
+                    _path(value["registry"]) != self.database_path):
+                raise RegistryError("已有独立 frontier 网络，P1 不自动迁移或双写；请继续使用原网络")
+            created = False
+        else:
+            value = {"schema_version": 1, "node_id": _uuid()}
+            created = True
+        bound = dict(value, network_enabled=True, registry=str(self.database_path), backend="sqlite")
+        if display_name:
+            bound["display_name"] = display_name
+        if bound != value or created:
+            _atomic_json(identity_path, bound, overwrite=not created)
+        return bound, created
+
+    @contextlib.contextmanager
+    def _project_guard(self, project):
+        # 锁目录 inode，避免创建另一份身份锚点；扫描和查询不加写锁。
         if not project.is_dir() or not (project / ".agent-workflow").is_dir():
             raise RegistryError("项目必须已存在 .agent-workflow 工作流目录：{}".format(project))
-        identity_path = cls._identity_path(project)
-        if identity_path.exists():
-            value = cls._read_identity(project)
-            return value, False
-        value = {
-            "schema_version": 1,
-            "node_id": str(uuid.uuid4()),
-            "network_enabled": False,
-            "registry": None,
-            "backend": "file",
-        }
-        if display_name:
-            value["display_name"] = display_name
-        identity_path.parent.mkdir(parents=True, exist_ok=True)
-        temporary = identity_path.parent / ("." + identity_path.name + ".{}.tmp".format(uuid.uuid4()))
-        descriptor = os.open(str(temporary), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        if (project / ".agent-workflow").is_symlink():
+            raise RegistryError("工作流目录不能是符号链接")
+        descriptor = os.open(str(project), os.O_RDONLY)
         try:
-            os.write(descriptor, _json_bytes(value))
-            os.fsync(descriptor)
+            fcntl.flock(descriptor, fcntl.LOCK_EX)
+            yield
         finally:
+            fcntl.flock(descriptor, fcntl.LOCK_UN)
             os.close(descriptor)
-        try:
-            os.link(str(temporary), str(identity_path))
-        except FileExistsError:
-            pass
-        finally:
-            try:
-                temporary.unlink()
-            except FileNotFoundError:
-                pass
-        actual = cls._read_identity(project)
-        return actual, True
 
     # ---------- registration ----------
     def register(self, project, display_name=None):
+        return self._register(project, display_name, revive=True)
+
+    def _register(self, project, display_name=None, revive=False, repairing=False):
         project = _path(project)
-        identity, identity_created = self._ensure_identity(project, display_name)
-        workflow_id = identity["node_id"]
-        display_name = display_name or identity.get("display_name") or project.name
-        now = _now()
-        with self._transaction() as connection:
-            path_owner = connection.execute(
-                "SELECT id FROM nodes WHERE lifecycle='active' AND locator=?", (str(project),)
-            ).fetchone()
-            if path_owner is not None and path_owner[0] != workflow_id:
-                raise RegistryError("同一路径已登记其他身份：{}".format(project))
-            row = connection.execute(
-                "SELECT {} FROM nodes WHERE id=?".format(self._NODE_COLUMNS), (workflow_id,)
-            ).fetchone()
-            if row is not None:
-                previous = self._row(row)
-                if previous["lifecycle"] == "active" and previous["path"] != str(project):
-                    if Path(previous["path"]).exists():
-                        raise RegistryError("相同身份同时存在于多个活动路径：{} 与 {}".format(previous["path"], project))
-                changed = (previous["path"] != str(project) or previous["display_name"] != display_name or
-                           previous["lifecycle"] != "active" or not previous["reachable"])
-                if not changed:
-                    metadata = self._meta(connection)
-                    return dict(metadata, status="unchanged", identity_created=identity_created,
-                                workflow_id=workflow_id, item=previous)
-                revision = self._bump(connection)
-                connection.execute(
-                    "UPDATE nodes SET locator=?,display_name=?,lifecycle='active',reachable=1,updated_at=?,"
-                    "updated_in_revision=?,tombstone_at=NULL,tombstone_reason=NULL WHERE id=?",
-                    (str(project), display_name, now, revision, workflow_id),
-                )
-                status = "updated" if previous["lifecycle"] == "active" else "re-registered"
-            else:
-                revision = self._bump(connection)
-                connection.execute(
-                    "INSERT INTO nodes ({}) VALUES (?,?,?,?,?,?,?,?,?,?,?)".format(self._NODE_COLUMNS),
-                    (workflow_id, str(project), display_name, identity.get("workflow_version"), "active", 1,
-                     now, now, revision, None, None),
-                )
-                status = "registered"
-            connection.execute(
-                "INSERT INTO path_history(workflow_id,path,first_seen,last_seen) VALUES (?,?,?,?) "
-                "ON CONFLICT(workflow_id,path) DO UPDATE SET last_seen=excluded.last_seen",
-                (workflow_id, str(project), now, now),
-            )
-            row = connection.execute("SELECT {} FROM nodes WHERE id=?".format(self._NODE_COLUMNS), (workflow_id,)).fetchone()
-            metadata = self._meta(connection)
-        return dict(metadata, status=status, identity_created=identity_created,
-                    workflow_id=workflow_id, item=self._row(row))
+        with self._project_guard(project):
+            if not revive and not (project / IDENTITY).exists() and not self.enabled(project):
+                raise RegistryError("项目未启用且没有锚点；请显式 register")
+            if repairing and not (project / IDENTITY).exists():
+                raise RegistryError("迁址修复需要已有身份锚点")
+            identity, identity_created = self._ensure_identity(project, display_name)
+            workflow_id = identity["node_id"]
+            display_name = display_name or identity.get("display_name") or project.name
+            version_path = project / ".agent-workflow" / "WORKFLOW_VERSION"
+            version = version_path.read_text(encoding="utf-8").strip() if version_path.is_file() else None
+            now = _now()
+            with self._transaction() as connection:
+                owner = connection.execute("SELECT id FROM nodes WHERE lifecycle='active' AND locator=?", (str(project),)).fetchone()
+                if owner and owner[0] != workflow_id:
+                    raise RegistryError("同一路径已登记其他身份")
+                row = connection.execute("SELECT {} FROM nodes WHERE id=?".format(self._NODE_COLUMNS), (workflow_id,)).fetchone()
+                if row:
+                    previous = self._row(row)
+                    if previous["lifecycle"] == "tombstone" and not revive:
+                        raise RegistryError("该身份已有墓碑，只有显式 register 可以重新登记")
+                    if previous["path"] != str(project):
+                        if _location_exists(previous["path"]):
+                            raise RegistryError("相同身份原定位仍存在，拒绝把独立副本当作迁址")
+                        if previous["lifecycle"] == "active" and not repairing:
+                            raise RegistryError("身份路径已改变，请显式 repair 修复迁址")
+                    changed = (previous["path"] != str(project) or previous["display_name"] != display_name or
+                               previous["lifecycle"] != "active" or previous["workflow_version"] != version)
+                    if not changed:
+                        return dict(self._meta(connection), status="unchanged", identity_created=identity_created,
+                                    workflow_id=workflow_id, item=previous)
+                    revision = self._bump(connection)
+                    connection.execute("UPDATE nodes SET locator=?,display_name=?,workflow_version=?,lifecycle='active',"
+                                       "reachable=1,updated_at=?,updated_in_revision=?,tombstone_at=NULL,tombstone_reason=NULL WHERE id=?",
+                                       (str(project), display_name, version, now, revision, workflow_id))
+                    status = "re-registered" if previous["lifecycle"] == "tombstone" else "updated"
+                else:
+                    if repairing:
+                        raise RegistryError("中央无此身份，请使用 reconcile；关系、墓碑及历史无备份不可恢复")
+                    revision = self._bump(connection)
+                    connection.execute("INSERT INTO nodes ({}) VALUES (?,?,?,?,?,?,?,?,?,?,?)".format(self._NODE_COLUMNS),
+                                       (workflow_id, str(project), display_name, version, "active", 1, now, now, revision, None, None))
+                    status = "registered"
+                connection.execute("INSERT OR IGNORE INTO path_history VALUES (?,?,?,?)", (workflow_id, str(project), now, now))
+                connection.execute("INSERT INTO lifecycle_events(workflow_id,event,observed_at,reason,path) VALUES (?,?,?,?,?)",
+                                   (workflow_id, status, now, None, str(project)))
+                current = connection.execute("SELECT {} FROM nodes WHERE id=?".format(self._NODE_COLUMNS), (workflow_id,)).fetchone()
+                return dict(self._meta(connection), status=status, identity_created=identity_created,
+                            workflow_id=workflow_id, item=self._row(current))
 
     def reconcile(self, project):
-        project = _path(project)
-        identity = self._read_identity(project)
-        with self._transaction(readonly=True) as connection:
-            row = connection.execute("SELECT lifecycle FROM nodes WHERE id=?", (identity["node_id"],)).fetchone()
-        if row is not None and row[0] == "tombstone":
-            raise RegistryError("该身份已有墓碑，reconcile 不会自动复活；请显式 register")
-        return self.register(project)
+        return self._register(project)
 
     def repair(self, project):
-        project = _path(project)
-        identity = self._read_identity(project)
-        workflow_id = identity["node_id"]
-        now = _now()
-        with self._transaction() as connection:
-            row = connection.execute("SELECT {} FROM nodes WHERE id=?".format(self._NODE_COLUMNS), (workflow_id,)).fetchone()
-            if row is None:
-                raise RegistryError("中央登记簿中没有该身份，请使用 register/reconcile")
-            previous = self._row(row)
-            if previous["lifecycle"] == "tombstone":
-                raise RegistryError("墓碑身份不能通过 repair 复活")
-            if previous["path"] == str(project):
-                metadata = self._meta(connection)
-                return dict(metadata, status="unchanged", repaired=False, workflow_id=workflow_id, item=previous)
-            if Path(previous["path"]).exists():
-                raise RegistryError("原定位仍存在，不能确认哪个副本是活动权威")
-            owner = connection.execute("SELECT id FROM nodes WHERE lifecycle='active' AND locator=?", (str(project),)).fetchone()
-            if owner is not None and owner[0] != workflow_id:
-                raise RegistryError("目标路径已登记其他身份")
-            revision = self._bump(connection)
-            connection.execute("UPDATE nodes SET locator=?,reachable=1,updated_at=?,updated_in_revision=? WHERE id=?",
-                               (str(project), now, revision, workflow_id))
-            connection.execute("INSERT INTO path_history(workflow_id,path,first_seen,last_seen) VALUES (?,?,?,?) "
-                               "ON CONFLICT(workflow_id,path) DO UPDATE SET last_seen=excluded.last_seen",
-                               (workflow_id, str(project), now, now))
-            current = connection.execute("SELECT {} FROM nodes WHERE id=?".format(self._NODE_COLUMNS), (workflow_id,)).fetchone()
-            metadata = self._meta(connection)
-        return dict(metadata, status="repaired", repaired=True, workflow_id=workflow_id, item=self._row(current))
+        return self._register(project, repairing=True)
 
     # ---------- scan and relations ----------
     @staticmethod
@@ -406,47 +459,64 @@ class GlobalRegistry:
             raise RegistryError("max_depth 必须是非负整数")
         if type(max_nodes) is not int or max_nodes < 1:
             raise RegistryError("max_nodes 必须是正整数")
+        roots = self._roots(roots)
+        if not roots:
+            raise RegistryError("扫描必须指定根目录")
         candidates, gaps, visited = [], [], set()
-        for root in self._roots(roots):
-            if root in visited:
+        queue = deque((root, 0) for root in sorted(set(roots)))
+        scheduled = {root for root, _ in queue}
+        truncated = False
+        while queue:
+            current, depth = queue.popleft()
+            if current in visited:
                 continue
-            visited.add(root)
-            if not root.is_dir():
-                gaps.append({"code": "root_unavailable", "path": str(root)})
+            if len(visited) >= max_nodes:
+                truncated = True
+                break
+            visited.add(current)
+            if current.is_symlink() or not current.is_dir():
+                gaps.append({"code": "root_unavailable", "path": str(current)})
                 continue
-            queue = deque([(root, 0)])
-            while queue:
-                current, depth = queue.popleft()
-                if len(candidates) >= max_nodes:
-                    gaps.append({"code": "scan_truncated", "max_nodes": max_nodes})
-                    break
-                try:
-                    children = sorted(current.iterdir(), key=lambda p: p.name)
-                except OSError as error:
-                    gaps.append({"code": "scan_error", "path": str(current), "message": str(error)})
-                    continue
-                if (current / ".agent-workflow").is_dir():
-                    candidate = {"project": str(current), "path": str(current), "workflow_id": None}
-                    identity_path = current / IDENTITY
+            try:
+                workflow = current / ".agent-workflow"
+                if workflow.is_dir() and not workflow.is_symlink():
+                    candidate = {"project": str(current), "path": str(current), "workflow_id": None,
+                                 "enabled": False, "status": "unenabled"}
                     try:
-                        identity = self._read_identity(current)
-                        candidate["workflow_id"] = identity["node_id"]
-                        candidate["display_name"] = identity.get("display_name") or current.name
-                    except FileNotFoundError:
-                        candidate["status"] = "unenabled"
-                    except (RegistryError, OSError) as error:
+                        candidate["enabled"] = self.enabled(current)
+                        anchor = current / IDENTITY
+                        if anchor.exists() or anchor.is_symlink():
+                            identity = self._read_identity(current)
+                            candidate.update(workflow_id=identity["node_id"], display_name=identity.get("display_name") or current.name)
+                            if identity.get("registry") and (identity.get("backend", "file") != "sqlite" or
+                                    _path(identity["registry"]) != self.database_path):
+                                candidate["status"] = "independent_network"
+                        elif candidate["enabled"]:
+                            candidate["status"] = "unregistered"
+                    except (ValueError, OSError) as error:
                         candidate.update(status="invalid_identity", error=str(error))
+                        gaps.append({"code": "invalid_identity", "path": str(current), "message": str(error)})
                     candidates.append(candidate)
-                if depth >= max_depth:
-                    if any(child.is_dir() and not child.is_symlink() for child in children):
-                        gaps.append({"code": "depth_limit", "path": str(current), "max_depth": max_depth})
-                    continue
-                for child in children:
-                    if child.is_symlink() or not child.is_dir() or child.name in (".git", ".agent-workflow"):
-                        continue
+                children = sorted((p for p in current.iterdir() if not p.is_symlink() and p.is_dir()
+                                   and p.name not in (".git", ".agent-workflow")), key=lambda p: p.name)
+            except OSError as error:
+                gaps.append({"code": "scan_error", "path": str(current), "message": str(error)})
+                continue
+            if depth >= max_depth:
+                if children:
+                    truncated = True
+                    gaps.append({"code": "depth_limit", "path": str(current), "max_depth": max_depth})
+                continue
+            for child in children:
+                if child not in scheduled:
+                    if len(scheduled) >= max_nodes:
+                        truncated = True
+                        break
+                    scheduled.add(child)
                     queue.append((child, depth + 1))
-        candidates.sort(key=lambda item: item["project"])
-        return candidates, gaps
+        if truncated:
+            gaps.append({"code": "scan_truncated", "max_nodes": max_nodes, "max_depth": max_depth})
+        return sorted(candidates, key=lambda item: item["project"]), gaps, len(visited), truncated
 
     @staticmethod
     def _classify(candidates, rows):
@@ -456,53 +526,58 @@ class GlobalRegistry:
         for candidate in candidates:
             if candidate.get("workflow_id"):
                 occurrences.setdefault(candidate["workflow_id"], []).append(candidate["project"])
-        gaps = []
         for candidate in candidates:
             identifier, project = candidate.get("workflow_id"), candidate["project"]
-            if not identifier:
+            if candidate["status"] in ("invalid_identity", "independent_network"):
                 continue
-            if len(occurrences.get(identifier, ())) > 1:
-                candidate["status"] = "identity_conflict"
-            elif project in by_path and by_path[project] != identifier:
+            if project in by_path and by_path[project] != identifier:
                 candidate["status"] = "path_conflict"
+            elif not identifier:
+                continue
+            elif len(occurrences[identifier]) > 1:
+                candidate["status"] = "identity_conflict"
             elif identifier not in by_id:
                 candidate["status"] = "unregistered"
-            elif by_id[identifier][0] == project and by_id[identifier][1] == "active":
-                candidate["status"] = "registered"
             elif by_id[identifier][1] == "tombstone":
                 candidate["status"] = "tombstoned_candidate"
-            elif Path(by_id[identifier][0]).exists():
+            elif by_id[identifier][0] == project:
+                candidate["status"] = "registered"
+            elif os.path.lexists(by_id[identifier][0]):
                 candidate["status"] = "identity_conflict"
             else:
                 candidate["status"] = "moved_candidate"
-        for identifier, paths in sorted(occurrences.items()):
-            if len(paths) > 1:
-                gaps.append({"code": "identity_conflict", "workflow_id": identifier, "paths": sorted(paths)})
-        return gaps
 
     def scan(self, roots, max_depth=5, max_nodes=1000):
-        candidates, gaps = self._scan(roots, max_depth, max_nodes)
+        candidates, gaps, visited_count, truncated = self._scan(roots, max_depth, max_nodes)
         try:
             with self._transaction(readonly=True) as connection:
                 metadata = self._meta(connection)
                 rows = connection.execute("SELECT id,locator,lifecycle FROM nodes").fetchall()
-        except FileNotFoundError:
+        except (ValueError, OSError) as error:
             metadata = {"schema_version": SCHEMA_VERSION, "registry_id": None, "revision": None}
             rows = []
-        gaps.extend(self._classify(candidates, rows))
-        unenabled = [item for item in candidates if item.get("status") == "unenabled"]
-        missing = [item for item in candidates if item.get("status") in ("unregistered", "moved_candidate")]
-        conflicts = [item for item in candidates if "conflict" in item.get("status", "") or item.get("status") == "tombstoned_candidate"]
+            gaps.append({"code": "registry_unavailable", "message": str(error),
+                         "recovery": "锚点可补身份/当前路径；人工关系、墓碑及历史无备份不可恢复"})
+        self._classify(candidates, rows)
+        unenabled = [item for item in candidates if item["status"] == "unenabled"]
+        missing = [item for item in candidates if item["status"] in ("unregistered", "moved_candidate")]
+        conflicts = [item for item in candidates if item["status"] in
+                     ("identity_conflict", "path_conflict", "tombstoned_candidate", "invalid_identity", "independent_network")]
+        gaps.extend({"code": item["status"], "path": item["path"]} for item in conflicts)
+        gaps.extend({"code": "path_unavailable", "workflow_id": row[0], "path": row[1]}
+                    for row in rows if row[2] == "active" and not Path(row[1]).is_dir())
         return dict(metadata, candidates=candidates, unenabled=unenabled, missing=missing,
-                    conflicts=conflicts, gaps=gaps, truncated=any(g.get("code") == "scan_truncated" for g in gaps))
+                    conflicts=conflicts, gaps=gaps, truncated=truncated, visited_count=visited_count, observed_at=_now())
 
     def add_relation(self, source, target, kind):
         if not isinstance(source, str) or not isinstance(target, str) or not source or not target:
             raise RegistryError("关系端点不能为空")
         if kind not in ("contains", "related"):
             raise RegistryError("关系类型必须是 contains 或 related")
-        if source == target:
-            raise RegistryError("关系禁止自环")
+        if source == target and kind == "contains":
+            raise RegistryError("contains 禁止自环")
+        if kind == "related":
+            source, target = sorted((source, target))
         with self._transaction() as connection:
             count = connection.execute("SELECT COUNT(*) FROM nodes WHERE id IN (?,?) AND lifecycle='active'", (source, target)).fetchone()[0]
             if count != 2:
@@ -525,6 +600,10 @@ class GlobalRegistry:
             return dict(self._meta(connection), status="added", edge={"source": source, "target": target, "kind": kind})
 
     def remove_relation(self, source, target, kind):
+        if kind not in ("contains", "related"):
+            raise RegistryError("关系类型必须是 contains 或 related")
+        if kind == "related":
+            source, target = sorted((source, target))
         with self._transaction() as connection:
             row = connection.execute("SELECT 1 FROM edges WHERE source=? AND target=? AND kind=?", (source, target, kind)).fetchone()
             if row is None:
@@ -552,7 +631,7 @@ class GlobalRegistry:
         items = [self._row(row) for row in rows[:limit]]
         truncated = len(rows) > limit
         gaps = [{"code": "list_truncated", "limit": limit}] if truncated else []
-        return dict(metadata, items=items, truncated=truncated, gaps=gaps)
+        return dict(metadata, items=items, truncated=truncated, gaps=gaps + self._reachability(items), observed_at=_now())
 
     def show(self, workflow_id):
         with self._transaction(readonly=True) as connection:
@@ -564,51 +643,57 @@ class GlobalRegistry:
                        for value in connection.execute("SELECT path,first_seen,last_seen FROM path_history WHERE workflow_id=? ORDER BY path", (workflow_id,))]
             edges = [{"source": value[0], "target": value[1], "kind": value[2]}
                      for value in connection.execute("SELECT source,target,kind FROM edges WHERE source=? OR target=? ORDER BY source,target,kind", (workflow_id, workflow_id))]
-        return dict(metadata, item=self._row(row), path_history=history, edges=edges, truncated=False, gaps=[])
+            events = [dict(zip(("sequence", "event", "observed_at", "reason", "path"), value))
+                      for value in connection.execute("SELECT sequence,event,observed_at,reason,path FROM lifecycle_events WHERE workflow_id=? ORDER BY sequence", (workflow_id,))]
+        return dict(metadata, item=self._row(row), path_history=history, events=events, edges=edges,
+                    truncated=False, gaps=self._reachability([self._row(row)]), observed_at=_now())
+
+    @classmethod
+    def _reachability(cls, items):
+        gaps = []
+        for item in items:
+            if item["lifecycle"] != "active":
+                continue
+            try:
+                if cls._read_identity(item["path"])["node_id"] != item["workflow_id"]:
+                    raise RegistryError("定位与身份锚点不一致")
+            except (ValueError, OSError) as error:
+                gaps.append({"code": "project_unavailable", "workflow_id": item["workflow_id"], "path": item["path"], "message": str(error)})
+        return gaps
 
     def subtree(self, workflow_id, max_depth=MAX_SUBTREE_DEPTH, max_nodes=MAX_SUBTREE_NODES):
-        if type(max_depth) is not int or max_depth < 0 or max_depth > MAX_SUBTREE_DEPTH:
+        if type(max_depth) is not int or not 0 <= max_depth <= MAX_SUBTREE_DEPTH:
             raise RegistryError("max_depth 超出 0..{}".format(MAX_SUBTREE_DEPTH))
-        if type(max_nodes) is not int or max_nodes < 1 or max_nodes > MAX_SUBTREE_NODES:
+        if type(max_nodes) is not int or not 1 <= max_nodes <= MAX_SUBTREE_NODES:
             raise RegistryError("max_nodes 超出 1..{}".format(MAX_SUBTREE_NODES))
         with self._transaction(readonly=True) as connection:
             metadata = self._meta(connection)
-            rows = connection.execute("SELECT {} FROM nodes".format(self._NODE_COLUMNS)).fetchall()
+            rows = connection.execute("SELECT {} FROM nodes WHERE lifecycle='active'".format(self._NODE_COLUMNS)).fetchall()
             nodes = {row[0]: self._row(row) for row in rows}
             if workflow_id not in nodes:
-                raise RegistryError("工作流尚未登记：{}".format(workflow_id))
+                raise RegistryError("工作流未登记或已注销")
             adjacency = {}
             for source, target in connection.execute("SELECT source,target FROM edges WHERE kind='contains' ORDER BY source,target"):
-                adjacency.setdefault(source, []).append(target)
-            queue, depths, selected, visited = deque([workflow_id]), {workflow_id: 0}, [], {workflow_id}
-            edges = []
+                if source in nodes and target in nodes:
+                    adjacency.setdefault(source, []).append(target)
+            queue, depths = deque([workflow_id]), {workflow_id: 0}
             truncated = False
             while queue:
                 current = queue.popleft()
-                if len(selected) >= max_nodes:
-                    truncated = True
-                    break
-                selected.append(current)
-                depth = depths[current]
-                children = adjacency.get(current, [])
-                if depth >= max_depth:
-                    if children:
+                for child in adjacency.get(current, []):
+                    if child in depths:
+                        continue
+                    if depths[current] >= max_depth or len(depths) >= max_nodes:
                         truncated = True
-                    continue
-                for child in children:
-                    edges.append({"source": current, "target": child, "kind": "contains"})
-                    if child not in visited:
-                        visited.add(child)
-                        depths[child] = depth + 1
-                        queue.append(child)
-                    if len(visited) > max_nodes:
-                        truncated = True
-            included = set(selected)
-            edges = sorted({(item["source"], item["target"], item["kind"]) for item in edges if item["source"] in included and item["target"] in included})
-        result_edges = [{"source": source, "target": target, "kind": kind} for source, target, kind in edges]
+                        continue
+                    depths[child] = depths[current] + 1
+                    queue.append(child)
+            edges = [{"source": source, "target": target, "kind": "contains"}
+                     for source in sorted(depths) for target in adjacency.get(source, []) if target in depths]
+        items = [nodes[key] for key in sorted(depths)]
         gaps = [{"code": "subtree_truncated", "max_depth": max_depth, "max_nodes": max_nodes}] if truncated else []
-        items = [nodes[key] for key in sorted(selected)]
-        return dict(metadata, items=items, nodes=items, edges=result_edges, truncated=truncated, gaps=gaps)
+        return dict(metadata, items=items, nodes=items, edges=edges, truncated=truncated,
+                    gaps=gaps + self._reachability(items), observed_at=_now())
 
     # ---------- lifecycle and recovery ----------
     def unregister(self, workflow_id, reason=""):
@@ -622,98 +707,179 @@ class GlobalRegistry:
             revision = self._bump(connection)
             connection.execute("UPDATE nodes SET lifecycle='tombstone',reachable=0,updated_at=?,updated_in_revision=?,tombstone_at=?,tombstone_reason=? WHERE id=?",
                                (now, revision, now, reason or None, workflow_id))
+            path = connection.execute("SELECT locator FROM nodes WHERE id=?", (workflow_id,)).fetchone()[0]
+            connection.execute("INSERT INTO lifecycle_events(workflow_id,event,observed_at,reason,path) VALUES (?,?,?,?,?)",
+                               (workflow_id, "unregistered", now, reason, path))
             return dict(self._meta(connection), status="unregistered", workflow_id=workflow_id)
 
     def doctor(self):
-        result = {"status": "ok", "home": str(self.home), "config": str(self.config_path), "database": str(self.database_path), "warnings": [], "gaps": []}
+        result = {"status": "ok", "home": str(self.home), "registry_id": None, "revision": None,
+                  "warnings": [], "gaps": [], "backups": [], "observed_at": _now()}
         try:
-            config = self._config()
-            result["registry_id"] = config["registry_id"]
-            connection = self._connect(readonly=True)
-            try:
-                integrity = connection.execute("PRAGMA integrity_check").fetchone()[0]
-                result["integrity_check"] = integrity
-                result["revision"] = self._meta(connection)["revision"]
-                if integrity != "ok":
-                    result["status"] = "partial"
-                    result["gaps"].append({"code": "integrity_failed", "value": integrity})
-            finally:
-                connection.close()
-            for path in (self.home, self.config_path, self.database_path):
+            with self._transaction(readonly=True) as connection:
+                result.update(self._meta(connection), integrity_check="ok")
+            directories = (self.home, self.backups_dir, self.exports_dir, self.quarantine_dir)
+            files = [self.config_path, self.database_path, self.lock_path]
+            for directory in directories[1:]:
+                if directory.is_dir() and not directory.is_symlink():
+                    files.extend(p for p in directory.rglob("*") if p.is_file())
+            for path in list(directories) + files:
+                if path.is_symlink():
+                    result["gaps"].append({"code": "symlink", "path": str(path)})
+                    continue
+                if not path.exists():
+                    result["gaps"].append({"code": "missing_path", "path": str(path)})
+                    continue
+                mode = path.stat().st_mode & 0o777
+                expected = 0o700 if path.is_dir() else 0o600
+                if mode != expected:
+                    result["warnings"].append({"code": "permission", "path": str(path), "mode": oct(mode)})
+            for path in sorted(self.backups_dir.glob("*.sqlite3")):
                 try:
-                    mode = path.stat().st_mode & 0o777
-                    if path == self.home and mode != 0o700:
-                        result["warnings"].append({"code": "permission", "path": str(path), "mode": oct(mode)})
-                    if path != self.home and mode != 0o600:
-                        result["warnings"].append({"code": "permission", "path": str(path), "mode": oct(mode)})
-                except OSError as error:
-                    result["gaps"].append({"code": "stat_failed", "path": str(path), "message": str(error)})
-        except (OSError, RegistryError) as error:
-            result["status"] = "error"
-            result["gaps"].append({"code": "registry_unavailable", "message": str(error)})
+                    with self._backup_reader(path, result["registry_id"]) as connection:
+                        result["backups"].append(dict(self._meta(connection), path=str(path), usable=True))
+                except (ValueError, OSError, sqlite3.Error) as error:
+                    result["backups"].append({"path": str(path), "usable": False})
+                    result["gaps"].append({"code": "invalid_backup", "path": str(path), "message": str(error)})
+            if not result["backups"]:
+                result["recovery"] = "尚无备份；人工关系、墓碑及历史在中央丢失后不可恢复"
+            if result["warnings"] or result["gaps"]:
+                result["status"] = "partial"
+        except (OSError, ValueError, sqlite3.Error) as error:
+            result.update(status="error", registry_id=None, revision=None)
+            result["gaps"].append({"code": "registry_unavailable", "message": str(error),
+                                   "recovery": "锚点仅能补身份/当前路径；中央与项目双丢失且无备份则不可恢复"})
         return result
 
-    def backup(self, destination=None):
-        if destination is None:
-            destination = self.backups_dir / ("registry-{}.sqlite3".format(_datetime.datetime.now().strftime("%Y%m%d%H%M%S")))
-        destination = _path(destination)
-        if destination.exists():
-            raise RegistryError("备份目标已存在：{}".format(destination))
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        source = self._connect(readonly=True)
+    @contextlib.contextmanager
+    def _backup_reader(self, path, registry_id=None):
+        path = _path(path)
+        if not path.is_file():
+            raise RegistryError("备份文件不存在：{}".format(path))
+        connection = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, isolation_level=None)
         try:
-            target = sqlite3.connect(str(destination), isolation_level=None)
-            try:
-                source.backup(target, pages=8, sleep=0.001)
-                target.execute("PRAGMA journal_mode=WAL")
-                target.execute("PRAGMA synchronous=FULL")
-                target.execute("PRAGMA foreign_keys=ON")
-                if target.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
-                    raise RegistryError("备份完整性检查失败")
-            finally:
-                target.close()
+            connection.execute("BEGIN")
+            self._validate_database(connection, registry_id)
+            yield connection
         finally:
-            source.close()
-        os.chmod(str(destination), 0o600)
-        return {"status": "backup_completed", "destination": str(destination), "revision": self._meta(self._connect(readonly=True))["revision"]}
+            connection.close()
+
+    def _destination(self, destination, directory, suffix):
+        if destination is None:
+            destination = directory / ("registry-{}{}".format(_uuid(), suffix))
+        destination = _path(destination)
+        protected = {self.database_path, self.config_path, self.lock_path, self.pending_path,
+                     Path(str(self.database_path) + "-wal"), Path(str(self.database_path) + "-shm")}
+        if destination in protected or os.path.lexists(str(destination)):
+            raise RegistryError("输出目标已存在或属于登记簿受保护文件：{}".format(destination))
+        _private_directory(destination.parent)
+        return destination
+
+    @classmethod
+    def _copy_database(cls, source, destination):
+        descriptor = os.open(str(destination), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        os.close(descriptor)
+        target = sqlite3.connect(str(destination), isolation_level=None)
+        try:
+            source.backup(target, pages=8, sleep=0.001)
+            target.execute("PRAGMA journal_mode=DELETE")
+            target.execute("PRAGMA synchronous=FULL")
+            metadata = cls._validate_database(target)
+        finally:
+            target.close()
+        with destination.open("rb") as stream:
+            os.fsync(stream.fileno())
+        _sync_directory(destination.parent)
+        return metadata
+
+    def backup(self, destination=None):
+        with self._transaction(readonly=True) as source:
+            destination = self._destination(destination, self.backups_dir, ".sqlite3")
+            metadata = self._copy_database(source, destination)
+        return dict(metadata, status="backup_completed", destination=str(destination))
 
     def restore(self, source):
         source = _path(source)
-        if not source.is_file():
-            raise RegistryError("备份文件不存在：{}".format(source))
-        config = self._config()
-        connection = sqlite3.connect(source.as_uri() + "?mode=ro", uri=True)
-        try:
-            connection.execute("PRAGMA foreign_keys=ON")
-            row = connection.execute("SELECT schema_version,registry_id,revision FROM meta WHERE singleton=1").fetchone()
-            if row is None or row[0] != SCHEMA_VERSION or row[1] != config["registry_id"] or connection.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
-                raise RegistryError("备份身份、schema 或完整性校验失败")
-            revision = row[2]
-        finally:
-            connection.close()
-        self.quarantine_dir.mkdir(parents=True, exist_ok=True)
-        if self.database_path.exists():
-            quarantine = self.quarantine_dir / ("registry-{}.sqlite3".format(_datetime.datetime.now().strftime("%Y%m%d%H%M%S%f")))
-            shutil.copy2(str(self.database_path), str(quarantine))
-            os.chmod(str(quarantine), 0o600)
-        temporary = self.home / (".registry.restore.{}.tmp".format(uuid.uuid4()))
-        shutil.copy2(str(source), str(temporary))
-        os.chmod(str(temporary), 0o600)
-        os.replace(str(temporary), str(self.database_path))
-        return {"status": "restored", "source": str(source), "revision": revision}
+        if source in (self.database_path, self.config_path, self.pending_path) or (
+                source.is_file() and self.database_path.is_file() and os.path.samefile(str(source), str(self.database_path))):
+            raise RegistryError("恢复来源不能是当前权威文件")
+        # 先验证来源，再创建目录；恢复只能由显式命令触发。
+        with self._backup_reader(source):
+            pass
+        self._prepare_home()
+        with registry_guard(self.database_path, exclusive=True, timeout=self.BUSY_TIMEOUT_MS / 1000):
+            config = self._config(require_database=False, allow_pending=True) if self.config_path.exists() else None
+            if config is None and self.database_path.exists():
+                raise RegistryError("孤儿数据库缺少配置，拒绝猜测恢复身份")
+            with self._backup_reader(source, config["registry_id"] if config else None) as connection:
+                source_meta = self._meta(connection)
+                current_revision = source_meta["revision"]
+                if self.database_path.exists() and not self.pending_path.exists():
+                    try:
+                        current = self._connect(readonly=False)
+                        try:
+                            current_revision = max(current_revision, self._meta(current)["revision"])
+                        finally:
+                            current.close()
+                    except (ValueError, OSError, sqlite3.Error) as error:
+                        if "locked" in str(error) or "busy" in str(error):
+                            raise RegistryError("中央存在其他写入，停止写入后再恢复") from error
+                        # 损坏目标仍按原字节留证，不能据此推断原 revision。
+                        pass
+                if self.pending_path.exists():
+                    pending = _read_json(self.pending_path)
+                    current_revision = max(current_revision, pending.get("target_revision", current_revision))
+                temporary = self.home / (".registry-restore-{}.tmp".format(_uuid()))
+                self._copy_database(connection, temporary)
+            stage = sqlite3.connect(str(temporary), isolation_level=None)
+            try:
+                stage.execute("PRAGMA journal_mode=WAL")
+                stage.execute("PRAGMA synchronous=FULL")
+                stage.execute("UPDATE meta SET revision=?", (current_revision + 1,))
+            finally:
+                stage.close()
+            quarantine = self.quarantine_dir / _uuid()
+            quarantine.mkdir(mode=0o700)
+            for path in (self.config_path, self.database_path, Path(str(self.database_path) + "-wal"),
+                         Path(str(self.database_path) + "-shm"), self.pending_path):
+                if path.is_symlink():
+                    raise RegistryError("恢复目标包含符号链接，拒绝覆盖")
+                if path.exists():
+                    preserved = quarantine / path.name
+                    with path.open("rb") as src, os.fdopen(os.open(str(preserved), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "wb") as dst:
+                        shutil.copyfileobj(src, dst)
+                        dst.flush()
+                        os.fsync(dst.fileno())
+            _sync_directory(quarantine)
+            _atomic_json(self.pending_path, {"source": str(source), "registry_id": source_meta["registry_id"],
+                                            "target_revision": current_revision + 1, "quarantine": str(quarantine)})
+            # 本包全部 SQLite 入口共享维护锁。旧版本/raw SQL 操作需按文档停写。
+            for suffix in ("-wal", "-shm"):
+                sidecar = Path(str(self.database_path) + suffix)
+                if sidecar.exists():
+                    sidecar.unlink()
+            os.replace(str(temporary), str(self.database_path))
+            _sync_directory(self.home)
+            if config is None:
+                _atomic_json(self.config_path, {"schema_version": SCHEMA_VERSION, "registry_id": source_meta["registry_id"],
+                                               "database": "registry.sqlite3", "initialized_at": _now()})
+            self.pending_path.unlink()
+            _sync_directory(self.home)
+            return dict(source_meta, status="restored", source=str(source), revision=current_revision + 1,
+                        source_revision=source_meta["revision"], protected_target=str(quarantine))
 
     def export(self, destination=None):
-        if destination is None:
-            destination = self.exports_dir / ("registry-{}.json".format(_datetime.datetime.now().strftime("%Y%m%d%H%M%S")))
-        destination = _path(destination)
         with self._transaction(readonly=True) as connection:
             metadata = self._meta(connection)
             nodes = [self._row(row) for row in connection.execute("SELECT {} FROM nodes ORDER BY id".format(self._NODE_COLUMNS))]
             edges = [{"source": row[0], "target": row[1], "kind": row[2]} for row in connection.execute("SELECT source,target,kind FROM edges ORDER BY source,target,kind")]
-            history = [{"workflow_id": row[0], "path": row[1], "first_seen": row[2], "last_seen": row[3]} for row in connection.execute("SELECT workflow_id,path,first_seen,last_seen FROM path_history ORDER BY workflow_id,path")]
-        payload = {"schema": "aw-global-registry-export/1", "registry_id": metadata["registry_id"], "revision": metadata["revision"], "exported_at": _now(), "nodes": nodes, "edges": edges, "path_history": history}
-        _atomic_json(destination, payload)
-        return {"status": "exported", "destination": str(destination), "revision": metadata["revision"]}
+            history = [dict(zip(("workflow_id", "path", "first_seen", "last_seen"), row)) for row in connection.execute("SELECT * FROM path_history ORDER BY workflow_id,path")]
+            events = [dict(zip(("sequence", "workflow_id", "event", "observed_at", "reason", "path"), row)) for row in connection.execute("SELECT * FROM lifecycle_events ORDER BY sequence")]
+        payload = dict(metadata, schema="aw-global-registry-export/1", exported_at=_now(),
+                       nodes=nodes, edges=edges, path_history=history, events=events)
+        destination = self._destination(destination, self.exports_dir, ".json")
+        _atomic_json(destination, payload, overwrite=False)
+        return dict(metadata, status="exported", destination=str(destination))
 
 
 def result_envelope(command, data=None, status="ok", registry_id=None, revision=None, warnings=None, truncated=False, gaps=None):

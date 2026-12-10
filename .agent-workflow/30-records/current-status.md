@@ -4,7 +4,7 @@
 
 ```yaml
 project_status: maintenance
-current_phase: global_registry_p1_ready
+current_phase: global_registry_p1_local_completed
 primary_work_item: W-20261209-global-registry-p1
 updated_at: 2026-12-09
 ```
@@ -15,13 +15,14 @@ updated_at: 2026-12-09
 
 - 最近更新：2026-12-09
 - 当前目标：开发并稳定 `agent-workflow` Codex skill，用于生成、使用、记录、改进、自检、迁移和恢复多工作项上下文。
-- 当前阶段：1.3.0 已正式发布并安装；下一主工作项为[全局工作流登记簿 P1](work-items/W-20261209-global-registry-p1/README.md)，准备基线已冻结，用户授权先归档 main，再创建 `feat-global-registry-p1-20261209` 独立实验分支。main 保留准备快照，实施状态以实验分支工作项为准。
+- 当前阶段：1.3.0 已正式发布并安装；[全局工作流登记簿 P1](work-items/W-20261209-global-registry-p1/README.md)已在 `feat-global-registry-p1-20261209` 完成本地开发、验收与用户确认的收尾。正式实现尚未提交、推送、合并或安装发布；main 仍保留准备快照。
 - 方案入口：[第一阶段已定稿方案](../../docs/plans/1.2.0-phase-1-capability-and-initialization-plan.md)、[第二阶段已定稿方案](../../docs/plans/1.2.0-phase-2-check-and-record-plan.md)、[第三阶段已定稿方案](../../docs/plans/1.2.0-phase-3-input-output-protection-plan.md)；问题分类和历史证据见[源文档与阶段索引](../../docs/plans/1.2.0-module-review-and-iteration-proposal.md)。
 - 最近升级：本机安装于 2026-12-03 使用已核验正式下载资产更新为 `1.3.0`，保留 `1.2.0` 完整备份。新安装版检查当前项目为 complete / v6，无迁移与文档审阅待办；2026-12-01 的结构升级历史见 `W-20261201-local-upgrade`。
 - 版本边界：源码 VERSION、正式发行和真实安装均为 1.3.0，发行模板及仓库结构均为 v6；下载资产、真实安装和项目状态均有独立证据。后续记录提交不改变 v1.3.0 标签或发行来源。
 
 ## 已完成
 
+- 2026-12-09 P1 本地开发收尾：完成边界及后续授权见[收尾记录](work-items/W-20261209-global-registry-p1/progress/005-本地开发收尾.md)，不代表功能已进入 main 或正式安装。
 - 2026-12-03 正式发布并安装 `1.3.0`：两解释器各 1331 passed / 38 skipped，最终包 51 命令隔离验收；发行 SHA 的候选/main/标签三环境 CI 成功，实际下载及 87 文件完整性通过，见 `W-20261203-release-1-3-0`。
 
 - 2026-12-03 三阶段与 CI 修复已快进合入 main 并推送；同日形成下一正式版本计划，该工作项结束时尚未发布或安装，见 `W-20261203-main-integration`。
@@ -46,10 +47,11 @@ updated_at: 2026-12-09
 
 ## 下一步
 
-1. `W-20261209-global-registry-p1` 后续实施仅在 `feat-global-registry-p1-20261209` 推进；先完成独立存储与 CLI 及 V04–V10，再接三个既有流程。两个未验收草稿与正式验收分开，禁止把原型或草稿当作交付。
-2. 开工严格使用[开发前准备](work-items/W-20261209-global-registry-p1/development-readiness.md)冻结的 25 文件、11 个功能点、3 个接入点和 V01–V12；Git 提交、推送、安装同步、发布及真实项目原件迁移分别授权。
+1. P1 本地工作项已完成；后续从实验分支现有未提交实现和[代码状态](work-items/W-20261209-global-registry-p1/code-state.md)继续，保护已有改动，不重新开发或把早期草稿作为当前成果。
+2. 正式实现提交、实验分支推送及对应 CI、合并 main、安装同步、发布和真实项目原件迁移按后续分别授权执行；保留未验证环境和最终实际使用效果的边界。
 3. 当前项目无需重新初始化或迁移；外部项目升级先只读计划。已后移功能、服务环境验证及许可证治理继续保留，不自动开展。
 4. 1.3.0 遗留问题继续按[公共看板](fix-backlog/README.md)申领，不混入 P1。
+5. 工作项原始证据与临时产物治理已记录为 [PF-003](pending-fixes.md)，当前只登记、待修复，不随 P1 收尾清理历史文件。
 
 ## 本项目发布治理
 
@@ -60,13 +62,13 @@ updated_at: 2026-12-09
 ## 讨论中的候选能力
 
 - 当前讨论形成五条可能的能力主线：项目状态迁移、并行工作、多节点编排、可视化展示、全局登记与根节点；用户想法、初步建议和现状观察见[候选能力想法记录](capability-ideas.md)。
-- 全局登记方向已完成三路线隔离实测、最终选型及 P1 立项准备：采用“扫描发现 + SQLite 单一权威 + JSON 停写迁移/导出”，默认不启用、不在线双写。详见[最终方案](../../docs/research/2026-12-08-global-workflow-registry-route-selection.md)和[P1 开发前准备](work-items/W-20261209-global-registry-p1/development-readiness.md)；正式实现与 V01–V12 尚未执行。
+- 全局登记方向已完成选型、P1 实现及 V01–V12 本地验收：采用“扫描发现 + SQLite 单一权威”，默认不启用、不在线双写；P1 提供 JSON 导出，旧后端停写迁移后移。详见[最终方案](../../docs/research/2026-12-08-global-workflow-registry-route-selection.md)和[P1 验证记录](work-items/W-20261209-global-registry-p1/validation-log.md)，当前成果仅在实验分支。
 - 外部参考：AOCI-CODE 已完成只读调研并记录（机制、规模、安全威胁模型、验证设计），当前建议立场为“浅集成、按需启用、不深度绑定”，**不是决策、未立项**；现状是已初始化一个项目的代码结构、尚未实测效果。详见[调研记录](../../docs/research/2026-12-08-aoci-code-reference.md)。
 - 除已单独立项的全局登记 P1 外，其余内容仍只作为讨论记录，未形成正式需求、版本安排或实施授权。
 
 ## 当前阻塞
 
-- P1 无待澄清的需求或方案分叉；已授权先完成 main 归档与实验分支隔离，后续合并需验证通过、效果确认并另行授权。
+- P1 本地收尾已获用户确认；后续 Git 交付、跨平台发行验收和实际使用效果确认尚未完成，合并需另行授权。
 - 历史发布的服务环境、外部真实项目及 R06-01/R06-02 等后移边界继续保留，不视为 P1 已验证范围。
 
 ## 新会话开发接手
@@ -74,13 +76,13 @@ updated_at: 2026-12-09
 - 工作目录：`/Users/yizhoucp/Documents/agent-workflow`。原准备基线为 `main`、HEAD `686f788`、源码版本 `1.3.0`、Python `3.8.3`；准备资料已在 `3e8f33d` 推送 main，后续从补齐审查记录的 main 建立实验分支。接手先核对实际分支与 `code-state.md`，保护已有改动。
 - 阅读顺序：`AGENTS.md` → `.agent-workflow/README.md` → 本文件 → P1 的 `README.md` / `current-status.md` / `work-item.md` → `development-readiness.md` → [最终方案](../../docs/research/2026-12-08-global-workflow-registry-route-selection.md)及对应门禁。
 - 已冻结边界：旧 frontier 独立网络不进入 P1 迁移；只有统一事务升级自动补登记，直接 `apply-safe` 后续显式 `reconcile`。无待澄清的开发前置项。
-- 修改前基线：稳定脚本 `609 passed in 69.17s`；frontier 基础 `179 passed, 2 skipped in 93.95s`。这些结果只证明基线可复现，正式实现后必须重新执行 V01–V12。
+- 修改前基线仅保留为历史；当前 P1 正式本地验收及未验证项统一见工作项 `validation-log.md`，不把路线原型或准备基点 CI 当作当前功能证据。
 - 开工仍须读项目规范、模块索引、质量门禁、安全门禁及对应源码；测试需说明证明什么、未证明什么。历史发布记录和 `/private/tmp` 探针均不是 P1 接手前提。
-- 授权边界：本次已授权准备资料提交/推送 main 与创建独立实验分支，后续实现只在新分支；功能合并 main、版本准备、发布、真实项目原件迁移和工作区外安装同步仍分别授权。
+- 授权边界：准备资料提交/推送 main、独立分支建立、P1 本地实施与收尾已获授权；正式实现提交/推送、功能合并 main、版本准备、发布、真实项目原件迁移和工作区外安装同步仍分别授权。
 
 ## 当前风险摘要
 
-- P1 尚未实施；路线原型和修改前基线不能替代 V01–V12，真实断电、网络文件系统、跨设备和多 worktree 仍不在 P1 承诺范围内。
+- P1 本地实现与验收已完成；Python 3.12、Linux 和当前分支远端 CI 未验，真实断电、网络文件系统、跨设备和多 worktree 仍不在 P1 承诺范围内。
 - 三个外部案例尚未迁移或试跑；这不是当前版本发布阻塞，而是后续兼容性验证范围。
 - 本地源码分为基础工作流和多项目模块，必须组合构建发行包；安装内容变化需重新核对，不能只比较版本号。
 - 38 项服务环境、PostgreSQL 和 Neo4j 专用测试本轮跳过；跨机器并发、真实硬件断电不在本轮验收范围。
@@ -89,7 +91,7 @@ updated_at: 2026-12-09
 ## 工作项摘要
 
 - 正在进行：无。
-- 待实施主工作项：`W-20261209-global-registry-p1`，开发前准备完成，状态为 `planned`，无需求或方案阻塞。
+- 最近完成：`W-20261209-global-registry-p1`，用户确认本地开发与验收收尾；正式实现未提交/推送，未合并 main 或安装发布。
 - 最近完成：`W-20261208-global-registry-route-validation`，扫描、JSON、SQLite 三路线真实实验、组合验证、微基准和最终选型；未接入稳定版或安装版。
 - 最近完成：`W-20261203-release-1-3-0`，1.3.0 正式发行、下载核验、实际安装、当前项目复核及 Git 记录归档。
 - 最近完成：`W-20261203-main-integration`，main 合并推送及三环境 CI 已完成，发布计划与初始版本评估已归档。

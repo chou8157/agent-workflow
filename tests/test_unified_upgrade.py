@@ -123,3 +123,14 @@ def test_json_plan_has_stable_fingerprint(tmp_path: Path, capsys: pytest.Capture
     assert exit_code == 2
     assert output["summary"]["plan_fingerprint"] == output["plan_fingerprint"]
     assert len(output["plan_fingerprint"]) == 64
+
+
+def test_global_registry_upgrade_adds_no_warning_field_when_disabled(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    central = tmp_path / "central"
+    monkeypatch.setenv("AGENT_WORKFLOW_REGISTRY_HOME", str(central))
+    project = _project(tmp_path / "project")
+    plan = unified_upgrade.build_plan(project=project)
+    result = unified_upgrade.apply_plan(plan, project, None, None, False, True, False)
+    assert "registration_warnings" not in result["results"]
+    assert not central.exists() and not (project / ".frontier-node.json").exists()

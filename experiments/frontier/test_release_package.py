@@ -404,3 +404,61 @@ def test_source_cli_can_build_and_run_plan_from_unrelated_directory(tmp_path):
     result = _assert_ok(_run(Path(release.__file__).resolve(), tmp_path, "update-plan", destination,
                              "--skills-root", tmp_path / "skills"))
     assert "unchanged" in result.stdout
+
+
+def test_global_registry_package_real_project_copy_and_update_rollback(package, tmp_path, monkeypatch):
+    from experiments.frontier import release_update
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("AGENT_WORKFLOW_REGISTRY_HOME", str(tmp_path / "central"))
+    manifest = release.verify(package)
+    required = {"scripts/frontier/global_registry.py", "scripts/frontier/global_registry_cli.py", "references/registry-mode.md"}
+    assert required <= manifest["files"].keys()
+    outside = tmp_path / "outside"; outside.mkdir()
+    installation = tmp_path / "skills"
+    release.install(package, installation)
+    installed = installation / "agent-workflow"
+    cli = installed / "scripts/frontier/global_registry_cli.py"
+    def command(*args):
+        process = _assert_ok(_run(cli, outside, "--json", *args))
+        return json.loads(process.stdout)
+    command("init")
+    # 来源是仓库实际工作流，所有写操作仅作用于临时副本。
+    repository = Path(__file__).resolve().parents[2]
+    original_manifest = (repository / ".agent-workflow/.capabilities.json").read_bytes()
+    copy = tmp_path / "real-project-copy"
+    copy.mkdir()
+    shutil.copytree(repository / ".agent-workflow", copy / ".agent-workflow", ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copy2(repository / "AGENTS.md", copy / "AGENTS.md")
+    _assert_ok(_run(installed / "scripts/capability_context.py", outside, copy, "enable", "global-registry"))
+    identity = json.loads((copy / ".frontier-node.json").read_text())["node_id"]
+    assert command("query", "show", identity)["data"]["item"]["membership"]
+    moved = tmp_path / "moved-copy"; copy.rename(moved)
+    (moved / "ordinary.md").write_text("副本普通内容变化")
+    command("repair", moved)
+    backup = command("backup")["data"]["destination"]
+    command("unregister", identity, "--reason", "副本验收")
+    assert command("query", "list")["data"]["items"] == []
+    command("restore", backup)
+    assert command("query", "show", identity)["data"]["item"]["path"] == str(moved)
+    command("export"); command("doctor")
+    assert (repository / ".agent-workflow/.capabilities.json").read_bytes() == original_manifest
+    assert not (repository / ".frontier-node.json").exists()
+    assert release.verify(installed) == manifest
+    # 只在临时源码副本改变版本，驱动真实更新/回滚协议。
+    candidate_source = tmp_path / "candidate-source"
+    shutil.copytree(repository / "agent-workflow", candidate_source / "agent-workflow", ignore=shutil.ignore_patterns("__pycache__"))
+    frontier = candidate_source / "experiments/frontier"; frontier.mkdir(parents=True)
+    shutil.copytree(repository / "experiments/frontier/skill", frontier / "skill")
+    for name in set(release.RUNTIME_MODULES) | {"build_release", "release_update"}:
+        shutil.copy2(repository / "experiments/frontier" / (name + ".py"), frontier / (name + ".py"))
+    (candidate_source / "VERSION").write_text("2.0.0\n")
+    shutil.copy2(repository / "CHANGELOG.md", candidate_source / "CHANGELOG.md")
+    candidate = tmp_path / "next-package"; release.build(candidate, repository=candidate_source)
+    plan = release_update.update_plan(candidate, installation)
+    updated = release_update.update(candidate, installation, plan["expected_current"], plan["expected_source"], writers_stopped=True)
+    assert release.verify(installed)["version"] == "2.0.0"
+    assert command("query", "show", identity)["data"]["item"]["membership"]
+    rollback = release_update.rollback_plan(installation, updated["transaction"])
+    release_update.rollback(installation, updated["transaction"], rollback["expected_current"], writers_stopped=True)
+    assert release.verify(installed) == manifest
+    assert command("query", "show", identity)["data"]["item"]["membership"]

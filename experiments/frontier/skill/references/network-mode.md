@@ -4,6 +4,10 @@
 
 ## 接入与退出
 
+以下 connect/join/leave 适用于既有独立 frontier 网络。全局登记簿使用 [registry-mode.md](registry-mode.md) 的新 CLI；同一项目只保留一个关系权威，P1 不自动迁移独立网络或双写。
+
+全局库的 `unregister` 写墓碑并保留关系/历史。旧 `leave` 在全局库中会被硬删除保护拒绝：中央事务回滚，本地关联被禁用并保留退出备份，返回 `partial`；这不表示全局注销成功。全局库不要使用旧 connect/join/restore_membership 维护登记。
+
 先检查项目的 `AGENTS.md`、`.agent-workflow/README.md` 和当前状态。没有工作流时走本包原有初始化流程；不要覆盖入口。初次接入需要确定项目路径和上级；若用户尚未表达关系，先问这个关键问题。不是每个磁盘目录都必须成为节点。
 
 根项目首次接入时，可把本地关系文件放在该项目的 `.agent-workflow/frontier/registry.sqlite`；已有 `.frontier-node.json` 则沿用配置，不重新建库。关系库不保存工作项正文，不需要加入 Git。子项目使用上级路径即可继承同一库。

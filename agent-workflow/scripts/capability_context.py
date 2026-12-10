@@ -2,10 +2,10 @@
 """按需启用项目工作流能力模块。"""
 from __future__ import annotations
 
-import argparse, json, shutil
+import argparse, json, shutil, sys
 from pathlib import Path
 
-from scaffold_workflow import CAPABILITY_DEPENDS, CAPABILITY_PATHS, PROFILE_CAPABILITIES, read_capability_manifest, validate_capabilities
+from scaffold_workflow import CAPABILITY_DEPENDS, CAPABILITY_PATHS, PROFILE_CAPABILITIES, read_capability_manifest, validate_capabilities, reconcile_global_registry
 
 WORKFLOW_DIR = ".agent-workflow"
 STATE_FILE = ".capabilities.json"
@@ -39,7 +39,7 @@ def write_state(project: Path, enabled: list[str], state: dict | None = None) ->
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content, encoding="utf-8")
 
-def enable(project: Path, names: list[str], profile: str | None = None) -> list[str]:
+def enable(project: Path, names: list[str], profile: str | None = None, warnings: list[str] | None = None) -> list[str]:
     requested = list(names)
     if profile is not None:
         if not isinstance(profile, str) or profile not in PROFILES: raise ValueError(f"未知 profile：{profile}")
@@ -62,7 +62,14 @@ def enable(project: Path, names: list[str], profile: str | None = None) -> list[
             elif not dst.exists():
                 dst.mkdir(parents=True, exist_ok=True)
     write_state(project, enabled, state=state)
-    return [x for x in enabled if x not in current]
+    added = [x for x in enabled if x not in current]
+    if "global-registry" in added:
+        collected = [] if warnings is None else warnings
+        reconcile_global_registry(project, collected)
+        if warnings is None:
+            for warning in collected:
+                print("警告：" + warning, file=sys.stderr)
+    return added
 
 def suggest(project: Path) -> list[str]:
     root = project / WORKFLOW_DIR
@@ -82,7 +89,10 @@ def main(argv=None) -> int:
         if args.cmd == "list": print(json.dumps(read_state(project), ensure_ascii=False, indent=2))
         elif args.cmd == "suggest": print(json.dumps({"suggestions": suggest(project)}, ensure_ascii=False))
         else:
-            added = enable(project, args.capabilities, args.profile); print("已启用：" + ("、".join(added) if added else "无新增能力"))
+            warnings = []
+            added = enable(project, args.capabilities, args.profile, warnings=warnings); print("已启用：" + ("、".join(added) if added else "无新增能力"))
+            for warning in warnings:
+                print("警告：" + warning, file=sys.stderr)
         return 0
     except (ValueError, OSError, json.JSONDecodeError) as err:
         p.error(str(err)); return 2

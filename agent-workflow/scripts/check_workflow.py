@@ -57,6 +57,7 @@ CAPABILITY_REQUIRED = {
     "delivery": ["30-records/delivery"],
     "audit": ["20-gates"],
     "shared-workflow": [],
+    "global-registry": [],
 }
 WORK_ITEMS_README = "30-records/work-items/README.md"
 STATE_FILENAME = ".state.json"
@@ -237,6 +238,20 @@ def check_project(project: Path, require_work_items: bool = False) -> list[Issue
         issues.insert(0, Issue("agents_missing_workflow_entry", "AGENTS.md", "warning", "AGENTS.md 未提到 .agent-workflow/。"))
     if blocked:
         return issues
+
+    if enabled is not None and "global-registry" in enabled:
+        anchor = project / ".frontier-node.json"
+        try:
+            if anchor.is_symlink() or not anchor.is_file():
+                raise ValueError("身份锚点缺失或类型不安全")
+            identity = json.loads(anchor.read_text(encoding="utf-8"))
+            if (not isinstance(identity, dict) or type(identity.get("schema_version")) is not int or
+                    identity.get("schema_version") != 1 or not isinstance(identity.get("node_id"), str) or
+                    not identity["node_id"].strip()):
+                raise ValueError("身份锚点格式无效")
+        except (OSError, ValueError, UnicodeError) as error:
+            issues.append(Issue("global_registry_identity_gap", ".frontier-node.json", "warning",
+                                str(error) + "；请显式 reconcile。检查和低风险修复不访问中央库或补身份。"))
 
     work_items_root = workflow / "30-records" / "work-items"
     if require_work_items:

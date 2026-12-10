@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import sqlite3
 from pathlib import Path
 
 try:
@@ -65,69 +66,60 @@ def _parser():
     return parser
 
 
-def _metadata(result):
-    return result.get("registry_id"), result.get("revision")
+def _command(args):
+    suffix = getattr(args, "query_command", None) or getattr(args, "relation_command", None)
+    return args.command + ("." + suffix if suffix else "")
 
 
 def _dispatch(args):
     registry = GlobalRegistry(args.registry_home)
-    command = args.command
-    if command == "init":
+    command = _command(args)
+    if args.command == "reconcile":
+        items, gaps = [], []
+        for project in args.project:
+            try:
+                items.append(registry.reconcile(project))
+            except (OSError, ValueError, sqlite3.Error) as error:
+                gaps.append({"code": "reconcile_failed", "path": str(project), "message": str(error)})
+        result = dict(items[-1] if items else {}, items=items, gaps=gaps,
+                      status="partial" if items and gaps else "error" if gaps else "ok")
+    elif args.command == "init":
         result = registry.init()
-        return "init", result_envelope("init", result, registry_id=result.get("registry_id"), revision=result.get("revision"), warnings=result.get("warnings"), gaps=result.get("gaps"))
-    if command == "register":
+    elif args.command == "register":
         result = registry.register(args.project, args.display_name)
-        rid, rev = _metadata(result)
-        return "register", result_envelope("register", result, registry_id=rid, revision=rev)
-    if command == "scan":
+    elif args.command == "scan":
         result = registry.scan(args.root, args.max_depth, args.max_nodes)
-        status = "partial" if result.get("gaps") or result.get("conflicts") else "ok"
-        rid, rev = _metadata(result)
-        return "scan", result_envelope("scan", result, status=status, registry_id=rid, revision=rev, truncated=result.get("truncated"), gaps=result.get("gaps"))
-    if command == "reconcile":
-        results = [registry.reconcile(project) for project in args.project]
-        rid, rev = _metadata(results[-1])
-        return "reconcile", result_envelope("reconcile", {"items": results}, registry_id=rid, revision=rev)
-    if command == "repair":
+    elif args.command == "repair":
         result = registry.repair(args.project)
-        rid, rev = _metadata(result)
-        return "repair", result_envelope("repair", result, registry_id=rid, revision=rev)
-    if command == "unregister":
+    elif args.command == "unregister":
         result = registry.unregister(args.workflow_id, args.reason)
-        rid, rev = _metadata(result)
-        return "unregister", result_envelope("unregister", result, registry_id=rid, revision=rev)
-    if command == "relation":
-        if args.relation_command == "add":
-            result = registry.add_relation(args.source, args.target, args.kind)
-        elif args.relation_command == "remove":
-            result = registry.remove_relation(args.source, args.target, args.kind)
-        else:
-            result = registry.relations(args.workflow_id)
-        rid, rev = _metadata(result)
-        return "relation.{}".format(args.relation_command), result_envelope("relation.{}".format(args.relation_command), result, registry_id=rid, revision=rev)
-    if command == "query":
-        if args.query_command == "list":
-            result = registry.list_nodes(args.limit)
-        elif args.query_command == "show":
-            result = registry.show(args.workflow_id)
-        else:
-            result = registry.subtree(args.workflow_id, args.max_depth, args.max_nodes)
-        rid, rev = _metadata(result)
-        return "query.{}".format(args.query_command), result_envelope("query.{}".format(args.query_command), result, registry_id=rid, revision=rev, truncated=result.get("truncated"), gaps=result.get("gaps"))
-    if command == "doctor":
+    elif command == "relation.add":
+        result = registry.add_relation(args.source, args.target, args.kind)
+    elif command == "relation.remove":
+        result = registry.remove_relation(args.source, args.target, args.kind)
+    elif command == "relation.list":
+        result = registry.relations(args.workflow_id)
+    elif command == "query.list":
+        result = registry.list_nodes(args.limit)
+    elif command == "query.show":
+        result = registry.show(args.workflow_id)
+    elif command == "query.subtree":
+        result = registry.subtree(args.workflow_id, args.max_depth, args.max_nodes)
+    elif args.command == "doctor":
         result = registry.doctor()
-        status = result.get("status", "error")
-        return "doctor", result_envelope("doctor", result, status=status, registry_id=result.get("registry_id"), revision=result.get("revision"), warnings=result.get("warnings"), gaps=result.get("gaps"))
-    if command == "backup":
+    elif args.command == "backup":
         result = registry.backup(args.destination)
-        return "backup", result_envelope("backup", result, registry_id=registry._config()["registry_id"], revision=result.get("revision"))
-    if command == "restore":
+    elif args.command == "restore":
         result = registry.restore(args.source)
-        return "restore", result_envelope("restore", result, registry_id=registry._config()["registry_id"], revision=result.get("revision"))
-    if command == "export":
+    elif args.command == "export":
         result = registry.export(args.destination)
-        return "export", result_envelope("export", result, registry_id=registry._config()["registry_id"], revision=result.get("revision"))
-    raise RegistryError("不支持的命令")
+    else:
+        raise RegistryError("不支持的命令")
+    status = "error" if result.get("status") == "error" else "partial" if (
+        result.get("gaps") or result.get("warnings") or result.get("truncated") or result.get("status") == "partial") else "ok"
+    return command, result_envelope(command, result, status=status, registry_id=result.get("registry_id"),
+                                   revision=result.get("revision"), warnings=result.get("warnings"),
+                                   truncated=result.get("truncated", False), gaps=result.get("gaps"))
 
 
 def _human(command, envelope):
@@ -151,7 +143,7 @@ def _human(command, envelope):
         title = "查询完成"
     else:
         title = messages.get(command, "操作完成")
-    lines = ["{}（{}）".format(title, status)]
+    lines = ["{}（{}）".format(title if status != "error" else "操作未完成", {"ok": "成功", "partial": "部分完成", "error": "失败"}[status])]
     if command == "scan":
         lines.append("候选 {} 个，未启用 {} 个，待补账 {} 个，冲突 {} 个。".format(
             len(data.get("candidates", [])), len(data.get("unenabled", [])), len(data.get("missing", [])), len(data.get("conflicts", []))))
@@ -159,6 +151,12 @@ def _human(command, envelope):
         lines.append("返回 {} 项{}。".format(len(data["items"]), "，结果已截断" if envelope.get("truncated") else ""))
     elif command in ("backup", "restore", "export"):
         lines.append("目标：{}".format(data.get("destination", data.get("source", ""))))
+    for item in data.get("items", data.get("candidates", [])):
+        lines.append("{}  {}  {}".format(item.get("workflow_id", "待建立身份"), item.get("display_name", ""), item.get("path", "")))
+    if "item" in data:
+        lines.append(json.dumps(data["item"], ensure_ascii=False, sort_keys=True))
+    for edge in data.get("edges", []):
+        lines.append("{} —{}→ {}".format(edge["source"], edge["kind"], edge["target"]))
     for gap in envelope.get("gaps", []):
         lines.append("缺口：{}".format(gap))
     for warning in envelope.get("warnings", []):
@@ -167,22 +165,19 @@ def _human(command, envelope):
 
 
 def main(argv=None):
-    parser = _parser()
+    args = _parser().parse_args(argv)
     try:
-        args = parser.parse_args(argv)
         command, envelope = _dispatch(args)
-        if args.json:
-            sys.stdout.write(json.dumps(envelope, ensure_ascii=False, sort_keys=True) + "\n")
-        else:
-            sys.stdout.write(_human(command, envelope))
-        return 1 if envelope.get("status") == "partial" else 0
-    except SystemExit:
-        raise
-    except (OSError, RegistryError, ValueError) as error:
+    except (OSError, ValueError, sqlite3.Error) as error:
+        command = _command(args)
+        envelope = result_envelope(command, status="error", gaps=[{"code": "operation_failed", "message": str(error)}])
         sys.stderr.write("操作失败：{}\n".format(error))
-        return 2
+    if args.json:
+        sys.stdout.write(json.dumps(envelope, ensure_ascii=False, sort_keys=True) + "\n")
+    else:
+        sys.stdout.write(_human(command, envelope))
+    return {"ok": 0, "partial": 1, "error": 2}[envelope["status"]]
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

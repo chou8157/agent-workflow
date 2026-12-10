@@ -1,14 +1,43 @@
 """SQLite 关系权威原型；只在显式初始化时创建数据库。"""
 
 import os
+import contextlib
+import fcntl
 import sqlite3
 import threading
+import time
 from pathlib import Path
 
 if __package__:
     from .storage_common import RevisionConflict, mutated, normalize, validate
 else:
     from storage_common import RevisionConflict, mutated, normalize, validate
+
+
+@contextlib.contextmanager
+def registry_guard(path, exclusive=False, timeout=5):
+    """全局库恢复互斥；普通独立库无此锁，读取不创建任何文件。"""
+    path = Path(path)
+    lock = path.parent / ".registry-init.lock"
+    if path.name != "registry.sqlite3" or not lock.exists():
+        yield
+        return
+    if lock.is_symlink():
+        raise ValueError("登记簿锁不能是符号链接")
+    with lock.open("rb") as stream:
+        deadline = time.monotonic() + timeout
+        while True:
+            try:
+                fcntl.flock(stream.fileno(), (fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH) | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.monotonic() >= deadline:
+                    raise ValueError("登记簿正在恢复或被锁定，请稍后重试")
+                time.sleep(0.01)
+        try:
+            yield
+        finally:
+            fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
 
 
 class SQLiteRegistry:
@@ -25,6 +54,8 @@ class SQLiteRegistry:
 
     def _connect(self, readonly=False, initializing=False):
         self._check_open()
+        if self.path.name == "registry.sqlite3" and (self.path.parent / ".restore-pending.json").exists():
+            raise ValueError("全局登记簿恢复未完成，请使用全局 restore")
         if not self.path.is_file():
             raise FileNotFoundError("关系权威不存在：{}".format(self.path))
         mode = "ro" if readonly else "rw"
@@ -63,6 +94,12 @@ class SQLiteRegistry:
                 "SELECT source, target, kind FROM edges ORDER BY source, target, kind"
             )],
         }
+        columns = {row[1] for row in connection.execute("PRAGMA table_info(meta)")}
+        if "registry_id" in columns:
+            active = {row[0] for row in connection.execute("SELECT id FROM nodes WHERE lifecycle='active'")}
+            snapshot["nodes"] = [node for node in snapshot["nodes"] if node["id"] in active]
+            snapshot["edges"] = [edge for edge in snapshot["edges"]
+                                 if edge["source"] in active and edge["target"] in active]
         validate(snapshot)
         return snapshot
 
@@ -116,7 +153,7 @@ class SQLiteRegistry:
                     connection.close()
 
     def snapshot(self):
-        with self._lock:
+        with self._lock, registry_guard(self.path, timeout=self.BUSY_TIMEOUT_MS / 1000):
             connection = None
             try:
                 connection = self._connect(readonly=True)
@@ -132,7 +169,7 @@ class SQLiteRegistry:
 
     def apply(self, expected_revision, upsert_nodes=None, add_edges=None,
               remove_edges=None, remove_nodes=None):
-        with self._lock:
+        with self._lock, registry_guard(self.path, timeout=self.BUSY_TIMEOUT_MS / 1000):
             connection = None
             try:
                 connection = self._connect()

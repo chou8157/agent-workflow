@@ -190,3 +190,26 @@ def test_concurrent_readers_observe_consistent_revision_and_nodes(tmp_path):
         for future in futures:
             future.result(timeout=20)
     assert registry.snapshot()["revision"] == 31
+
+
+def test_global_v1_projection_cas_and_delete_protection(tmp_path, monkeypatch):
+    from experiments.frontier.global_registry import GlobalRegistry
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("AGENT_WORKFLOW_REGISTRY_HOME", str(tmp_path / "global"))
+    global_store = GlobalRegistry(); global_store.init()
+    projects = [tmp_path / name for name in ("a", "b")]
+    for project in projects: (project / ".agent-workflow").mkdir(parents=True)
+    a, b = [global_store.register(p)["workflow_id"] for p in projects]
+    global_store.add_relation(a, b, "contains")
+    old = SQLiteRegistry(global_store.database_path)
+    before = old.snapshot()
+    assert old.apply(before["revision"]) == before["revision"] + 1
+    with pytest.raises(RevisionConflict): old.apply(before["revision"])
+    before = old.snapshot()
+    with pytest.raises(ValueError, match="硬删除"):
+        old.apply(before["revision"], remove_nodes=[b], remove_edges=before["edges"])
+    assert old.snapshot() == before
+    global_store.unregister(b)
+    assert old.snapshot()["nodes"] == [{"id": a, "locator": str(projects[0])}]
+    assert old.snapshot()["edges"] == []
+    assert global_store.show(b)["edges"] == before["edges"]

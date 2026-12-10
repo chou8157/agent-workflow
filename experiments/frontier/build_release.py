@@ -29,12 +29,14 @@ REPOSITORY = Path(__file__).resolve().parents[2]
 RUNTIME_MODULES = (
     "light_cli", "light_report", "mvp_light", "activity_closeout", "node_workflow",
     "coordinator", "storage_common", "file_store", "sqlite_store", "log_store", "service_stores", "bounded_node_query",
+    "global_registry", "global_registry_cli",
 )
 REQUIRED_FILES = {
     "SKILL.md", "references/local-workflow.md", "references/network-mode.md",
     "agents/openai.yaml", "scripts/task_context.py", "scripts/scaffold_workflow.py",
     "scripts/release_package.py", "scripts/unified_upgrade.py",
     "scripts/document_baseline.py", "scripts/project_upgrade_transaction.py",
+    "references/registry-mode.md",
 } | {"scripts/frontier/{}.py".format(name) for name in RUNTIME_MODULES}
 
 

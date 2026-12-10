@@ -378,3 +378,27 @@ def test_contract_cli_repairs_structure_but_still_reports_unmigrated_task(tmp_pa
     after = tree_snapshot(root)
     assert set(after) - set(before) == {".agent-workflow/30-records/work-items/README.md"}
     assert all(after[p] == identity for p, identity in before.items())
+
+
+def test_global_registry_local_anchor_check_does_not_repair_or_read_central(tmp_path, monkeypatch):
+    import scaffold_workflow
+    import check_workflow
+    import json
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    central = tmp_path / "central"
+    monkeypatch.setenv("AGENT_WORKFLOW_REGISTRY_HOME", str(central))
+    project = tmp_path / "project"; scaffold_workflow.scaffold_project(project)
+    manifest = project / ".agent-workflow/.capabilities.json"
+    value = json.loads(manifest.read_text()); value["enabled"].append("global-registry")
+    manifest.write_text(json.dumps(value))
+    before = {str(p.relative_to(project)): p.read_bytes() for p in project.rglob("*") if p.is_file()}
+    issues = check_workflow.check_project(project)
+    gap = next(i for i in issues if i.code == "global_registry_identity_gap")
+    assert gap.auto_fixable is False
+    check_workflow.fix_low_risk(project)
+    assert {str(p.relative_to(project)): p.read_bytes() for p in project.rglob("*") if p.is_file()} == before
+    assert not central.exists()
+    anchor = project / ".frontier-node.json"
+    anchor.write_text(json.dumps({"schema_version": 1, "node_id": "known", "backend": "sqlite", "registry": str(central / "registry.sqlite3")}))
+    assert not any(i.code == "global_registry_identity_gap" for i in check_workflow.check_project(project))
+    assert not central.exists()
