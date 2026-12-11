@@ -4,8 +4,8 @@
 
 ```yaml
 project_status: maintenance
-current_phase: delivery_governance_bugs_pushed
-primary_work_item: W-20261211-delivery-governance-bugs
+current_phase: beta_2_documentation_and_release
+primary_work_item: W-20261211-release-1-4-0-beta-2
 updated_at: 2026-12-11
 ```
 
@@ -14,12 +14,12 @@ updated_at: 2026-12-11
 ## 基本信息
 
 - 最近更新：2026-12-11
-- 本轮结果：[交付判定与路径一致性缺陷修复](work-items/W-20261211-delivery-governance-bugs/README.md)已完成 BUG-03/04/08 最终包的三个独立 Agent 真实场景验收；内容漏检退化已修复复验，完整回归 1488 passed / 38 skipped，双解释器定向各 302 passed，临时安装/更新/回退通过；修复 `982a20d` 与记录 `60cb2d2` 已推送开发分支，`60cb2d2` 三环境 CI 成功，未合并、修改真实安装或发布。其余遗留项保持原范围，#5+#6 建议下一独立工作项优先安排。
+- 本轮结果：发现 `v1.4.0-beta.1` 封板时对外文档未完整同步，已转入 `W-20261211-release-1-4-0-beta-2`，补齐版本、功能说明、兼容边界、安装/回滚说明和项目发布记录。代码来源仍为实验分支；`main`、其他分支和真实安装保持不变。
 - 当前目标：开发并稳定 `agent-workflow` Codex skill，用于生成、使用、记录、改进、自检、迁移和恢复多工作项上下文。
 - 当前阶段：日常任务协作 Agent 正式验收通过；两项审查问题已修复复验，修订代码全量 1434 passed / 38 skipped、定向 86 passed，真实场景证据已核对。实现 `0b7e368` 与记录 `a515c94` 已推送开发分支，a515c94 三环境 CI 成功，本需求工作项已完成收尾；实际安装保持不变，详见当前工作项。此前 PF-003 已完成本地修复、验证、历史清理和修复 checkpoint `873fe5f`，已推送实验分支；交接基线 `e1adac3` 的三环境 CI 已通过，本地开发与远端交付阶段收尾。1.3.0 已正式发布并安装；[全局工作流登记簿 P1](work-items/W-20261209-global-registry-p1/README.md)已在 `feat-global-registry-p1-20261209` 完成本地开发、验收、用户确认的收尾与 Git checkpoint。原实现提交 `fb0a372` 在清理后对应 `cbc656d`，已随实验分支推送；尚未合并或安装发布，main 仍保留准备快照。
 - 方案入口：[第一阶段已定稿方案](../../docs/plans/1.2.0-phase-1-capability-and-initialization-plan.md)、[第二阶段已定稿方案](../../docs/plans/1.2.0-phase-2-check-and-record-plan.md)、[第三阶段已定稿方案](../../docs/plans/1.2.0-phase-3-input-output-protection-plan.md)；问题分类和历史证据见[源文档与阶段索引](../../docs/plans/1.2.0-module-review-and-iteration-proposal.md)。
 - 最近升级：本机安装于 2026-12-03 使用已核验正式下载资产更新为 `1.3.0`，保留 `1.2.0` 完整备份。新安装版检查当前项目为 complete / v6，无迁移与文档审阅待办；2026-12-01 的结构升级历史见 `W-20261201-local-upgrade`。
-- 版本边界：源码 VERSION、正式发行和真实安装均为 1.3.0；正式发行模板与安装版为 v6，本分支源码模板及自用规则已因 PF-003 进入 v7（未发布）；下载资产、真实安装和项目状态均有独立证据。后续记录提交不改变 v1.3.0 标签或发行来源。
+- 版本边界：稳定发行与真实安装仍为 1.3.0/v6；当前分支候选为 1.4.0-beta.2/v7，尚未合并、发布或安装。v1.4.0-beta.1 已保留但不作为推荐试用版本；稳定标签和历史发布来源不可改写。
 
 ## 已完成
 
@@ -48,7 +48,7 @@ updated_at: 2026-12-11
 
 ## 下一步
 
-- BUG-03/04/08 已通过最终包[独立场景验收](work-items/W-20261211-delivery-governance-bugs/progress/003-独立场景验收.md)；候选仍为 1.3.0，正式安装前须准备新版本，不能覆盖同版本不同内容。见[验证记录](work-items/W-20261211-delivery-governance-bugs/validation-log.md)与[代码状态](work-items/W-20261211-delivery-governance-bugs/code-state.md)。本轮修复 `982a20d` 和记录 `60cb2d2` 已推送，`60cb2d2` 三环境 CI 成功，见 [开发分支推送](work-items/W-20261211-delivery-governance-bugs/progress/005-开发分支推送.md)；合并和安装发布后续安排，本次交接文档提交的 CI 在结束前独立核对。以下为此前工作项的交接。
+- `W-20261211-release-1-4-0-beta-2` 正在补齐对外文档并重新封板；BUG-03/04/08 的代码验收、分支推送和三环境 CI 仍以[缺陷工作项](work-items/W-20261211-delivery-governance-bugs/README.md)为依据。新版本构建、标签、Release 读回和本机安装仍需分别核验。
 
 - W-20261210-adaptive-collaboration 已[通过 Agent 正式验收](work-items/W-20261210-adaptive-collaboration/progress/004-正式验收.md)：独立审查问题已闭环，全量回归与修订包外运行通过，协作场景证据保持有效。本地 checkpoint、分支推送及三环境 CI 已完成，工作项 completed，见[推送与收尾](work-items/W-20261210-adaptive-collaboration/progress/006-推送与收尾.md)。本次会话可以结束，合并、安装和发布后续单独安排。以下 P1/PF-003 条目保留为既有成果交接。
 
@@ -62,12 +62,12 @@ updated_at: 2026-12-11
 
 - 本项目的[发布流程](../10-project/release-process.md)已接入工作流入口，具体发行要求继续引用 `docs/releasing.md`；按实际状态恢复，不要求重复创建分支或从头执行。
 - 后续实际使用按工作项留事实，并更新[发布经验索引](release-experience.md)；目前仅有历史案例起点，新增流程尚无后续真实发布的使用效果证据。
-- 本次为项目文档维护，不开启新版本发布或通用能力开发。未来执行使用当前请求与对应工作项的授权，旧发布清单不自动延续到新版本。
+- 本次为 `1.4.0-beta.2` 实验预发封板；不合并 `main`，不更新真实安装。公开 Release、下载核验和后续安装按本工作项分别记录，历史发布清单不自动冒充本次证据。
 
 ## 讨论中的候选能力
 
-- 当前讨论形成五条可能的能力主线：项目状态迁移、并行工作、多节点编排、可视化展示、全局登记与根节点；用户想法、初步建议和现状观察见[候选能力想法记录](capability-ideas.md)。
-- 全局登记方向已完成选型、P1 实现及 V01–V12 本地验收：采用“扫描发现 + SQLite 单一权威”，默认不启用、不在线双写；P1 提供 JSON 导出，旧后端停写迁移后移。详见[最终方案](../../docs/research/2026-12-08-global-workflow-registry-route-selection.md)和[P1 验证记录](work-items/W-20261209-global-registry-p1/validation-log.md)，当前成果仅在实验分支。
+- 当前讨论保留项目状态迁移、并行工作、多节点编排和可视化展示等候选方向；全局登记与根节点已进入 `1.4.0-beta.2` 的默认关闭预览能力。用户想法、初步建议和现状观察见[候选能力想法记录](capability-ideas.md)。
+- 全局登记方向已完成选型、P1 实现及 V01–V12 本地验收：采用“扫描发现 + SQLite 单一权威”，默认不启用、不在线双写；beta.2 提供 JSON 导出，旧后端停写迁移后移。详见[最终方案](../../docs/research/2026-12-08-global-workflow-registry-route-selection.md)和[P1 验证记录](work-items/W-20261209-global-registry-p1/validation-log.md)，当前只在实验预发中提供。
 - 外部参考：AOCI-CODE 已完成只读调研并记录（机制、规模、安全威胁模型、验证设计），当前建议立场为“浅集成、按需启用、不深度绑定”，**不是决策、未立项**；现状是已初始化一个项目的代码结构、尚未实测效果。详见[调研记录](../../docs/research/2026-12-08-aoci-code-reference.md)。
 - 除已单独立项的全局登记 P1 外，其余内容仍只作为讨论记录，未形成正式需求、版本安排或实施授权。
 

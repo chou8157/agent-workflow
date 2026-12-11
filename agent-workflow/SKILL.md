@@ -1,6 +1,6 @@
 ---
 name: agent-workflow
-description: 创建、使用、记录、优化、自检和迁移项目智能体工作流。适用于项目接手、需求对齐、开发准备、进入开发、测试验证、验收、git checkpoint 和任务收尾，以及初始化、升级、记录和多项目关联；按上下文选择所需能力。
+description: 创建、使用、记录、优化、自检和迁移项目智能体工作流。适用于项目接手、需求对齐、开发准备、进入开发、测试验证、验收、git checkpoint、任务收尾，以及初始化、升级、记录、多项目关联和全局登记；按上下文选择所需能力。
 ---
 
 # 智能体工作流
@@ -16,6 +16,8 @@ description: 创建、使用、记录、优化、自检和迁移项目智能体�
 把用户的自然语言意图映射到内部模式：
 
 - **任务协作**：需求对齐、前期准备、进入开发、测试验证、验收、Git checkpoint、进行收尾，先按 `references/collaboration-mode.md` 判断本次目标、已有授权和适用能力，再复用下列模式。关键词出现在问句、否定或引用中不自动成为执行授权；已有授权内的必要工作连续推进。
+
+- **全局登记**：用户要求发现项目、登记、补账、迁址、注销、关系查询、备份或恢复时，读取组合包的 `references/registry-mode.md`；能力默认关闭，扫描只读，关系变更和中央写入按明确范围执行。
 
 - **init**：用户要求首次初始化工作流、创建 AGENTS.md 或生成 `.agent-workflow/`。读取 `references/init-mode.md` 和 `references/document-structure.md`；接手已有工作流用 `use` 恢复，不重新初始化。
 - **init shared**：用户提到“多项目”“上下游”“共享链路”“跨仓库工作流”。读取 `references/shared-workflow.md`。
@@ -78,6 +80,8 @@ python3 path/to/agent-workflow/scripts/upgrade_workflow.py /path/to/project appl
 `delivery_context.py` 用于生成和发布独立外部交付物。草稿写入 staging，发布前检查内部路径、内部工作项 ID、未确认判断和敏感字段；published 版本不可原地覆盖。
 
 `capability_context.py` 管理能力模块、依赖、profile 和只读升级建议。默认初始化使用 `minimum`，启用能力前由用户确认，检查和升级不会要求未启用模块存在。
+
+组合包中的 `global_registry_cli.py` 管理默认关闭的用户级全局登记簿；它只保存项目身份、路径和显式关系，不替代项目本地工作项、活动或交付事实。`artifact_policy.py` 为检查、收口和活动写入提供 v7 产物门禁。
 
 收口时按 `references/finalize-mode.md` 执行：更新目标工作项的状态、进展和真实验证记录；项目级状态、长期 Memory 和外部交付物不因普通开发自动改写。
 

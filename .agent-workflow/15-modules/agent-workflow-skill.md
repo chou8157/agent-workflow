@@ -50,10 +50,10 @@
 
 三阶段修复已合入主线，1.3.0 已正式发布并于 2026-12-03 使用下载资产更新本机安装，证据见 W-20261203-release-1-3-0。公共 CLI/API、退出码、状态格式与明确升级影响见 `docs/compatibility.md`；完整包组合构建不变，结构保持 v6。发行来源固定为 9b8f0cf，后续记录提交不改变标签或资产。
 
-## PF-003 本地候选（2026-12-10）
+## 1.4.0-beta.2 预览：PF-003 产物治理与结构 v7
 
-产物规则集中在 `agent-workflow/scripts/artifact_policy.py`，由检查、收口和活动写入复用。模板与当前项目进入 v7；旧项目升级只建议和诊断，不自动删除。正式安装仍为 1.3.0/v6，候选规则未安装；详见 W-20261210-progress-artifact-governance。
+产物规则集中在 `agent-workflow/scripts/artifact_policy.py`，由检查、收口和活动写入复用。模板与当前项目进入 v7；旧项目升级只建议和诊断，不自动删除。本机稳定安装仍为 1.3.0/v6，beta.2 候选规则待发布资产核验后再决定是否安装；详见 W-20261210-progress-artifact-governance。
 
-## 日常任务协作本地候选（2026-12-10）
+## 1.4.0-beta.2 预览：日常任务协作与全局登记
 
-共用规则在 `agent-workflow/references/collaboration-mode.md`，基础和组合入口均接入；按上下文调用七类能力，不新增阶段状态或项目模板。收尾脚本保留旧指纹，新记录通过写后快照识别重放，全仓文件列表明确为非归属快照。详细实现和验证边界见 W-20261210-adaptive-collaboration；实际安装未更新。
+共用规则在 `agent-workflow/references/collaboration-mode.md`，基础和组合入口均接入；按上下文调用七类能力，不新增阶段状态或项目模板。收尾脚本保留旧指纹，新记录通过写后快照识别重放，全仓文件列表明确为非归属快照。默认关闭的全局登记簿由组合包提供，详见 W-20261210-adaptive-collaboration、W-20261209-global-registry-p1 和 `registry-mode.md`；实际安装未更新。

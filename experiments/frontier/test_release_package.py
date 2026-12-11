@@ -453,6 +453,11 @@ def test_global_registry_package_real_project_copy_and_update_rollback(package, 
         shutil.copy2(repository / "experiments/frontier" / (name + ".py"), frontier / (name + ".py"))
     (candidate_source / "VERSION").write_text("2.0.0\n")
     shutil.copy2(repository / "CHANGELOG.md", candidate_source / "CHANGELOG.md")
+    changelog = candidate_source / "CHANGELOG.md"
+    lines = changelog.read_text(encoding="utf-8").splitlines()
+    first_section = next(index for index, line in enumerate(lines) if line.startswith("## "))
+    lines[first_section] = "## 2.0.0 - 2026-12-11"
+    changelog.write_text("\n".join(lines) + "\n", encoding="utf-8")
     candidate = tmp_path / "next-package"; release.build(candidate, repository=candidate_source)
     plan = release_update.update_plan(candidate, installation)
     updated = release_update.update(candidate, installation, plan["expected_current"], plan["expected_source"], writers_stopped=True)
