@@ -2,12 +2,28 @@
   "id": "W-20261211-release-1-4-0-beta-2",
   "title": "1.4.0-beta.2 实验预发与对外文档封板",
   "type": "发布",
-  "status": "in_progress",
+  "status": "completed",
   "parent": null,
   "created_at": "2026-12-11T18:41:33+08:00",
-  "updated_at": "2026-12-11T18:41:33+08:00",
-  "completed_at": null,
+  "updated_at": "2026-12-11T22:05:22+08:00",
+  "completed_at": "2026-12-11T21:32:19+08:00",
   "blocked_reason": null,
   "completed_at_unknown": false,
-  "activity_records": []
+  "activity_records": [
+    {
+      "id": "activity-a03faa1669b19119eec9c953",
+      "date": "2026-12-11",
+      "summary": "完成 beta.2 文档封板预发布、发行 CI 与下载校验，隔离副本更新回滚通过",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261211-release-1-4-0-beta-2/progress/002-发布与下载核验.md",
+          "sha256": "023ecad35c60f0b102ed92f119445663cea0262467d0ef225b671be670578f3e",
+          "line_start": 5,
+          "line_end": 15,
+          "hash_scope": "lines"
+        }
+      ]
+    }
+  ]
 }

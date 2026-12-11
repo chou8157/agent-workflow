@@ -52,7 +52,7 @@
 
 ## 1.4.0-beta.2 预览：PF-003 产物治理与结构 v7
 
-产物规则集中在 `agent-workflow/scripts/artifact_policy.py`，由检查、收口和活动写入复用。模板与当前项目进入 v7；旧项目升级只建议和诊断，不自动删除。本机稳定安装仍为 1.3.0/v6，beta.2 候选规则待发布资产核验后再决定是否安装；详见 W-20261210-progress-artifact-governance。
+产物规则集中在 `agent-workflow/scripts/artifact_policy.py`，由检查、收口和活动写入复用。模板与当前项目进入 v7；旧项目升级只建议和诊断，不自动删除。beta.2 已发布且下载资产已核验，本机稳定安装仍为 1.3.0/v6；实现见 W-20261210-progress-artifact-governance，发布证据见 W-20261211-release-1-4-0-beta-2。
 
 ## 1.4.0-beta.2 预览：日常任务协作与全局登记
 
