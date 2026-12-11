@@ -2,7 +2,7 @@
 
 日期：2026-12-11。范围仅 BUG-03、BUG-04、BUG-08；以下均为实际执行，不沿用前一工作项结果。
 
-当前结论：最终包独立场景验收通过；完整回归 1488 passed / 38 skipped，双解释器定向各 302 passed。下方首轮记录保留历史，不能代替后补的无空格 ID 验收；最终结果见本文末尾及 [独立场景验收](progress/003-独立场景验收.md)。
+当前结论：最终包独立场景验收通过；完整回归 1488 passed / 38 skipped，双解释器定向各 302 passed；后续开发分支 `60cb2d2` 的远端三环境 CI 成功。下方首轮记录保留历史，不能代替后补的无空格 ID 验收；最终结果见本文末尾、[独立场景验收](progress/003-独立场景验收.md)及[开发分支推送](progress/005-开发分支推送.md)。
 
 ## 缺陷复现与修复后结果
 
@@ -136,3 +136,17 @@ python3.10 -B /Users/yizhoucp/.codex/skills/.system/skill-creator/scripts/quick_
 - 测试：提交前重建最终候选返回 unchanged；92 文件 manifest 与已验收包一致，工作流严格检查及暂存差异检查通过。; 本轮产品代码与测试未变，复用此前 1488 passed / 38 skipped 及双解释器各 302 passed，不作为本轮重新执行。
 - 变更文件：.agent-workflow/30-records/current-status.md, .agent-workflow/30-records/work-items/W-20261211-delivery-governance-bugs/README.md, .agent-workflow/30-records/work-items/W-20261211-delivery-governance-bugs/code-state.md, .agent-workflow/30-records/work-items/W-20261211-delivery-governance-bugs/current-status.md, .agent-workflow/30-records/work-items/W-20261211-delivery-governance-bugs/validation-log.md, .agent-workflow/30-records/work-items/W-20261211-delivery-governance-bugs/work-item.md, .agent-workflow/30-records/work-items/W-20261211-delivery-governance-bugs/progress/004-Git-checkpoint.md
 - 交接记录收口后严格检查通过；9 份记录改动的 45 个相对链接有效，3 条活动的引用行哈希核对一致，工作项保持 completed。新增活动为 `activity-f5c3d1bd8507adfea33268c1`。
+
+## 开发分支远端验证（2026-12-11）
+
+- `git ls-remote` 实时核对远端基点 `76f5a52`，祖先检查通过；正常快进推送后读回完整 SHA `60cb2d22df00f2d2775794f839c943bfab154294`，与当时本地 HEAD 一致。
+- GitHub API 核验运行 `48738021613` 的 head_sha 为上述提交、status=completed、conclusion=success；三个 job 及其发行输入检查、完整回归、候选包构建核验与保存步骤均成功。
+- 实际环境：Ubuntu 22.04 / Python 3.8、Ubuntu 24.04 / Python 3.12、macOS 15 / Python 3.12。证明当前推送内容通过配置的跨平台回归及组合构建，不代表专用服务环境或正式安装已经验收。
+- 本轮未修改产品代码/测试，未重跑本地全量；远端响应未提供逐项测试数量，不将本地 1488/38 数量冒充远端统计。原始 JSON 仅保存在系统临时目录。
+- 本次交接记录的后续文档提交会单独核对远端及 CI，详细事实与边界见 [开发分支推送](progress/005-开发分支推送.md)。
+
+## 收口 2026-12-11T15:49:19+08:00
+- 摘要：完成 BUG-03/04/08 开发分支推送，修复 982a20d 与记录 60cb2d2 已交付，60cb2d2 三环境 CI 成功；未合并、安装或发布。
+- 测试：git ls-remote 读回远端 60cb2d22df00f2d2775794f839c943bfab154294，与当时本地 HEAD 一致；正常快进推送。; GitHub Actions 48738021613 对应 60cb2d2，三环境发行输入、完整回归、组合包构建与核验、产物保存全部 success；未重跑本地全量。
+- 收口后源码工作流严格检查 ok=true / issues=[]，差异空白检查通过；本次 9 个记录路径的 50 个相对链接有效，4 条活动引用行哈希一致，状态保持 completed。新增活动 `activity-d190289005566218a5e12e43` 引用推送记录第 7–10 行。
+- 变更文件：.agent-workflow/30-records/current-status.md, .agent-workflow/30-records/work-items/W-20261211-delivery-governance-bugs/README.md, .agent-workflow/30-records/work-items/W-20261211-delivery-governance-bugs/code-state.md, .agent-workflow/30-records/work-items/W-20261211-delivery-governance-bugs/current-status.md, .agent-workflow/30-records/work-items/W-20261211-delivery-governance-bugs/validation-log.md, .agent-workflow/30-records/work-items/W-20261211-delivery-governance-bugs/work-item.md, .agent-workflow/30-records/work-items/W-20261211-delivery-governance-bugs/progress/005-开发分支推送.md

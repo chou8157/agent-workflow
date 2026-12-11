@@ -4,7 +4,7 @@
 
 ```yaml
 project_status: maintenance
-current_phase: delivery_governance_bugs_checkpointed
+current_phase: delivery_governance_bugs_pushed
 primary_work_item: W-20261211-delivery-governance-bugs
 updated_at: 2026-12-11
 ```
@@ -14,7 +14,7 @@ updated_at: 2026-12-11
 ## 基本信息
 
 - 最近更新：2026-12-11
-- 本轮结果：[交付判定与路径一致性缺陷修复](work-items/W-20261211-delivery-governance-bugs/README.md)已完成 BUG-03/04/08 最终包的三个独立 Agent 真实场景验收；内容漏检退化已修复复验，完整回归 1488 passed / 38 skipped，双解释器定向各 302 passed，临时安装/更新/回退通过；修复已形成本地提交 `982a20d`，未推送、合并、修改真实安装或发布。其余遗留项保持原范围，#5+#6 建议下一独立工作项优先安排。
+- 本轮结果：[交付判定与路径一致性缺陷修复](work-items/W-20261211-delivery-governance-bugs/README.md)已完成 BUG-03/04/08 最终包的三个独立 Agent 真实场景验收；内容漏检退化已修复复验，完整回归 1488 passed / 38 skipped，双解释器定向各 302 passed，临时安装/更新/回退通过；修复 `982a20d` 与记录 `60cb2d2` 已推送开发分支，`60cb2d2` 三环境 CI 成功，未合并、修改真实安装或发布。其余遗留项保持原范围，#5+#6 建议下一独立工作项优先安排。
 - 当前目标：开发并稳定 `agent-workflow` Codex skill，用于生成、使用、记录、改进、自检、迁移和恢复多工作项上下文。
 - 当前阶段：日常任务协作 Agent 正式验收通过；两项审查问题已修复复验，修订代码全量 1434 passed / 38 skipped、定向 86 passed，真实场景证据已核对。实现 `0b7e368` 与记录 `a515c94` 已推送开发分支，a515c94 三环境 CI 成功，本需求工作项已完成收尾；实际安装保持不变，详见当前工作项。此前 PF-003 已完成本地修复、验证、历史清理和修复 checkpoint `873fe5f`，已推送实验分支；交接基线 `e1adac3` 的三环境 CI 已通过，本地开发与远端交付阶段收尾。1.3.0 已正式发布并安装；[全局工作流登记簿 P1](work-items/W-20261209-global-registry-p1/README.md)已在 `feat-global-registry-p1-20261209` 完成本地开发、验收、用户确认的收尾与 Git checkpoint。原实现提交 `fb0a372` 在清理后对应 `cbc656d`，已随实验分支推送；尚未合并或安装发布，main 仍保留准备快照。
 - 方案入口：[第一阶段已定稿方案](../../docs/plans/1.2.0-phase-1-capability-and-initialization-plan.md)、[第二阶段已定稿方案](../../docs/plans/1.2.0-phase-2-check-and-record-plan.md)、[第三阶段已定稿方案](../../docs/plans/1.2.0-phase-3-input-output-protection-plan.md)；问题分类和历史证据见[源文档与阶段索引](../../docs/plans/1.2.0-module-review-and-iteration-proposal.md)。
@@ -48,7 +48,7 @@ updated_at: 2026-12-11
 
 ## 下一步
 
-- BUG-03/04/08 已通过最终包[独立场景验收](work-items/W-20261211-delivery-governance-bugs/progress/003-独立场景验收.md)；候选仍为 1.3.0，正式安装前须准备新版本，不能覆盖同版本不同内容。见[验证记录](work-items/W-20261211-delivery-governance-bugs/validation-log.md)与[代码状态](work-items/W-20261211-delivery-governance-bugs/code-state.md)。本轮修复已提交为 `982a20d`，见 [Git checkpoint](work-items/W-20261211-delivery-governance-bugs/progress/004-Git-checkpoint.md)；推送、对应提交的远端 CI、合并和安装发布后续安排。以下为此前工作项的交接。
+- BUG-03/04/08 已通过最终包[独立场景验收](work-items/W-20261211-delivery-governance-bugs/progress/003-独立场景验收.md)；候选仍为 1.3.0，正式安装前须准备新版本，不能覆盖同版本不同内容。见[验证记录](work-items/W-20261211-delivery-governance-bugs/validation-log.md)与[代码状态](work-items/W-20261211-delivery-governance-bugs/code-state.md)。本轮修复 `982a20d` 和记录 `60cb2d2` 已推送，`60cb2d2` 三环境 CI 成功，见 [开发分支推送](work-items/W-20261211-delivery-governance-bugs/progress/005-开发分支推送.md)；合并和安装发布后续安排，本次交接文档提交的 CI 在结束前独立核对。以下为此前工作项的交接。
 
 - W-20261210-adaptive-collaboration 已[通过 Agent 正式验收](work-items/W-20261210-adaptive-collaboration/progress/004-正式验收.md)：独立审查问题已闭环，全量回归与修订包外运行通过，协作场景证据保持有效。本地 checkpoint、分支推送及三环境 CI 已完成，工作项 completed，见[推送与收尾](work-items/W-20261210-adaptive-collaboration/progress/006-推送与收尾.md)。本次会话可以结束，合并、安装和发布后续单独安排。以下 P1/PF-003 条目保留为既有成果交接。
 
@@ -95,7 +95,7 @@ updated_at: 2026-12-11
 
 ## 工作项摘要
 
-- 最近完成：[交付判定与路径一致性缺陷修复](work-items/W-20261211-delivery-governance-bugs/README.md)，BUG-03/04/08 最终包独立验收通过，已回写公共看板；修复与验收记录已本地提交为 `982a20d`，不表示已推送或正式安装已更新。
+- 最近完成：[交付判定与路径一致性缺陷修复](work-items/W-20261211-delivery-governance-bugs/README.md)，BUG-03/04/08 最终包独立验收通过，已回写公共看板；修复 `982a20d` 与记录 `60cb2d2` 已推送开发分支，`60cb2d2` 三环境 CI 成功，正式安装未更新。
 - 最近完成：[日常任务协作能力与收尾可靠性](work-items/W-20261210-adaptive-collaboration/README.md)，实现、验收与 checkpoint 已完成，`0b7e368` / `a515c94` 已推送且 a515c94 三环境 CI 成功；工作项 completed，收尾记录随本轮交付，未合并或安装发布。
 - 最近完成：`W-20261210-progress-artifact-governance`；157 个产物清理、v7 门禁及当前分支历史重写完成，修复 checkpoint 为 `873fe5f`，已随开发分支推送；main、其他分支/标签及安装保持。
 - 最近完成：`W-20261209-global-registry-p1`，用户确认本地开发与验收收尾并已完成本地 checkpoint；原实现 `fb0a372` 在清理后对应 `cbc656d`，已随实验分支推送；未合并 main 或安装发布。

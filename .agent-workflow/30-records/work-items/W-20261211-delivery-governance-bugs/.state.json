@@ -5,7 +5,7 @@
   "status": "completed",
   "parent": null,
   "created_at": "2026-12-11T12:30:49+08:00",
-  "updated_at": "2026-12-11T14:57:00+08:00",
+  "updated_at": "2026-12-11T15:50:06+08:00",
   "completed_at": "2026-12-11T14:38:05+08:00",
   "blocked_reason": null,
   "completed_at_unknown": false,
@@ -49,6 +49,21 @@
         {
           "path": ".agent-workflow/30-records/work-items/W-20261211-delivery-governance-bugs/progress/004-Git-checkpoint.md",
           "sha256": "63ef67e388fe506ae76fb7c2990dc9cf4a5256e0329c7a0d89921809de097ce6",
+          "line_start": 7,
+          "line_end": 10,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "activity-d190289005566218a5e12e43",
+      "date": "2026-12-11",
+      "summary": "完成 BUG-03/04/08 开发分支推送，60cb2d2 远端读回一致且三环境 CI 成功",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261211-delivery-governance-bugs/progress/005-开发分支推送.md",
+          "sha256": "35593ebc64ed97ff442adf1f2ada7c1fafd5cf74e442fbe321bcfd4f8447c789",
           "line_start": 7,
           "line_end": 10,
           "hash_scope": "lines"
