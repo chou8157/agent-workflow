@@ -11,4 +11,4 @@
 
 本目录只记录当前工作项的事实，不复制项目公共规则、架构或其他工作项的进展。
 
-最终结果见 [独立场景验收](progress/003-独立场景验收.md)，首轮过程见 [本地修复与验证](progress/002-本地修复与验证.md)，完整证据见 [验证记录](validation-log.md)，后续 Git 操作先读 [代码状态](code-state.md)。
+最终结果见 [独立场景验收](progress/003-独立场景验收.md)，首轮过程见 [本地修复与验证](progress/002-本地修复与验证.md)，完整证据见 [验证记录](validation-log.md)，本地提交见 [Git checkpoint](progress/004-Git-checkpoint.md)，后续 Git 操作先读 [代码状态](code-state.md)。

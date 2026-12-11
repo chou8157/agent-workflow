@@ -5,7 +5,7 @@
   "status": "completed",
   "parent": null,
   "created_at": "2026-12-11T12:30:49+08:00",
-  "updated_at": "2026-12-11T14:39:25+08:00",
+  "updated_at": "2026-12-11T14:57:00+08:00",
   "completed_at": "2026-12-11T14:38:05+08:00",
   "blocked_reason": null,
   "completed_at_unknown": false,
@@ -34,6 +34,21 @@
         {
           "path": ".agent-workflow/30-records/work-items/W-20261211-delivery-governance-bugs/progress/003-独立场景验收.md",
           "sha256": "7e1506972398e2960ae1a940f4f087d83e544aee1beb0d7cc4c4bc5ac6c694a2",
+          "line_start": 7,
+          "line_end": 10,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "activity-f5c3d1bd8507adfea33268c1",
+      "date": "2026-12-11",
+      "summary": "完成本地 Git checkpoint，修复提交 982a20d，25 个文件白名单提交，验收包一致；未推送或发布",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261211-delivery-governance-bugs/progress/004-Git-checkpoint.md",
+          "sha256": "63ef67e388fe506ae76fb7c2990dc9cf4a5256e0329c7a0d89921809de097ce6",
           "line_start": 7,
           "line_end": 10,
           "hash_scope": "lines"

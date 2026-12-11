@@ -121,3 +121,18 @@ python3.10 -B /Users/yizhoucp/.codex/skills/.system/skill-creator/scripts/quick_
 - 使用当前安装版 task_context 将工作项设为 completed，再运行 finalize；新增活动 `activity-9a8d5d16e0db4d17919f22eb`，证据为 `progress/003-独立场景验收.md` 第 7–10 行。首轮活动及其证据保留。
 - 收口后源码工作流严格检查 `ok=true / issues=[]`，`git diff --check` 通过；本轮涉及的 20 份 Markdown、73 个相对链接核对无断链。
 - 权威状态 completed，活动 2 条。Git 改动路径仍限于本工作项、两份产品脚本、两份测试、说明文档及公共看板/状态；未生成本轮提交或执行实际安装发布。
+
+
+## Git checkpoint 核验（2026-12-11）
+
+- 当前分支和基线、暂存前索引均已核对；25 个文件逐项白名单暂存，未混入其他工作项或临时原始产物。
+- 提交前 `build_release.py build` 对最终候选返回 unchanged，92 文件 manifest 与验收包一致；源码工作流严格检查 `ok=true / issues=[]`。
+- `git diff --cached --check` 初次发现两份新记录末尾空行，清理后通过；既有活动证据行保持。
+- 实际生成修复提交 `982a20dd9cfa13f9cd89b3f45a21ac7dffd20e7a`；提交后工作树首次核对干净。本轮未修改产品代码或测试，未重新执行前轮测试；随后只补记 Git 状态和本地活动。
+- 详细范围与交付边界见 [Git checkpoint](progress/004-Git-checkpoint.md)。
+
+## 收口 2026-12-11T14:56:37+08:00
+- 摘要：完成 BUG-03/04/08 本地 Git checkpoint，修复提交 982a20d；验收记录保持，未推送、合并、安装或发布。
+- 测试：提交前重建最终候选返回 unchanged；92 文件 manifest 与已验收包一致，工作流严格检查及暂存差异检查通过。; 本轮产品代码与测试未变，复用此前 1488 passed / 38 skipped 及双解释器各 302 passed，不作为本轮重新执行。
+- 变更文件：.agent-workflow/30-records/current-status.md, .agent-workflow/30-records/work-items/W-20261211-delivery-governance-bugs/README.md, .agent-workflow/30-records/work-items/W-20261211-delivery-governance-bugs/code-state.md, .agent-workflow/30-records/work-items/W-20261211-delivery-governance-bugs/current-status.md, .agent-workflow/30-records/work-items/W-20261211-delivery-governance-bugs/validation-log.md, .agent-workflow/30-records/work-items/W-20261211-delivery-governance-bugs/work-item.md, .agent-workflow/30-records/work-items/W-20261211-delivery-governance-bugs/progress/004-Git-checkpoint.md
+- 交接记录收口后严格检查通过；9 份记录改动的 45 个相对链接有效，3 条活动的引用行哈希核对一致，工作项保持 completed。新增活动为 `activity-f5c3d1bd8507adfea33268c1`。
