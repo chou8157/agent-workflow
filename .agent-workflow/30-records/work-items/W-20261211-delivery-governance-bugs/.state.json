@@ -1,0 +1,44 @@
+{
+  "id": "W-20261211-delivery-governance-bugs",
+  "title": "交付判定与路径一致性缺陷修复",
+  "type": "缺陷",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2026-12-11T12:30:49+08:00",
+  "updated_at": "2026-12-11T14:39:25+08:00",
+  "completed_at": "2026-12-11T14:38:05+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "activity-f01954abd461a6e6c934b394",
+      "date": "2026-12-11",
+      "summary": "完成 BUG-03、BUG-04、BUG-08 本地修复与验证，完整回归 1465 passed / 38 skipped，未提交或发布",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261211-delivery-governance-bugs/progress/002-本地修复与验证.md",
+          "sha256": "0f85d370128232417f10ea6098a420f1b8f02beb712ed78e7dd8dc92792d3c9e",
+          "line_start": 7,
+          "line_end": 10,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "activity-9a8d5d16e0db4d17919f22eb",
+      "date": "2026-12-11",
+      "summary": "完成最终包独立真实场景验收，修复中文紧邻 ID 漏检并复验，双解释器临时安装更新回退通过；未提交或发布",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261211-delivery-governance-bugs/progress/003-独立场景验收.md",
+          "sha256": "7e1506972398e2960ae1a940f4f087d83e544aee1beb0d7cc4c4bc5ac6c694a2",
+          "line_start": 7,
+          "line_end": 10,
+          "hash_scope": "lines"
+        }
+      ]
+    }
+  ]
+}

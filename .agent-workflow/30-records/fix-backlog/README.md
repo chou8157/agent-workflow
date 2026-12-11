@@ -14,13 +14,13 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | #1 | git 仓库中 finalize 幂等失效 | 必须修 | 已验证 | [BUG-01](BUG-01-finalize-idempotent.md) | W-20261210-adaptive-collaboration | [正式验收](../work-items/W-20261210-adaptive-collaboration/progress/004-正式验收.md)，未发布 | 与 #2 同属收口专题；受 **O23 指纹兼容门槛**约束 |
 | #2 | "本轮变更"记入无关脏文件 | 必须修 | 已验证 | [BUG-02](BUG-02-changed-files-scope.md) | W-20261210-adaptive-collaboration | [正式验收](../work-items/W-20261210-adaptive-collaboration/progress/004-正式验收.md)，未发布 | 口径标注部分可单独申领（零风险）；归属语义深入属产品决策 |
-| #3 | 禁词表误杀 + 多处判定相反 | 必须修 | 待认领 | [BUG-03](BUG-03-forbidden-words-mismatch.md) | — | — | 申领时需带上"SENSITIVE 是否收紧 check"的小决策 |
-| #4 | 审批门缺失 + 假 `approved_at` | 必须修 | 待认领 | [BUG-04](BUG-04-publish-gate-missing.md) | — | — | 修时同步 phase3 测试夹具（草稿直发铺底改 approve） |
+| #3 | 禁词表误杀 + 多处判定相反 | 必须修 | 已验证 | [BUG-03](BUG-03-forbidden-words-mismatch.md) | W-20261211-delivery-governance-bugs | [独立验收](../work-items/W-20261211-delivery-governance-bugs/progress/003-独立场景验收.md)，未发布 | 本次统一普通规则，check 不新增 SENSITIVE 检查 |
+| #4 | 审批门缺失 + 假 `approved_at` | 必须修 | 已验证 | [BUG-04](BUG-04-publish-gate-missing.md) | W-20261211-delivery-governance-bugs | [独立验收](../work-items/W-20261211-delivery-governance-bugs/progress/003-独立场景验收.md)，未发布 | 发布须先 approve，不新增 force；同步 phase3 夹具 |
 | #5 | `recover-project` 恢复入口必崩 | 值得修 | 待认领 | [BUG-05](BUG-05-recover-entry-crash.md) | — | — | **必须与 #6 同批申领、联合交付**，禁止单发 |
 | #6 | 硬崩溃恢复覆盖用户修改 | 值得修 | 待认领 | [BUG-06](BUG-06-crash-recovery-clobber.md) | — | — | **与 #5 同批**；"拒绝自动恢复"的新返回值属扩充，验收须明确 |
 | #7a | 升级冲突标记正文被丢弃 | 值得修 | 待认领 | [BUG-07](BUG-07a-conflict-content-dropped.md) | — | — | 不得在 plan 阶段写盘（只读被测试钉死）；冲突文件须进事务写集 |
 | #7b | 陈旧计划覆盖用户较新修改 | 值得修 | 待认领 | [BUG-08](BUG-07b-stale-plan-overwrite.md) | — | — | 可顺带接线 `expected_plan_fingerprint` 死参数 |
-| #8 | 符号链接项目根判定不一致 | 顺手修 | 待认领 | [BUG-09](BUG-08-symlink-root-inconsistency.md) | — | — | 只消灭根别名误报，不得顺手改"真不安全阻断丢诊断"（不修项） |
+| #8 | 符号链接项目根判定不一致 | 顺手修 | 已验证 | [BUG-08](BUG-08-symlink-root-inconsistency.md) | W-20261211-delivery-governance-bugs | [独立验收](../work-items/W-20261211-delivery-governance-bugs/progress/003-独立场景验收.md)，未发布 | 只消灭根别名误报，不得顺手改"真不安全阻断丢诊断"（不修项） |
 | #9 | supersede 非原子留单向引用 | 顺手修 | 待认领 | [BUG-10](BUG-09-supersede-non-atomic.md) | — | — | 换行序+补偿；不得顺手改 `_write_bytes` 原子写协议 |
 | #10a | 基线惰性建立（scaffold 落基线） | 顺手修 | 待认领 | [BUG-11](BUG-10a-baseline-lazy-init.md) | — | — | 注意 `--overwrite` 模式基线同步重建语义 |
 | #10b | 基线信任模型（接受非模板来源） | 顺手修 | 待认领 | [BUG-12](BUG-10b-baseline-trust-model.md) | — | — | **ADR 级决策**，先立项决策再修，不顺手改 |

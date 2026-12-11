@@ -18,7 +18,9 @@ PUBLISHED = "published"
 ARCHIVE = "archive"
 VALID_TYPES = {"weekly", "phase_report", "delivery", "acceptance", "release"}
 VALID_STATUSES = {"draft", "review", "approved", "published", "superseded", "withdrawn", "archived"}
-FORBIDDEN = (".agent-workflow/", "W-20", "待确认", "未验证", "可能")
+FORBIDDEN = (".agent-workflow/", "待确认", "未验证")
+# ID 使用 ASCII 标识符边界，中文紧邻编号时仍需识别；SW-203 等前缀业务串不匹配。
+INTERNAL_WORK_ITEM = re.compile(r"\bW-[A-Za-z0-9][A-Za-z0-9_-]*\b", re.ASCII)
 SENSITIVE = re.compile(r"(?i)(password|passwd|token|secret|手机号|身份证)")
 
 
@@ -116,11 +118,19 @@ def validate_metadata(metadata: dict[str, object], published: bool = False) -> N
         raise ValueError("不支持的交付物状态")
 
 
-def check_content(content: str) -> list[str]:
+def check_common_content(content: str) -> list[str]:
+    """生成、发布和存量检查共用的普通内容规则。"""
     findings = []
     for marker in FORBIDDEN:
         if marker in content:
             findings.append(f"包含禁止内容：{marker}")
+    if INTERNAL_WORK_ITEM.search(content):
+        findings.append("包含内部工作项 ID")
+    return findings
+
+
+def check_content(content: str) -> list[str]:
+    findings = check_common_content(content)
     if SENSITIVE.search(content):
         findings.append("可能包含敏感信息")
     return findings
@@ -167,11 +177,13 @@ def publish_artifact(project: Path, artifact_id: str) -> Path:
     target, target_meta = artifact_pair(project, PUBLISHED, artifact_id, absent=True)
     metadata = read_artifact_metadata(metadata_path, artifact_id)
     validate_metadata(metadata)
+    if metadata["status"] != "approved":
+        raise ValueError("只有 approved 状态可以发布，请先批准草稿")
     content = source.read_text(encoding="utf-8")
     findings = check_content(content)
     if findings:
         raise ValueError("；".join(findings))
-    metadata.update({"status": "published", "approved_at": now_iso(), "published_at": now_iso(), "content_sha256": sha256(source)})
+    metadata.update({"status": "published", "published_at": now_iso(), "content_sha256": sha256(source)})
     metadata["provenance"] = {"artifact_id": artifact_id, "source_snapshot": metadata.get("source_snapshot", {}), "generated_at": metadata.get("created_at"), "published_at": metadata["published_at"]}
     body, raw_metadata = content.encode("utf-8"), _metadata_bytes(metadata)
     artifact_pair(project, STAGING, artifact_id, required=True)

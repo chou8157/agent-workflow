@@ -12,6 +12,7 @@ def test_generate_and_publish_creates_independent_artifact(tmp_path: Path) -> No
     content = "# 阶段报告\n\n本阶段完成状态模型验证。"
     draft = delivery_context.write_artifact(tmp_path, "report-20260914", "phase_report", "项目负责人", "2026-09-08/2026-09-14", content)
 
+    delivery_context.approve_artifact(tmp_path, "report-20260914")
     published = delivery_context.publish_artifact(tmp_path, "report-20260914")
 
     assert draft.is_file()
@@ -23,7 +24,158 @@ def test_generate_and_publish_creates_independent_artifact(tmp_path: Path) -> No
     assert '"approved_at"' in metadata
 
 
-@pytest.mark.parametrize("content", ["详见 .agent-workflow/30-records/current-status.md", "W-20260911-workflow-optimization 已完成", "可能已经完成", "token=abc"])
+@pytest.mark.parametrize("content", [
+    "可能的风险已消除，结论明确。", "另见 SW-203 说明", "另见 AW-20 说明",
+    "按SW-203计划推进。", "按AW-20计划推进。", "按prefix_W-alpha计划推进。",
+])
+def test_bug03_normal_content_is_accepted_by_generation_and_check(tmp_path: Path, content: str) -> None:
+    delivery_context.write_artifact(tmp_path, "report", "weekly", "负责人", "2026-W37", content)
+    delivery_context.approve_artifact(tmp_path, "report")
+    delivery_context.publish_artifact(tmp_path, "report")
+
+    issues = check_workflow.check_project(tmp_path)
+    assert not any(issue.code == "invalid_delivery_artifact" for issue in issues)
+
+
+@pytest.mark.parametrize("content", [
+    "按 W-alpha-1 计划推进。", "按 W-20261201-x 计划推进。",
+    "按W-20261201-x计划推进。", "按W-alpha-1计划推进。", "内部 W-a事项已完成。",
+    "計画W-20261201-x完了。", "작업W-20261201-x완료。",
+    "[按W-20261201-x计划](https://example.invalid)",
+])
+def test_bug03_generation_rejects_internal_work_item_ids(tmp_path: Path, content: str) -> None:
+    before = _phase3_snapshot(tmp_path)
+    with pytest.raises(ValueError):
+        delivery_context.write_artifact(
+            tmp_path, "report", "weekly", "负责人", "2026-W37", content
+        )
+    assert _phase3_snapshot(tmp_path) == before
+
+
+@pytest.mark.parametrize("content,invalid", [
+    ("可能的风险已消除，结论明确。", False),
+    ("另见 SW-203 说明", False),
+    ("按SW-203计划推进。", False),
+    ("按prefix_W-alpha计划推进。", False),
+    ("按 W-alpha-1 计划推进。", True),
+    ("按 W-20261201-x 计划推进。", True),
+    ("按W-20261201-x计划推进。", True),
+    ("按W-alpha-1计划推进。", True),
+    ("内部 W-a事项已完成。", True),
+    ("計画W-20261201-x完了。", True),
+    ("작업W-20261201-x완료。", True),
+    ("[按W-20261201-x计划](https://example.invalid)", True),
+    ("详见 .agent-workflow/30-records/current-status.md", True),
+    ("结论待确认", True),
+    ("结果未验证", True),
+    ("token=example", False),
+])
+def test_bug03_checker_common_rules_and_sensitive_compatibility(tmp_path, content, invalid):
+    # 独立构造存量 published；哈希合法，避免哈希错误掩盖正文规则。
+    root = tmp_path / ".agent-workflow/30-records/delivery/published"
+    root.mkdir(parents=True)
+    body = (content + "\n").encode("utf-8")
+    (root / "report.md").write_bytes(body)
+    metadata = {
+        "artifact_id": "report", "artifact_type": "weekly", "audience": "负责人",
+        "period": "2026-W37", "version": 1, "status": "published",
+        "content_sha256": hashlib.sha256(body).hexdigest(),
+    }
+    (root / "report.json").write_text(json.dumps(metadata), encoding="utf-8")
+    before = _phase3_snapshot(tmp_path)
+
+    issues = check_workflow.check_project(tmp_path)
+
+    findings = [issue for issue in issues if issue.code == "invalid_delivery_artifact"]
+    assert bool(findings) == invalid
+    if invalid:
+        assert len(findings) == 1
+        assert "正文包含内部路径或未确认判断" in findings[0].message
+    assert _phase3_snapshot(tmp_path) == before
+
+
+@pytest.mark.parametrize("content", [
+    "按 W-alpha-1 计划推进。", "token=example",
+    "按W-20261201-x计划推进。", "按W-alpha-1计划推进。", "内部 W-a事项已完成。",
+    "計画W-20261201-x完了。", "작업W-20261201-x완료。",
+    "[按W-20261201-x计划](https://example.invalid)",
+])
+def test_bug03_publish_rechecks_common_and_sensitive_rules(tmp_path, content):
+    draft = _phase3_draft(tmp_path)
+    delivery_context.approve_artifact(tmp_path, "report")
+    draft.write_text(content, encoding="utf-8")
+    before = _phase3_snapshot(tmp_path)
+
+    with pytest.raises(ValueError):
+        delivery_context.publish_artifact(tmp_path, "report")
+
+    assert _phase3_snapshot(tmp_path) == before
+
+
+def test_bug04_publish_requires_approval_and_preserves_draft(tmp_path: Path) -> None:
+    delivery_context.write_artifact(tmp_path, "report", "weekly", "负责人", "2026-W37", "# 周报")
+    before = _phase3_snapshot(tmp_path)
+
+    with pytest.raises(ValueError, match="approved"):
+        delivery_context.publish_artifact(tmp_path, "report")
+
+    published_root = tmp_path / ".agent-workflow/30-records/delivery/published"
+    assert not (published_root / "report.md").exists()
+    assert not (published_root / "report.json").exists()
+    staging_metadata = json.loads(
+        (tmp_path / ".agent-workflow/30-records/delivery/staging/report.json").read_text(encoding="utf-8")
+    )
+    assert staging_metadata["status"] == "draft"
+    assert "approved_at" not in staging_metadata
+    assert _phase3_snapshot(tmp_path) == before
+
+
+def test_bug04_publish_preserves_real_approval_time(tmp_path: Path, monkeypatch) -> None:
+    draft = delivery_context.write_artifact(tmp_path, "report", "weekly", "负责人", "2026-W37", "# 周报")
+    monkeypatch.setattr(delivery_context, "now_iso", lambda: "2026-12-10T10:00:00+08:00")
+    delivery_context.approve_artifact(tmp_path, "report")
+    approved_metadata = draft.with_suffix(".json").read_bytes()
+    monkeypatch.setattr(delivery_context, "now_iso", lambda: "2026-12-11T11:00:00+08:00")
+
+    published = delivery_context.publish_artifact(tmp_path, "report")
+
+    metadata = json.loads(published.with_suffix(".json").read_text(encoding="utf-8"))
+    assert metadata["approved_at"] == "2026-12-10T10:00:00+08:00"
+    assert metadata["published_at"] == "2026-12-11T11:00:00+08:00"
+    assert draft.with_suffix(".json").read_bytes() == approved_metadata
+
+
+@pytest.mark.parametrize("status", ["review", "published", "superseded", "withdrawn", "archived"])
+def test_bug04_publish_rejects_other_unapproved_states(tmp_path, status):
+    draft = _phase3_draft(tmp_path)
+    path = draft.with_suffix(".json")
+    metadata = json.loads(path.read_text(encoding="utf-8"))
+    metadata["status"] = status
+    path.write_text(json.dumps(metadata), encoding="utf-8")
+    before = _phase3_snapshot(tmp_path)
+
+    with pytest.raises(ValueError, match="approved"):
+        delivery_context.publish_artifact(tmp_path, "report")
+
+    assert _phase3_snapshot(tmp_path) == before
+
+
+def test_bug04_cli_requires_approve_before_publish(tmp_path):
+    _phase3_draft(tmp_path)
+    args = [sys.executable, "-B", str(Path(delivery_context.__file__)), str(tmp_path)]
+    before = _phase3_snapshot(tmp_path)
+
+    rejected = subprocess.run(args + ["publish", "report"], capture_output=True, text=True)
+    assert rejected.returncode == 1 and "请先批准草稿" in rejected.stderr
+    assert _phase3_snapshot(tmp_path) == before
+    approved = subprocess.run(args + ["approve", "report"], capture_output=True, text=True)
+    assert approved.returncode == 0, approved.stderr
+    published = subprocess.run(args + ["publish", "report"], capture_output=True, text=True)
+    assert published.returncode == 0, published.stderr
+    assert Path(published.stdout.strip()).read_text(encoding="utf-8") == "# 正常正文\n"
+
+
+@pytest.mark.parametrize("content", ["详见 .agent-workflow/30-records/current-status.md", "W-20260911-workflow-optimization 已完成", "待确认", "未验证", "token=abc"])
 def test_delivery_rejects_internal_or_unconfirmed_content(tmp_path: Path, content: str) -> None:
     with pytest.raises(ValueError):
         delivery_context.write_artifact(tmp_path, "report", "weekly", "负责人", "2026-W37", content)
@@ -31,6 +183,7 @@ def test_delivery_rejects_internal_or_unconfirmed_content(tmp_path: Path, conten
 
 def test_published_artifact_cannot_be_overwritten(tmp_path: Path) -> None:
     delivery_context.write_artifact(tmp_path, "report", "weekly", "负责人", "2026-W37", "# 周报")
+    delivery_context.approve_artifact(tmp_path, "report")
     delivery_context.publish_artifact(tmp_path, "report")
     delivery_context.write_artifact(tmp_path, "report", "weekly", "负责人", "2026-W37", "# 修订")
     with pytest.raises(ValueError, match="不可原地覆盖"):
@@ -39,6 +192,7 @@ def test_published_artifact_cannot_be_overwritten(tmp_path: Path) -> None:
 
 def test_check_rejects_tampered_published_content_and_internal_id(tmp_path: Path) -> None:
     delivery_context.write_artifact(tmp_path, "report", "weekly", "负责人", "2026-W37", "# 周报")
+    delivery_context.approve_artifact(tmp_path, "report")
     delivery_context.publish_artifact(tmp_path, "report")
     published = tmp_path / ".agent-workflow/30-records/delivery/published/report.md"
     published.write_text("# 周报\nW-secret leaked\n", encoding="utf-8")
@@ -53,6 +207,7 @@ def test_delivery_lifecycle_and_provenance(tmp_path: Path) -> None:
     delivery_context.approve_artifact(tmp_path, "v1")
     delivery_context.publish_artifact(tmp_path, "v1")
     delivery_context.write_artifact(tmp_path, "v2", "weekly", "负责人", "2026-W38", "# 新周报")
+    delivery_context.approve_artifact(tmp_path, "v2")
     delivery_context.publish_artifact(tmp_path, "v2")
     delivery_context.supersede_artifact(tmp_path, "v1", "v2")
     old_meta = (tmp_path / ".agent-workflow/30-records/delivery/published/v1.json").read_text(encoding="utf-8")
@@ -112,6 +267,7 @@ def test_phase3_normal_names_and_full_lifecycle(tmp_path, name):
     _phase3_draft(alias, name, '# 独立新草稿')
     assert published.read_bytes() == '# 新正文\n'.encode()
     _phase3_draft(alias, 'replacement')
+    delivery_context.approve_artifact(alias, 'replacement')
     delivery_context.publish_artifact(alias, 'replacement')
     delivery_context.supersede_artifact(alias, name, 'replacement')
     delivery_context.withdraw_artifact(alias, 'replacement')
@@ -124,7 +280,9 @@ def test_phase3_normal_names_and_full_lifecycle(tmp_path, name):
 def test_phase3_invalid_names_rejected_without_writes(tmp_path, operation, name):
     project = tmp_path / 'project'; project.mkdir()
     for ident in ['report', 'replacement']:
-        _phase3_draft(project, ident); delivery_context.publish_artifact(project, ident)
+        _phase3_draft(project, ident)
+        delivery_context.approve_artifact(project, ident)
+        delivery_context.publish_artifact(project, ident)
     (tmp_path / 'sentinel').write_bytes(b'outside')
     if name == 'absolute': name = str(tmp_path / 'outside')
     before = _phase3_snapshot(tmp_path)
@@ -138,6 +296,8 @@ def test_phase3_alias_and_type_conflicts_are_read_only(tmp_path, operation, kind
     project = tmp_path / 'project'; project.mkdir()
     for ident in ['report', 'replacement']:
         _phase3_draft(project, ident)
+        if operation not in ['generate', 'approve']:
+            delivery_context.approve_artifact(project, ident)
         if operation not in ['generate', 'approve', 'publish']:
             delivery_context.publish_artifact(project, ident)
     name = 'replacement' if operation == 'supersede-new' else 'report'
@@ -169,6 +329,8 @@ def test_phase3_alias_and_type_conflicts_are_read_only(tmp_path, operation, kind
 @pytest.mark.parametrize('suffix', ['.md', '.json'])
 def test_phase3_destination_pair_collision_preserves_everything(tmp_path, operation, suffix):
     _phase3_draft(tmp_path)
+    if operation == 'publish':
+        delivery_context.approve_artifact(tmp_path, 'report')
     directory = 'published' if operation == 'publish' else 'archive'
     (tmp_path / '.agent-workflow/30-records/delivery' / directory / ('report' + suffix)).write_bytes(b'sentinel')
     before = _phase3_snapshot(tmp_path)
@@ -182,9 +344,13 @@ def test_phase3_incomplete_or_unknown_identity_preserved(tmp_path, operation, da
     _phase3_draft(tmp_path)
     name = 'replacement' if operation == 'supersede-new' else 'report'
     if operation == 'supersede-new':
+        delivery_context.approve_artifact(tmp_path, 'report')
         delivery_context.publish_artifact(tmp_path, 'report'); _phase3_draft(tmp_path, name)
+        delivery_context.approve_artifact(tmp_path, name)
         md = delivery_context.publish_artifact(tmp_path, name)
     else: md = tmp_path / '.agent-workflow/30-records/delivery/staging/report.md'
+    if operation == 'publish':
+        delivery_context.approve_artifact(tmp_path, 'report')
     meta = md.with_suffix('.json')
     if damage == 'missing-md': md.unlink()
     elif damage == 'missing-json': meta.unlink()
@@ -255,7 +421,9 @@ def test_phase3_normal_source_order_and_output_byte_hash(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize('problem', ['identity', 'replacement-path', 'reserved', 'reserved-dangling', 'symlink', 'directory-link'])
 def test_phase3_checker_uses_safe_identity_and_paths(tmp_path, problem):
-    md = _phase3_draft(tmp_path, 'report'); published = delivery_context.publish_artifact(tmp_path, 'report')
+    md = _phase3_draft(tmp_path, 'report')
+    delivery_context.approve_artifact(tmp_path, 'report')
+    published = delivery_context.publish_artifact(tmp_path, 'report')
     meta = published.with_suffix('.json'); data = json.loads(meta.read_text())
     if problem == 'identity': data['artifact_id'] = 'other'; meta.write_text(json.dumps(data))
     elif problem == 'replacement-path':
@@ -304,7 +472,9 @@ def test_phase3_entire_delivery_directory_chain_precedes_writes(tmp_path, compon
 
 
 def test_phase3_checker_does_not_read_unsafe_replacement(tmp_path, monkeypatch):
-    _phase3_draft(tmp_path); md = delivery_context.publish_artifact(tmp_path, 'report')
+    _phase3_draft(tmp_path)
+    delivery_context.approve_artifact(tmp_path, 'report')
+    md = delivery_context.publish_artifact(tmp_path, 'report')
     meta = md.with_suffix('.json'); data = json.loads(meta.read_text())
     data.update(status='superseded', superseded_by='../../outside')
     meta.write_text(json.dumps(data))

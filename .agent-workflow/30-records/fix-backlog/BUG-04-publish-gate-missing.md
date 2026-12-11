@@ -2,9 +2,9 @@
 
 - 编号：#4（原分析文档编号）
 - 定级：必须修
-- 状态：待认领
-- 认领工作项：—
-- 验证证据：—
+- 状态：已验证（本地，未发布）
+- 认领工作项：W-20261211-delivery-governance-bugs
+- 验证证据：[本轮验证记录](../work-items/W-20261211-delivery-governance-bugs/validation-log.md)
 - 来源：《07-1.3.0-真实遗留问题与修复定级》#4 + 本项目 2026-12-08 核实（属实性：属实）
 
 ## 问题描述
@@ -46,11 +46,13 @@ draft 直发被拒；`approved_at` 只出现在真实 approve 过的元数据里
 
 ## 认领记录
 
-（申领后追加：日期、工作项 ID、修复方案要点）
+- 2026-12-11：由 `W-20261211-delivery-governance-bugs` 认领。publish 仅接受 approved，保留 approve 写入的 approved_at；不新增 force，同步依赖发布的测试夹具。
 
 ## 验证记录
 
-（验证后追加：日期、测试/复现证据链接、结论）
+- 2026-12-11：已先复现再修复。定向回归 Python 3.8.3 / 3.10.10 各 279 passed；Python 3.8.3 完整回归 1465 passed / 38 skipped；独立组合包场景通过。对应断言、命令与未覆盖边界见[验证记录](../work-items/W-20261211-delivery-governance-bugs/validation-log.md)。本地已验证，未提交或发布。
+
+- 2026-12-11 补充独立验收：最终包双解释器各 8 组验收及 1 组边界观察符合预期；真实时间、拒绝快照、重生成及完整生命周期已实测。正文版本绑定和元数据防篡改仍未实现，不能将状态门禁称为真实人工审批证明。详见[独立场景验收](../work-items/W-20261211-delivery-governance-bugs/progress/003-独立场景验收.md)。未修改真实安装或发布。
 
 ## 变更历史
 

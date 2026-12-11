@@ -64,7 +64,6 @@ WORK_ITEMS_README = "30-records/work-items/README.md"
 STATE_FILENAME = ".state.json"
 DELIVERY_DIR = "30-records/delivery"
 PROJECT_STATE_FIELDS = ("project_status", "current_phase", "primary_work_item", "updated_at")
-INTERNAL_WORK_ITEM = re.compile(r"\bW-[A-Za-z0-9][A-Za-z0-9_-]*\b")
 
 
 @dataclass
@@ -159,6 +158,7 @@ def repair_actions(workflow, requirement):
 
 def structure_plan(project, require_work_items=False):
     """一次只读预检同时产生诊断与可执行写集，直接 API 与 CLI 共用。"""
+    project = Path(project).resolve()
     workflow = project / WORKFLOW_DIR
     issues, actions = [], {}
     problem = path_problem(project, workflow, "directory")
@@ -229,7 +229,7 @@ def structure_plan(project, require_work_items=False):
 
 
 def check_project(project: Path, require_work_items: bool = False) -> list[Issue]:
-    project = Path(project)
+    project = Path(project).resolve()
     issues, _, enabled, blocked = structure_plan(project, require_work_items)
     agents = project / "AGENTS.md"
     workflow = project / WORKFLOW_DIR
@@ -325,7 +325,7 @@ def check_project(project: Path, require_work_items: bool = False) -> list[Issue
                 actual_hash = hashlib.sha256(artifact.read_bytes()).hexdigest()
                 if expected_hash != actual_hash:
                     raise ValueError("正文内容哈希不匹配")
-                if any(marker in content for marker in (".agent-workflow/", "待确认", "未验证")) or INTERNAL_WORK_ITEM.search(content):
+                if delivery_context.check_common_content(content):
                     raise ValueError("正文包含内部路径或未确认判断")
             except (OSError, json.JSONDecodeError, ValueError) as error:
                 relative = Path(DELIVERY_DIR) / "published" / artifact.name
@@ -336,7 +336,7 @@ def check_project(project: Path, require_work_items: bool = False) -> list[Issue
 
 
 def fix_low_risk(project: Path, require_work_items: bool = False) -> None:
-    project = Path(project)
+    project = Path(project).resolve()
     _, actions, _, blocked = structure_plan(project, require_work_items)
     if blocked:
         raise blocked
