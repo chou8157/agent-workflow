@@ -52,8 +52,8 @@
 
 ## 1.4.0-beta.2 预览：PF-003 产物治理与结构 v7
 
-产物规则集中在 `agent-workflow/scripts/artifact_policy.py`，由检查、收口和活动写入复用。模板与当前项目进入 v7；旧项目升级只建议和诊断，不自动删除。beta.2 已发布且下载资产已核验，本机稳定安装仍为 1.3.0/v6；实现见 W-20261210-progress-artifact-governance，发布证据见 W-20261211-release-1-4-0-beta-2。
+产物规则集中在 `agent-workflow/scripts/artifact_policy.py`，由检查、收口和活动写入复用。模板与当前项目进入 v7；旧项目升级只建议和诊断，不自动删除。beta.2 已发布且下载资产已核验，本机已于 2026-12-14 更新为 beta.2/v7，当前项目同步见 W-20261214-local-beta2-upgrade；实现见 W-20261210-progress-artifact-governance，发布证据见 W-20261211-release-1-4-0-beta-2。
 
 ## 1.4.0-beta.2 预览：日常任务协作与全局登记
 
-共用规则在 `agent-workflow/references/collaboration-mode.md`，基础和组合入口均接入；按上下文调用七类能力，不新增阶段状态或项目模板。收尾脚本保留旧指纹，新记录通过写后快照识别重放，全仓文件列表明确为非归属快照。默认关闭的全局登记簿由组合包提供，详见 W-20261210-adaptive-collaboration、W-20261209-global-registry-p1 和 `registry-mode.md`；实际安装未更新。
+共用规则在 `agent-workflow/references/collaboration-mode.md`，基础和组合入口均接入；按上下文调用七类能力，不新增阶段状态或项目模板。收尾脚本保留旧指纹，新记录通过写后快照识别重放，全仓文件列表明确为非归属快照。默认关闭的全局登记簿由组合包提供，详见 W-20261210-adaptive-collaboration、W-20261209-global-registry-p1 和 `registry-mode.md`；实际安装已于 2026-12-14 更新为 beta.2。
