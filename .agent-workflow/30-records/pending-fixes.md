@@ -4,7 +4,7 @@
 
 ## 待修复项
 
-暂无本轮新增待修复项。
+产品缺陷由[公共看板](fix-backlog/README.md)统一登记和申领。2026-12-14 新增 BUG-11 至 BUG-17，既有问题的定级、预发布状态与复核证据见各条详情。
 
 ## 已处理
 
@@ -17,7 +17,8 @@
 - 相关证据：`agent-workflow/references/record-mode.md`、`agent-workflow/scripts/finalize_context.py`、`.agent-workflow/30-records/work-items/W-20261203-ci-portability/progress/README.md`、`.agent-workflow/30-records/work-items/W-20261203-ci-portability/validation-log.md`，以及当前 P1 工作项的 `progress/` 目录。
 - 原修复方向（现已在本地实施）：明确 `progress/` 的文件边界和证据分层，增加原始证据的独立存放、命名与保留规则，并补充检查或收口约束；历史清理按独立治理工作项中的精确清单执行，当前原始活动事实保持。
 - 处理：2026-12-10 在当前开发分支完成 157 个原始产物清理、引用核对、共用门禁与结构 v7，并只重写当前分支 28 个提交。全量 1417 passed / 38 skipped；组合包真实 CLI 通过。详见 [修复工作项](work-items/W-20261210-progress-artifact-governance/README.md)。
-- 状态：`fixed_local` / 本地修复验证完成，checkpoint `873fe5f` 已随开发分支推送；未合并或安装。其他 refs 及其旧对象保持，后续主线整合单独决定。
+- 原验证时状态：`fixed_local` / 本地修复验证完成，checkpoint `873fe5f` 已随开发分支推送；未合并或安装。其他 refs 及其旧对象保持，后续主线整合单独决定。
+- 状态：产物门禁已随 1.4.0-beta.2 预发布，2026-12-14 已在本机安装试用，见[安装核验](work-items/W-20261214-local-beta2-upgrade/validation-log.md)。历史建议目录中的三份 Markdown 通过检查。临时副本中同目录受 Git 忽略的 `.log` 仍触发 `progress_artifact_forbidden`，未发现忽略规则绕过门禁。
 
 ### PF-001 - `agent-workflow` 文档英文内容过多
 

@@ -2,9 +2,11 @@
 
 - 编号：#4（原分析文档编号）
 - 定级：必须修
-- 状态：已验证（本地，未发布）
+- 状态：已随版本发布
+- 发现版本：1.3.0
+- 修复版本：1.4.0-beta.2（预发布）
 - 认领工作项：W-20261211-delivery-governance-bugs
-- 验证证据：[本轮验证记录](../work-items/W-20261211-delivery-governance-bugs/validation-log.md)
+- 验证证据：[本轮验证记录](../work-items/W-20261211-delivery-governance-bugs/validation-log.md)、[预发布核验](../work-items/W-20261211-release-1-4-0-beta-2/validation-log.md)、[实测复核](#验证记录)
 - 来源：《07-1.3.0-真实遗留问题与修复定级》#4 + 本项目 2026-12-08 核实（属实性：属实）
 
 ## 问题描述
@@ -54,6 +56,9 @@ draft 直发被拒；`approved_at` 只出现在真实 approve 过的元数据里
 
 - 2026-12-11 补充独立验收：最终包双解释器各 8 组验收及 1 组边界观察符合预期；真实时间、拒绝快照、重生成及完整生命周期已实测。正文版本绑定和元数据防篡改仍未实现，不能将状态门禁称为真实人工审批证明。详见[独立场景验收](../work-items/W-20261211-delivery-governance-bugs/progress/003-独立场景验收.md)。未修改真实安装或发布。
 
+- 2026-12-14（原修复范围复核）：同一草稿直接发布在 1.3.0 成功，beta.2 拒绝且项目文件摘要不变。正常批准并间隔超过 1 秒再发布，beta.2 保留实际 `approved_at`。正文变更后沿用旧审批另记 [BUG-13](BUG-13-approval-content-binding.md)。
+
 ## 变更历史
 
 - 2026-12-08 创建（核实入库）。复现步骤来自行为探针或静态核实，见看板 README 核实方法说明。
+- 2026-12-14 补记 2026-12-11 的 1.4.0-beta.2 [预发布核验](../work-items/W-20261211-release-1-4-0-beta-2/validation-log.md)及 2026-12-14 的[本机安装核验](../work-items/W-20261214-local-beta2-upgrade/validation-log.md)。原验收时点的记录保留。

@@ -2,9 +2,11 @@
 
 - 编号：#3（原分析文档编号）
 - 定级：必须修
-- 状态：已验证（本地，未发布）
+- 状态：已随版本发布
+- 发现版本：1.3.0
+- 修复版本：1.4.0-beta.2（预发布）
 - 认领工作项：W-20261211-delivery-governance-bugs
-- 验证证据：[本轮验证记录](../work-items/W-20261211-delivery-governance-bugs/validation-log.md)
+- 验证证据：[本轮验证记录](../work-items/W-20261211-delivery-governance-bugs/validation-log.md)、[预发布核验](../work-items/W-20261211-release-1-4-0-beta-2/validation-log.md)、[实测复核](#验证记录)
 - 来源：《07-1.3.0-真实遗留问题与修复定级》#3 + 本项目 2026-12-08 核实（属实性：大部分属实（含修正））
 
 ## 问题描述
@@ -56,6 +58,9 @@
 
 - 2026-12-11 补充独立验收：首轮发现中文紧邻 ID 新增漏拦，回归先得到 18 failed，再用 ASCII 标识符边界修复；最终包双解释器各 71 条候选检查及 2 条旧版对照符合预期，普通编号无误拒。最终定向各 302 passed，全量 1488 passed / 38 skipped。详见[独立场景验收](../work-items/W-20261211-delivery-governance-bugs/progress/003-独立场景验收.md)。未修改真实安装或发布。
 
+- 2026-12-14（原修复范围复核）：1.3.0 拒绝含“可能”、`SW-203`、`AW-20` 的业务句并放行中文紧邻的 `W-alpha-1`。beta.2 生成、发布与存量检查对普通规则判定一致。模拟 `token` 字样仍由生成和发布拦截，存量检查范围未扩大。
+
 ## 变更历史
 
 - 2026-12-08 创建（核实入库）。复现步骤来自行为探针或静态核实，见看板 README 核实方法说明。
+- 2026-12-14 补记 2026-12-11 的 1.4.0-beta.2 [预发布核验](../work-items/W-20261211-release-1-4-0-beta-2/validation-log.md)及 2026-12-14 的[本机安装核验](../work-items/W-20261214-local-beta2-upgrade/validation-log.md)。原验收时点的记录保留。
