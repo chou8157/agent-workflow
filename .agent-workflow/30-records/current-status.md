@@ -22,7 +22,7 @@ updated_at: 2026-12-14
 1. 发布、本机安装与当前项目同步均已完成。新建会话使用 beta.2，开始长期试用；其他项目如需升级，另对明确范围做只读计划。
 2. 记录试用收益、阻碍和缺陷。小问题在实验分支修复并产生新 beta；影响工作流时先停止写入，按安装事务回滚程序，并另行核对项目结构及数据兼容性。
 3. 长期试用后由用户决定正式发布及合入 `main`，当前不自动推进这两步。
-4. 既有后移问题按[公共看板](fix-backlog/README.md)处理；未立项的候选方向不自动开发。
+4. P0 持续维护按[公共看板](fix-backlog/README.md)分批处理。下次迭代讨论从[当前迭代规划](capability-ideas.md)继续。第一批将通用工作空间、跨 Agent 兼容和工作空间资产安全合为一个版本，分阶段实施、统一验收。`2.0.0` 暂定，详细方案待讨论，尚未启动开发。
 
 ## 本次版本的能力来源
 
@@ -56,4 +56,4 @@ updated_at: 2026-12-14
 - [1.3.0 正式发布](work-items/W-20261203-release-1-3-0/README.md)：2026-12-03 正式下载核验并安装，87 文件、v6；标签 `v1.3.0` 固定于 `9b8f0cf`。
 - [本机 1.2.0 更新与仓库升级](work-items/W-20261201-local-upgrade/README.md)、[1.2.0 发布](work-items/W-20261126-upgrade-experience/README.md)、[主线推广与 v5 备份](work-items/W-20261125-mainline-promotion/README.md)保留各自历史证据；v5 基线在 `v5-20261125`。
 - 三阶段改进与 CI 可移植性修复已纳入稳定 1.3.0，详见[主线整合工作项](work-items/W-20261203-main-integration/README.md)。
-- 全局登记路线选型与范围见[最终方案](../../docs/research/2026-12-08-global-workflow-registry-route-selection.md)；其余项目状态迁移、并行工作、多节点编排、可视化和 AOCI-CODE 仍见[候选能力记录](capability-ideas.md)，不构成实施授权。
+- 全局登记路线选型见[最终方案](../../docs/research/2026-12-08-global-workflow-registry-route-selection.md)。[迭代规划与候选能力记录](capability-ideas.md)保留原始讨论，第二批为多工作空间管理和多会话协作，P3 高级扩展暂存。
