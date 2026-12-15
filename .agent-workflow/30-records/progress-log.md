@@ -289,3 +289,12 @@
 
 - 根据用户的跨 Agent 接手和普通目录汇总经历，整理[迭代优先级、第一批版本范围与待验证场景](capability-ideas.md)，保留此前五条候选主线的讨论记录。
 - 本次只同步项目级规划。当前仍在试用 beta.2，未创建开发工作项或认领缺陷。下次继续讨论第一批的详细方案。
+
+### 2026-12-15 - 登记簿试用反馈与旧关系迁移准备
+
+- 已建立[登记簿演进工作项](work-items/W-20261215-global-registry-evolution/README.md)，整理只读概览、受控迁移和授权登记的实施次序。保留原长期迭代安排。
+- [定向测试和隔离复现](work-items/W-20261215-global-registry-evolution/validation-log.md)发现两项写入问题，已登记到公共看板，未认领修复。真实项目和登记簿保持原状。
+
+### 2026-12-15 - 登记簿需求确认与开发交接
+
+- 已确认十项产品决策和批量升级，整理[实施方案](../../docs/plans/2026-12-15-global-registry-evolution.md)与[新会话交接](work-items/W-20261215-global-registry-evolution/development-readiness.md)。公共看板中四项登记簿问题由该工作项认领。当前只完成开发准备。

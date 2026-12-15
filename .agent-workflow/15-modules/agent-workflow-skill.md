@@ -57,3 +57,5 @@
 ## 1.4.0-beta.2 预览：日常任务协作与全局登记
 
 共用规则在 `agent-workflow/references/collaboration-mode.md`，基础和组合入口均接入；按上下文调用七类能力，不新增阶段状态或项目模板。收尾脚本保留旧指纹，新记录通过写后快照识别重放，全仓文件列表明确为非归属快照。默认关闭的全局登记簿由组合包提供，详见 W-20261210-adaptive-collaboration、W-20261209-global-registry-p1 和 `registry-mode.md`；实际安装已于 2026-12-14 更新为 beta.2。
+
+登记与关系入口位于 `experiments/frontier/global_registry.py` 和 `global_registry_cli.py`。兼容接入经 `light_cli.connect`、`node_workflow.join` 到 `SQLiteRegistry.apply`，子树汇总在 `node_workflow.aggregate` 逐个核对项目绑定。涉及旧关系切换时先查[隔离复现与风险](../30-records/work-items/W-20261215-global-registry-evolution/validation-log.md)。

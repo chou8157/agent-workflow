@@ -4,13 +4,14 @@
 
 ```yaml
 project_status: maintenance
-current_phase: beta_2_installed_trial
-primary_work_item: W-20261214-local-beta2-upgrade
-updated_at: 2026-12-14
+current_phase: registry_evolution_planning
+primary_work_item: W-20261215-global-registry-evolution
+updated_at: 2026-12-15
 ```
 
 ## 当前结论
 
+- 2026-12-15 已建立[登记簿演进工作项](work-items/W-20261215-global-registry-evolution/README.md)，继续试用 beta.2。登记和显式关系统一管理，各项目保留本地事实。已确认十项决策及批量升级，产品实现及实际迁移未开始。
 - `1.4.0-beta.2` 已于 2026-12-11 从实验分支发布为预发布；文档说明覆盖全局登记簿、v7 产物治理、日常任务协作与收口可靠性、交付判定和路径保护。完整证据见[发布工作项](work-items/W-20261211-release-1-4-0-beta-2/README.md)。
 - 发行标签 `v1.4.0-beta.2` 固定于 `ea7622b`，下载包为 preview / v7 / 92 文件。完整回归 1488 passed / 38 skipped，发行提交三环境 CI 成功，资产 SHA-256 与临时更新/回滚核验通过。
 - 实验分支为 `feat-global-registry-p1-20261209`；后续发布记录与文档澄清留在该分支，不移动发行标签。代码状态见[发布代码记录](work-items/W-20261211-release-1-4-0-beta-2/code-state.md)。
@@ -18,6 +19,8 @@ updated_at: 2026-12-14
 - `v1.4.0-beta.1` 保留用于追溯，试用采用文档补齐后的 beta.2；不覆盖旧标签或旧资产。
 
 ## 下一步与授权边界
+
+下一会话先读[开发交接](work-items/W-20261215-global-registry-evolution/development-readiness.md)。已认领登记簿 #12、#16、#18、#19。新版本计划默认自动登记，按能力设置最低结构版本，支持批量升级后整库迁移。下列试用安排对应已发布的 beta.2。
 
 1. 发布、本机安装与当前项目同步均已完成。新建会话使用 beta.2，开始长期试用；其他项目如需升级，另对明确范围做只读计划。
 2. 记录试用收益、阻碍和缺陷。小问题在实验分支修复并产生新 beta；影响工作流时先停止写入，按安装事务回滚程序，并另行核对项目结构及数据兼容性。
