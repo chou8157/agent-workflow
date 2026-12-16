@@ -1,0 +1,29 @@
+{
+  "id": "W-20261216-local-beta3-upgrade",
+  "title": "本机安装 beta.3 与当前项目工作流同步",
+  "type": "工作流维护",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2026-12-16T17:16:11+08:00",
+  "updated_at": "2026-12-16T17:17:52+08:00",
+  "completed_at": "2026-12-16T17:16:54+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "activity-f37ae2d2acb221f82c988f0b",
+      "date": "2026-12-16",
+      "summary": "将 Codex 中的 agent-workflow 更新至 beta.3，同步当前项目入口和文档基线，核验安装、备份和工作流。",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261216-local-beta3-upgrade/progress/001-安装与项目同步.md",
+          "sha256": "6f4c4ea6641ebe8a14ff8049bc15e59ea1e4cd9fbaa82021d44decf69330d7eb",
+          "line_start": 3,
+          "line_end": 5,
+          "hash_scope": "lines"
+        }
+      ]
+    }
+  ]
+}
