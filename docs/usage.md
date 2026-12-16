@@ -45,9 +45,9 @@ python3 -B "$SKILLS_ROOT/agent-workflow/scripts/release_package.py" verify "$SKI
 
 ## 检查或升级项目
 
-### 从 1.3.0 或 beta.2 试用 1.4.0-beta.3 预发候选
+### 从 1.3.0 或 beta.2 试用 1.4.0-beta.3 实验预发
 
-先在独立用户目录、中央目录和技能目录验证候选包。beta.3 沿用 v7，**默认在符合条件的项目写入成功后尝试登记**。如需保持关闭，请在首次项目写入前执行以下命令。临时禁用单次自动登记也可设置 `AGENT_WORKFLOW_AUTO_REGISTER=0`。
+从 [beta.3 发布页](https://github.com/chou8157/agent-workflow/releases/tag/v1.4.0-beta.3) 下载 `agent-workflow-1.4.0-beta.3.tar.gz` 和同名 `.sha256` 文件，核对摘要后在独立用户目录、中央目录和技能目录验证完整包。beta.3 沿用 v7，**默认在符合条件的项目写入成功后尝试登记**。如需保持关闭，请在首次项目写入前执行以下命令。临时禁用单次自动登记也可设置 `AGENT_WORKFLOW_AUTO_REGISTER=0`。
 
 ```bash
 REGISTRY="$SKILLS_ROOT/agent-workflow/scripts/frontier/global_registry_cli.py"
