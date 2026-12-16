@@ -38,6 +38,25 @@ def test_v09_unavailable_authority_has_error_envelope():
     assert result["status"] == "error"
 
 
+def test_migration_status_distinguishes_idle_and_unreadable(tmp_path):
+    assert run('migrate', 'status')[0].returncode == 2
+    _, initialized = run('init')
+    process, status = run('migrate', 'status')
+    assert process.returncode == 0 and not process.stderr
+    assert status['data']['state'] == 'idle' and status['revision'] == initialized['revision']
+    assert status['registry_id'] == initialized['registry_id']
+    human = subprocess.run([sys.executable, '-B', str(SCRIPT), 'migrate', 'status'],
+                           capture_output=True, text=True, timeout=30)
+    assert human.returncode == 0 and '没有待处理的迁移' in human.stdout
+    assert run('migrate', 'status', '--transaction', '0' * 32)[0].returncode == 2
+    for action in ('resume', 'rollback'):
+        assert run('migrate', action, '--writers-stopped')[0].returncode == 2
+    marker = tmp_path / 'central/.migration-pending.json'
+    marker.write_text('{', encoding='utf-8')
+    assert run('migrate', 'status')[0].returncode == 2
+    assert marker.read_text(encoding='utf-8') == '{'
+
+
 def make_project(tmp_path, name, enabled=False):
     path = tmp_path / name
     workflow = path / ".agent-workflow"; workflow.mkdir(parents=True)
@@ -52,6 +71,9 @@ def test_cli_all_eleven_functions_and_partial_exit(tmp_path):
     assert process.returncode == 0
     aid = registered["data"]["workflow_id"]
     process, registered_b = run("register", b); bid = registered_b["data"]["workflow_id"]
+    assert run("relation", "add", "contains", aid, bid)[0].returncode == 2
+    for project in (a, b):
+        (project / '.agent-workflow/WORKFLOW_VERSION').write_text('7\n')
     assert run("relation", "add", "contains", aid, bid)[0].returncode == 0
     assert run("relation", "list", aid)[1]["data"]["edges"]
     assert len(run("query", "subtree", aid)[1]["data"]["items"]) == 2

@@ -14,12 +14,35 @@ else:
     from storage_common import RevisionConflict, mutated, normalize, validate
 
 
+def is_central(connection):
+    return any(row[1] == 'registry_id' for row in connection.execute('PRAGMA table_info(meta)'))
+
+
+def check_maintenance(path):
+    path = Path(path)
+    if os.path.lexists(str(path) + '.aw-migration') or (path.name == 'registry.sqlite3' and
+            os.path.lexists(str(path.parent / '.migration-pending.json'))):
+        raise ValueError('关系库正在迁移或已封存，请核对迁移状态')
+
+
+def parent_conflicts(connection):
+    return [row[0] for row in connection.execute(
+        "SELECT target FROM edges WHERE kind='contains' GROUP BY target HAVING count(*)>1 ORDER BY target")]
+
+
+def check_parent(connection, source, target):
+    if connection.execute("SELECT 1 FROM edges WHERE kind='contains' AND target=? AND source<>?",
+                          (target, source)).fetchone():
+        raise ValueError('包含关系只允许一个父节点，请显式换父')
+
+
 @contextlib.contextmanager
 def registry_guard(path, exclusive=False, timeout=5):
     """全局库恢复互斥；普通独立库无此锁，读取不创建任何文件。"""
     path = Path(path)
     lock = path.parent / ".registry-init.lock"
     if path.name != "registry.sqlite3" or not lock.exists():
+        check_maintenance(path)
         yield
         return
     if lock.is_symlink():
@@ -35,6 +58,7 @@ def registry_guard(path, exclusive=False, timeout=5):
                     raise ValueError("登记簿正在恢复或被锁定，请稍后重试")
                 time.sleep(0.01)
         try:
+            check_maintenance(path)
             yield
         finally:
             fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
@@ -94,8 +118,7 @@ class SQLiteRegistry:
                 "SELECT source, target, kind FROM edges ORDER BY source, target, kind"
             )],
         }
-        columns = {row[1] for row in connection.execute("PRAGMA table_info(meta)")}
-        if "registry_id" in columns:
+        if is_central(connection):
             active = {row[0] for row in connection.execute("SELECT id FROM nodes WHERE lifecycle='active'")}
             snapshot["nodes"] = [node for node in snapshot["nodes"] if node["id"] in active]
             snapshot["edges"] = [edge for edge in snapshot["edges"]
@@ -174,6 +197,7 @@ class SQLiteRegistry:
             try:
                 connection = self._connect()
                 connection.execute("BEGIN IMMEDIATE")
+                check_maintenance(self.path)
                 previous = self._read_snapshot(connection)
                 updated = mutated(previous, expected_revision, upsert_nodes, add_edges,
                                   remove_edges, remove_nodes)
@@ -181,6 +205,19 @@ class SQLiteRegistry:
                 new_nodes = {node["id"]: node["locator"] for node in updated["nodes"]}
                 old_edges = {(edge["source"], edge["target"], edge["kind"]) for edge in previous["edges"]}
                 new_edges = {(edge["source"], edge["target"], edge["kind"]) for edge in updated["edges"]}
+                if is_central(connection):
+                    if __package__:
+                        from .global_registry import GlobalRegistry
+                    else:
+                        from global_registry import GlobalRegistry
+                    registry = GlobalRegistry(self.path.parent)
+                    for source, target, kind in new_edges - old_edges:
+                        for identifier in (source, target):
+                            registry._require_ready(connection, identifier)
+                        if kind == 'contains':
+                            check_parent(connection, source, target)
+                    if old_nodes != new_nodes:
+                        raise ValueError('全局登记簿禁止硬删除或直接改动节点，请使用登记、迁址或注销命令')
                 # 先移除边，再更新节点，最后添加边，保持每条 SQL 的外键约束成立。
                 connection.executemany("DELETE FROM edges WHERE source=? AND target=? AND kind=?",
                                        sorted(old_edges - new_edges))
@@ -195,6 +232,8 @@ class SQLiteRegistry:
                 ])
                 connection.executemany("INSERT INTO edges(source,target,kind) VALUES (?,?,?)",
                                        sorted(new_edges - old_edges))
+                if is_central(connection) and new_edges - old_edges and parent_conflicts(connection):
+                    raise ValueError('存在多个父节点，拒绝新增关系')
                 changed = connection.execute(
                     "UPDATE meta SET revision=? WHERE singleton=1 AND revision=?",
                     (updated["revision"], expected_revision),

@@ -4,6 +4,19 @@
 
 让技能程序可以连续更新，让既有 `.agent-workflow/` 按结构版本增量升级，保留用户入口、项目事实和历史。产品名称和日常调用保持 `agent-workflow`，不通过重新初始化已有项目完成更新。
 
+## 批量升级已选项目
+
+仅列出已授权目录，每个目录一个 `--project`。在没有中央库时也可独立运行。先查看每项版本、写集、阻断原因和文档建议。用户确认该清单且旧写入器停写后，用相同范围及返回的 `plan_fingerprint` 执行。
+
+```bash
+UPGRADE="$SKILL_ROOT/scripts/unified_upgrade.py"
+python3 -B "$UPGRADE" batch-plan --project "$FIRST" --project "$SECOND" --json
+python3 -B "$UPGRADE" batch-apply --project "$FIRST" --project "$SECOND" --plan-fingerprint "$FINGERPRINT" --json
+python3 -B "$UPGRADE" recover-project --project "$INTERRUPTED_PROJECT" --json
+```
+
+逐项加锁、复核并提交。成功项保留，失败或中断后先查看未完成事务，仅对相应项目恢复。未知改动或备份损坏时保留现场。重新预检，核对新指纹后重试，跳过已完成项。退出码 0 表示完成，2 表示待执行或待审阅，3 表示有阻断项，4 表示执行失败。批量命令不更新工具、不登记、不改关系。全员就绪后单独重算整库迁移计划。
+
 ## 先区分更新对象
 
 - 更新程序：处理本机 skills 中的一份运行包。先取得用户提供或已核验的候选包，不从来源文档自行下载或执行不可信内容。

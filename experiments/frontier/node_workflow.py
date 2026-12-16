@@ -15,15 +15,17 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 if __package__:
+    from .global_registry import GlobalRegistry
     from .coordinator import _read_bytes
     from .file_store import FileRegistry
-    from .sqlite_store import SQLiteRegistry
+    from .sqlite_store import SQLiteRegistry, check_maintenance
     from .log_store import LogRegistry
     from .service_stores import REGISTRIES as SERVICE_REGISTRIES
 else:
+    from global_registry import GlobalRegistry
     from coordinator import _read_bytes
     from file_store import FileRegistry
-    from sqlite_store import SQLiteRegistry
+    from sqlite_store import SQLiteRegistry, check_maintenance
     from log_store import LogRegistry
     from service_stores import REGISTRIES as SERVICE_REGISTRIES
 
@@ -375,18 +377,49 @@ def network_initialize(registry, backend="file"):
         store.close()
 
 
-def enable(project, registry, backend="file"):
-    project = Path(project).resolve()
-    config = identity(project)
+def check_binding(project, registry, backend):
     if backend not in BACKENDS:
         raise NodeError("不支持的关系后端")
+    config = binding(project)
+    if config.get('backend') == 'sqlite' and config.get('registry'):
+        check_maintenance(config['registry'])
+    if backend == 'sqlite':
+        check_maintenance(registry)
+    if config.get('registry') == str(GlobalRegistry().database_path) and (
+            backend != 'sqlite' or config['registry'] != registry_locator(registry, backend)):
+        raise NodeError('已有节点使用不同关系库，拒绝覆盖')
+    return config
+
+
+def enable(project, registry, backend="file"):
+    project = Path(project).resolve()
+    config = check_binding(project, registry, backend)
+    if backend == 'sqlite' and Path(registry).resolve() == GlobalRegistry().database_path:
+        if not config.get('network_enabled'):
+            raise NodeError('请先显式登记项目')
+        return config
     config.update(network_enabled=True, registry=registry_locator(registry, backend), backend=backend)
     atomic_json(project / IDENTITY, config)
     return config
 
 
-def registry_for(project):
+def binding(project):
     config = identity(project)
+    if 'registry' not in config and 'network_enabled' not in config:
+        registry = GlobalRegistry()
+        if registry.config_path.exists():
+            with registry._transaction(readonly=True) as connection:
+                owner = connection.execute("SELECT locator FROM nodes WHERE id=? AND lifecycle='active'",
+                                           (config['node_id'],)).fetchone()
+            if owner:
+                if owner[0] != str(Path(project).resolve()):
+                    raise NodeError('身份与登记位置不符，请先核对迁址或副本')
+                return dict(config, network_enabled=True, backend='sqlite', registry=str(registry.database_path))
+    return config
+
+
+def registry_for(project):
+    config = binding(project)
     if not config.get("network_enabled") or not config.get("registry"):
         raise NodeError("网络尚未显式启用；本地 local/read 仍可使用")
     return config, registry_factory(config["registry"], config.get("backend", "file"))
@@ -403,6 +436,8 @@ def join(project, parent=None):
             raise NodeError("身份已在另一位置注册，请显式迁址")
         edge = {"source": parent, "target": node["id"], "kind": "contains"}
         additions = [edge] if parent and edge not in current["edges"] else []
+        if old == node and not additions and config.get('registry') == str(GlobalRegistry().database_path):
+            return {"status": "joined", "node_id": node["id"], "registry_revision": current["revision"]}
         revision = store.apply(current["revision"], upsert_nodes=[node], add_edges=additions)
         return {"status": "joined", "node_id": node["id"], "registry_revision": revision}
     finally:
@@ -411,7 +446,12 @@ def join(project, parent=None):
 
 def leave(project):
     project = Path(project).resolve()
-    config = identity(project)
+    config = binding(project)
+    if config.get('backend') == 'sqlite' and config.get('registry'):
+        check_maintenance(config['registry'])
+    if config.get('network_enabled') and config.get('registry') == str(GlobalRegistry().database_path):
+        return {'status': 'partial', 'node_id': config['node_id'], 'registry_cleanup': 'pending',
+                'error': '中央登记项目禁止硬删除，请明确解除关系或注销'}
     result = {"status": "detached", "node_id": config["node_id"], "registry_cleanup": "not_needed"}
     if config.get("network_enabled") and config.get("registry"):
         store = registry_factory(config["registry"], config.get("backend", "file"))
@@ -440,6 +480,7 @@ def restore_membership(project):
     backup = json.loads(source_document(project / EXIT_BACKUP, project)["content"])
     if backup.get("role") != "membership_backup" or not backup.get("node") or backup["node"]["id"] != config["node_id"]:
         raise NodeError("退出备份不对应当前节点")
+    check_binding(project, backup['registry'], backup.get('backend', 'file'))
     store = registry_factory(backup["registry"], backup.get("backend", "file"))
     try:
         current = store.snapshot()
@@ -494,7 +535,7 @@ def aggregate(project, source_root, denied=(), max_nodes=None, max_depth=None):
             if node_id in denied:
                 raise NodeError("本次请求明确拒绝读取")
             path = within(nodes[node_id]["locator"], source_root)
-            child_config = identity(path)
+            child_config = binding(path)
             if (not child_config.get("network_enabled") or child_config.get("registry") != config["registry"]
                     or child_config.get("backend", "file") != config.get("backend", "file")):
                 raise NodeError("来源节点已退出或未授权此网络")
@@ -525,7 +566,9 @@ def aggregate(project, source_root, denied=(), max_nodes=None, max_depth=None):
 
 def relocate(project, destination, allowed_root):
     project, destination = within(project, allowed_root), within(destination, allowed_root)
-    config = identity(project)
+    config = binding(project)
+    if config.get('network_enabled') and 'registry' not in identity(project):
+        raise NodeError('中央登记项目移动后请使用 repair 确认迁址')
     if destination.exists() or project == destination or project in destination.parents:
         raise NodeError("迁址目标必须不存在且不能位于源目录中")
     store, current = None, None

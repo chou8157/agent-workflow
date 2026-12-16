@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import importlib
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -51,7 +52,7 @@ def _tree_fingerprint(root: Path) -> str:
                 ".upgrade-transactions" in relative.parts or relative.name == ".upgrade-transaction.lock"):
             continue
         if path.is_symlink():
-            entries.append({"path": relative.as_posix(), "kind": "symlink", "target": str(path.readlink())})
+            entries.append({"path": relative.as_posix(), "kind": "symlink", "target": os.readlink(path)})
         elif path.is_file():
             entries.append({"path": relative.as_posix(), "kind": "file", "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
         elif path.is_dir():
@@ -76,7 +77,7 @@ def _tool_plan(package: Path | None, skills_root: Path | None) -> dict[str, Any]
 
 
 def build_plan(project: Path | None = None, package: Path | None = None,
-               skills_root: Path | None = None) -> dict[str, Any]:
+               skills_root: Path | None = None, *, scoped=False) -> dict[str, Any]:
     if project is None and package is None and skills_root is None:
         raise ValueError("至少指定 --project，或同时指定 --package 和 --skills-root")
 
@@ -92,7 +93,11 @@ def build_plan(project: Path | None = None, package: Path | None = None,
             transaction_result = project_upgrade_transaction.build_plan(project, project_result, document_result)
             project_result["transaction"] = transaction_result
             project_result["up_to_date"] = bool(project_result.get("up_to_date")) and bool(document_result.get("up_to_date")) and transaction_result["status"] != "blocked"
-            project_result["project_fingerprint"] = _tree_fingerprint(project)
+            if scoped:
+                project_result['scope_snapshot'] = project_upgrade_transaction.scope_snapshot(project, project_result)
+                project_result['project_fingerprint'] = _fingerprint(project_result['scope_snapshot'])
+            else:
+                project_result["project_fingerprint"] = _tree_fingerprint(project)
         except (OSError, ValueError, UnicodeError) as error:
             project_result = {"status": "blocked", "error": str(error), "project": str(project.resolve())}
 
@@ -216,6 +221,87 @@ def _format(plan: dict[str, Any], summary: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def batch_plan(projects):
+    items, identities = [], {}
+    roots = sorted({Path(os.path.abspath(path)) for path in projects})
+    if not roots:
+        raise ValueError('请指定需要预检的项目')
+    for root in roots:
+        item = dict(path=str(root), status='blocked', files=[], ready=False)
+        items.append(item)
+        try:
+            if root.is_symlink() or not root.is_dir() or (root / '.frontier-backup.json').exists():
+                raise ValueError('项目不可达、为链接或为备份')
+            project = root.resolve()
+            item['path'] = str(project)
+            anchor = project / '.frontier-node.json'
+            if anchor.is_symlink():
+                raise ValueError('拒绝链接身份文件')
+            if anchor.exists():
+                identity = json.loads(anchor.read_text(encoding='utf-8'))
+                if not isinstance(identity, dict) or identity.get('schema_version') != 1 or not isinstance(identity.get('node_id'), str) or not identity['node_id'].strip():
+                    raise ValueError('项目身份无效')
+                item['workflow_id'] = identity['node_id']
+                identities.setdefault(identity['node_id'], []).append(item)
+            plan = build_plan(project, scoped=True)
+            base = plan['project']
+            summary = summarize(plan)
+            item.update(fingerprint=plan['plan_fingerprint'], current=base.get('current_version'),
+                        target=base.get('latest_version'), pending=base.get('transaction', {}).get('pending', []))
+            if summary['blockers']:
+                raise ValueError('、'.join(summary['blockers']))
+            if base['version_source'] != 'file':
+                raise ValueError('缺少版本标记，请先单独确认历史结构')
+            writes = [entry['path'] for entry in base['transaction']['write_set']
+                      if entry['before']['kind'] == 'missing' or not entry['path'].endswith('-suggestion')]
+            item.update(files=writes, ready=base['runtime_ready'] and base['structure_up_to_date'],
+                        review=base['review_pending'] or bool(base['documents'].get('review')),
+                        status='planned' if writes else 'unchanged')
+            if base['artifact_issues']:
+                raise ValueError('存在需要人工核对的产物')
+        except (OSError, ValueError, RuntimeError) as error:
+            item.update(status='blocked', ready=False, reason=str(error))
+    for duplicates in identities.values():
+        if len(duplicates) > 1:
+            for item in duplicates:
+                item.update(status='blocked', ready=False, reason='所选项目存在重复身份')
+    return {'items': items, 'plan_fingerprint': _fingerprint(items), 'status': _batch_status(items)}
+
+
+def _batch_status(items):
+    states = {item['status'] for item in items}
+    if 'failed' in states:
+        return 'failed'
+    if 'blocked' in states:
+        return 'blocked'
+    return 'pending' if 'planned' in states or any(item.get('review') for item in items) else 'complete'
+
+
+def batch_apply(projects, fingerprint):
+    batch = batch_plan(projects)
+    if batch['plan_fingerprint'] != fingerprint:
+        raise ValueError('确认范围或内容发生变化，请重新生成批量计划')
+    for item in batch['items']:
+        if item['status'] != 'planned':
+            continue
+        project = Path(item['path'])
+        try:
+            current = build_plan(project, scoped=True)
+            if current['plan_fingerprint'] != item['fingerprint']:
+                raise ValueError('计划失效，请重新预检')
+            base = current['project']
+            result = project_upgrade_transaction.apply(project, base, base['documents'], base['plan_fingerprint'])
+            after = batch_plan([project])['items'][0]
+            item.update(status='upgraded' if after['ready'] else 'failed', ready=after['ready'],
+                        after=after.get('current'), transaction=result['transaction'], review=after.get('review', False))
+            if not item['ready']:
+                item['reason'] = after.get('reason', '升级后未就绪，请重新预检')
+        except (OSError, ValueError, RuntimeError) as error:
+            item.update(status='failed', ready=False, reason=str(error), recovery='recover-project')
+    batch['status'] = _batch_status(batch['items'])
+    return batch
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -238,12 +324,26 @@ def main(argv: list[str] | None = None) -> int:
     recover_parser = sub.add_parser("recover-project", help="恢复指定项目未完成的升级事务。")
     recover_parser.add_argument("--project", type=Path, required=True, help="明确指定的项目目录。")
     recover_parser.add_argument("--json", action="store_true", help="输出机器可读 JSON。")
+    for name, help_text in [('batch-plan', '只读预检明确列出的项目'), ('batch-apply', '执行已确认的项目升级清单')]:
+        batch = sub.add_parser(name, help=help_text)
+        batch.add_argument('--project', type=Path, action='append', required=True, help='项目目录，可重复')
+        batch.add_argument('--json', action='store_true', help='输出机器可读 JSON')
+        if name == 'batch-apply':
+            batch.add_argument('--plan-fingerprint', required=True, help='确认所选清单的计划指纹')
 
     args = parser.parse_args(argv)
     try:
+        if args.command in ('batch-plan', 'batch-apply'):
+            result = batch_plan(args.project) if args.command == 'batch-plan' else batch_apply(args.project, args.plan_fingerprint)
+            if args.json:
+                print(json.dumps(result, ensure_ascii=False, indent=2))
+            else:
+                print('清单指纹', result['plan_fingerprint'])
+                for item in result['items']:
+                    print(item['path'], item['status'], item.get('current'), '→', item.get('target'),
+                          item.get('reason', ''), '待审阅' if item.get('review') else '', '、'.join(item['files']))
+            return {'complete': 0, 'pending': 2, 'blocked': 3, 'failed': 4}[result['status']]
         project = args.project.resolve() if args.project else None
-        package = args.package.resolve() if args.package else None
-        skills_root = args.skills_root.resolve() if args.skills_root else None
         if args.command == "recover-project":
             result = project_upgrade_transaction.recover(args.project.resolve())
             if args.json:
@@ -252,6 +352,8 @@ def main(argv: list[str] | None = None) -> int:
                 print("项目升级事务恢复：" + result["status"])
             return 0 if result["status"] in ("recovered", "unchanged") else 4
 
+        package = args.package.resolve() if args.package else None
+        skills_root = args.skills_root.resolve() if args.skills_root else None
         plan = build_plan(project, package, skills_root)
         summary = summarize(plan)
         if args.command == "apply":

@@ -1,0 +1,29 @@
+{
+  "id": "W-20261215-upgrade-safety",
+  "title": "批量升级依赖的恢复与写入保护",
+  "type": "缺陷",
+  "status": "completed",
+  "parent": "W-20261215-global-registry-evolution",
+  "created_at": "2026-12-15T17:09:34+08:00",
+  "updated_at": "2026-12-15T18:29:54+08:00",
+  "completed_at": "2026-12-15T18:29:54+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "activity-8be7afb336bd42a3474361ab",
+      "date": "2026-12-15",
+      "summary": "联合修复升级恢复入口和写入保护，验证强制中断后的人工改动保留与续办。",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261215-upgrade-safety/progress/001-升级保护与中断验证.md",
+          "sha256": "c22dce659687d09d2d5f40149501ecd6ee3b7e7205643370563791d36a5261ff",
+          "line_start": 3,
+          "line_end": 5,
+          "hash_scope": "lines"
+        }
+      ]
+    }
+  ]
+}

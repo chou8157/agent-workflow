@@ -1,24 +1,30 @@
 # 全局工作流登记簿
 
-登记簿只回答项目身份、当前路径和显式关系。工作项、活动和验证仍由项目本地保存；日常 record/finalize 不写中央。能力默认关闭，minimum/standard/advanced 不自动启用。P1 用于本机 macOS/Linux、Python 3.8+。
+登记簿只保存项目身份、位置、显式关系和管理历史。工作项、活动及验证由项目本地保存。完整组合包面向本机 macOS/Linux、Python 3.8+。beta.3 的用户级自动登记默认开启，beta.2 默认关闭。
 
 ## 初始化和登记
 
 将完整包路径记为 `SKILL_ROOT`。默认中央目录为 `~/.agent-workflow/global-registry/`；可使用环境变量 `AGENT_WORKFLOW_REGISTRY_HOME`，命令参数 `--registry-home PATH` 优先。测试必须同时隔离 HOME 和中央目录。不要把中央库放进项目 Git、技能安装目录或共享报告。
 
 ```bash
-python3 -B "$SKILL_ROOT/scripts/frontier/global_registry_cli.py" --json init
-python3 -B "$SKILL_ROOT/scripts/scaffold_workflow.py" "$PROJECT" --capability global-registry
-python3 -B "$SKILL_ROOT/scripts/capability_context.py" "$EXISTING_PROJECT" enable global-registry
+REGISTRY="$SKILL_ROOT/scripts/frontier/global_registry_cli.py"
+python3 -B "$REGISTRY" policy show
+python3 -B "$REGISTRY" policy exclude "$PROJECT"
+python3 -B "$REGISTRY" policy include "$PROJECT"
+python3 -B "$REGISTRY" overview
 python3 -B "$SKILL_ROOT/scripts/frontier/global_registry_cli.py" --json register "$PROJECT" --name "项目展示名"
 python3 -B "$SKILL_ROOT/scripts/frontier/global_registry_cli.py" --json reconcile "$PROJECT"
 ```
 
-只有 init 创建新中央；已存在配置、孤儿库、空库或损坏库均不覆盖。新建、显式启用及统一升级提交后会尝试登记；失败保留本地成果与待补锚点，并产生可见警告。基础脚本缺少组合模块时也只警告。重复 enable 不重试；使用 reconcile。直接 apply-safe 不触发中央操作。
+首次合格写入可在干净的用户目录初始化中央，也可显式 `init`。发现孤儿库、缺库或损坏时停止并提示待补。新建、启用能力、工作项创建及状态变更、收口、活动追加和单项目统一升级提交后会尝试登记。查询、空操作、直接 `apply-safe` 与批量升级不登记。中央失败保留本地成果，后续成功写入或 `reconcile` 重试。基础脚本缺组合模块时仅警告。
 
-`.frontier-node.json` 的 node_id 就是 workflow_id。目录名不用于认定身份。登记同身份同路径幂等；复用已有独立 file/log/SQLite 网络的项目会被拒绝自动换库，继续使用原网络，合并迁移另行安排。显式 register 可以重新登记墓碑，reconcile 和 repair 不可以。
+`policy off` 关闭自动登记，`policy on` 恢复，单次写入可设置 `AGENT_WORKFLOW_AUTO_REGISTER=0`。排除和关闭保留原关系，策略写在用户目录 `policy.json`。新中央锚点仅含 `schema_version` 和 `node_id`，自动登记不更改 `.capabilities.json`。旧锚点兼容读取。机器路径、中央配置、排除清单、备份及事务日志不得进入公共项目资料。
+
+`.frontier-node.json` 的 node_id 就是 workflow_id。同身份同路径幂等。独立网络不会自动切换。注销后先用 `register` 预览保留关系，确认后加 `--confirm-revive REVISION` 重登。补账、迁址和自动登记不会复活墓碑。
 
 ## 发现和迁址
+
+仅在明确授权后扫描主目录。扫描不打开候选的外部关系库，中央不可用时 `central_status` 为 `unknown`。选定后使用 `adopt PROJECT ...` 逐项登记，单独检查失败项。自动登记、采纳、新增中央关系、换父及迁移要求 v7 且没有未完成的升级事务。
 
 ```bash
 python3 -B "$SKILL_ROOT/scripts/frontier/global_registry_cli.py" --json scan "$ROOT" --max-depth 5 --max-nodes 1000
@@ -30,6 +36,8 @@ python3 -B "$SKILL_ROOT/scripts/frontier/global_registry_cli.py" --json repair "
 移动并改普通内容不改变身份。repair 要求锚点相同且原定位已经不存在；原路径仍存在时视为副本冲突，不自动选权威。独立副本应先按明确身份处理流程处理其锚点；扫描不会重新发号。多 worktree 不在 P1 范围内。
 
 ## 关系、查询和注销
+
+`overview` 默认显示 100 项，续查使用返回的 `--offset` 和 `--revision`。版本变化后从第一页重查。`rename ID NAME` 修改展示名。`relation reparent CHILD OLD_PARENT NEW_PARENT` 在一次事务内核对并换父。解除 `contains` 后两个项目仍在册。
 
 ```bash
 python3 -B "$SKILL_ROOT/scripts/frontier/global_registry_cli.py" --json relation add contains "$PARENT_ID" "$CHILD_ID"
@@ -48,6 +56,20 @@ contains 底层为 DAG、禁止环；P1 新增操作限单父。related 对称�
 
 `--json` 使用 `aw-global-registry-result/1` envelope：command/status/registry_id/revision/data/warnings/truncated/gaps 始终存在。revision 来自已读取快照；不可用时为 null。退出码 0 为完整成功，1 为带缺口的部分结果，2 为失败或无可用结果。JSON 写 stdout，错误诊断写 stderr；参数解析错误沿用用法提示。多项目 reconcile 分别执行并返回成功项与失败缺口，不承诺跨项目事务。
 
+## 迁移一套独立 SQLite 网络
+
+用户明确授权读取来源库后，用 `migrate plan --source "$SOURCE"` 只读列出整库。仅在得到各路径授权后逐项增加 `--project`。其他根、孤立节点和跨树关联均在核对范围内。file/log 继续沿用原网络。需要升级时按[升级模式](upgrade-mode.md)独立执行，之后重新预览。下例适用于仅有两个节点的旧库。
+
+```bash
+python3 -B "$REGISTRY" --json migrate plan --source "$SOURCE" --project "$FIRST" --project "$SECOND"
+python3 -B "$REGISTRY" --json migrate apply --source "$SOURCE" --project "$FIRST" --project "$SECOND" --plan-fingerprint "$FINGERPRINT" --writers-stopped
+python3 -B "$REGISTRY" --json migrate status --transaction "$TRANSACTION"
+```
+
+确认 `can_apply`、完整范围和新指纹，并停止所有旧客户端及手工写入后才能执行第二条。先备份两库和原始配置，再导入关系、转换锚点、核验并封存旧库。旧客户端无法识别 `.aw-migration` 标记，切换后不得恢复旧写入。只读核对父级范围和原活动证据。
+
+中断时保留 `migrations/` 和维护标记。`migrate status` 默认查询待处理事务，`idle` 表示当前没有待处理的迁移。核对某次迁移的结果需指定 `--transaction`。继续停写，核对后选择 `migrate resume --transaction "$TRANSACTION" --writers-stopped` 续办，或在切换完成前使用 `migrate rollback` 和相同参数撤销本次增量。配置、身份、备份或库内容漂移时停止处理。开放后禁止自动回退。维护期可继续本地记录和 `self` 查询，子树汇总需等待恢复。
+
 ## 诊断、备份和恢复
 
 ```bash
@@ -57,10 +79,10 @@ python3 -B "$SKILL_ROOT/scripts/frontier/global_registry_cli.py" --json export
 python3 -B "$SKILL_ROOT/scripts/frontier/global_registry_cli.py" --json restore "$SQLITE_BACKUP"
 ```
 
-新建中央目录为 0700，配置/库/备份/导出为 0600；doctor 报告既有权限异常，不自动 chmod。备份是 SQLite 一致性快照，JSON 是带身份、版本、路径历史、墓碑事件和关系的只读导出，P1 不提供 JSON 导入或旧网络迁移。
+新建中央目录为 0700，配置、库、备份和导出为 0600。doctor 报告既有权限异常，不自动 chmod。备份是 SQLite 一致性快照，JSON 仅作只读导出。
 
 恢复前停止旧版本和手工 SQL 写入。当前包的全局及旧 SQLite 入口共享恢复锁；恢复核对 registry_id、schema、完整性和外键，把原配置/数据库/WAL/SHM 留在 quarantine，再切换。健康目标的 revision 单调递增；损坏/丢失目标的原 revision 无法证明，只能基于备份及恢复记录继续。恢复中断时 `.restore-pending.json` 会阻止新写入，保留现场，核对原备份后重新 restore。不要手工删除该标记绕过保护。
 
 配置存在但数据库丢失时不静默重建，可从匹配备份恢复。整个中央丢失时，显式 init 后 reconcile 只能从锚点补身份和当前路径；旧人工关系、墓碑、历史时间不能重建。项目与中央双丢失且无备份时不可恢复。备份默认使用唯一文件名保留，需用户按自身保留策略清理，不自动删除历史。
 
-回退程序前停写并保存备份/导出。旧 connect/join/restore_membership 不作为全局写入口；旧 leave 在全局库返回 partial 并禁用本地关联，中央删除回滚，真正注销用 unregister。旧独立网络保持原行为。P1 不承诺真实断电、网络文件系统、跨设备、多用户或远程同步。
+回退程序前停写并保存备份和导出。中央项目执行旧 leave 时返回 partial，保留身份及关系，真正注销用 unregister。旧独立网络保持原行为。未覆盖真实断电、网络文件系统、跨设备、多用户或远程同步。

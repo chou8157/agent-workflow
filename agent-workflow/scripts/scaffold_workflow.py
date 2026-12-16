@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -89,6 +90,8 @@ def copy_missing(src: Path, dst: Path, overwrite: bool = False) -> list[str]:
 
 def reconcile_global_registry(project: Path, warnings: list[str]) -> None:
     """本地操作完成后调用独立 CLI；基础源码缺组合模块时仅警告。"""
+    if os.environ.get('AGENT_WORKFLOW_AUTO_REGISTER') == '0':
+        return
     script = Path(__file__).resolve().parent / "frontier" / "global_registry_cli.py"
     if not script.is_file():
         script = SKILL_ROOT.parent / "experiments" / "frontier" / "global_registry_cli.py"
@@ -97,7 +100,7 @@ def reconcile_global_registry(project: Path, warnings: list[str]) -> None:
         warnings.append(prefix + "当前基础脚本不含全局模块，请使用完整组合包。")
         return
     try:
-        result = subprocess.run([sys.executable, "-B", str(script), "--json", "reconcile", str(project.resolve())],
+        result = subprocess.run([sys.executable, "-B", str(script), "--json", "auto-register", str(project.resolve())],
                                 capture_output=True, text=True, timeout=15)
         payload = json.loads(result.stdout)
         if not isinstance(payload, dict) or payload.get("schema") != "aw-global-registry-result/1":
@@ -166,7 +169,7 @@ def scaffold_project(project: Path, overwrite: bool = False, profile: str = "min
         manifest.parent.mkdir(parents=True, exist_ok=True)
         manifest.write_text(content, encoding="utf-8")
         written.append(str(manifest))
-    if "global-registry" in enabled:
+    if written:
         reconcile_global_registry(project, warnings)
     return written, warnings
 

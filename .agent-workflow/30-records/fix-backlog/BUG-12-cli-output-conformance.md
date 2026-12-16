@@ -2,12 +2,12 @@
 
 - 编号：#12
 - 定级：顺手修
-- 状态：已认领
+- 状态：已验证
 - 发现版本：1.4.0-beta.2
 - 复现版本：1.4.0-beta.2
 - 修复版本：—
 - 认领工作项：`W-20261215-global-registry-evolution`
-- 验证证据：[2026-12-14 复现记录](#验证记录)
+- 验证证据：[复现及修复验证](#验证记录)
 - 来源：DeepSeek Harness 提案与本项目独立复测，见[项目验证日志](../validation-log.md#review-beta2-20261214)。
 
 ## 问题描述
@@ -51,6 +51,8 @@
 2026-12-15 由 [W-20261215-global-registry-evolution](../work-items/W-20261215-global-registry-evolution/work-item.md) 认领，验收组 I2。尚未开始修复。
 
 ## 验证记录
+
+2026-12-15 开发分支隔离验证通过。人读输出可区分新增、更新、无变化，参数位置误用及非法数值有中文提示。CLI 黑盒回归核对协议与退出码。[验证范围](../work-items/W-20261215-global-registry-evolution/validation-log.md)。尚未发布。
 
 - 2026-12-14（缺陷复现）：三次登记的人读标题均为“项目登记完成（成功）”。前置 JSON 查询退出 0，机器结果与实际变更相符。
 

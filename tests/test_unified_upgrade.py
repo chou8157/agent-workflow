@@ -126,6 +126,7 @@ def test_json_plan_has_stable_fingerprint(tmp_path: Path, capsys: pytest.Capture
 
 
 def test_global_registry_upgrade_adds_no_warning_field_when_disabled(tmp_path, monkeypatch):
+    monkeypatch.setenv("AGENT_WORKFLOW_AUTO_REGISTER", "0")
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     central = tmp_path / "central"
     monkeypatch.setenv("AGENT_WORKFLOW_REGISTRY_HOME", str(central))

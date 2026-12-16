@@ -198,7 +198,9 @@ def test_global_v1_projection_cas_and_delete_protection(tmp_path, monkeypatch):
     monkeypatch.setenv("AGENT_WORKFLOW_REGISTRY_HOME", str(tmp_path / "global"))
     global_store = GlobalRegistry(); global_store.init()
     projects = [tmp_path / name for name in ("a", "b")]
-    for project in projects: (project / ".agent-workflow").mkdir(parents=True)
+    for project in projects:
+        (project / ".agent-workflow").mkdir(parents=True)
+        (project / ".agent-workflow/WORKFLOW_VERSION").write_text("7\n")
     a, b = [global_store.register(p)["workflow_id"] for p in projects]
     global_store.add_relation(a, b, "contains")
     old = SQLiteRegistry(global_store.database_path)

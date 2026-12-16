@@ -664,11 +664,12 @@ def test_global_leave_is_partial_and_preserves_central_history(tmp_path, monkeyp
     project = tmp_path / "project"; (project / ".agent-workflow").mkdir(parents=True)
     identifier = registry.register(project)["workflow_id"]
     before = registry.show(identifier)
+    identity_before = workflow.identity(project)
     result = workflow.leave(project)
     assert result["status"] == "partial" and result["registry_cleanup"] == "pending"
     assert "硬删除" in result["error"]
     after = registry.show(identifier)
     assert after["revision"] == before["revision"]
     assert after["item"] == before["item"]
-    assert workflow.identity(project)["network_enabled"] is False
+    assert workflow.identity(project) == identity_before
     assert list(project.glob(".frontier*"))

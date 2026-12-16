@@ -220,6 +220,7 @@ def write_atomic(path: Path, content: bytes, replace: bool = False) -> bool:
             stream.write(content)
             stream.flush()
             os.fsync(stream.fileno())
+        task_context.check_upgrade_write(path, temporary)
         if replace:
             os.replace(temporary, path)
         else:
@@ -256,6 +257,23 @@ def _plan_fingerprint(plan: dict[str, object]) -> str:
 
 def apply_safe_upgrade(project: Path, expected_plan_fingerprint: str | None = None) -> dict[str, object]:
     project = Path(project).resolve()
+    if task_context.UPGRADE_GUARD.get() is not None:
+        return _apply_locked(project, expected_plan_fingerprint)
+    import project_upgrade_transaction as transaction
+    if transaction.pending(project):
+        raise ValueError('存在未完成项目事务，请先恢复')
+    plan = build_upgrade_plan(project)
+    if expected_plan_fingerprint and plan['plan_fingerprint'] != expected_plan_fingerprint:
+        raise ValueError('当前内容已变化，旧计划指纹失效，请重新生成计划')
+    if not plan['can_apply']:
+        return dict(plan, applied=False, created_suggestions=[], migrated_states=[])
+    with transaction.project_lock(project):
+        if transaction.pending(project):
+            raise ValueError('存在未完成项目事务，请先恢复')
+        return _apply_locked(project, expected_plan_fingerprint)
+
+
+def _apply_locked(project, expected_plan_fingerprint):
     plan = build_upgrade_plan(project)
     if expected_plan_fingerprint and plan["plan_fingerprint"] != expected_plan_fingerprint:
         raise ValueError("当前内容已变化，旧计划指纹失效；请重新生成计划")

@@ -45,6 +45,20 @@ python3 -B "$SKILLS_ROOT/agent-workflow/scripts/release_package.py" verify "$SKI
 
 ## 检查或升级项目
 
+### 从 1.3.0 或 beta.2 试用 1.4.0-beta.3 预发候选
+
+先在独立用户目录、中央目录和技能目录验证候选包。beta.3 沿用 v7，**默认在符合条件的项目写入成功后尝试登记**。如需保持关闭，请在首次项目写入前执行以下命令。临时禁用单次自动登记也可设置 `AGENT_WORKFLOW_AUTO_REGISTER=0`。
+
+```bash
+REGISTRY="$SKILLS_ROOT/agent-workflow/scripts/frontier/global_registry_cli.py"
+python3 -B "$REGISTRY" policy show
+python3 -B "$REGISTRY" policy off
+```
+
+要恢复自动登记可执行 `policy on`。项目 ID 随项目保留，中央路径和排除策略由本机管理。旧项目仍可单独预检，结构升级不会自动切换独立关系库。按[批量升级说明](../agent-workflow/references/upgrade-mode.md)确认写入范围，失败后重新预检。文档待审阅和结构是否就绪分别判断。
+
+迁移独立 SQLite 关系库前先停止旧写入器，核对全库范围、项目就绪状态和备份。按[登记簿说明](../experiments/frontier/skill/references/registry-mode.md)重新生成并确认切换计划。维护期可续办或在校验通过后回退。开放后无法自动回退，回滚程序不会撤销数据迁移，旧程序无法接管新身份文件。
+
 ### 从 1.3.0 更新到 1.4.0-beta.2（实验预发）
 
 `1.4.0-beta.2` 已作为实验预发发布。先在临时技能目录验证完整包，再决定是否更新本机安装；不要把源码仓库或 `agent-workflow/` 子目录当成发行包。该包包含结构 v7 的产物治理规则和默认关闭的全局登记簿，更新 Skill 不会自动迁移所有项目。
@@ -136,7 +150,7 @@ python3 -B "$PACKAGE/scripts/release_package.py" rollback \
 
 ## 可选全局登记簿（1.4.0-beta.2，实验预发）
 
-默认关闭，仅在完整组合包内提供。详细命令与恢复限制见 [登记簿说明](../experiments/frontier/skill/references/registry-mode.md)。中央位置默认为 `~/.agent-workflow/global-registry/`，`--registry-home` 优先于环境变量 `AGENT_WORKFLOW_REGISTRY_HOME`；测试同时隔离 HOME。
+beta.2 默认关闭，仅在完整组合包内提供。该版本的详细命令与恢复限制见包内 `references/registry-mode.md`。中央位置默认为 `~/.agent-workflow/global-registry/`，`--registry-home` 优先于环境变量 `AGENT_WORKFLOW_REGISTRY_HOME`。测试同时隔离 HOME。
 
 ```bash
 python3 -B "$PACKAGE/scripts/frontier/global_registry_cli.py" --json init

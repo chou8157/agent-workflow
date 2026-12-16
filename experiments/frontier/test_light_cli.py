@@ -312,7 +312,10 @@ def test_global_registry_old_cli_leave_is_not_unregister(tmp_path, monkeypatch):
     project = nodes / "root"
     identifier = registry.register(project)["workflow_id"]
     revision = registry.show(identifier)["revision"]
+    before = _hashes(project)
     result = _run("leave", project)
+    assert result.returncode == 2 and "已退出关联" not in result.stdout
+    assert "退出关联未完成" in result.stdout and _hashes(project) == before
     assert "partial" in result.stdout
     assert "硬删除" in result.stderr
     assert registry.show(identifier)["revision"] == revision

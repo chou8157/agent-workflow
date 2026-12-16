@@ -22,6 +22,9 @@ def _outside(path, source_root, registry=None, sources=()):
     requested = Path(os.path.abspath(os.fspath(path)))
     path = Path(path).resolve()
     source_root = Path(source_root).resolve()
+    home = node_workflow.GlobalRegistry().home
+    if path == home or home in path.parents:
+        raise ValueError('派生报告不能覆盖中央登记簿或维护资料')
     if path == source_root or source_root in path.parents:
         raise ValueError("派生报告必须写在授权来源目录之外")
     protected = [Path(source["path"]) for source in sources]
@@ -41,7 +44,7 @@ def _outside(path, source_root, registry=None, sources=()):
             else:
                 database = Path(registry["locator"]).resolve()
                 protected.extend([database] + [Path(str(database) + suffix)
-                                               for suffix in ("-wal", "-shm", "-journal")])
+                                               for suffix in ("-wal", "-shm", "-journal", ".aw-migration")])
     for source in protected:
         source = source.resolve()
         if path == source or (path.exists() and source.exists() and path.samefile(source)):
@@ -104,6 +107,8 @@ def generate(project, source_root, denied=(), start_date=None, end_date=None,
         # 本地报告不连接关系库；仅保留已知库路径以防输出文件覆盖它。
         if config and config.get("registry"):
             result["_registry"] = {"backend": config.get("backend", "file"), "locator": config["registry"]}
+        elif config and 'registry' not in config:
+            result['_registry'] = {'backend': 'sqlite', 'locator': str(node_workflow.GlobalRegistry().database_path)}
     elif scope == "subtree":
         result = node_workflow.aggregate(project, source_root, denied=denied,
                                          max_nodes=max_nodes, max_depth=max_depth)

@@ -2,7 +2,7 @@
 
 | 定级 | 状态 | 发现及复现版本 | 修复版本 | 认领工作项 |
 | --- | --- | --- | --- | --- |
-| 必须修 | 已认领 | 1.4.0-beta.2 | — | `W-20261215-global-registry-evolution` |
+| 必须修 | 已验证 | 1.4.0-beta.2 | — | `W-20261215-global-registry-evolution` |
 
 ## 问题与复现
 
@@ -24,5 +24,7 @@
 2026-12-15 由 [W-20261215-global-registry-evolution](../work-items/W-20261215-global-registry-evolution/work-item.md) 认领，验收组 B1。尚未开始修复。
 
 ## 验证记录
+
+2026-12-15 开发分支隔离验证通过。全局关系、兼容接入、节点加入、SQLite 及竞争写入均拒绝第二父级。原有多父可诊断并显式解除。旧独立网络回归通过。[验证范围](../work-items/W-20261215-global-registry-evolution/validation-log.md)。尚未发布。
 
 2026-12-15 源码和安装包 CLI 分别复现。全局入口返回错误，兼容命令成功，关系数 1 → 2，revision 5 → 6，`doctor` 返回 `ok` 且 `gaps` 为空。[复现范围](../work-items/W-20261215-global-registry-evolution/validation-log.md)仅证明现状，修复未验收。

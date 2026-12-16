@@ -27,7 +27,7 @@ def project(root, name, enabled=False):
     path = root / name
     workflow = path / ".agent-workflow"
     workflow.mkdir(parents=True)
-    (workflow / "WORKFLOW_VERSION").write_text("6\n")
+    (workflow / "WORKFLOW_VERSION").write_text("7\n")
     (workflow / ".capabilities.json").write_text(json.dumps({
         "version": 1, "enabled": ["minimum"] + (["global-registry"] if enabled else [])}))
     return path
@@ -144,8 +144,9 @@ def test_v06_tombstone_single_parent_dag_related_and_projection(registry, tmp_pa
     previous = registry.add_relation(a, b, "related")["revision"]
     assert registry.add_relation(b, a, "related")["revision"] == previous
     legacy = SQLiteRegistry(registry.database_path)
-    legacy.apply(previous, add_edges=[{"source": b, "target": c, "kind": "contains"}])
-    assert {n["workflow_id"] for n in registry.subtree(b)["items"]} == {b, c}
+    with pytest.raises(ValueError, match='父节点'):
+        legacy.apply(previous, add_edges=[{"source": b, "target": c, "kind": "contains"}])
+    assert {n["workflow_id"] for n in registry.subtree(b)["items"]} == {b}
     assert {n["workflow_id"] for n in registry.subtree(a)["items"]} == {a, c}
     revision = registry.unregister(c, "保留历史")["revision"]
     assert not registry.show(c)["item"]["membership"]
@@ -387,6 +388,7 @@ def test_reconcile_enabled_without_anchor_and_independent_network_boundary(regis
     enabled = project(tmp_path, "enabled", True)
     assert registry.reconcile(enabled)["identity_created"]
     old = project(tmp_path, "old")
+    (old / ".agent-workflow/WORKFLOW_VERSION").write_text("6\n")
     with pytest.raises(RegistryError): registry.reconcile(old)
     assert not (old / ".frontier-node.json").exists()
     anchor = old / ".frontier-node.json"

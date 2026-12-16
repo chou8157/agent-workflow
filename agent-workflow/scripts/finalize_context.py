@@ -203,6 +203,7 @@ def finalize(project: Path, item_id: str, summary: str, tests: list[str] | None 
     validation = item_path / "validation-log.md"
     with validation.open("a", encoding="utf-8") as fh:
         fh.write(f"\n## 收口 {now_iso()}\n- 摘要：{summary.strip()}\n- 测试：{'; '.join(tests or []) or '未提供测试命令，未推断结果'}\n- 工作区差异快照（非本轮归属）：{displayed_files if files else '未检测到'}\n")
+    task_context.after_local_write(project)
     recorded_snapshot = workspace_snapshot(project, progress_dir)
     target.write_text(body.replace("- 重放快照：`pending`", "- 重放快照：`{}`".format(recorded_snapshot), 1), encoding="utf-8")
     return {"recorded": True, "pending_confirmation": True, "path": str(target), "fingerprint": fingerprint}

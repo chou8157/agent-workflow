@@ -28,7 +28,7 @@ def connect(project, registry=None, parent=None, node_id=None):
     config_path = project / node_workflow.IDENTITY
     if config_path.is_symlink():
         raise ValueError("节点身份文件不能是符号链接")
-    existing = node_workflow.identity(project) if config_path.exists() else None
+    existing = node_workflow.binding(project) if config_path.exists() else None
     if (project / node_workflow.NODE_BACKUP).exists():
         raise ValueError("备份不能接入为活动节点")
     identifier = node_id.strip() if node_id is not None else (existing or {}).get("node_id", project.name)
@@ -41,7 +41,7 @@ def connect(project, registry=None, parent=None, node_id=None):
     parent_config = None
     if parent is not None:
         parent = Path(parent).resolve()
-        parent_config = node_workflow.identity(parent)
+        parent_config = node_workflow.binding(parent)
         if (not parent_config.get("network_enabled") or not parent_config.get("registry") or
                 parent_config.get("backend", "file") != "sqlite"):
             raise ValueError("上级节点尚未接入 SQLite 关系库")
@@ -75,6 +75,11 @@ def connect(project, registry=None, parent=None, node_id=None):
         mutated(current, current["revision"], upsert_nodes=[node], add_edges=additions)
         if registered == node and not additions and existing and existing.get("network_enabled"):
             return {"status": "unchanged", "node_id": identifier, "registry_revision": current["revision"]}
+        if registry.name == 'registry.sqlite3' and (registry.parent / 'config.json').exists():
+            if registered != node or not existing or not existing.get('network_enabled'):
+                raise ValueError('请先显式登记项目，再建立中央关系')
+            revision = store.apply(current['revision'], add_edges=additions)
+            return {'status': 'joined', 'node_id': identifier, 'registry_revision': revision}
     finally:
         store.close()
     node_workflow.initialize_node(project, identifier)
@@ -171,10 +176,11 @@ def main(argv=None):
             sys.stdout.write("本地活动已记录：{}（{}）\n".format(result["record"]["id"], result["status"]))
         elif args.command == "leave":
             result = node_workflow.leave(args.project)
-            sys.stdout.write("项目已退出关联，本地工作流保留：{}（{}）\n".format(result["node_id"], result["status"]))
             if result["status"] == "partial":
-                sys.stderr.write("关系清理尚未完成，可重试前先核查关系库：{}\n".format(result.get("error", "未知原因")))
+                sys.stdout.write("退出关联未完成，本地工作流保留：{}（partial）\n".format(result["node_id"]))
+                sys.stderr.write("关系清理尚未完成：{}\n".format(result.get("error", "未知原因")))
                 return 2
+            sys.stdout.write("项目已退出关联，本地工作流保留：{}（{}）\n".format(result["node_id"], result["status"]))
         else:
             if args.week:
                 if args.start or args.end:

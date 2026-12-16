@@ -18,10 +18,10 @@ from collections import deque
 from pathlib import Path
 
 if __package__:
-    from .sqlite_store import registry_guard
+    from .sqlite_store import check_maintenance, check_parent, parent_conflicts, registry_guard
     from .storage_common import validate
 else:
-    from sqlite_store import registry_guard
+    from sqlite_store import check_maintenance, check_parent, parent_conflicts, registry_guard
     from storage_common import validate
 
 
@@ -31,6 +31,30 @@ MAX_LIST = 100
 MAX_SUBTREE_NODES = 100
 MAX_SUBTREE_DEPTH = 3
 IDENTITY = ".frontier-node.json"
+MINIMUM_VERSION = {'registration': 7, 'relation': 7, 'migration': 7}
+SUPPORTED_VERSION = 7
+
+
+def require_version(project, feature='relation'):
+    workflow = project / '.agent-workflow'
+    version = workflow / 'WORKFLOW_VERSION'
+    if workflow.is_symlink() or version.is_symlink() or not version.is_file():
+        raise RegistryError('项目结构版本未知或路径不安全')
+    text = version.read_text(encoding='utf-8').strip()
+    if text not in {str(number) for number in range(MINIMUM_VERSION[feature], SUPPORTED_VERSION + 1)}:
+        raise RegistryError('工作流版本不满足当前能力要求，请检查升级计划')
+    transactions = workflow / '.upgrade-transactions'
+    if transactions.is_symlink() or (transactions.exists() and not transactions.is_dir()):
+        raise RegistryError('项目事务目录异常')
+    if transactions.exists():
+        for directory in transactions.iterdir():
+            journal = directory / 'journal.json'
+            if directory.is_symlink() or journal.is_symlink() or not journal.is_file():
+                raise RegistryError('存在未完成的项目事务')
+            record = _read_json(journal)
+            if not isinstance(record, dict) or record.get('state') not in ('committed', 'recovered'):
+                raise RegistryError('存在未完成的项目事务')
+    return int(text)
 
 
 class RegistryError(ValueError):
@@ -132,6 +156,70 @@ class GlobalRegistry:
         self.quarantine_dir = self.home / "quarantine"
         self.lock_path = self.home / ".registry-init.lock"
         self.pending_path = self.home / ".restore-pending.json"
+        self.policy_path = self.home / 'policy.json'
+
+    def policy(self):
+        if not os.path.lexists(self.policy_path):
+            return dict(version=1, enabled=True, excluded=[])
+        value = _read_json(self.policy_path)
+        if (not isinstance(value, dict) or value.get('version') != 1 or type(value.get('enabled')) is not bool
+                or not isinstance(value.get('excluded'), list) or not all(isinstance(key, str) for key in value['excluded'])):
+            raise RegistryError('登记策略异常，停止自动登记')
+        return value
+
+    def set_policy(self, action, project=None):
+        if action == 'show':
+            return self.policy()
+        if action not in ('on', 'off', 'exclude', 'include') or (action in ('exclude', 'include')) != (project is not None):
+            raise RegistryError('仅 exclude 和 include 需要指定项目')
+        _private_directory(self.home)
+        descriptor = os.open(self.home, os.O_RDONLY)
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_EX)
+            policy = self.policy()
+            if project is None:
+                policy['enabled'] = action == 'on'
+            else:
+                project = _path(project)
+                keys = {'path:' + str(project)}
+                if (project / IDENTITY).is_file():
+                    keys.add('id:' + self._read_identity(project)['node_id'])
+                excluded = set(policy['excluded'])
+                policy['excluded'] = sorted(excluded | keys if action == 'exclude' else excluded - keys)
+            _atomic_json(self.policy_path, policy)
+            return policy
+        finally:
+            os.close(descriptor)
+
+    def automatic(self, project):
+        project = _path(project)
+        policy = self.policy()
+        if not policy['enabled'] or 'path:' + str(project) in policy['excluded']:
+            return dict(status='skipped', reason='已关闭或排除')
+        if (project / '.frontier-backup.json').exists():
+            return dict(status='skipped', reason='备份')
+        try:
+            require_version(project, 'registration')
+        except RegistryError as error:
+            return dict(status='skipped', reason=str(error))
+        if os.path.lexists(project / IDENTITY):
+            identity = self._read_identity(project)
+            if 'id:' + identity['node_id'] in policy['excluded'] or identity.get('network_enabled') is False:
+                return dict(status='skipped', reason='项目已退出或排除')
+            if identity.get('registry') and (identity.get('backend') != 'sqlite' or _path(identity['registry']) != self.database_path):
+                return dict(status='skipped', reason='独立网络')
+        if not self.config_path.exists():
+            _private_directory(self.home)
+            descriptor = os.open(self.home, os.O_RDONLY)
+            try:
+                fcntl.flock(descriptor, fcntl.LOCK_EX)
+                if not self.config_path.exists():
+                    if any(path != self.policy_path for path in self.home.iterdir()):
+                        raise RegistryError('中央目录已有数据但配置缺失，拒绝自动初始化')
+                    self.init()
+            finally:
+                os.close(descriptor)
+        return self._register(project, automatic=True)
 
     # ---------- central lifecycle ----------
     def _config(self, require_database=True, allow_pending=False):
@@ -337,6 +425,10 @@ class GlobalRegistry:
         if (not isinstance(value, dict) or type(value.get("schema_version")) is not int or value.get("schema_version") != 1 or
                 not isinstance(value.get("node_id"), str) or not value["node_id"].strip()):
             raise RegistryError("项目身份锚点无效：{}".format(path))
+        if (('network_enabled' in value and type(value['network_enabled']) is not bool) or
+                (value.get('registry') is not None and not isinstance(value['registry'], str)) or
+                (value.get('network_enabled') and not value.get('registry'))):
+            raise RegistryError('项目网络配置无效')
         return value
 
     @staticmethod
@@ -357,6 +449,8 @@ class GlobalRegistry:
             raise RegistryError("备份不能作为活动项目登记")
         if identity_path.exists() or identity_path.is_symlink():
             value = self._read_identity(project)
+            if value.get('network_enabled') is False or ('registry' in value and not value['registry']):
+                raise RegistryError('节点已退出或尚未绑定，请先明确恢复原网络')
             if value.get("registry") and (value.get("backend", "file") != "sqlite" or
                     _path(value["registry"]) != self.database_path):
                 raise RegistryError("已有独立 frontier 网络，P1 不自动迁移或双写；请继续使用原网络")
@@ -364,12 +458,19 @@ class GlobalRegistry:
         else:
             value = {"schema_version": 1, "node_id": _uuid()}
             created = True
-        bound = dict(value, network_enabled=True, registry=str(self.database_path), backend="sqlite")
-        if display_name:
-            bound["display_name"] = display_name
-        if bound != value or created:
-            _atomic_json(identity_path, bound, overwrite=not created)
-        return bound, created
+        return value, created
+
+    @contextlib.contextmanager
+    def _registration_transaction(self, project, identity, created):
+        opened = False
+        try:
+            with self._transaction() as connection:
+                opened = True
+                yield connection
+        except (OSError, ValueError, sqlite3.Error):
+            if created and not opened and not self.pending_path.exists() and not (self.home / '.migration-pending.json').exists():
+                _atomic_json(project / IDENTITY, identity, overwrite=False)
+            raise
 
     @contextlib.contextmanager
     def _project_guard(self, project):
@@ -390,28 +491,51 @@ class GlobalRegistry:
     def register(self, project, display_name=None):
         return self._register(project, display_name, revive=True)
 
-    def _register(self, project, display_name=None, revive=False, repairing=False):
+    def register_checked(self, project, name=None, confirmation=None):
+        return self._register(project, name, revive=True, confirmation=confirmation, preview=True)
+
+    def _register(self, project, display_name=None, revive=False, repairing=False, confirmation=None, preview=False, automatic=False):
         project = _path(project)
         with self._project_guard(project):
-            if not revive and not (project / IDENTITY).exists() and not self.enabled(project):
+            check_maintenance(self.database_path)
+            if not automatic and not revive and not (project / IDENTITY).exists() and not self.enabled(project):
                 raise RegistryError("项目未启用且没有锚点；请显式 register")
             if repairing and not (project / IDENTITY).exists():
                 raise RegistryError("迁址修复需要已有身份锚点")
             identity, identity_created = self._ensure_identity(project, display_name)
             workflow_id = identity["node_id"]
-            display_name = display_name or identity.get("display_name") or project.name
+            if automatic or (not revive and not repairing):
+                policy = self.policy()
+                if not policy['enabled'] or {'path:' + str(project), 'id:' + workflow_id}.intersection(policy['excluded']):
+                    if automatic:
+                        return dict(status='skipped', reason='已关闭或排除')
+                    raise RegistryError('自动登记已关闭或项目已排除，跳过补账')
+            if automatic:
+                require_version(project, 'registration')
             version_path = project / ".agent-workflow" / "WORKFLOW_VERSION"
             version = version_path.read_text(encoding="utf-8").strip() if version_path.is_file() else None
             now = _now()
-            with self._transaction() as connection:
+            with self._registration_transaction(project, identity, identity_created) as connection:
                 owner = connection.execute("SELECT id FROM nodes WHERE lifecycle='active' AND locator=?", (str(project),)).fetchone()
                 if owner and owner[0] != workflow_id:
                     raise RegistryError("同一路径已登记其他身份")
                 row = connection.execute("SELECT {} FROM nodes WHERE id=?".format(self._NODE_COLUMNS), (workflow_id,)).fetchone()
+                if identity_created and row:
+                    raise RegistryError('新身份已被占用')
+                if not identity_created and self._read_identity(project) != identity:
+                    raise RegistryError('登记期间项目身份已变化')
+                display_name = display_name or (self._row(row)['display_name'] if row else identity.get('display_name')) or project.name
                 if row:
                     previous = self._row(row)
                     if previous["lifecycle"] == "tombstone" and not revive:
                         raise RegistryError("该身份已有墓碑，只有显式 register 可以重新登记")
+                    if previous['lifecycle'] == 'tombstone' and preview and confirmation != self._meta(connection)['revision']:
+                        edges = [dict(source=source, target=target, kind=kind) for source, target, kind in connection.execute(
+                            'SELECT source,target,kind FROM edges WHERE source=? OR target=? ORDER BY source,target,kind', (workflow_id, workflow_id))]
+                        return dict(self._meta(connection), status='partial', edges=edges, item=previous,
+                                    gaps=[dict(code='confirmation_required', message='核对保留关系后使用 --confirm-revive {}'.format(self._meta(connection)['revision']))])
+                    if previous['lifecycle'] == 'tombstone' and parent_conflicts(connection):
+                        raise RegistryError('存在多个父节点，先处理保留关系')
                     if previous["path"] != str(project):
                         if _location_exists(previous["path"]):
                             raise RegistryError("相同身份原定位仍存在，拒绝把独立副本当作迁址")
@@ -430,11 +554,14 @@ class GlobalRegistry:
                 else:
                     if repairing:
                         raise RegistryError("中央无此身份，请使用 reconcile；关系、墓碑及历史无备份不可恢复")
+                    if identity_created:
+                        _atomic_json(project / IDENTITY, identity, overwrite=False)
                     revision = self._bump(connection)
                     connection.execute("INSERT INTO nodes ({}) VALUES (?,?,?,?,?,?,?,?,?,?,?)".format(self._NODE_COLUMNS),
                                        (workflow_id, str(project), display_name, version, "active", 1, now, now, revision, None, None))
                     status = "registered"
-                connection.execute("INSERT OR IGNORE INTO path_history VALUES (?,?,?,?)", (workflow_id, str(project), now, now))
+                connection.execute("INSERT INTO path_history VALUES (?,?,?,?) ON CONFLICT(workflow_id,path) "
+                                   "DO UPDATE SET last_seen=excluded.last_seen", (workflow_id, str(project), now, now))
                 connection.execute("INSERT INTO lifecycle_events(workflow_id,event,observed_at,reason,path) VALUES (?,?,?,?,?)",
                                    (workflow_id, status, now, None, str(project)))
                 current = connection.execute("SELECT {} FROM nodes WHERE id=?".format(self._NODE_COLUMNS), (workflow_id,)).fetchone()
@@ -442,6 +569,12 @@ class GlobalRegistry:
                             workflow_id=workflow_id, item=self._row(current))
 
     def reconcile(self, project):
+        project = _path(project)
+        if not (project / IDENTITY).exists() and not self.enabled(project):
+            result = self.automatic(project)
+            if result['status'] == 'skipped':
+                raise RegistryError(result['reason'])
+            return result
         return self._register(project)
 
     def repair(self, project):
@@ -478,27 +611,45 @@ class GlobalRegistry:
                 gaps.append({"code": "root_unavailable", "path": str(current)})
                 continue
             try:
+                if (current / '.frontier-backup.json').exists():
+                    gaps.append(dict(code='skipped_backup', path=str(current)))
+                    continue
                 workflow = current / ".agent-workflow"
                 if workflow.is_dir() and not workflow.is_symlink():
                     candidate = {"project": str(current), "path": str(current), "workflow_id": None,
                                  "enabled": False, "status": "unenabled"}
                     try:
                         candidate["enabled"] = self.enabled(current)
+                        version = workflow / 'WORKFLOW_VERSION'
+                        candidate['workflow_version'] = (version.read_text(encoding='utf-8').strip()
+                                                         if not version.is_symlink() and version.is_file() else None)
                         anchor = current / IDENTITY
                         if anchor.exists() or anchor.is_symlink():
                             identity = self._read_identity(current)
                             candidate.update(workflow_id=identity["node_id"], display_name=identity.get("display_name") or current.name)
-                            if identity.get("registry") and (identity.get("backend", "file") != "sqlite" or
-                                    _path(identity["registry"]) != self.database_path):
+                            if identity.get('network_enabled') is False:
+                                candidate['status'] = 'detached'
+                            elif identity.get("registry") and (identity.get("backend", "file") != "sqlite" or
+                                    identity["registry"] != str(self.database_path)):
                                 candidate["status"] = "independent_network"
+                                candidate['backend'] = identity.get('backend', 'file')
                         elif candidate["enabled"]:
                             candidate["status"] = "unregistered"
                     except (ValueError, OSError) as error:
                         candidate.update(status="invalid_identity", error=str(error))
                         gaps.append({"code": "invalid_identity", "path": str(current), "message": str(error)})
                     candidates.append(candidate)
-                children = sorted((p for p in current.iterdir() if not p.is_symlink() and p.is_dir()
-                                   and p.name not in (".git", ".agent-workflow")), key=lambda p: p.name)
+                children = []
+                for child in sorted(current.iterdir()):
+                    if child.name in ('.git', '.agent-workflow'):
+                        continue
+                    if child.is_symlink():
+                        gaps.append({'code': 'skipped_link', 'path': str(child)})
+                    elif child.is_dir():
+                        if child.name in ('.cache', '.venv', 'node_modules', '__pycache__', 'backups', 'vendor') or (child / '.frontier-backup.json').exists():
+                            gaps.append({'code': 'skipped_directory', 'path': str(child)})
+                        else:
+                            children.append(child)
             except OSError as error:
                 gaps.append({"code": "scan_error", "path": str(current), "message": str(error)})
                 continue
@@ -528,7 +679,8 @@ class GlobalRegistry:
                 occurrences.setdefault(candidate["workflow_id"], []).append(candidate["project"])
         for candidate in candidates:
             identifier, project = candidate.get("workflow_id"), candidate["project"]
-            if candidate["status"] in ("invalid_identity", "independent_network"):
+            candidate['binding'] = 'independent' if candidate['status'] == 'independent_network' else 'unconfirmed'
+            if candidate["status"] in ('invalid_identity', 'detached'):
                 continue
             if project in by_path and by_path[project] != identifier:
                 candidate["status"] = "path_conflict"
@@ -536,16 +688,18 @@ class GlobalRegistry:
                 continue
             elif len(occurrences[identifier]) > 1:
                 candidate["status"] = "identity_conflict"
+            elif identifier not in by_id and candidate['binding'] == 'independent':
+                continue
             elif identifier not in by_id:
                 candidate["status"] = "unregistered"
             elif by_id[identifier][1] == "tombstone":
                 candidate["status"] = "tombstoned_candidate"
             elif by_id[identifier][0] == project:
-                candidate["status"] = "registered"
-            elif os.path.lexists(by_id[identifier][0]):
-                candidate["status"] = "identity_conflict"
+                if candidate['binding'] != 'independent':
+                    candidate.update(status='registered', binding='central')
             else:
                 candidate["status"] = "moved_candidate"
+                candidate['previous_location'] = 'unknown'
 
     def scan(self, roots, max_depth=5, max_nodes=1000):
         candidates, gaps, visited_count, truncated = self._scan(roots, max_depth, max_nodes)
@@ -559,15 +713,83 @@ class GlobalRegistry:
             gaps.append({"code": "registry_unavailable", "message": str(error),
                          "recovery": "锚点可补身份/当前路径；人工关系、墓碑及历史无备份不可恢复"})
         self._classify(candidates, rows)
+        active = {row[0]: row[1:] for row in rows}
+        for candidate in candidates:
+            registered = active.get(candidate.get('workflow_id'))
+            candidate['central_status'] = ('unknown' if metadata['revision'] is None else
+                                           registered[1] if registered else 'unregistered')
         unenabled = [item for item in candidates if item["status"] == "unenabled"]
         missing = [item for item in candidates if item["status"] in ("unregistered", "moved_candidate")]
         conflicts = [item for item in candidates if item["status"] in
-                     ("identity_conflict", "path_conflict", "tombstoned_candidate", "invalid_identity", "independent_network")]
+                     ("identity_conflict", "path_conflict", "tombstoned_candidate", "invalid_identity", "independent_network", "detached")]
         gaps.extend({"code": item["status"], "path": item["path"]} for item in conflicts)
-        gaps.extend({"code": "path_unavailable", "workflow_id": row[0], "path": row[1]}
-                    for row in rows if row[2] == "active" and not Path(row[1]).is_dir())
         return dict(metadata, candidates=candidates, unenabled=unenabled, missing=missing,
                     conflicts=conflicts, gaps=gaps, truncated=truncated, visited_count=visited_count, observed_at=_now())
+
+    def overview(self, limit=MAX_LIST, offset=0, revision=None):
+        if not 1 <= limit <= MAX_LIST or offset < 0 or (offset and revision is None):
+            raise RegistryError('分页须指定有效上限、偏移量及首次查询的 revision')
+        with self._transaction(readonly=True) as connection:
+            metadata = self._meta(connection)
+            if revision is not None and revision != metadata['revision']:
+                raise RegistryError('登记簿版本已变化，请重新查询')
+            rows = connection.execute("SELECT {} FROM nodes WHERE lifecycle='active' ORDER BY locator,id".format(self._NODE_COLUMNS)).fetchall()
+            active = {row[0] for row in rows}
+            page = rows[offset:offset + limit]
+            listed = {row[0] for row in page}
+            edges, connected, parents = [], set(), {}
+            for source, target, kind in connection.execute('SELECT source,target,kind FROM edges ORDER BY source,target,kind'):
+                if source not in active or target not in active:
+                    continue
+                connected.update((source, target))
+                if kind == 'contains':
+                    parents.setdefault(target, []).append(source)
+                if source in listed:
+                    edges.append(dict(source=source, target=target, kind=kind))
+            gaps = [dict(code='multiple_parents', workflow_id=target) for target in parent_conflicts(connection)]
+        items = [dict(self._row(row), parents=parents.get(row[0], []), independent=row[0] not in connected) for row in page]
+        following = offset + len(items)
+        more = following < len(rows)
+        return dict(metadata, items=items, edges=edges, total=len(rows), listed=len(items),
+                    independent_count=len(active - connected), observed_at=_now(), truncated=more,
+                    next_offset=following if more else None, gaps=gaps + self._reachability(items))
+
+    def rename(self, workflow_id, name):
+        if not name.strip():
+            raise RegistryError('展示名不能为空')
+        with self._transaction() as connection:
+            row = connection.execute("SELECT display_name FROM nodes WHERE id=? AND lifecycle='active'", (workflow_id,)).fetchone()
+            if not row:
+                raise RegistryError('未找到活动项目')
+            if row[0] == name:
+                return dict(self._meta(connection), status='unchanged')
+            revision = self._bump(connection)
+            connection.execute('UPDATE nodes SET display_name=?,updated_at=?,updated_in_revision=? WHERE id=?',
+                               (name, _now(), revision, workflow_id))
+            return dict(self._meta(connection), status='updated', workflow_id=workflow_id, display_name=name)
+
+    def reparent(self, target, expected, replacement):
+        with self._transaction() as connection:
+            parents = connection.execute("SELECT source FROM edges WHERE target=? AND kind='contains'", (target,)).fetchall()
+            if parents != [(expected,)]:
+                raise RegistryError('原父节点已变化或存在多父关系，请重新核对')
+            if expected == replacement:
+                return dict(self._meta(connection), status='unchanged')
+            for identifier in (target, expected, replacement):
+                self._require_ready(connection, identifier)
+            connection.execute("DELETE FROM edges WHERE target=? AND kind='contains'", (target,))
+            connection.execute("INSERT INTO edges VALUES (?,?,'contains')", (replacement, target))
+            self._bump(connection)
+            return dict(self._meta(connection), status='updated', source=replacement, target=target)
+
+    def _require_ready(self, connection, identifier):
+        row = connection.execute("SELECT locator FROM nodes WHERE id=? AND lifecycle='active'", (identifier,)).fetchone()
+        if not row or str(_path(row[0])) != row[0]:
+            raise RegistryError('未找到活动项目或路径已变化')
+        identity, created = self._ensure_identity(Path(row[0]))
+        if created or identity['node_id'] != identifier:
+            raise RegistryError('未找到活动项目或身份不匹配')
+        require_version(Path(row[0]))
 
     def add_relation(self, source, target, kind):
         if not isinstance(source, str) or not isinstance(target, str) or not source or not target:
@@ -585,10 +807,13 @@ class GlobalRegistry:
             existing = connection.execute("SELECT 1 FROM edges WHERE source=? AND target=? AND kind=?", (source, target, kind)).fetchone()
             if existing:
                 return dict(self._meta(connection), status="unchanged", edge={"source": source, "target": target, "kind": kind})
+            for identifier in (source, target):
+                self._require_ready(connection, identifier)
             if kind == "contains":
-                parent = connection.execute("SELECT 1 FROM edges WHERE target=? AND kind='contains' AND source<>?", (target, source)).fetchone()
-                if parent:
-                    raise RegistryError("P1 contains 操作界面只允许一个父节点")
+                try:
+                    check_parent(connection, source, target)
+                except ValueError as error:
+                    raise RegistryError(str(error)) from error
                 cycle = connection.execute(
                     "WITH RECURSIVE reachable(id) AS (SELECT target FROM edges WHERE source=? AND kind='contains' "
                     "UNION SELECT e.target FROM edges e JOIN reachable r ON e.source=r.id WHERE e.kind='contains') "
@@ -718,6 +943,9 @@ class GlobalRegistry:
         try:
             with self._transaction(readonly=True) as connection:
                 result.update(self._meta(connection), integrity_check="ok")
+                result['gaps'].extend({'code': 'multiple_parents', 'workflow_id': target,
+                                       'message': '存在多个父节点，请核对并解除多余关系'}
+                                      for target in parent_conflicts(connection))
             directories = (self.home, self.backups_dir, self.exports_dir, self.quarantine_dir)
             files = [self.config_path, self.database_path, self.lock_path]
             for directory in directories[1:]:
@@ -804,8 +1032,9 @@ class GlobalRegistry:
                 source.is_file() and self.database_path.is_file() and os.path.samefile(str(source), str(self.database_path))):
             raise RegistryError("恢复来源不能是当前权威文件")
         # 先验证来源，再创建目录；恢复只能由显式命令触发。
-        with self._backup_reader(source):
-            pass
+        with self._backup_reader(source) as connection:
+            if parent_conflicts(connection):
+                raise RegistryError('备份存在多个父节点，拒绝恢复')
         self._prepare_home()
         with registry_guard(self.database_path, exclusive=True, timeout=self.BUSY_TIMEOUT_MS / 1000):
             config = self._config(require_database=False, allow_pending=True) if self.config_path.exists() else None

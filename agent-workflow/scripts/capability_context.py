@@ -63,7 +63,7 @@ def enable(project: Path, names: list[str], profile: str | None = None, warnings
                 dst.mkdir(parents=True, exist_ok=True)
     write_state(project, enabled, state=state)
     added = [x for x in enabled if x not in current]
-    if "global-registry" in added:
+    if added:
         collected = [] if warnings is None else warnings
         reconcile_global_registry(project, collected)
         if warnings is None:

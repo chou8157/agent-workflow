@@ -6,7 +6,7 @@
 
 以下 connect/join/leave 适用于既有独立 frontier 网络。全局登记簿使用 [registry-mode.md](registry-mode.md) 的新 CLI；同一项目只保留一个关系权威，P1 不自动迁移独立网络或双写。
 
-全局库的 `unregister` 写墓碑并保留关系/历史。旧 `leave` 在全局库中会被硬删除保护拒绝：中央事务回滚，本地关联被禁用并保留退出备份，返回 `partial`；这不表示全局注销成功。全局库不要使用旧 connect/join/restore_membership 维护登记。
+全局库的 `unregister` 写墓碑并保留关系及历史。当前包对中央项目拒绝旧 `leave`，返回 `partial`，保留本地身份和中央关系。只想停止汇总某个下级时，用 `relation remove contains` 解除对应关系。全局库不要使用旧 connect/join/restore_membership 维护登记。
 
 先检查项目的 `AGENTS.md`、`.agent-workflow/README.md` 和当前状态。没有工作流时走本包原有初始化流程；不要覆盖入口。初次接入需要确定项目路径和上级；若用户尚未表达关系，先问这个关键问题。不是每个磁盘目录都必须成为节点。
 
@@ -25,7 +25,7 @@ python3 -B "$SKILL_ROOT/scripts/frontier/light_cli.py" connect --project "$CHILD
 python3 -B "$SKILL_ROOT/scripts/frontier/light_cli.py" leave --project "$PROJECT"
 ```
 
-退出只解除关联并保留本地事实。若结果为 `partial`，说明本地已禁用但关系清理未完成，要如实说明；不要宣称完整退出。父节点退出会断开其关联边，原子节点仍可独立工作；不删除任何子项目。
+在独立网络中，退出只解除关联并保留本地事实。若本地已禁用但关系清理未完成，结果为 `partial`，需核对关系库。父节点退出会断开其关联边，原子节点仍可独立工作，不删除任何子项目。
 
 ## 记录一次实际工作
 

@@ -172,7 +172,10 @@ def append_activity(project, item_id, payload, lock_timeout=5.0):
     _require_clean(item)
     _record(project, payload)  # 已知无效输入在创建锁文件前拒绝。
     with node_workflow._stable.state_lock(item / ".state.json", timeout=lock_timeout):
-        return _append_locked(project, item_id, item, payload)
+        result = _append_locked(project, item_id, item, payload)
+    if result['status'] == 'created':
+        node_workflow._stable.after_local_write(project)
+    return result
 
 
 def _append_locked(project, item_id, item, payload):

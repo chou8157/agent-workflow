@@ -29,7 +29,7 @@ REPOSITORY = Path(__file__).resolve().parents[2]
 RUNTIME_MODULES = (
     "light_cli", "light_report", "mvp_light", "activity_closeout", "node_workflow",
     "coordinator", "storage_common", "file_store", "sqlite_store", "log_store", "service_stores", "bounded_node_query",
-    "global_registry", "global_registry_cli",
+    "global_registry", "global_registry_cli", "registry_migration",
 )
 REQUIRED_FILES = {
     "SKILL.md", "references/local-workflow.md", "references/network-mode.md",

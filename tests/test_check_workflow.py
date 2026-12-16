@@ -436,6 +436,7 @@ def test_contract_cli_repairs_structure_but_still_reports_unmigrated_task(tmp_pa
 
 
 def test_global_registry_local_anchor_check_does_not_repair_or_read_central(tmp_path, monkeypatch):
+    monkeypatch.setenv("AGENT_WORKFLOW_AUTO_REGISTER", "0")
     import scaffold_workflow
     import check_workflow
     import json
