@@ -4,14 +4,14 @@
 
 ```yaml
 project_status: maintenance
-current_phase: registry_hardening_checkpoint
-primary_work_item: W-20261217-global-registry-hardening
+current_phase: beta4_release_sealing
+primary_work_item: W-20261217-release-1-4-0-beta-4
 updated_at: 2026-12-17
 ```
 
 ## 当前结论
 
-- [全局登记簿加固](work-items/W-20261217-global-registry-hardening/README.md)已完成本地开发、全量回归和隔离组合包验收，进入[本地 Git 检查点](work-items/W-20261217-global-registry-hardening/progress/009-Git检查点范围.md)阶段。Skill 文档重复与渐进式加载列入[独立后续迭代](capability-ideas.md)。
+- [全局登记簿加固](work-items/W-20261217-global-registry-hardening/README.md)已完成本地开发、全量回归、隔离组合包验收和远端三环境 CI，当前进入 `1.4.0-beta.4` 封板。Skill 文档重复与渐进式加载列入[独立后续迭代](capability-ideas.md)。
 - `1.4.0-beta.3` 已在 2026-12-16 [预发布并通过下载核验](work-items/W-20261215-global-registry-evolution/progress/005-beta3预发布与下载核验.md)。标签对应 `52f6e9a`，结构 v7，完整包 93 文件，分支及标签 CI 三环境通过。[本机安装与本项目同步](work-items/W-20261216-local-beta3-upgrade/README.md)已完成，保留 beta.2 备份。
 - 实验分支 `feat-global-registry-p1-20261209` 后续提交 `3afaef1`、`9b0ad7e` 记录发布、安装和文档同步。稳定发行仍为 `1.3.0/v6`，本地 `main` 为 `a0c4569`。未将本轮实验合入主线。
 
@@ -24,7 +24,7 @@ updated_at: 2026-12-17
 ## 下一步与授权边界
 
 1. [六项修复和两项提示补修](work-items/W-20261217-global-registry-hardening/progress/008-最终技术验收.md)在隔离范围内通过技术验收。
-2. 本次授权仅限本地提交。外部项目操作、安装、推送、合并及发布分别安排。下一版本号未定。
+2. 本轮加固已完成本地提交和分支推送，远端三环境 CI 已通过。当前封板工作项为 [W-20261217-release-1-4-0-beta-4](work-items/W-20261217-release-1-4-0-beta-4/README.md)，尚未创建标签、Release 或更新本机安装。
 3. 其他修复按[公共看板](fix-backlog/README.md)分批处理。[长期规划](capability-ideas.md)中的通用工作空间、跨 Agent 兼容和工作空间资产安全另议。
 
 ## 本次版本的能力来源

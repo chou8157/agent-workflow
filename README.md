@@ -4,13 +4,15 @@
 
 当前源码构建版本见 [VERSION](VERSION)。`main` 是集成开发主线，正式安装请从 [Releases](https://github.com/chou8157/agent-workflow/releases) 选择已经发布的完整发行包；版本号本身不代表对应版本已经发布。
 
-当前实验预发版本为 [1.4.0-beta.3](https://github.com/chou8157/agent-workflow/releases/tag/v1.4.0-beta.3)，尚未合并到 `main`。稳定发行仍为 `1.3.0`。试用前请在独立技能目录验证已发布的完整包，并保留可回滚的旧包。发布不会自动更新已有安装。
+当前实验预发版本为 [1.4.0-beta.4](https://github.com/chou8157/agent-workflow/releases/tag/v1.4.0-beta.4)，当前处于封板阶段，尚未合并到 `main` 或创建标签。稳定发行仍为 `1.3.0`。试用前请在独立技能目录验证已发布的完整包，并保留可回滚的旧包。发布不会自动更新已有安装。
 
-## 1.4.0-beta.3 实验预发
+## 1.4.0-beta.4 实验预发候选
 
 完整包在符合条件的 v7 项目成功写入后默认尝试登记。首次试用前请确认用户目录和登记策略。可用 `policy off` 关闭，或对单次命令设置 `AGENT_WORKFLOW_AUTO_REGISTER=0`。新身份只保留可移植字段，机器路径和排除清单留在用户目录。
 
-新增分页概览、批量采纳、换父、批量结构升级和独立 SQLite 关系库迁移。安装程序、升级项目和切换关系库分别确认。切换前必须停止旧写入器。参见[使用与升级](docs/usage.md)、[登记及迁移操作](experiments/frontier/skill/references/registry-mode.md)和[兼容说明](docs/compatibility.md)。
+新增分页概览、批量采纳、换父、批量结构升级和独立 SQLite 关系库迁移。安装程序、升级项目和切换关系库分别确认。切换前必须停止旧写入器。
+
+beta.4 进一步加固跨日迁移恢复、项目预检一致性、已有工作集接入、历史资料授权、大型网络分页和批量操作效率，并修正迁移终态和分页续查的首屏提示。自动化应读取 JSON 字段 `data.state` 和 `data.next_cursor`。参见[使用与升级](docs/usage.md)、[登记及迁移操作](experiments/frontier/skill/references/registry-mode.md)和[兼容说明](docs/compatibility.md)。
 
 ## 1.4.0-beta.2 新增能力
 
@@ -168,8 +170,8 @@ AGENTS.md                         智能体入口和项目级规则
 
 产品版本和项目工作流结构版本分别管理：
 
-- 产品版本表示安装的 Skill 程序。当前实验预发为 `1.4.0-beta.3`，正式稳定安装仍以稳定 Release 为准。
-- 工作流结构版本表示项目目录和规则是否需要迁移。`1.3.0` 为 v6，beta.2 和 beta.3 均采用 v7 产物规则。
+- 产品版本表示安装的 Skill 程序。当前封板候选为 `1.4.0-beta.4`，正式稳定安装仍以稳定 Release 为准。
+- 工作流结构版本表示项目目录和规则是否需要迁移。`1.3.0` 为 v6，beta.2、beta.3 和 beta.4 均采用 v7 产物规则。
 - 更新 Skill 不会自动升级所有项目，也不会强制项目重新初始化。
 - 只有明确要求试验能力时才使用预览版本；正式版使用不带后缀的版本号。
 - 已发布版本对应固定标签和发行包，不能用后续提交覆盖旧版本内容。
