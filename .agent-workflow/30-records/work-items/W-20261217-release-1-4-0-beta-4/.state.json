@@ -5,8 +5,25 @@
   "status": "in_progress",
   "parent": null,
   "created_at": "2026-12-17T20:46:27+08:00",
-  "updated_at": "2026-12-17T21:00:29+08:00",
+  "updated_at": "2026-12-17T21:20:04+08:00",
   "completed_at": null,
   "blocked_reason": null,
-  "completed_at_unknown": false
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "beta4-candidate-20261217",
+      "date": "2026-12-17",
+      "summary": "完成 beta.4 候选包隔离验收，核对 93 个清单文件、更新与回滚、两页父子关系和 26 份项目文件摘要。",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261217-release-1-4-0-beta-4/validation-log.md",
+          "sha256": "6117437cad5d49a879d34e5dc1f4872c6cfd819f9457e65780fd6179cee23fe8",
+          "line_start": 7,
+          "line_end": 8,
+          "hash_scope": "lines"
+        }
+      ]
+    }
+  ]
 }

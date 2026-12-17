@@ -45,15 +45,17 @@ python3 -B "$SKILLS_ROOT/agent-workflow/scripts/release_package.py" verify "$SKI
 
 ## 检查或升级项目
 
-### 从 1.3.0 或 beta.3 试用 1.4.0-beta.4 实验预发
+### 从 1.3.0、beta.2 或 beta.3 试用 1.4.0-beta.4
 
-从 [beta.4 发布页](https://github.com/chou8157/agent-workflow/releases/tag/v1.4.0-beta.4) 下载 `agent-workflow-1.4.0-beta.4.tar.gz` 和同名 `.sha256` 文件，核对摘要后在独立用户目录、中央目录和技能目录验证完整包。beta.4 沿用 v7，默认在符合条件的项目写入成功后尝试登记，并加固迁移恢复、项目预检、授权盘点和子树分页。需要关闭自动登记时，请在首次项目写入前执行以下命令。临时禁用单次自动登记也可设置 `AGENT_WORKFLOW_AUTO_REGISTER=0`。
+待 [Releases](https://github.com/chou8157/agent-workflow/releases) 列出 `v1.4.0-beta.4` 后，下载 `agent-workflow-1.4.0-beta.4.tar.gz` 和同名 `.sha256` 文件，核对摘要后在独立用户目录、中央目录和技能目录验证完整包。beta.4 沿用 v7，默认在符合条件的项目写入成功后尝试登记，并加固迁移恢复、项目预检、授权盘点和子树分页。需要关闭自动登记时，请在首次项目写入前执行以下命令。临时禁用单次自动登记也可设置 `AGENT_WORKFLOW_AUTO_REGISTER=0`。
 
 ```bash
 REGISTRY="$SKILLS_ROOT/agent-workflow/scripts/frontier/global_registry_cli.py"
 python3 -B "$REGISTRY" policy show
 python3 -B "$REGISTRY" policy off
 ```
+
+已使用 beta.3 且已完成切换的项目，更新程序后无需重做整库迁移。若有未完成的迁移，先保持停写，按原事务核对状态。
 
 要恢复自动登记可执行 `policy on`。项目 ID 随项目保留，中央路径和排除策略由本机管理。旧项目仍可单独预检，结构升级不会自动切换独立关系库。按[批量升级说明](../agent-workflow/references/upgrade-mode.md)确认写入范围，失败后重新预检。文档待审阅和结构是否就绪分别判断。
 
