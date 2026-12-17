@@ -1,0 +1,44 @@
+{
+  "id": "W-20261214-local-registry-onboarding",
+  "title": "本机全局登记簿初始化与当前项目接入",
+  "type": "工作流维护",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2026-12-14T12:30:22+08:00",
+  "updated_at": "2026-12-17T18:48:12+08:00",
+  "completed_at": "2026-12-14T12:34:34+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "activity-f031b8f3e21b80e4a69fa6c5",
+      "date": "2026-12-14",
+      "summary": "完成本机全局登记簿初始化与当前项目接入，登记读回及完整性检查通过",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261214-local-registry-onboarding/progress/001-初始化与当前项目登记.md",
+          "sha256": "1bc155273741f42ecc1c038534f38d950eb9c1c91a61477bcf62233cac041ab2",
+          "line_start": 5,
+          "line_end": 11,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "local-registry-checkpoint-20261217",
+      "date": "2026-12-17",
+      "summary": "将本机登记簿接入记录独立纳入 Git checkpoint，保留身份锚点在本机并加入忽略规则。",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261214-local-registry-onboarding/progress/002-Git提交与本机身份忽略.md",
+          "sha256": "0009e4ad10ecffd6198fe8a58c57665ea72c732277703ca475f7f25716c80328",
+          "line_start": 3,
+          "line_end": 8,
+          "hash_scope": "lines"
+        }
+      ]
+    }
+  ]
+}

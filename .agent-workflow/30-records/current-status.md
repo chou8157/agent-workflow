@@ -15,6 +15,12 @@ updated_at: 2026-12-17
 - `1.4.0-beta.3` 已在 2026-12-16 [预发布并通过下载核验](work-items/W-20261215-global-registry-evolution/progress/005-beta3预发布与下载核验.md)。标签对应 `52f6e9a`，结构 v7，完整包 93 文件，分支及标签 CI 三环境通过。[本机安装与本项目同步](work-items/W-20261216-local-beta3-upgrade/README.md)已完成，保留 beta.2 备份。
 - 实验分支 `feat-global-registry-p1-20261209` 后续提交 `3afaef1`、`9b0ad7e` 记录发布、安装和文档同步。稳定发行仍为 `1.3.0/v6`，本地 `main` 为 `a0c4569`。未将本轮实验合入主线。
 
+## 本机接入历史快照
+
+以下仅描述 2026-12-14 初始化当日的范围，不代表今天的登记数量、实际策略或关系。
+
+- 本机共用登记簿已于 2026-12-14 初始化，仅当前 agent-workflow 项目显式启用并登记，中央查询与完整性检查通过；其他项目未接入、未建立关系。详见[登记簿接入工作项](work-items/W-20261214-local-registry-onboarding/README.md)。本次为本机配置，不改变 beta.2 封板。
+
 ## 下一步与授权边界
 
 1. [六项修复和两项提示补修](work-items/W-20261217-global-registry-hardening/progress/008-最终技术验收.md)在隔离范围内通过技术验收。
