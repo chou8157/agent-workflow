@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from datetime import date
 import hashlib
+import os
 from pathlib import Path, PurePosixPath
 import re
 import stat
@@ -31,7 +32,10 @@ def _files(folder, issues):
             if stat.S_ISLNK(mode):
                 _issue(issues, 'unsafe_artifact_path', current, '产物路径不能是符号链接。')
             elif stat.S_ISDIR(mode):
-                pending.extend(sorted(current.iterdir(), reverse=True))
+                if os.path.lexists(current / '.agent-workflow'):
+                    _issue(issues, 'unsafe_artifact_path', current, '产物目录包含嵌套项目，未读取其内容。')
+                else:
+                    pending.extend(sorted(current.iterdir(), reverse=True))
             elif stat.S_ISREG(mode) and current != folder:
                 found[current.relative_to(folder).as_posix()] = current
             else:
@@ -49,7 +53,7 @@ def _digest(path):
     return value.hexdigest()
 
 
-def _evidence(folder, files, issues, today):
+def _evidence(folder, files, issues, today, *, verify_content=True):
     index = folder / 'README.md'
     if 'README.md' not in files:
         _issue(issues, 'evidence_manifest_missing', index, '原始证据必须有 README.md 用户授权清单。')
@@ -79,10 +83,13 @@ def _evidence(folder, files, issues, today):
                 any(ord(c) < 32 for c in name)):
             _issue(issues, 'evidence_manifest_invalid', index, '证据须使用目录内的精确相对路径，不能含通配符或越界。')
             continue
+        valid_row = True
         if name in seen:
+            valid_row = False
             _issue(issues, 'evidence_manifest_invalid', index, '授权清单存在重复路径：' + name)
         seen.add(name)
         if any(value in ('待补充', '待确认', '无', '-', 'TODO') for value in (authorization, purpose, expiry, sensitivity)):
+            valid_row = False
             _issue(issues, 'evidence_manifest_invalid', index, '授权、用途、期限和敏感性不能使用占位文字。')
         try:
             if expiry != '长期':
@@ -90,15 +97,17 @@ def _evidence(folder, files, issues, today):
                 if deadline.isoformat() != expiry:
                     raise ValueError()
                 if deadline < today:
+                    valid_row = False
                     _issue(issues, 'evidence_retention_expired', folder / name, '证据已超过保留期限，请取得续期授权或清理。')
         except ValueError:
+            valid_row = False
             _issue(issues, 'evidence_manifest_invalid', index, '保留至必须为 YYYY-MM-DD 或用户明确授权的“长期”。')
         target = files.get(name)
         if target is None:
             _issue(issues, 'evidence_file_missing', folder / name, '授权清单中的文件不存在或不安全。')
         elif not re.fullmatch('[0-9a-f]{64}', digest):
             _issue(issues, 'evidence_manifest_invalid', index, 'SHA-256 必须是 64 位小写十六进制。')
-        else:
+        elif verify_content and valid_row:
             try:
                 if _digest(target) != digest:
                     _issue(issues, 'evidence_hash_mismatch', target, '证据内容与授权清单哈希不一致。')
@@ -110,6 +119,14 @@ def _evidence(folder, files, issues, today):
         _issue(issues, 'evidence_file_unlisted', files[name], '原始证据没有逐文件用户授权，不能默认保留。')
 
 
+def evidence_inventory(folder):
+    """只盘点目录和清单，既不读取原件，也不把盘点结果当作内容校验。"""
+    issues = []
+    files = _files(folder, issues)
+    _evidence(folder, files, issues, date.today(), verify_content=False)
+    return sorted(set(files) - {'README.md'}), issues
+
+
 def inspect_work_item(item, today=None):
     """检查已存在的 progress/evidence；同一规则供 check、finalize 和 record 使用。"""
     item = Path(item).absolute()
@@ -118,6 +135,9 @@ def inspect_work_item(item, today=None):
         if parent.is_symlink():
             _issue(issues, 'unsafe_artifact_path', parent, '工作项产物的祖先路径不能是符号链接。')
             return issues
+    if os.path.lexists(item / '.agent-workflow'):
+        _issue(issues, 'unsafe_artifact_path', item, '工作项包含嵌套项目，未读取其内容。')
+        return issues
     for name in ('progress', 'evidence'):
         folder = item / name
         if not folder.exists() and not folder.is_symlink():

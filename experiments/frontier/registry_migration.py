@@ -71,11 +71,30 @@ def _edge(source, target, kind):
     return source, target, kind
 
 
-def _project_inputs(project):
-    base = _upgrade().build_plan(project, scoped=True)['project']
-    if 'scope_snapshot' not in base:
+def _input_digest(snapshot):
+    if not snapshot:
         raise ValueError('项目升级输入不可用')
-    return digest({key: value for key, value in base['scope_snapshot'].items() if key != central.IDENTITY})
+    return digest({key: value for key, value in snapshot.items() if key != central.IDENTITY})
+
+
+def _project_inputs(project):
+    # beta.3 已准入的计划没有待迁移状态。沿用原快照算法，锚点另验。
+    scripts = _upgrade()
+    plan = dict(review_actions=scripts.upgrade_workflow.review_targets(project), migration_actions=[])
+    return _input_digest(scripts.project_upgrade_transaction.scope_snapshot(project, plan))
+
+
+def _retention_warnings(items):
+    """只读清单提示到期，资料治理不参与已进入维护的事务判定。"""
+    warnings = []
+    for item in items:
+        try:
+            result = _upgrade().evidence_plan([item['path']])
+            warnings.extend(dict(gap, workflow_id=item['workflow_id']) for gap in result['gaps'])
+        except (OSError, ValueError):
+            warnings.append(dict(code='evidence_unchecked', workflow_id=item['workflow_id'],
+                                 message='历史资料清单不可核对，请另行检查'))
+    return warnings
 
 
 def _portable(raw):
@@ -116,9 +135,15 @@ def _inspect(registry, source, old, target, projects):
                 raise ValueError('来源绑定、网络状态或身份不一致')
             item.update(anchor=digest(anchor.read_bytes()), mode=stat.S_IMODE(anchor.stat().st_mode),
                         directory=_file_id(project), files=[central.IDENTITY])
-            upgrade = _upgrade().batch_plan([project])['items'][0]
-            item.update(workflow_version=upgrade.get('current'), readiness=upgrade.get('fingerprint'), review=upgrade.get('review'),
-                        inputs=_project_inputs(project))
+            upgrade = _upgrade().batch_plan([project], include_inputs=True)['items'][0]
+            gaps.extend(dict(issue, workflow_id=identifier) for issue in upgrade.get('gaps', []))
+            item.update(workflow_version=upgrade.get('current'), readiness=upgrade.get('fingerprint'),
+                        review=upgrade.get('review'), pending=upgrade.get('pending', []))
+            if upgrade.get('recovery'):
+                item['recovery'] = upgrade['recovery']
+            if 'scope_snapshot' not in upgrade:
+                raise ValueError(upgrade.get('reason', '项目升级输入不可用'))
+            item['inputs'] = _input_digest(upgrade['scope_snapshot'])
             central.require_version(project, 'migration')
             if not upgrade['ready']:
                 raise ValueError(upgrade.get('reason', '项目尚未就绪，请先升级'))
@@ -142,7 +167,7 @@ def _inspect(registry, source, old, target, projects):
     result = dict(registry._meta(target), source=str(source), source_id=_file_id(source), source_revision=snapshot['revision'],
                   source_schema=1, source_hash=_database_hash(old), target_hash=_database_hash(target),
                   target_id=_file_id(registry.database_path), config_hash=digest(registry.config_path.read_bytes()),
-                  authorized=sorted(allowed), items=items, gaps=gaps, can_apply=not gaps,
+                  authorized=sorted(allowed), items=items, gaps=gaps, can_apply=not gaps, report_integrity='not_checked',
                   projected_projects=len({key for key, (_, state) in active.items() if state == 'active'} |
                                          {node['id'] for node in snapshot['nodes']}),
                   projected_edges=len(combined),
@@ -228,7 +253,7 @@ def _prepare(registry, folder, preview):
         if digest(raw) != item['anchor'] or path.is_symlink():
             raise ValueError('锚点已变化，请重新预览')
         anchors[item['path']] = dict(before=raw.hex(), after=_portable(raw).hex(), mode=item['mode'])
-    journal = dict(id=folder.name, plan=preview, anchors=anchors, state='prepared',
+    journal = dict(id=folder.name, plan=preview, anchors=anchors, state='prepared', progress_schema=1,
                    config=registry.config_path.read_bytes().hex(), done=[])
     central._atomic_json(folder / 'journal.json', journal, overwrite=False)
     central._atomic_json(registry.home / '.migration-pending.json', {'id': folder.name}, overwrite=False)
@@ -254,13 +279,21 @@ def _verify(registry, journal, old, target):
                 path.read_bytes().hex() not in (saved['before'], saved['after'])):
             raise ValueError('项目位置、身份或权限变化，拒绝覆盖')
         central.require_version(project, 'migration')
-        if _project_inputs(project) != item['inputs'] or not _upgrade().batch_plan([project])['items'][0]['ready']:
+        if (project / '.frontier-backup.json').exists() or _project_inputs(project) != item['inputs']:
             raise ValueError('项目配置或就绪状态变化，保留现场')
     observed = _database_hash(target)
-    for name in ('rolled_back_hash', 'committed_hash'):
-        if observed == journal.get(name):
-            return name
-    if observed != preview['target_hash']:
+    if observed == journal.get('rolled_back_hash'):
+        if journal['state'] not in ('rolling_back', 'rolled_back'):
+            raise ValueError('回退状态与迁移日志不一致')
+        return 'rolled_back_hash'
+    if observed == journal.get('committed_hash'):
+        if journal['state'] == 'rolled_back':
+            raise ValueError('回退结果与中央库不一致，保留现场')
+        receipt = target.execute('SELECT fingerprint, revision FROM migration_receipts WHERE id=?', (journal['id'],)).fetchone()
+        if receipt != (preview['plan_fingerprint'], preview['revision'] + 1):
+            raise ValueError('中央迁移凭据不匹配')
+        return 'committed_hash'
+    if observed != preview['target_hash'] or journal['state'] == 'completed':
         raise ValueError('中央库存在额外变更，拒绝覆盖')
     return 'original'
 
@@ -293,10 +326,11 @@ def _finish(registry, folder, journal, old, target, rollback):
     if central._read_json(pending) != token:
         raise ValueError('迁移事务不匹配')
     observed = _verify(registry, journal, old, target)
-    if marker.exists() and central._read_json(marker) not in (token, dict(token, sealed=True)):
-        raise ValueError('来源库存在其他迁移事务')
     if not marker.exists():
         central._atomic_json(marker, token, overwrite=False)
+    source_token = central._read_json(marker)
+    if source_token not in (token, dict(token, sealed=True)):
+        raise ValueError('来源库维护标记不匹配')
     if journal['state'] in ('rolling_back', 'rolled_back'):
         rollback = True
     if journal['state'] == 'completed' and rollback:
@@ -315,42 +349,72 @@ def _finish(registry, folder, journal, old, target, rollback):
     central._atomic_json(path, journal)
     target.commit()
     target.execute('BEGIN IMMEDIATE')
-    _verify(registry, journal, old, target)
-    if not rollback:
-        receipt = target.execute('SELECT fingerprint FROM migration_receipts WHERE id=?', (journal['id'],)).fetchone()
-        if receipt != (preview['plan_fingerprint'],):
-            raise ValueError('中央迁移凭据不匹配')
-    for location, saved in journal['anchors'].items():
+    expected = 'committed_hash'
+    if rollback:
+        expected = 'rolled_back_hash' if 'rolled_back_hash' in journal else 'original'
+    if _verify(registry, journal, old, target) != expected:
+        raise ValueError('中央库提交结果不一致，保留维护状态')
+    # 旧事务不引入新文件，无法确认归属的进度提示原样保留。
+    progress = folder / 'progress.json'
+    track = journal.get('progress_schema') == 1 and (not os.path.lexists(progress) or
+                                                      _progress_count(folder, journal) is not None)
+    # 每个锚点已原子替换并同步到磁盘。进度仅供展示，恢复始终重新核验全部锚点。
+    for index, (location, saved) in enumerate(journal['anchors'].items(), 1):
         _write_anchor(Path(location) / central.IDENTITY, saved, rollback)
-        if location not in journal['done']:
-            journal['done'].append(location)
-        central._atomic_json(path, journal)
-    _verify(registry, journal, old, target)
+        if track:
+            central._atomic_json(progress, dict(id=journal['id'], state=journal['state'], processed=index))
+    if _verify(registry, journal, old, target) != expected:
+        raise ValueError('中央库核验结果不一致，保留维护状态')
     for location, saved in journal['anchors'].items():
         if (Path(location) / central.IDENTITY).read_bytes().hex() != saved['before' if rollback else 'after']:
             raise ValueError('切换结果不一致，保留维护状态')
+    if central._read_json(pending) != token or central._read_json(marker) != source_token:
+        raise ValueError('维护标记已变化，保留现场')
     if rollback:
         marker.unlink()
         central._sync_directory(marker.parent)
     else:
         central._atomic_json(marker, dict(token, sealed=True))
-    journal.update(state='rolled_back' if rollback else 'completed', revision=registry._meta(target)['revision'])
+    journal.update(state='rolled_back' if rollback else 'completed', revision=registry._meta(target)['revision'],
+                   done=list(journal['anchors']))
     central._atomic_json(path, journal)
+    if central._read_json(pending) != token:
+        raise ValueError('中央维护标记已变化，保留现场')
     pending.unlink()
     central._sync_directory(registry.home)
     return _status(journal)
 
 
-def _status(journal):
-    return dict(transaction=journal['id'], state=journal['state'], processed=len(journal['done']),
-                total=len(journal['anchors']), revision=journal.get('revision'))
+def _progress_count(folder, journal):
+    progress = folder / 'progress.json'
+    try:
+        if journal.get('progress_schema') == 1 and progress.is_file() and not progress.is_symlink():
+            info = central._read_json(progress)
+            if (isinstance(info, dict) and info.get('id') == journal['id'] and info.get('state') == journal['state']
+                    and type(info.get('processed')) is int and 0 <= info['processed'] <= len(journal['anchors'])):
+                return info['processed']
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def _status(journal, folder=None):
+    result = dict(transaction=journal['id'], state=journal['state'], processed=len(journal['done']),
+                  total=len(journal['anchors']), revision=journal.get('revision'))
+    if journal.get('warnings'):
+        result['warnings'] = journal['warnings']
+    if folder is not None and journal['state'] in ('prepared', 'rolling_back'):
+        count = _progress_count(folder, journal)
+        if count is not None:
+            result['processed'] = count
+    return result
 
 
 def _journal(folder):
     if folder.is_symlink() or folder.parent.is_symlink():
         raise ValueError('迁移事务目录不安全')
     record = central._read_json(folder / 'journal.json')
-    if (not isinstance(record, dict) or record.get('id') != folder.name or
+    if (not isinstance(record, dict) or record.get('id') != folder.name or record.get('schema_version', 1) != 1 or
             record.get('state') not in ('prepared', 'rolling_back', 'completed', 'rolled_back') or
             not isinstance(record.get('anchors'), dict) or not isinstance(record.get('plan'), dict) or
             not isinstance(record.get('done'), list)):
@@ -383,7 +447,7 @@ def execute(registry, action, *, source=None, projects=(), fingerprint=None, tra
     if action != 'apply':
         journal = _journal(folder)
         if action == 'status':
-            return _status(journal)
+            return _status(journal, folder)
         if journal['state'] in ('completed', 'rolled_back') and not pending.exists():
             if action == 'rollback' and journal['state'] == 'completed':
                 raise ValueError('已经开放写入，禁止自动回退')
@@ -426,4 +490,5 @@ def execute(registry, action, *, source=None, projects=(), fingerprint=None, tra
                 with contextlib.closing(sqlite3.connect(backup.as_uri() + '?mode=ro', uri=True)) as reader:
                     if _database_hash(reader) != preview[key]:
                         raise ValueError('备份已变化，保留现场')
+            journal['warnings'] = _retention_warnings(preview['items'])
         return _finish(registry, folder, journal, old, target, action == 'rollback')

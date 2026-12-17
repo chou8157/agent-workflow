@@ -129,6 +129,10 @@ def test_imported_multiple_parents_can_be_repaired(registry, tmp_path):
         connection.execute("INSERT INTO edges VALUES (?,?,'contains')", (second, child))
     assert registry.doctor()['gaps'][0]['code'] == 'multiple_parents'
     assert registry.overview()['gaps'][0]['workflow_id'] == child
+    for parent in [first, second]:
+        tree = registry.subtree(parent)
+        assert tree['edges'] == [dict(source=parent, target=child, kind='contains')]
+        assert tree['gaps'][0]['code'] == 'multiple_parents'
     registry.remove_relation(second, child, 'contains')
     assert not registry.doctor()['gaps']
 
@@ -401,3 +405,418 @@ def test_recovery_never_overwrites_other_changes(registry, tmp_path, monkeypatch
             assert connection.execute('SELECT DISTINCT display_name FROM nodes').fetchall() == [('人工修改',)]
     else:
         assert target.read_text() == '已变更'
+
+
+def historical_item(project):
+    api = registry_migration._upgrade().project_upgrade_transaction.task_context
+    item = api.create_work_item(project, 'W-history', '旧记录', '需求', '')
+    folder = item / 'evidence'
+    folder.mkdir(exist_ok=True)
+    (folder / 'raw.json').write_bytes(b'{}')
+    return folder
+
+
+@pytest.mark.parametrize('action', ['resume', 'rollback'])
+@pytest.mark.parametrize('phase', ['prepared', 'partial'])
+def test_recovery_across_expiry(registry, tmp_path, monkeypatch, capsys, action, phase):
+    from datetime import date
+    from hashlib import sha256
+    policy = registry_migration._upgrade().upgrade_workflow.artifact_policy
+    today = date(2026, 12, 17)
+
+    class Clock(date):
+        @classmethod
+        def today(cls):
+            return today
+
+    monkeypatch.setattr(policy, 'date', Clock)
+    source, projects = old_network(tmp_path, 2)
+    folder = historical_item(projects[0])
+    (folder / 'README.md').write_text('|路径|用户授权|用途|保留至|敏感性|SHA-256|\n'
+                                      '|raw.json|模拟授权|测试|2026-12-17|普通|' + sha256(b'{}').hexdigest() + '|\n')
+    original_files = {path: path.read_bytes() for path in folder.iterdir()}
+    before = [(p / '.frontier-node.json').read_bytes() for p in projects]
+    plan = registry_migration.plan(registry, source, projects)
+    assert plan['can_apply']
+    today = date(2026, 12, 18)
+    assert not registry_migration.plan(registry, source, projects)['can_apply']
+    today = date(2026, 12, 17)
+    write = registry_migration._write_anchor
+
+    def stop(*args):
+        if phase == 'partial':
+            write(*args)
+        raise KeyboardInterrupt()
+
+    with monkeypatch.context() as ctx:
+        ctx.setattr(registry_migration, '_import' if phase == 'prepared' else '_write_anchor', stop)
+        with pytest.raises(KeyboardInterrupt):
+            registry_migration.execute(registry, 'apply', source=source, projects=projects,
+                                       fingerprint=plan['plan_fingerprint'], writers_stopped=True)
+    today = date(2026, 12, 18)
+    with monkeypatch.context() as ctx:
+        ctx.setattr(registry_migration, '_write_anchor', stop)
+        with pytest.raises(KeyboardInterrupt):
+            registry_migration.execute(registry, action, writers_stopped=True)
+    pending = registry_migration.execute(registry, 'status')
+    assert global_registry_cli.main(['migrate', 'status']) == 1
+    progress = capsys.readouterr().out
+    assert pending['state'] in progress and '无需' not in progress
+    assert ('续办或回退' in progress) == (action == 'resume')
+    # 回退中断后也用 resume 续办，展示应取实际终态，不能按命令名推断。
+    assert global_registry_cli.main(['migrate', 'resume', '--writers-stopped']) == 1
+    output = capsys.readouterr().out
+    status_args = ['migrate', 'status', '--transaction', pending['transaction']]
+    assert global_registry_cli.main(['--json', *status_args]) == 1
+    envelope = json.loads(capsys.readouterr().out)
+    result = envelope['data']
+    assert envelope['status'] == 'partial' and envelope['warnings'] == result['warnings']
+    assert result['state'] == ('completed' if action == 'resume' else 'rolled_back')
+    assert 'evidence_retention_expired' in {warning['code'] for warning in result['warnings']}
+    saved = registry_migration.execute(registry, 'status', transaction=pending['transaction'])
+    expired = next(w for w in saved['warnings'] if w['code'] == 'evidence_retention_expired')
+    assert '重新预检' in expired['recovery']
+    expired['recovery'] = '请单独核对历史资料和留存授权，无需因警告重试迁移。'
+    assert result == saved
+    assert global_registry_cli.main(status_args) == 1
+    for text in (output, capsys.readouterr().out):
+        title = '迁移已完成' if action == 'resume' else '迁移已回退'
+        assert text.startswith(title) and '2/2' in text.splitlines()[0] and '部分完成' not in text
+        assert '无需因警告重试' in text and '留存授权' in text and 'evidence_retention_expired' in text
+        assert '核对资料和授权后重新预检' not in text and 'raw.json' in text
+        assert ('回退进度' in text.splitlines()[0]) == (action == 'rollback')
+        assert result['transaction'] in text and result['state'] in text
+    assert not (registry.home / '.migration-pending.json').exists()
+    assert registry.overview()['total'] == (2 if action == 'resume' else 0)
+    if action == 'rollback':
+        assert before == [(p / '.frontier-node.json').read_bytes() for p in projects]
+    assert len(node_workflow.aggregate(projects[0], tmp_path)['coverage']['succeeded']) == 2
+    assert original_files == {path: path.read_bytes() for path in folder.iterdir()}
+
+
+@pytest.mark.parametrize('method', ['register', 'register_checked', 'reconcile', 'repair'])
+def test_pending_upgrade_blocks_identity_changes(registry, tmp_path, method):
+    project = workspace(tmp_path, 'original')
+    if method in ('reconcile', 'repair'):
+        result = registry.register(project)
+        if method == 'repair':
+            project = project.rename(tmp_path / 'moved')
+        else:
+            registry.rename(result['workflow_id'], '保留名称')
+    pending = project / '.agent-workflow/.upgrade-transactions/one'
+    pending.mkdir(parents=True)
+    journal = pending / 'journal.json'
+    anchor = project / '.frontier-node.json'
+    before = anchor.read_bytes() if anchor.exists() else None
+    revision = registry.overview()['revision']
+    for data in ('{"schema_version":1,"state":"running"}', '{'):
+        journal.write_text(data)
+        assert registry.automatic(project)['status'] == 'skipped'
+        with pytest.raises(RegistryError):
+            getattr(registry, method)(project)
+        assert (anchor.read_bytes() if anchor.exists() else None) == before
+        assert registry.overview()['revision'] == revision
+
+
+def test_preflight_includes_artifact_gaps_once(registry, tmp_path, monkeypatch):
+    source, projects = old_network(tmp_path, 2)
+    historical_item(projects[0])
+    (projects[0] / '.agent-workflow/WORKFLOW_VERSION').write_text('6\n')
+    scripts = registry_migration._upgrade()
+    build, calls = scripts.build_plan, []
+
+    def count(*args, **kwargs):
+        calls.append(args[0])
+        return build(*args, **kwargs)
+
+    monkeypatch.setattr(scripts, 'build_plan', count)
+    plan = registry_migration.plan(registry, source, projects)
+    assert not plan['can_apply']
+    assert {'project_blocked', 'evidence_manifest_missing'} <= {gap['code'] for gap in plan['gaps']}
+    issue = next(gap for gap in plan['gaps'] if gap['code'] == 'evidence_manifest_missing')
+    assert issue['work_item_id'] == 'W-history' and issue['path'].endswith('/evidence/README.md')
+    assert not Path(issue['path']).is_absolute()
+    assert sorted(calls) == sorted(projects)
+    (projects[0] / '.agent-workflow/WORKFLOW_VERSION').write_text('invalid')
+    broken = registry_migration.plan(registry, source, projects)
+    assert not broken['can_apply'] and broken['report_integrity'] == 'not_checked'
+    assert any('版本文件无效' in gap['message'] for gap in broken['gaps'])
+    assert any(gap['code'] == 'evidence_manifest_missing' for gap in broken['gaps'])
+
+
+def test_unrelated_files_never_read_by_plan_or_report(tmp_path, monkeypatch):
+    scripts = registry_migration._upgrade()
+    project = tmp_path / 'parent'
+    scripts.scaffold_workflow.scaffold_project(project)
+    folder = historical_item(project)
+    child = workspace(project, 'nested')
+    extra = child / 'private.txt'
+    extra.write_text('无关资料')
+    forbidden = {extra, folder / 'raw.json'}
+    opened = []
+    original = Path.open
+
+    def watch(path, *args, **kwargs):
+        if path in forbidden:
+            opened.append(path)
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, 'open', watch)
+    assert scripts.build_plan(project)['project']['artifact_issues']
+    result, _ = light_report.generate(project, tmp_path, scope='self')
+    assert not opened
+    assert not any(Path(row['path']) in forbidden for row in result['_sources'])
+
+
+def test_report_rejects_mid_read_relation_change(registry, tmp_path, monkeypatch):
+    source, projects = old_network(tmp_path, 2)
+    preview = registry_migration.plan(registry, source, projects)
+    registry_migration.execute(registry, 'apply', source=source, projects=projects,
+                               fingerprint=preview['plan_fingerprint'], writers_stopped=True)
+    edge = registry.relations()['edges'][0]
+    read = node_workflow.read_node
+
+    def disconnect(*args, **kwargs):
+        result = read(*args, **kwargs)
+        monkeypatch.setattr(node_workflow, 'read_node', read)
+        registry.remove_relation(edge['source'], edge['target'], 'contains')
+        return result
+
+    monkeypatch.setattr(node_workflow, 'read_node', disconnect)
+    with pytest.raises(node_workflow.StaleRun):
+        light_report.generate(projects[0], tmp_path)
+
+
+@pytest.fixture
+def subtree_query(registry, tmp_path):
+    root, child, leaf = [registry.register(workspace(tmp_path, name))['workflow_id']
+                         for name in ('root', 'child', 'leaf')]
+    registry.add_relation(root, child, 'contains')
+    registry.add_relation(child, leaf, 'contains')
+    return ['query', 'subtree', root]
+
+
+def test_subtree_cli_distinguishes_page_scope_and_gaps(subtree_query, tmp_path, capsys):
+    query = subtree_query + ['--page-size', '2']
+    assert global_registry_cli.main(['--json', *query]) == 0
+    first = json.loads(capsys.readouterr().out)
+    cursor = first['data']['next_cursor']
+    assert first['status'] == 'ok' and not first['truncated'] and cursor
+    assert global_registry_cli.main(query) == 0
+    text = capsys.readouterr().out
+    assert '本页返回 2 项' in text.splitlines()[0] and '本次选中 3 项' in text.splitlines()[0]
+    assert '仍有下一页' in text.splitlines()[0] and '--cursor ' + cursor in text
+
+    (tmp_path / 'child').rename(tmp_path / 'offline')
+    assert global_registry_cli.main(query) == 1
+    text = capsys.readouterr().out
+    assert '本页有缺口' in text.splitlines()[0] and 'project_unavailable' in text and '--cursor ' + cursor in text
+    assert text.count('project_unavailable') == 1 and text.index('project_unavailable') < text.index(subtree_query[-1])
+    assert global_registry_cli.main(query + ['--cursor', cursor]) == 0
+    text = capsys.readouterr().out
+    assert '本页返回 1 项' in text and '已到末页' in text and '各页缺口' in text
+    assert '--cursor' not in text and '完整覆盖' not in text
+    assert global_registry_cli.main(query + ['--cursor', 'bad']) == 2
+    assert '操作未完成' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize('limit', [['--max-nodes', '2'], ['--max-depth', '1']])
+def test_subtree_cli_truncation_is_independent_of_cursor(subtree_query, capsys, limit):
+    query = subtree_query + limit
+    assert global_registry_cli.main(query) == 1
+    text = capsys.readouterr().out
+    assert '截断' in text.splitlines()[0] and '子树共 3 项' in text and '--cursor' not in text
+    query.extend(['--page-size', '1'])
+    assert global_registry_cli.main(['--json', *query]) == 1
+    first = json.loads(capsys.readouterr().out)
+    cursor = first['data']['next_cursor']
+    assert first['status'] == 'partial' and first['truncated'] and cursor
+    for page, hint in [(query, '仍有下一页'), (query + ['--cursor', cursor], '已到末页')]:
+        assert global_registry_cli.main(page) == 1
+        text = capsys.readouterr().out
+        assert hint in text.splitlines()[0] and '截断' in text.splitlines()[0]
+        assert '本次选中 2 项' in text and '子树共 3 项' in text and 'subtree_truncated' in text
+        assert ('--cursor' in text) == (page == query)
+
+
+def test_subtree_budget_matches_report_and_paging(registry, tmp_path):
+    for name in 'rabzcst':
+        project = workspace(tmp_path, name)
+        (project / node_workflow.ITEMS).mkdir(parents=True)
+        (project / '.frontier-node.json').write_text(json.dumps(dict(schema_version=1, node_id=name)))
+        registry.register(project)
+    for parent, child in ('ra', 'rb', 'az', 'bc', 'zs', 'st'):
+        registry.add_relation(parent, child, 'contains')
+    report = node_workflow.aggregate(tmp_path / 'r', tmp_path, max_depth=3, max_nodes=4)
+    tree = registry.subtree('r', max_nodes=4)
+    assert sorted(x['workflow_id'] for x in tree['items']) == report['coverage']['visited'] == ['a', 'b', 'c', 'r']
+    first = registry.subtree('r', max_depth=4, page_size=3)
+    second = registry.subtree('r', max_depth=4, page_size=3, cursor=first['next_cursor'])
+    final = registry.subtree('r', max_depth=4, page_size=3, cursor=second['next_cursor'])
+    pages = [first, second, final]
+    assert [x['workflow_id'] for page in pages for x in page['items']] == list('rabczst')
+    assert [edge['target'] for page in pages for edge in page['edges']] == list('abczst')
+    assert not final['next_cursor'] and not final['truncated']
+    with pytest.raises(RegistryError):
+        registry.subtree('a', max_depth=4, page_size=3, cursor=first['next_cursor'])
+    registry.remove_relation('a', 'z', 'contains')
+    with pytest.raises(RegistryError):
+        registry.subtree('r', max_depth=4, page_size=3, cursor=first['next_cursor'])
+
+
+def test_readonly_inventory_and_exact_location(registry, tmp_path, monkeypatch, capsys):
+    source, projects = old_network(tmp_path, 1)
+    project = projects[0]
+    folder = historical_item(project)
+    (folder / 'nested').mkdir()
+    (folder / 'nested/README.md').write_text('原件')
+    (folder / 'README.md').write_text('人工说明')
+    api = registry_migration._upgrade()
+    monkeypatch.setattr(api.upgrade_workflow.artifact_policy, '_digest', lambda path: pytest.fail('不得读取原件'))
+    assert api.main(['evidence-plan', '--project', str(project), '--json']) == 2
+    result = json.loads(capsys.readouterr().out)
+    assert result['count'] == 2 and result['content_checked'] is False
+    assert result['items'][0]['files'] == ['nested/README.md', 'raw.json']
+    assert (folder / 'README.md').read_text() == '人工说明'
+    assert registry.locate(project)['gaps'][0]['code'] == 'independent_network'
+    other = workspace(tmp_path, '项目 2')
+    key = registry.register(other)['workflow_id']
+    assert global_registry_cli.main(['--json', 'query', 'locate', str(other)]) == 0
+    assert json.loads(capsys.readouterr().out)['data']['workflow_id'] == key
+    assert registry.overview()['total'] == 1
+
+
+def test_upgrade_lock_blocks_new_identity_and_edge(registry, tmp_path):
+    other = registry.register(workspace(tmp_path, 'parent'))['workflow_id']
+    project = workspace(tmp_path, 'child')
+    lock = registry_migration._upgrade().project_upgrade_transaction.project_lock
+    with lock(project):
+        with pytest.raises(RegistryError, match='锁'):
+            registry.register(project)
+        assert not (project / '.frontier-node.json').exists()
+    key = registry.register(project)['workflow_id']
+    with lock(project):
+        with pytest.raises(RegistryError, match='锁'):
+            registry.add_relation(other, key, 'contains')
+    assert not registry.relations()['edges']
+
+
+def test_anchor_progress_is_advisory_and_bounded(registry, tmp_path, monkeypatch):
+    source, projects = old_network(tmp_path, 11)
+    plan = registry_migration.plan(registry, source, projects)
+    save = registry_migration.central._atomic_json
+    journals = []
+
+    def interrupt(path, data, **kwargs):
+        save(path, data, **kwargs)
+        if path.name == 'journal.json':
+            journals.append(path)
+        if path.name == 'progress.json' and data['processed'] == 5:
+            raise KeyboardInterrupt()
+
+    with monkeypatch.context() as ctx:
+        ctx.setattr(registry_migration.central, '_atomic_json', interrupt)
+        with pytest.raises(KeyboardInterrupt):
+            registry_migration.execute(registry, 'apply', source=source, projects=projects,
+                                       fingerprint=plan['plan_fingerprint'], writers_stopped=True)
+    assert registry_migration.execute(registry, 'status')['processed'] == 5
+    assert len(journals) == 2
+    # 进度提示损坏时从锚点复核，不能据数字跳过未完成的切换。
+    journals[0].with_name('progress.json').write_text('broken')
+    assert registry_migration.execute(registry, 'status')['processed'] == 0
+    result = registry_migration.execute(registry, 'resume', writers_stopped=True)
+    assert result['processed'] == 11 and result['state'] == 'completed'
+    assert journals[0].with_name('progress.json').read_text() == 'broken'
+    assert not registry.subtree(projects[0].name)['gaps']
+
+
+@pytest.mark.parametrize('marker', ['source', 'central'])
+def test_switch_never_clears_foreign_maintenance_token(registry, tmp_path, monkeypatch, marker):
+    source, projects = old_network(tmp_path, 1)
+    preview = registry_migration.plan(registry, source, projects)
+    pending = registry.home / '.migration-pending.json'
+    sealed = Path(str(source) + '.aw-migration')
+    changed = sealed if marker == 'source' else pending
+    write = registry_migration._write_anchor
+
+    def replace_token(*args):
+        write(*args)
+        changed.write_text('{"id":"another"}')
+
+    monkeypatch.setattr(registry_migration, '_write_anchor', replace_token)
+    with pytest.raises(ValueError, match='维护'):
+        registry_migration.execute(registry, 'apply', source=source, projects=projects,
+                                   fingerprint=preview['plan_fingerprint'], writers_stopped=True)
+    assert pending.exists() and sealed.exists() and json.loads(changed.read_text()) == {'id': 'another'}
+
+
+def test_separate_network_checks_parent_before_creating_child(registry, tmp_path):
+    source, projects = old_network(tmp_path, 1)
+    parent = projects[0]
+    journal = parent / '.agent-workflow/.upgrade-transactions/ab/journal.json'
+    journal.parent.mkdir(parents=True)
+    journal.write_text('{"schema_version":1,"state":"running"}')
+    child = workspace(tmp_path, 'child')
+    with pytest.raises(ValueError, match='事务'):
+        light_cli.connect(child, parent=parent)
+    assert not (child / node_workflow.IDENTITY).exists()
+    assert not SQLiteRegistry(source).snapshot()['edges']
+
+
+def test_nested_project_in_work_item_is_not_read(tmp_path, monkeypatch):
+    scripts = registry_migration._upgrade()
+    project = tmp_path / 'project'
+    scripts.scaffold_workflow.scaffold_project(project)
+    folder = historical_item(project)
+    item = folder.parent
+    (item / '.agent-workflow').mkdir()
+    (folder / 'README.md').write_text('其他项目')
+    opened = []
+    real_open = Path.open
+
+    def watch(path, *args, **kwargs):
+        if item in path.parents:
+            opened.append(path)
+        return real_open(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, 'open', watch)
+    upgrade = scripts.batch_plan([project])
+    inventory = scripts.evidence_plan([project])
+    assert not opened
+    assert upgrade['status'] == 'blocked' and inventory['count'] == 0 and inventory['gaps']
+    assert light_report.generate(project, tmp_path, scope='self')[0]['status'] == 'partial'
+
+
+def test_inventory_keeps_other_projects_and_warns_on_unsafe_item(tmp_path):
+    scripts = registry_migration._upgrade()
+    project = tmp_path / 'ok'
+    scripts.scaffold_workflow.scaffold_project(project)
+    folder = historical_item(project)
+    (folder.parent.parent / 'W-invalid').symlink_to(tmp_path)
+    result = scripts.evidence_plan([tmp_path / 'absent', project])
+    assert result['count'] == 1 and result['items'][0]['files'] == ['raw.json']
+    assert {gap['code'] for gap in result['gaps']} >= {'evidence_unchecked', 'evidence_manifest_missing'}
+    assert {gap['project'] for gap in result['gaps']} == {str(project), str(tmp_path / 'absent')}
+
+
+def test_report_rechecks_graph_with_unchanged_revision(registry, tmp_path):
+    source, projects = old_network(tmp_path, 2)
+    result, report = light_report.generate(projects[0], tmp_path)
+    destination = tmp_path.parent / (tmp_path.name + '-output.md')
+    with sqlite3.connect(str(source)) as connection:
+        connection.execute('DELETE FROM edges')
+    with pytest.raises(node_workflow.StaleRun):
+        light_report.write_report(report, destination, source_root=tmp_path, registry=result['_registry'],
+                                  sources=result['_sources'], result=result)
+    assert not destination.exists()
+
+
+def test_paging_refuses_changed_range_with_same_revision(registry, tmp_path):
+    parent, child, new = [registry.register(workspace(tmp_path, name))['workflow_id']
+                          for name in ('root', 'child', 'new')]
+    registry.add_relation(parent, child, 'contains')
+    page = registry.subtree(parent, page_size=1)
+    with sqlite3.connect(str(registry.database_path)) as connection:
+        connection.execute('UPDATE edges SET target=? WHERE target=?', (new, child))
+    with pytest.raises(RegistryError, match='游标'):
+        registry.subtree(parent, page_size=1, cursor=page['next_cursor'])

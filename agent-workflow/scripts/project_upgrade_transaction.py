@@ -85,13 +85,18 @@ def project_lock(project: Path):
     path = _safe(project, LOCK_FILE)
     if not path.parent.is_dir():
         raise ValueError('项目工作流不存在')
-    descriptor = os.open(path, os.O_RDWR | os.O_CREAT, 0o600)
+    # 目录锁覆盖首次创建锁文件之前的窗口，登记写入持同目录的共享锁。
+    directory = os.open(path.parent, os.O_RDONLY)
     try:
-        fcntl.flock(descriptor, fcntl.LOCK_EX)
-        yield
+        fcntl.flock(directory, fcntl.LOCK_EX)
+        descriptor = os.open(path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_EX)
+            yield
+        finally:
+            os.close(descriptor)
     finally:
-        fcntl.flock(descriptor, fcntl.LOCK_UN)
-        os.close(descriptor)
+        os.close(directory)
 
 
 def _transactions(project: Path) -> list[tuple[Path, dict[str, Any]]]:
@@ -146,7 +151,9 @@ def build_plan(project: Path, base_plan: dict[str, Any], document_plan: dict[str
     for absolute in writes:
         relative = _relative(project, absolute)
         entries.append({"path": relative, "before": _snapshot(_safe(project, relative))})
-    return {"status": "blocked" if pending(project) else "ready", "control": str(_safe(project, CONTROL_DIR)), "lock": str(_safe(project, LOCK_FILE)), "write_set": entries, "pending": pending(project)}
+    unfinished = pending(project)
+    return {"status": "blocked" if unfinished else "ready", "control": str(_safe(project, CONTROL_DIR)),
+            "lock": str(_safe(project, LOCK_FILE)), "write_set": entries, "pending": unfinished}
 
 
 def _restore(project, journal, relative, dry_run=False):

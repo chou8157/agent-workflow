@@ -298,3 +298,16 @@
 ### 2026-12-15 - 登记簿需求确认与开发交接
 
 - 已确认十项产品决策和批量升级，整理[实施方案](../../docs/plans/2026-12-15-global-registry-evolution.md)与[新会话交接](work-items/W-20261215-global-registry-evolution/development-readiness.md)。公共看板中四项登记簿问题由该工作项认领。当前只完成开发准备。
+
+### 2026-12-15 至 16 日 - 登记簿演进、预发布与本机同步
+
+- 依次完成[升级安全](work-items/W-20261215-upgrade-safety/validation-log.md)、[登记簿演进与隔离验收](work-items/W-20261215-global-registry-evolution/validation-log.md)，发布 `1.4.0-beta.3` 预发版。标签固定于 `52f6e9a`，项目结构仍为 v7。[公开包核验](work-items/W-20261215-global-registry-evolution/progress/005-beta3预发布与下载核验.md)和[本机安装及项目同步](work-items/W-20261216-local-beta3-upgrade/validation-log.md)分别完成。
+
+### 2026-12-17 - 真实接入复盘与下一轮交接
+
+- 已整理[真实接入案例](work-items/W-20261217-global-registry-hardening/progress/001-实践评估与迭代交接.md)和[规模及异常对照](work-items/W-20261217-global-registry-hardening/validation-log.md)。批量升级与迁移可完成至 200 项。跨日恢复、预检与授权、历史资料、查询上限及端到端操作成本仍需处理。
+- [新工作项](work-items/W-20261217-global-registry-hardening/README.md)承接下一轮方案讨论。未实施产品修改或确定版本。无需更多真实项目试用，建议开发后用独立环境进行黑盒验收。
+
+### 2026-12-17 - 登记簿加固本地修复
+
+- [跨日恢复、预检和大树查询](work-items/W-20261217-global-registry-hardening/progress/002-登记簿加固与隔离验证.md)已完成首轮本地验证。未更新安装包或真实登记簿。文档治理另记入[后续迭代](capability-ideas.md)。

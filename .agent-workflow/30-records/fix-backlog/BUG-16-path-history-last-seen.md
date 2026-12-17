@@ -2,10 +2,10 @@
 
 - 编号：#16
 - 定级：值得修
-- 状态：已验证
+- 状态：已随版本发布
 - 发现版本：1.4.0-beta.2
 - 复现版本：1.4.0-beta.2
-- 修复版本：—
+- 修复版本：1.4.0-beta.3（预发布）
 - 认领工作项：`W-20261215-global-registry-evolution`
 - 验证证据：[复现及修复验证](#验证记录)
 - 来源：beta.2 隔离登记簿与 SQLite 迁址实测，见[项目验证日志](../validation-log.md#review-beta2-20261214)。
@@ -51,6 +51,8 @@
 2026-12-15 由 [W-20261215-global-registry-evolution](../work-items/W-20261215-global-registry-evolution/work-item.md) 认领，验收组 I2。尚未开始修复。
 
 ## 验证记录
+
+2026-12-16 本项已随 [1.4.0-beta.3 预发布](../work-items/W-20261215-global-registry-evolution/progress/005-beta3预发布与下载核验.md)，发行提交 `52f6e9a`。
 
 2026-12-15 开发分支隔离验证通过。在临时项目反复迁址，验证两条路径历史的首次、末次时间分别与对应事件的最早、最晚时间一致。[验证范围](../work-items/W-20261215-global-registry-evolution/validation-log.md)。尚未发布。
 

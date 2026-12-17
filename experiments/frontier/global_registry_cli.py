@@ -16,6 +16,9 @@ except ImportError:
     from global_registry import GlobalRegistry, RegistryError, result_envelope
 
 
+RETENTION_NOTICE = '请单独核对历史资料和留存授权，无需因警告重试迁移。'
+
+
 class RegistryParser(argparse.ArgumentParser):
     def error(self, message):
         if '--json' in message or '--registry-home' in message:
@@ -96,10 +99,14 @@ def _parser():
     query_list.add_argument("--limit", type=int, default=100)
     query_show = query_commands.add_parser("show")
     query_show.add_argument("workflow_id")
+    locate = query_commands.add_parser('locate', help='按指定目录核对工作流身份，不扫描下级')
+    locate.add_argument('project', type=Path)
     query_subtree = query_commands.add_parser("subtree")
     query_subtree.add_argument("workflow_id")
     query_subtree.add_argument("--max-depth", type=int, default=3)
     query_subtree.add_argument("--max-nodes", type=int, default=100)
+    query_subtree.add_argument('--page-size', type=int, help='显式分页，每页最多 100 项，总范围由 --max-nodes 限定')
+    query_subtree.add_argument('--cursor', help='按 next_cursor 续页，保留原范围和页大小。末页仍需核对截断和各页缺口')
     commands.add_parser("doctor", help="检查中央登记簿")
     backup = commands.add_parser("backup", help="创建 SQLite 一致性备份")
     backup.add_argument("destination", type=Path, nargs="?")
@@ -128,6 +135,13 @@ def _dispatch(args):
         result = registry_migration.execute(registry, args.migration_command, source=getattr(args, 'source', None),
             projects=getattr(args, 'project', ()), fingerprint=getattr(args, 'plan_fingerprint', None),
             transaction=getattr(args, 'transaction', None), writers_stopped=getattr(args, 'writers_stopped', False))
+        # 仅调整终态回执的资料建议，保留原事务日志和首次预检结果。
+        if result.get('state') in ('completed', 'rolled_back') and result.get('warnings'):
+            result = dict(result, warnings=[
+                dict(w, recovery=RETENTION_NOTICE)
+                if isinstance(w, dict) and w.get('code') == 'evidence_retention_expired' and 'recovery' in w else w
+                for w in result['warnings']
+            ])
     elif args.command in ('adopt', 'reconcile'):
         items, gaps = [], []
         for project in dict.fromkeys(args.project):
@@ -169,8 +183,11 @@ def _dispatch(args):
         result = registry.list_nodes(args.limit)
     elif command == "query.show":
         result = registry.show(args.workflow_id)
+    elif command == 'query.locate':
+        result = registry.locate(args.project)
     elif command == "query.subtree":
-        result = registry.subtree(args.workflow_id, args.max_depth, args.max_nodes)
+        result = registry.subtree(args.workflow_id, args.max_depth, args.max_nodes,
+                                  page_size=args.page_size, cursor=args.cursor)
     elif args.command == "doctor":
         result = registry.doctor()
     elif args.command == "backup":
@@ -188,9 +205,51 @@ def _dispatch(args):
                                    truncated=result.get("truncated", False), gaps=result.get("gaps"))
 
 
-def _human(command, envelope):
+def _migration_summary(data, warnings):
+    state = data['state']
+    title = {'completed': '迁移已完成', 'rolled_back': '迁移已回退',
+             'prepared': '迁移尚未完成', 'rolling_back': '迁移回退尚未完成'}[state]
+    progress = '回退进度' if state in ('rolling_back', 'rolled_back') else '迁移进度'
+    notice = '，另有 {} 条警告'.format(len(warnings)) if warnings else ''
+    lines = ['{}，{} {}/{}{}。'.format(title, progress, data['processed'], data['total'], notice),
+             '事务 {transaction}  {state}'.format(**data)]
+    if state in ('prepared', 'rolling_back'):
+        action = '选择续办或回退' if state == 'prepared' else '继续回退'
+        lines.append('请保持停写，核对事务和授权后{}。进度计数仅供参考。'.format(action))
+    elif warnings:
+        lines.append(RETENTION_NOTICE)
+    return lines
+
+
+def _subtree_summary(data, truncated, gaps):
+    count = len(data['items'])
+    cursor = data['next_cursor']
+    multiple_pages = count < data['selected_count']
+    parts = ['本页返回 {} 项'.format(count)]
+    if multiple_pages:
+        parts.append('本次选中 {} 项'.format(data['selected_count']))
+        parts.append('仍有下一页' if cursor else '已到末页')
+    if truncated:
+        parts.append('受节点数或深度限制，范围已截断（子树共 {} 项）'.format(data['total']))
+    if any(gap['code'] != 'subtree_truncated' for gap in gaps):
+        parts.append('本页有缺口')
+    lines = ['，'.join(parts) + '。']
+    if cursor:
+        lines.append('保留原范围和页大小，继续查询下一页，请追加 --cursor ' + cursor)
+    elif multiple_pages:
+        lines.append('请合并各页结果，核对各页缺口后再判断覆盖范围。')
+    return lines
+
+
+def _summary(command, envelope):
     data = envelope.get("data", {})
     status = envelope.get("status")
+    if status == 'error':
+        return ['操作未完成（失败）']
+    if command.startswith('migrate.') and 'transaction' in data:
+        return _migration_summary(data, envelope['warnings'])
+    if command == 'query.subtree':
+        return _subtree_summary(data, envelope['truncated'], envelope['gaps'])
     messages = {
         "init": "中央登记簿已初始化",
         "register": "项目登记完成",
@@ -212,14 +271,17 @@ def _human(command, envelope):
         title = "查询完成"
     else:
         title = messages.get(command, "操作完成")
-    lines = ["{}（{}）".format(title if status != "error" else "操作未完成", {"ok": "成功", "partial": "部分完成", "error": "失败"}[status])]
+    return ["{}（{}）".format(title, {"ok": "成功", "partial": "部分完成"}[status])]
+
+
+def _human(command, envelope):
+    data = envelope.get('data', {})
+    lines = _summary(command, envelope)
     if command == 'migrate.plan' and 'plan_fingerprint' in data:
         lines.append('整库计划 {}，{}'.format(data['plan_fingerprint'], '可执行' if data['can_apply'] else '不可执行'))
         lines.append('预计合并后登记 {projected_projects} 项，保留关系 {projected_edges} 条'.format(**data))
     elif command == 'migrate.status' and data.get('state') == 'idle':
         lines.append('当前没有待处理的迁移。查询历史结果请指定 --transaction 事务号。')
-    elif command.startswith('migrate.') and 'transaction' in data:
-        lines.append('事务 {transaction}  {state}  {processed}/{total}'.format(**data))
     if command == 'policy' and data:
         lines.append('自动登记' + ('已开启' if data['enabled'] else '已关闭'))
         lines.extend('排除 ' + entry for entry in data['excluded'])
@@ -232,10 +294,13 @@ def _human(command, envelope):
     if command == "scan":
         lines.append("候选 {} 个，未启用 {} 个，待补账 {} 个，冲突 {} 个。".format(
             len(data.get("candidates", [])), len(data.get("unenabled", [])), len(data.get("missing", [])), len(data.get("conflicts", []))))
-    elif command.startswith("query.") and "items" in data:
+    elif command == 'query.list' and 'items' in data:
         lines.append("返回 {} 项{}。".format(len(data["items"]), "，结果已截断" if envelope.get("truncated") else ""))
     elif command in ("backup", "restore", "export"):
         lines.append("目标：{}".format(data.get("destination", data.get("source", ""))))
+    gaps = ['缺口：' + _detail(gap) for gap in envelope.get('gaps', [])]
+    if command == 'query.subtree':
+        lines.extend(gaps)
     for item in data.get("items", data.get("candidates", [])):
         detail = item.get('item', item)
         label = {'blocked': '阻断', 'reuse': '复用', 'add': '新增', 'unenabled': '未显式启用',
@@ -249,9 +314,12 @@ def _human(command, envelope):
         lines.append('{display_name}  {workflow_id}  {path}'.format(**item))
     for edge in data.get("edges", []):
         lines.append("{} —{}→ {}".format(edge["source"], edge["kind"], edge["target"]))
-    for gap in envelope.get("gaps", []):
-        lines.append('缺口：' + _detail(gap))
+    if command != 'query.subtree':
+        lines.extend(gaps)
     for warning in envelope.get("warnings", []):
+        # 同一建议在迁移摘要中只展示一次。
+        if command.startswith('migrate.') and isinstance(warning, dict) and warning.get('recovery') == RETENTION_NOTICE:
+            warning = dict(warning, recovery=None)
         lines.append('警告：' + _detail(warning))
     return "\n".join(lines) + "\n"
 

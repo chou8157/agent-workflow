@@ -2,7 +2,7 @@
 
 | 定级 | 状态 | 发现及复现版本 | 修复版本 | 认领工作项 |
 | --- | --- | --- | --- | --- |
-| 必须修 | 已验证 | 1.4.0-beta.2 | — | `W-20261215-global-registry-evolution` |
+| 必须修 | 已随版本发布 | 1.4.0-beta.2 | 1.4.0-beta.3（预发布） | `W-20261215-global-registry-evolution` |
 
 ## 问题与复现
 
@@ -24,6 +24,8 @@
 2026-12-15 由 [W-20261215-global-registry-evolution](../work-items/W-20261215-global-registry-evolution/work-item.md) 认领，验收组 B1。尚未开始修复。
 
 ## 验证记录
+
+2026-12-16 本项已随 [1.4.0-beta.3 预发布](../work-items/W-20261215-global-registry-evolution/progress/005-beta3预发布与下载核验.md)，发行提交 `52f6e9a`。
 
 2026-12-15 开发分支隔离验证通过。身份和位置冲突拒绝后，原锚点和中央版本保持不变。缺少锚点且位置冲突时不创建文件。保留中央暂不可用后的补账路径。[验证范围](../work-items/W-20261215-global-registry-evolution/validation-log.md)。尚未发布。
 

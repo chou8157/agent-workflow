@@ -189,6 +189,8 @@ def build_upgrade_plan(project: Path) -> dict[str, object]:
     items_root = task_context.work_items_dir(project)
     try:
         check_path(project, items_root, "directory")
+        task_context.require_local_directory(items_root.parent)
+        task_context.require_local_directory(items_root)
         for item in sorted(items_root.glob("W-*")):
             artifact_issues.extend(artifact_policy.inspect_work_item(item))
     except (OSError, ValueError) as error:

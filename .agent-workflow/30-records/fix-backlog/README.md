@@ -1,6 +1,6 @@
 # 遗留问题公共看板
 
-截至 2026-12-15 共 **21 条**，其中 **9 条待认领**（必须修 2、值得修 4、顺手修 3），**7 条已验证待发布**，另 5 条已随 `1.4.0-beta.2` 预发布。
+截至 2026-12-17 共 **22 条**，其中 **9 条待认领**（必须修 2、值得修 4、顺手修 3），另有 1 条已验证待发布。已有 5 条随 `1.4.0-beta.2`、7 条随 `1.4.0-beta.3` 预发布。稳定版仍为 `1.3.0`。
 
 [双版本复核记录](../validation-log.md#review-beta2-20261214) · [预发布核验](../work-items/W-20261211-release-1-4-0-beta-2/validation-log.md) · [本机安装核验](../work-items/W-20261214-local-beta2-upgrade/validation-log.md)
 
@@ -14,7 +14,9 @@
 
 2026-12-14 依据 1.3.0 和 1.4.0-beta.2 组合包实测补充 #1–#10b，新增 #11–#17。发现版本按首次登记时的审查版本记录，不推定最早引入版本。待认领条目的证据说明当前行为，修复验收留待后续工作项。已随版本发布的条目以“修复版本”列标明渠道，稳定版仍为 1.3.0。
 
-2026-12-15 在[旧关系迁移准备](../work-items/W-20261215-global-registry-evolution/validation-log.md)中用源码和 beta.2 安装包复现 #18、#19。用户随后确认本工作项认领 #12、#16、#18、#19，均待实施。
+2026-12-15 在[旧关系迁移准备](../work-items/W-20261215-global-registry-evolution/validation-log.md)中用源码和 beta.2 安装包复现 #18、#19。用户随后确认本工作项认领 #12、#16、#18、#19，当时均待实施。
+
+2026-12-16 上述四项与[升级安全修复](../work-items/W-20261215-upgrade-safety/validation-log.md) #5、#6、#7b 一并随 [beta.3 预发布](../work-items/W-20261215-global-registry-evolution/progress/005-beta3预发布与下载核验.md)。2026-12-17 根据[使用评估](../work-items/W-20261217-global-registry-hardening/validation-log.md)登记 #20。其余就绪与授权策略等候方案评审，未认领。
 
 ## 看板总表
 
@@ -24,23 +26,24 @@
 | #2 | "本轮变更"记入无关脏文件 | 必须修 | 已随版本发布 | 1.3.0 | 1.4.0-beta.2（预发布） | [BUG-02](BUG-02-changed-files-scope.md) | W-20261210-adaptive-collaboration | [正式验收](../work-items/W-20261210-adaptive-collaboration/progress/004-正式验收.md)、[复核](BUG-02-changed-files-scope.md#验证记录) | 快照明确非本轮归属，未引入自动归属推断。 |
 | #3 | 禁词表误杀 + 多处判定相反 | 必须修 | 已随版本发布 | 1.3.0 | 1.4.0-beta.2（预发布） | [BUG-03](BUG-03-forbidden-words-mismatch.md) | W-20261211-delivery-governance-bugs | [独立验收](../work-items/W-20261211-delivery-governance-bugs/progress/003-独立场景验收.md)、[复核](BUG-03-forbidden-words-mismatch.md#验证记录) | 统一普通规则，存量检查不新增敏感词规则。 |
 | #4 | 审批门缺失 + 假 `approved_at` | 必须修 | 已随版本发布 | 1.3.0 | 1.4.0-beta.2（预发布） | [BUG-04](BUG-04-publish-gate-missing.md) | W-20261211-delivery-governance-bugs | [独立验收](../work-items/W-20261211-delivery-governance-bugs/progress/003-独立场景验收.md)、[复核](BUG-04-publish-gate-missing.md#验证记录) | 仅审批门和时间，正文绑定见 #13。 |
-| #5 | `recover-project` 恢复入口必崩 | 必须修 | 已验证 | 1.3.0 | — | [BUG-05](BUG-05-recover-entry-crash.md) | `W-20261215-upgrade-safety` | [修复验证](BUG-05-recover-entry-crash.md#验证记录) | **必须与 #6 同批申领、联合交付**，覆盖未完成事务下的写入入口。 |
-| #6 | 硬崩溃恢复覆盖用户修改 | 必须修 | 已验证 | 1.3.0 | — | [BUG-06](BUG-06-crash-recovery-clobber.md) | `W-20261215-upgrade-safety` | [修复验证](BUG-06-crash-recovery-clobber.md#验证记录) | **必须与 #5 同批**，先保护用户修改，再放通恢复入口。 |
+| #5 | `recover-project` 恢复入口必崩 | 必须修 | 已随版本发布 | 1.3.0 | 1.4.0-beta.3（预发布） | [BUG-05](BUG-05-recover-entry-crash.md) | `W-20261215-upgrade-safety` | [修复验证](BUG-05-recover-entry-crash.md#验证记录) | **必须与 #6 同批申领、联合交付**，覆盖未完成事务下的写入入口。 |
+| #6 | 硬崩溃恢复覆盖用户修改 | 必须修 | 已随版本发布 | 1.3.0 | 1.4.0-beta.3（预发布） | [BUG-06](BUG-06-crash-recovery-clobber.md) | `W-20261215-upgrade-safety` | [修复验证](BUG-06-crash-recovery-clobber.md#验证记录) | **必须与 #5 同批**，先保护用户修改，再放通恢复入口。 |
 | #7a | 升级冲突标记正文被丢弃 | 值得修 | 待认领 | 1.3.0 | — | [BUG-07a](BUG-07a-conflict-content-dropped.md) | — | [实测](BUG-07a-conflict-content-dropped.md#验证记录) | 不得在 plan 阶段写盘（只读被测试钉死）；冲突文件须进事务写集 |
-| #7b | 陈旧计划覆盖用户较新修改 | 必须修 | 已验证 | 1.3.0 | — | [BUG-07b](BUG-07b-stale-plan-overwrite.md) | `W-20261215-upgrade-safety` | [修复验证](BUG-07b-stale-plan-overwrite.md#验证记录) | 覆盖事务开始后到实际写入前的变更窗口。 |
+| #7b | 陈旧计划覆盖用户较新修改 | 必须修 | 已随版本发布 | 1.3.0 | 1.4.0-beta.3（预发布） | [BUG-07b](BUG-07b-stale-plan-overwrite.md) | `W-20261215-upgrade-safety` | [修复验证](BUG-07b-stale-plan-overwrite.md#验证记录) | 覆盖事务开始后到实际写入前的变更窗口。 |
 | #8 | 符号链接项目根判定不一致 | 顺手修 | 已随版本发布 | 1.3.0 | 1.4.0-beta.2（预发布） | [BUG-08](BUG-08-symlink-root-inconsistency.md) | W-20261211-delivery-governance-bugs | [独立验收](../work-items/W-20261211-delivery-governance-bugs/progress/003-独立场景验收.md)、[复核](BUG-08-symlink-root-inconsistency.md#验证记录) | 仅修复根别名误报，内部不安全链接仍阻断。 |
 | #9 | supersede 非原子留单向引用 | 值得修 | 待认领 | 1.3.0 | — | [BUG-09](BUG-09-supersede-non-atomic.md) | — | [实测](BUG-09-supersede-non-atomic.md#验证记录) | 核对双向引用和失败重试，通用写入协议另行评估。 |
 | #10a | 基线惰性建立（scaffold 落基线） | 顺手修 | 待认领 | 1.3.0 | — | [BUG-10a](BUG-10a-baseline-lazy-init.md) | — | [实测](BUG-10a-baseline-lazy-init.md#验证记录) | 注意 `--overwrite` 模式基线同步重建语义 |
 | #10b | 基线信任模型（接受非模板来源） | 顺手修 | 待认领 | 1.3.0 | — | [BUG-10b](BUG-10b-baseline-trust-model.md) | — | [实测](BUG-10b-baseline-trust-model.md#验证记录) | **ADR 级决策**，先立项决策再修，不顺手改 |
 | #11 | 收口遇到可预期的输入错误时输出 Python 调用栈 | 顺手修 | 待认领 | 1.4.0-beta.2 | — | [BUG-11](BUG-11-finalize-entry-traceback.md) | — | [实测](BUG-11-finalize-entry-traceback.md#验证记录) | 保持退出码 1 和成功输出格式。 |
-| #12 | 登记簿 CLI 参数帮助不足，人读输出难以区分登记结果 | 顺手修 | 已验证 | 1.4.0-beta.2 | — | [BUG-12](BUG-12-cli-output-conformance.md) | `W-20261215-global-registry-evolution` | [修复验证](BUG-12-cli-output-conformance.md#验证记录) | 限登记簿，保留 JSON 协议与前置参数用法。 |
+| #12 | 登记簿 CLI 参数帮助不足，人读输出难以区分登记结果 | 顺手修 | 已随版本发布 | 1.4.0-beta.2 | 1.4.0-beta.3（预发布） | [BUG-12](BUG-12-cli-output-conformance.md) | `W-20261215-global-registry-evolution` | [修复验证](BUG-12-cli-output-conformance.md#验证记录) | 限登记簿，保留 JSON 协议与前置参数用法。 |
 | #13 | 审批后手改正文仍可沿用原审批发布 | 必须修 | 待认领 | 1.4.0-beta.2 | — | [BUG-13](BUG-13-approval-content-binding.md) | — | [实测](BUG-13-approval-content-binding.md#验证记录) | 与 #4 分开，明确历史审批缺少正文摘要时的处理。 |
 | #14 | 收口和记活动整组重试会重复计入汇总 | 值得修 | 待认领 | 1.4.0-beta.2 | — | [BUG-14](BUG-14-closeout-activity-replay.md) | — | [实测](BUG-14-closeout-activity-replay.md#验证记录) | 区分同一次操作重试和真实的后续工作。 |
 | #15 | 收口覆盖 Markdown 围栏中的用户示例 | 必须修 | 待认领 | 1.4.0-beta.2 | — | [BUG-15](BUG-15-finalize-overwrites-example.md) | — | [实测](BUG-15-finalize-overwrites-example.md#验证记录) | 只更新明确受管的摘要位置。 |
-| #16 | 登记簿迁回曾用路径时 last_seen 未更新 | 值得修 | 已验证 | 1.4.0-beta.2 | — | [BUG-16](BUG-16-path-history-last-seen.md) | `W-20261215-global-registry-evolution` | [修复验证](BUG-16-path-history-last-seen.md#验证记录) | 核对历史时间，保持身份和当前路径正确。 |
+| #16 | 登记簿迁回曾用路径时 last_seen 未更新 | 值得修 | 已随版本发布 | 1.4.0-beta.2 | 1.4.0-beta.3（预发布） | [BUG-16](BUG-16-path-history-last-seen.md) | `W-20261215-global-registry-evolution` | [修复验证](BUG-16-path-history-last-seen.md#验证记录) | 核对历史时间，保持身份和当前路径正确。 |
 | #17 | 批准或发布写入中断后交付元数据损坏，原 ID 无法直接重试 | 值得修 | 待认领 | 1.4.0-beta.2 | — | [BUG-17](BUG-17-delivery-partial-write.md) | — | [实测](BUG-17-delivery-partial-write.md#验证记录) | 与 #9 分开，写入协议变更须单独评估。 |
-| #18 | 全局库经兼容接入命令可给子项目增加第二个父级 | 必须修 | 已验证 | 1.4.0-beta.2 | — | [BUG-18](BUG-18-registry-parent-bypass.md) | `W-20261215-global-registry-evolution` | [修复验证](BUG-18-registry-parent-bypass.md#验证记录) | 保留独立旧库的既有语义，存量多父只诊断。 |
-| #19 | 身份冲突拒绝登记后仍改写既有锚点 | 必须修 | 已验证 | 1.4.0-beta.2 | — | [BUG-19](BUG-19-registry-conflict-anchor.md) | `W-20261215-global-registry-evolution` | [修复验证](BUG-19-registry-conflict-anchor.md#验证记录) | 区分确定冲突与中央暂不可用时的待补处理。 |
+| #18 | 全局库经兼容接入命令可给子项目增加第二个父级 | 必须修 | 已随版本发布 | 1.4.0-beta.2 | 1.4.0-beta.3（预发布） | [BUG-18](BUG-18-registry-parent-bypass.md) | `W-20261215-global-registry-evolution` | [修复验证](BUG-18-registry-parent-bypass.md#验证记录) | 保留独立旧库的既有语义，存量多父只诊断。 |
+| #19 | 身份冲突拒绝登记后仍改写既有锚点 | 必须修 | 已随版本发布 | 1.4.0-beta.2 | 1.4.0-beta.3（预发布） | [BUG-19](BUG-19-registry-conflict-anchor.md) | `W-20261215-global-registry-evolution` | [修复验证](BUG-19-registry-conflict-anchor.md#验证记录) | 区分确定冲突与中央暂不可用时的待补处理。 |
+| #20 | 整库迁移中断后无关历史证据过期同时阻断续办与回退 | 必须修 | 已验证 | 1.4.0-beta.3 | — | [BUG-20](BUG-20-migration-recovery-expiry.md) | W-20261217-global-registry-hardening | [隔离验证](BUG-20-migration-recovery-expiry.md#验证记录) | 本地验证，未发布。 |
 
 ## 看板使用规则
 

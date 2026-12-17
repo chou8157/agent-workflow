@@ -52,7 +52,15 @@ def _outside(path, source_root, registry=None, sources=()):
     return path
 
 
-def write_report(report, destination, *, source_root=None, registry=None, sources=()):
+def _verify_result(result, source_root):
+    registry = result.get('_registry')
+    # self 只携带输出保护所需的路径，不打开关系库。
+    node_workflow.verify_run(dict(source_root=str(Path(source_root).resolve()), guards=result['_guards'],
+                                  sources=result['_sources'], registry=registry if registry and 'revision' in registry else None),
+                             source_root)
+
+
+def write_report(report, destination, *, source_root=None, registry=None, sources=(), result=None):
     """原子写入；提供 source_root 时额外保护已知来源与关系资料。"""
     if source_root is None and (registry is not None or sources):
         raise ValueError("受保护的报告保存必须明确提供 source_root")
@@ -71,6 +79,8 @@ def write_report(report, destination, *, source_root=None, registry=None, source
             checked = _outside(requested, source_root, registry, sources)
             if checked != destination:
                 raise ValueError("报告输出路径在保存期间发生变化，请核对后重试")
+        if result is not None:
+            _verify_result(result, source_root)
         os.replace(temporary, str(destination))
     finally:
         if os.path.exists(temporary):
@@ -114,9 +124,10 @@ def generate(project, source_root, denied=(), start_date=None, end_date=None,
                                          max_nodes=max_nodes, max_depth=max_depth)
     else:
         raise ValueError("报告范围必须是 self 或 subtree")
-    if start_date is None:
-        return result, mvp_light.render_markdown(result, scope=scope)
-    return result, mvp_light.render_activity_window(result, start_date, end_date, scope=scope)
+    report = (mvp_light.render_markdown(result, scope=scope) if start_date is None else
+              mvp_light.render_activity_window(result, start_date, end_date, scope=scope))
+    _verify_result(result, source_root)
+    return result, report
 
 
 def main(argv=None):
@@ -139,7 +150,7 @@ def main(argv=None):
             sys.stdout.write(report)
         else:
             destination = write_report(report, args.output, source_root=args.source_root,
-                                       registry=result.get("_registry"), sources=result.get("_sources", ()))
+                                       registry=result.get("_registry"), sources=result.get("_sources", ()), result=result)
             sys.stdout.write("报告已写入：{}\n".format(destination))
         return 0 if result["status"] == "full" else 2
     except Exception as error:

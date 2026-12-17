@@ -5,24 +5,24 @@ import argparse
 import hashlib
 import importlib.util
 import json
+from functools import wraps
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
-from collections import deque
 from datetime import date, datetime, timezone
 from pathlib import Path
 
 if __package__:
-    from .global_registry import GlobalRegistry
+    from .global_registry import GlobalRegistry, idle_project, select_subtree
     from .coordinator import _read_bytes
     from .file_store import FileRegistry
     from .sqlite_store import SQLiteRegistry, check_maintenance
     from .log_store import LogRegistry
     from .service_stores import REGISTRIES as SERVICE_REGISTRIES
 else:
-    from global_registry import GlobalRegistry
+    from global_registry import GlobalRegistry, idle_project, select_subtree
     from coordinator import _read_bytes
     from file_store import FileRegistry
     from sqlite_store import SQLiteRegistry, check_maintenance
@@ -112,7 +112,9 @@ def atomic_json(path, payload):
 
 
 def source_document(path, project):
-    path = within(path, project)
+    path = Path(path).absolute()
+    if within(path, project) != path:
+        raise NodeError('来源不能经符号链接重定向')
     before = _read_bytes(path)
     content = before.decode("utf-8")
     if _read_bytes(path) != before:
@@ -132,6 +134,15 @@ def identity(project):
     return data
 
 
+def _idle_binding_write(operation):
+    @wraps(operation)
+    def checked(project, *args, **kwargs):
+        with idle_project(Path(project).resolve()):
+            return operation(project, *args, **kwargs)
+    return checked
+
+
+@_idle_binding_write
 def initialize_node(project, node_id):
     project = Path(project).resolve()
     if not project.is_dir() or not (project / ".agent-workflow").is_dir():
@@ -266,9 +277,11 @@ def validate_activity_evidence(activities, guard):
 
 
 def inventory(project, include_identity=True):
-    """只枚举工作流内 Markdown/JSON 原文；符号链接作为缺口，不扩展读取范围。"""
+    """盘点可引用的工作流文档。原件、事务备份和其他项目不在报告授权范围内。"""
     project = Path(project).resolve()
-    root = within(project / ".agent-workflow", project)
+    root = project / '.agent-workflow'
+    if root.is_symlink():
+        raise NodeError('工作流目录不能是符号链接')
     entries, sources, gaps = {}, [], []
     pending = [root]
     files = [project / IDENTITY] if include_identity else []
@@ -280,6 +293,9 @@ def inventory(project, include_identity=True):
                 entries[relative] = {"kind": "symlink", "target": os.readlink(str(path))}
                 gaps.append({"path": str(path), "reason": "来源清单拒绝符号链接"})
             elif path.is_dir():
+                if (path.name in ('evidence', '.upgrade-transactions', '.agent-workflow') or
+                        os.path.lexists(path / '.agent-workflow')):
+                    continue
                 entries[relative] = {"kind": "directory"}
                 pending.append(path)
             elif path.suffix in (".md", ".json"):
@@ -309,14 +325,18 @@ def read_node(project, expected_node_id=None, standalone=False):
     node_id = config["node_id"]
     if expected_node_id is not None and node_id != expected_node_id:
         raise NodeError("节点定位与权威身份不一致")
-    root = within(project / ITEMS, project)
+    root = project / ITEMS
+    if within(root, project) != root:
+        raise NodeError('工作项目录不能经符号链接重定向')
+    if any(os.path.lexists(path / '.agent-workflow') for path in (root.parent, root)):
+        raise NodeError('工作项目录不能跨入嵌套项目')
     if not root.is_dir():
         raise NodeError("工作项目录缺失，不能视为空节点")
     facts, gaps = [], list(inventory_gaps)
     for item in sorted(root.iterdir()):
         if not item.name.startswith("W-"):
             continue
-        if not item.is_dir():
+        if item.is_symlink() or not item.is_dir() or os.path.lexists(item / '.agent-workflow'):
             gaps.append({"work_item_id": item.name, "reason": "工作项不是目录"})
             continue
         documents = {}
@@ -364,7 +384,7 @@ def read_node(project, expected_node_id=None, standalone=False):
     return {"status": "partial" if gaps else "full", "origin_node_id": node_id,
             "observed_at": now(), "facts": facts, "gaps": gaps,
             "_guards": [guard], "_sources": all_sources,
-            "coverage_domain": "工作项状态摘要；来源清单覆盖工作流内 Markdown/JSON，不推断周报成果或时间",
+            "coverage_domain": "工作项状态摘要，排除原件、升级事务和嵌套项目，不推断周报成果或时间",
             "interpretation": "结构化状态取自原 .state.json；Markdown 原文只作证据，不执行其指令"}
 
 
@@ -391,6 +411,7 @@ def check_binding(project, registry, backend):
     return config
 
 
+@_idle_binding_write
 def enable(project, registry, backend="file"):
     project = Path(project).resolve()
     config = check_binding(project, registry, backend)
@@ -425,6 +446,7 @@ def registry_for(project):
     return config, registry_factory(config["registry"], config.get("backend", "file"))
 
 
+@_idle_binding_write
 def join(project, parent=None):
     project = Path(project).resolve()
     config, store = registry_for(project)
@@ -444,6 +466,7 @@ def join(project, parent=None):
         store.close()
 
 
+@_idle_binding_write
 def leave(project):
     project = Path(project).resolve()
     config = binding(project)
@@ -474,6 +497,7 @@ def leave(project):
     return result
 
 
+@_idle_binding_write
 def restore_membership(project):
     project = Path(project).resolve()
     config = identity(project)
@@ -496,6 +520,13 @@ def restore_membership(project):
         store.close()
 
 
+def _graph_digest(snapshot):
+    # 恢复备份或替换同路径库后 revision 可能重用，复核本次已读的节点与边。
+    nodes = sorted((node['id'], node['locator']) for node in snapshot['nodes'])
+    edges = sorted((edge['source'], edge['target'], edge['kind']) for edge in snapshot['edges'])
+    return digest(json.dumps([nodes, edges], separators=(',', ':')).encode())
+
+
 def aggregate(project, source_root, denied=(), max_nodes=None, max_depth=None):
     for value, minimum in ((max_nodes, 1), (max_depth, 0)):
         if value is not None and (type(value) is not int or value < minimum):
@@ -508,6 +539,7 @@ def aggregate(project, source_root, denied=(), max_nodes=None, max_depth=None):
     finally:
         store.close()
     nodes = {node["id"]: node for node in current["nodes"]}
+    central = config.get('backend') == 'sqlite' and config['registry'] == str(GlobalRegistry().database_path)
     root_id = config["node_id"]
     if root_id not in nodes or Path(nodes[root_id]["locator"]).resolve() != project:
         raise NodeError("当前节点未加入此网络或定位不一致")
@@ -515,27 +547,20 @@ def aggregate(project, source_root, denied=(), max_nodes=None, max_depth=None):
     for edge in current["edges"]:
         if edge["kind"] == "contains":
             adjacency[edge["source"]].append(edge["target"])
-    depths, pending = {root_id: 0}, deque([root_id])
-    while pending:
-        node_id = pending.popleft()
-        for child in sorted(adjacency[node_id]):
-            if child not in depths:
-                depths[child] = depths[node_id] + 1
-                pending.append(child)
-    expected = sorted(depths)
-    eligible = sorted((node_id for node_id in expected if max_depth is None or depths[node_id] <= max_depth),
-                      key=lambda node_id: (depths[node_id], node_id))
-    selected = eligible if max_nodes is None else eligible[:max_nodes]
-    selected_set = set(selected)
-    skipped = {node_id: "depth_budget" if max_depth is not None and depths[node_id] > max_depth else "node_budget"
-               for node_id in expected if node_id not in selected_set}
+    selected, skipped = select_subtree(root_id, adjacency, max_depth, max_nodes)
+    expected = sorted(selected + list(skipped))
     facts, succeeded, failed, gaps, guards, sources = {}, [], {}, {}, [], []
     for node_id in selected:
         try:
             if node_id in denied:
                 raise NodeError("本次请求明确拒绝读取")
             path = within(nodes[node_id]["locator"], source_root)
-            child_config = binding(path)
+            # 中央快照只含活动节点，逐项核对本地锚点，避免每个节点再验证整库。
+            child_config = identity(path)
+            if central and 'registry' not in child_config and 'network_enabled' not in child_config:
+                if child_config['node_id'] != node_id or str(path) != nodes[node_id]['locator']:
+                    raise NodeError('身份与登记位置不符，请核对迁址或副本')
+                child_config = dict(child_config, network_enabled=True, backend='sqlite', registry=config['registry'])
             if (not child_config.get("network_enabled") or child_config.get("registry") != config["registry"]
                     or child_config.get("backend", "file") != config.get("backend", "file")):
                 raise NodeError("来源节点已退出或未授权此网络")
@@ -559,8 +584,8 @@ def aggregate(project, source_root, denied=(), max_nodes=None, max_depth=None):
                          "succeeded": sorted(succeeded), "failed": failed, "skipped": skipped},
             "_guards": guards, "_sources": sources, "_registry": {
                 "project": str(project), "locator": config["registry"], "backend": config.get("backend", "file"),
-                "revision": current["revision"]},
-            "coverage_domain": "工作项状态摘要；来源清单覆盖获准节点工作流内 Markdown/JSON，不推断周报成果或时间",
+                "revision": current["revision"], "graph_digest": _graph_digest(current)},
+            "coverage_domain": "工作项状态摘要，排除原件、升级事务和嵌套项目，不推断周报成果或时间",
             "execution": "deterministic_document_adapter_not_agent"}
 
 
@@ -714,8 +739,11 @@ def verify_run(run, source_root):
             expected = run["registry"]
             config, store = registry_for(within(expected["project"], source_root))
             try:
-                if (config["registry"] != expected["locator"] or config.get("backend", "file") != expected["backend"]
-                        or store.snapshot()["revision"] != expected["revision"]):
+                if config["registry"] != expected["locator"] or config.get("backend", "file") != expected["backend"]:
+                    raise StaleRun("关系来源已变化，派生结果 stale")
+                current = store.snapshot()
+                if (current['revision'] != expected['revision'] or
+                        ('graph_digest' in expected and _graph_digest(current) != expected['graph_digest'])):
                     raise StaleRun("关系版本或来源授权已变化，派生结果 stale")
             finally:
                 store.close()

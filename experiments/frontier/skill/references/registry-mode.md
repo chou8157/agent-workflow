@@ -37,6 +37,8 @@ python3 -B "$SKILL_ROOT/scripts/frontier/global_registry_cli.py" --json repair "
 
 ## 关系、查询和注销
 
+已知目录时用 `query locate "$PROJECT"` 核对稳定 ID 与中央位置。遇独立网络时按下文先预览整库。登记、补账、迁址及新增关系遇未完成的项目升级或锁竞争时停止，先处理相应事务。
+
 `overview` 默认显示 100 项，续查使用返回的 `--offset` 和 `--revision`。版本变化后从第一页重查。`rename ID NAME` 修改展示名。`relation reparent CHILD OLD_PARENT NEW_PARENT` 在一次事务内核对并换父。解除 `contains` 后两个项目仍在册。
 
 ```bash
@@ -52,9 +54,12 @@ python3 -B "$SKILL_ROOT/scripts/frontier/global_registry_cli.py" --json unregist
 
 contains 底层为 DAG、禁止环；P1 新增操作限单父。related 对称、允许环、不扩展子树。membership 由 active 状态派生，不单独存储。注销只写墓碑，不删除项目或其他节点；show、relation list 和导出仍能追溯保留的关系。活动列表、子树及旧 SQLite 汇总投影排除墓碑。
 
-列表最多 100 项，子树最多 100 节点、3 层；可以调低预算，超限会带 truncated/gaps。查询按稳定顺序输出，观测时间与可达缺口只在结果中，不回写。SQLite 读取可能建立 WAL/SHM 控制副文件，这不属于登记事实更新。
+列表最多 100 项。普通子树查询限 100 节点、3 层。与报告共用按层级和稳定 ID 选取的规则。获准扩大范围后可用 `query subtree "$WORKFLOW_ID" --page-size 100 --max-nodes 201 --max-depth 10`，每页最多 100 项。包含边随子节点出现一次。
 
-`--json` 使用 `aw-global-registry-result/1` envelope：command/status/registry_id/revision/data/warnings/truncated/gaps 始终存在。revision 来自已读取快照；不可用时为 null。退出码 0 为完整成功，1 为带缺口的部分结果，2 为失败或无可用结果。JSON 写 stdout，错误诊断写 stderr；参数解析错误沿用用法提示。多项目 reconcile 分别执行并返回成功项与失败缺口，不承诺跨项目事务。
+- `data.next_cursor` 有值就还有下一页，即使 `status=ok` 且 `truncated=false`。在原授权内保留范围和页大小，用返回值更新 `--cursor`。版本变化后从首页重查。
+- `data.selected_count` 是本次范围选中的总数。读到末页后，合并各页并按身份去重。只有节点数与 `data.total` 一致、未截断且各页 `gaps` 均为空，才能报告子树完整覆盖。`truncated=true` 表示节点数或深度受限，扩大范围须有授权。
+
+`--json` 使用 `aw-global-registry-result/1`，始终包含 command/status/registry_id/revision/data/warnings/truncated/gaps。退出码 0 表示本次命令或当前页成功，1 表示有警告、缺口或部分结果，2 表示失败或无可用结果。JSON 写 stdout，错误诊断写 stderr，参数解析错误沿用用法提示。多项目 reconcile 分别返回成功项与失败缺口，不承诺跨项目事务。revision 来自已读取快照，不可用时为 null。观测时间与可达缺口不回写，SQLite 读取可能建立 WAL/SHM 控制副文件。
 
 ## 迁移一套独立 SQLite 网络
 
@@ -67,6 +72,8 @@ python3 -B "$REGISTRY" --json migrate status --transaction "$TRANSACTION"
 ```
 
 确认 `can_apply`、完整范围和新指纹，并停止所有旧客户端及手工写入后才能执行第二条。先备份两库和原始配置，再导入关系、转换锚点、核验并封存旧库。旧客户端无法识别 `.aw-migration` 标记，切换后不得恢复旧写入。只读核对父级范围和原活动证据。
+
+首次迁移仍要求资料检查通过。已中断事务按原计划和实际锚点核验，进度计数仅供参考。按 `data.state` 判断结果，`completed` 表示迁移已完成，`rolled_back` 表示已回退。两者都可能因历史资料警告返回 `partial` 和退出码 1。单独核对 `warnings` 和留存授权，无需因警告重试迁移。
 
 中断时保留 `migrations/` 和维护标记。`migrate status` 默认查询待处理事务，`idle` 表示当前没有待处理的迁移。核对某次迁移的结果需指定 `--transaction`。继续停写，核对后选择 `migrate resume --transaction "$TRANSACTION" --writers-stopped` 续办，或在切换完成前使用 `migrate rollback` 和相同参数撤销本次增量。配置、身份、备份或库内容漂移时停止处理。开放后禁止自动回退。维护期可继续本地记录和 `self` 查询，子树汇总需等待恢复。
 

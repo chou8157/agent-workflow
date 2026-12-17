@@ -20,8 +20,16 @@ else:
     from storage_common import RevisionConflict, mutated
 
 
+@node_workflow._idle_binding_write
 def connect(project, registry=None, parent=None, node_id=None):
     """显式接入 SQLite 关系；重复调用不清空数据库，不改变已有身份。"""
+    if parent is not None:
+        with node_workflow.idle_project(Path(parent).resolve()):
+            return _connect(project, registry, parent, node_id)
+    return _connect(project, registry, parent, node_id)
+
+
+def _connect(project, registry, parent, node_id):
     project = Path(project).resolve()
     if not (project / ".agent-workflow").is_dir():
         raise ValueError("请先为项目准备原有 .agent-workflow 工作流")
@@ -202,7 +210,7 @@ def main(argv=None):
                 sys.stdout.write(report)
             else:
                 light_report.write_report(report, args.output, source_root=args.source_root,
-                                          registry=result.get("_registry"), sources=result.get("_sources", ()))
+                                          registry=result.get("_registry"), sources=result.get("_sources", ()), result=result)
                 sys.stdout.write("报告已写入：{}\n".format(args.output.resolve()))
                 coverage = result["coverage"]
                 sys.stdout.write("范围：{} 至 {}；节点读取：{}；成功 {}，失败 {}，跳过 {}。日期缺口请查看报告。\n".format(

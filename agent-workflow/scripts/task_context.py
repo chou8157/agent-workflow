@@ -347,18 +347,26 @@ def read_work_item_legacy(path: Path) -> dict[str, str]:
     return metadata
 
 
+def require_local_directory(path: Path) -> None:
+    """先检查记录路径边界，再读取工作项和历史材料。"""
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise ValueError(f"迁移路径必须是普通目录：{path}")
+    if os.path.lexists(path / WORKFLOW_DIR):
+        raise ValueError(f"记录路径包含嵌套项目，拒绝跨项目读取：{path}")
+
+
 def validate_migration_paths(project: Path) -> list[Path]:
     """迁移只访问项目内普通目录和文件，拒绝符号链接及类型冲突。"""
     root = work_items_dir(project)
     for path in (project / WORKFLOW_DIR, root.parent, root):
-        if path.is_symlink() or (path.exists() and not path.is_dir()):
-            raise ValueError(f"迁移路径必须是普通目录：{path}")
+        require_local_directory(path)
     if not root.is_dir():
         return []
     items = []
     for item_path in sorted(root.glob("W-*")):
         if item_path.is_symlink() or not item_path.is_dir():
             raise ValueError(f"工作项路径必须是普通目录：{item_path}")
+        require_local_directory(item_path)
         validate_work_item_id(item_path.name)
         for name in ("work-item.md", STATE_FILENAME, STATE_FILENAME + ".lock"):
             path = item_path / name

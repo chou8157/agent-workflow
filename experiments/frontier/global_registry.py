@@ -9,6 +9,7 @@ from __future__ import annotations
 import contextlib
 import datetime as _datetime
 import fcntl
+import hashlib
 import json
 import os
 import shutil
@@ -35,6 +36,23 @@ MINIMUM_VERSION = {'registration': 7, 'relation': 7, 'migration': 7}
 SUPPORTED_VERSION = 7
 
 
+def select_subtree(root, adjacency, max_depth, max_nodes):
+    """每层按身份排序，同一预算下查询和报告选取相同节点。"""
+    depths, pending = {root: 0}, deque([root])
+    while pending:
+        current = pending.popleft()
+        for child in adjacency.get(current, ()):
+            if child not in depths:
+                depths[child] = depths[current] + 1
+                pending.append(child)
+    ordered = sorted(depths, key=lambda key: (depths[key], key))
+    eligible = [key for key in ordered if max_depth is None or depths[key] <= max_depth]
+    skipped = {key: 'depth_budget' for key in ordered[len(eligible):]}
+    if max_nodes is not None:
+        skipped.update({key: 'node_budget' for key in eligible[max_nodes:]})
+    return eligible[:max_nodes], skipped
+
+
 def require_version(project, feature='relation'):
     workflow = project / '.agent-workflow'
     version = workflow / 'WORKFLOW_VERSION'
@@ -43,6 +61,14 @@ def require_version(project, feature='relation'):
     text = version.read_text(encoding='utf-8').strip()
     if text not in {str(number) for number in range(MINIMUM_VERSION[feature], SUPPORTED_VERSION + 1)}:
         raise RegistryError('工作流版本不满足当前能力要求，请检查升级计划')
+    require_idle(project)
+    return int(text)
+
+
+def require_idle(project):
+    workflow = project / '.agent-workflow'
+    if workflow.is_symlink() or not workflow.is_dir():
+        raise RegistryError('工作流目录异常')
     transactions = workflow / '.upgrade-transactions'
     if transactions.is_symlink() or (transactions.exists() and not transactions.is_dir()):
         raise RegistryError('项目事务目录异常')
@@ -52,9 +78,32 @@ def require_version(project, feature='relation'):
             if directory.is_symlink() or journal.is_symlink() or not journal.is_file():
                 raise RegistryError('存在未完成的项目事务')
             record = _read_json(journal)
-            if not isinstance(record, dict) or record.get('state') not in ('committed', 'recovered'):
+            if (not isinstance(record, dict) or record.get('schema_version') != 1 or
+                    record.get('state') not in ('committed', 'recovered')):
                 raise RegistryError('存在未完成的项目事务')
-    return int(text)
+
+
+@contextlib.contextmanager
+def idle_project(project):
+    """不创建文件，持锁期间禁止发起项目升级。锁竞争直接退出，避免与迁移逆序等待。"""
+    workflow = Path(project) / '.agent-workflow'
+    if workflow.is_symlink() or not workflow.is_dir():
+        raise RegistryError('工作流目录异常')
+    with contextlib.ExitStack() as stack:
+        lock = workflow / '.upgrade-transaction.lock'
+        for path in (workflow, lock):
+            if path == lock and not os.path.lexists(lock):
+                continue
+            if path.is_symlink() or (path == lock and not path.is_file()):
+                raise RegistryError('项目升级锁路径异常')
+            try:
+                descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+                stack.callback(os.close, descriptor)
+                fcntl.flock(descriptor, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            except OSError as error:
+                raise RegistryError('项目升级锁不可用，请核对升级事务') from error
+        require_idle(Path(project))
+        yield
 
 
 class RegistryError(ValueError):
@@ -136,6 +185,8 @@ def _read_json(path):
     try:
         if Path(path).is_symlink():
             raise RegistryError("拒绝符号链接文件：{}".format(path))
+        if not Path(path).is_file():
+            raise RegistryError('需要普通文件：{}'.format(path))
         with Path(path).open("r", encoding="utf-8") as stream:
             return json.load(stream)
     except (OSError, UnicodeError, ValueError) as error:
@@ -496,7 +547,7 @@ class GlobalRegistry:
 
     def _register(self, project, display_name=None, revive=False, repairing=False, confirmation=None, preview=False, automatic=False):
         project = _path(project)
-        with self._project_guard(project):
+        with self._project_guard(project), idle_project(project):
             check_maintenance(self.database_path)
             if not automatic and not revive and not (project / IDENTITY).exists() and not self.enabled(project):
                 raise RegistryError("项目未启用且没有锚点；请显式 register")
@@ -513,7 +564,11 @@ class GlobalRegistry:
             if automatic:
                 require_version(project, 'registration')
             version_path = project / ".agent-workflow" / "WORKFLOW_VERSION"
+            if version_path.is_symlink() or (version_path.exists() and not version_path.is_file()):
+                raise RegistryError('项目结构版本路径不安全')
             version = version_path.read_text(encoding="utf-8").strip() if version_path.is_file() else None
+            if version is not None and version not in {str(n) for n in range(1, SUPPORTED_VERSION + 1)}:
+                raise RegistryError('项目结构版本不受支持')
             now = _now()
             with self._registration_transaction(project, identity, identity_created) as connection:
                 owner = connection.execute("SELECT id FROM nodes WHERE lifecycle='active' AND locator=?", (str(project),)).fetchone()
@@ -769,23 +824,24 @@ class GlobalRegistry:
             return dict(self._meta(connection), status='updated', workflow_id=workflow_id, display_name=name)
 
     def reparent(self, target, expected, replacement):
-        with self._transaction() as connection:
+        with contextlib.ExitStack() as guards, self._transaction() as connection:
             parents = connection.execute("SELECT source FROM edges WHERE target=? AND kind='contains'", (target,)).fetchall()
             if parents != [(expected,)]:
                 raise RegistryError('原父节点已变化或存在多父关系，请重新核对')
             if expected == replacement:
                 return dict(self._meta(connection), status='unchanged')
             for identifier in (target, expected, replacement):
-                self._require_ready(connection, identifier)
+                self._require_ready(connection, identifier, guards)
             connection.execute("DELETE FROM edges WHERE target=? AND kind='contains'", (target,))
             connection.execute("INSERT INTO edges VALUES (?,?,'contains')", (replacement, target))
             self._bump(connection)
             return dict(self._meta(connection), status='updated', source=replacement, target=target)
 
-    def _require_ready(self, connection, identifier):
+    def _require_ready(self, connection, identifier, guards):
         row = connection.execute("SELECT locator FROM nodes WHERE id=? AND lifecycle='active'", (identifier,)).fetchone()
         if not row or str(_path(row[0])) != row[0]:
             raise RegistryError('未找到活动项目或路径已变化')
+        guards.enter_context(idle_project(row[0]))
         identity, created = self._ensure_identity(Path(row[0]))
         if created or identity['node_id'] != identifier:
             raise RegistryError('未找到活动项目或身份不匹配')
@@ -800,7 +856,7 @@ class GlobalRegistry:
             raise RegistryError("contains 禁止自环")
         if kind == "related":
             source, target = sorted((source, target))
-        with self._transaction() as connection:
+        with contextlib.ExitStack() as guards, self._transaction() as connection:
             count = connection.execute("SELECT COUNT(*) FROM nodes WHERE id IN (?,?) AND lifecycle='active'", (source, target)).fetchone()[0]
             if count != 2:
                 raise RegistryError("关系端点必须是活动登记项目")
@@ -808,7 +864,7 @@ class GlobalRegistry:
             if existing:
                 return dict(self._meta(connection), status="unchanged", edge={"source": source, "target": target, "kind": kind})
             for identifier in (source, target):
-                self._require_ready(connection, identifier)
+                self._require_ready(connection, identifier, guards)
             if kind == "contains":
                 try:
                     check_parent(connection, source, target)
@@ -858,6 +914,26 @@ class GlobalRegistry:
         gaps = [{"code": "list_truncated", "limit": limit}] if truncated else []
         return dict(metadata, items=items, truncated=truncated, gaps=gaps + self._reachability(items), observed_at=_now())
 
+    def locate(self, project):
+        """只核对指定目录，不遍历、不登记，也不自动打开独立网络。"""
+        project = _path(project)
+        if (project / '.frontier-backup.json').exists():
+            raise RegistryError('备份不可作为活动项目')
+        identity = self._read_identity(project)
+        key = identity['node_id']
+        if identity.get('network_enabled') is False:
+            raise RegistryError('该目录已退出关联，请核对原网络')
+        if identity.get('registry') and (identity.get('backend') != 'sqlite' or
+                                         _path(identity['registry']) != self.database_path):
+            message = ('独立 SQLite 网络，授权读取来源库后使用 migrate plan 预览整库'
+                       if identity.get('backend') == 'sqlite' else '独立网络，请沿用原有关系库')
+            return dict(workflow_id=key, gaps=[dict(code='independent_network', workflow_id=key, message=message)])
+        with self._transaction(readonly=True) as connection:
+            row = connection.execute('SELECT {} FROM nodes WHERE id=?'.format(self._NODE_COLUMNS), (key,)).fetchone()
+            if row is None or row[1] != str(project) or row[4] != 'active':
+                raise RegistryError('未找到同址活动登记，请核对身份、补账或迁址')
+            return dict(self._meta(connection), workflow_id=key, item=self._row(row))
+
     def show(self, workflow_id):
         with self._transaction(readonly=True) as connection:
             metadata = self._meta(connection)
@@ -886,38 +962,62 @@ class GlobalRegistry:
                 gaps.append({"code": "project_unavailable", "workflow_id": item["workflow_id"], "path": item["path"], "message": str(error)})
         return gaps
 
-    def subtree(self, workflow_id, max_depth=MAX_SUBTREE_DEPTH, max_nodes=MAX_SUBTREE_NODES):
-        if type(max_depth) is not int or not 0 <= max_depth <= MAX_SUBTREE_DEPTH:
-            raise RegistryError("max_depth 超出 0..{}".format(MAX_SUBTREE_DEPTH))
-        if type(max_nodes) is not int or not 1 <= max_nodes <= MAX_SUBTREE_NODES:
-            raise RegistryError("max_nodes 超出 1..{}".format(MAX_SUBTREE_NODES))
+    def subtree(self, workflow_id, max_depth=MAX_SUBTREE_DEPTH, max_nodes=MAX_SUBTREE_NODES,
+                *, page_size=None, cursor=None):
+        paged = page_size is not None
+        if paged and (type(page_size) is not int or not 1 <= page_size <= MAX_SUBTREE_NODES):
+            raise RegistryError('每页节点数必须在 1 到 100 之间')
+        if not paged and cursor is not None:
+            raise RegistryError('续查须指定原分页大小')
+        if type(max_depth) is not int or max_depth < 0 or (not paged and max_depth > MAX_SUBTREE_DEPTH):
+            raise RegistryError('max_depth 必须是非负整数，超过 3 层请显式分页')
+        if type(max_nodes) is not int or max_nodes < 1 or (not paged and max_nodes > MAX_SUBTREE_NODES):
+            raise RegistryError('max_nodes 必须是正整数，超过 100 项请显式分页')
         with self._transaction(readonly=True) as connection:
             metadata = self._meta(connection)
             rows = connection.execute("SELECT {} FROM nodes WHERE lifecycle='active'".format(self._NODE_COLUMNS)).fetchall()
             nodes = {row[0]: self._row(row) for row in rows}
             if workflow_id not in nodes:
                 raise RegistryError("工作流未登记或已注销")
-            adjacency = {}
+            adjacency, parents = {}, {}
             for source, target in connection.execute("SELECT source,target FROM edges WHERE kind='contains' ORDER BY source,target"):
                 if source in nodes and target in nodes:
                     adjacency.setdefault(source, []).append(target)
-            queue, depths = deque([workflow_id]), {workflow_id: 0}
-            truncated = False
-            while queue:
-                current = queue.popleft()
-                for child in adjacency.get(current, []):
-                    if child in depths:
-                        continue
-                    if depths[current] >= max_depth or len(depths) >= max_nodes:
-                        truncated = True
-                        continue
-                    depths[child] = depths[current] + 1
-                    queue.append(child)
-            edges = [{"source": source, "target": target, "kind": "contains"}
-                     for source in sorted(depths) for target in adjacency.get(source, []) if target in depths]
-        items = [nodes[key] for key in sorted(depths)]
-        gaps = [{"code": "subtree_truncated", "max_depth": max_depth, "max_nodes": max_nodes}] if truncated else []
-        return dict(metadata, items=items, nodes=items, edges=edges, truncated=truncated,
+                    parents.setdefault(target, []).append(source)
+            selected, skipped = select_subtree(workflow_id, adjacency, max_depth, max_nodes)
+        selected_set = set(selected)
+        offset, next_cursor = 0, None
+        if paged:
+            # 游标只校验续页范围。它不能替代目录或项目授权。
+            scope = hashlib.sha256(_json_bytes([nodes, adjacency])).hexdigest()
+
+            def token(index):
+                key = [metadata, scope, workflow_id, max_depth, max_nodes, page_size, index]
+                return str(index) + '-' + hashlib.sha256(_json_bytes(key)).hexdigest()
+
+            if cursor is not None:
+                raw = cursor.partition('-')[0] if isinstance(cursor, str) else ''
+                if not raw.isascii() or not raw.isdigit() or len(raw) > 16:
+                    raise RegistryError('子树游标无效')
+                offset = int(raw)
+                if not 0 < offset < len(selected) or offset % page_size or cursor != token(offset):
+                    raise RegistryError('子树版本、范围或游标变化，请从首页重新查询')
+            keys = selected[offset:offset + page_size]
+            if offset + page_size < len(selected):
+                next_cursor = token(offset + page_size)
+        else:
+            keys = sorted(selected)
+        items = [nodes[key] for key in keys]
+        edges = [dict(source=parent, target=key, kind='contains') for key in keys
+                 for parent in parents.get(key, ()) if parent in selected_set]
+        if not paged:
+            edges.sort(key=lambda edge: (edge['source'], edge['target']))
+        gaps = [dict(code='subtree_truncated', max_depth=max_depth, max_nodes=max_nodes,
+                     depth_budget=sum(reason == 'depth_budget' for reason in skipped.values()),
+                     node_budget=sum(reason == 'node_budget' for reason in skipped.values()))] if skipped else []
+        gaps.extend(dict(code='multiple_parents', workflow_id=key) for key in keys if len(parents.get(key, ())) > 1)
+        return dict(metadata, items=items, nodes=items, edges=edges, truncated=bool(skipped),
+                    total=len(selected) + len(skipped), selected_count=len(selected), next_cursor=next_cursor,
                     gaps=gaps + self._reachability(items), observed_at=_now())
 
     # ---------- lifecycle and recovery ----------

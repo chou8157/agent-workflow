@@ -192,7 +192,7 @@ class SQLiteRegistry:
 
     def apply(self, expected_revision, upsert_nodes=None, add_edges=None,
               remove_edges=None, remove_nodes=None):
-        with self._lock, registry_guard(self.path, timeout=self.BUSY_TIMEOUT_MS / 1000):
+        with self._lock, contextlib.ExitStack() as guards, registry_guard(self.path, timeout=self.BUSY_TIMEOUT_MS / 1000):
             connection = None
             try:
                 connection = self._connect()
@@ -213,7 +213,7 @@ class SQLiteRegistry:
                     registry = GlobalRegistry(self.path.parent)
                     for source, target, kind in new_edges - old_edges:
                         for identifier in (source, target):
-                            registry._require_ready(connection, identifier)
+                            registry._require_ready(connection, identifier, guards)
                         if kind == 'contains':
                             check_parent(connection, source, target)
                     if old_nodes != new_nodes:

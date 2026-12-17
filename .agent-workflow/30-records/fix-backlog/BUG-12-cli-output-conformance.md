@@ -2,10 +2,10 @@
 
 - 编号：#12
 - 定级：顺手修
-- 状态：已验证
+- 状态：已随版本发布
 - 发现版本：1.4.0-beta.2
 - 复现版本：1.4.0-beta.2
-- 修复版本：—
+- 修复版本：1.4.0-beta.3（预发布）
 - 认领工作项：`W-20261215-global-registry-evolution`
 - 验证证据：[复现及修复验证](#验证记录)
 - 来源：DeepSeek Harness 提案与本项目独立复测，见[项目验证日志](../validation-log.md#review-beta2-20261214)。
@@ -51,6 +51,8 @@
 2026-12-15 由 [W-20261215-global-registry-evolution](../work-items/W-20261215-global-registry-evolution/work-item.md) 认领，验收组 I2。尚未开始修复。
 
 ## 验证记录
+
+2026-12-16 本项已随 [1.4.0-beta.3 预发布](../work-items/W-20261215-global-registry-evolution/progress/005-beta3预发布与下载核验.md)，发行提交 `52f6e9a`。
 
 2026-12-15 开发分支隔离验证通过。人读输出可区分新增、更新、无变化，参数位置误用及非法数值有中文提示。CLI 黑盒回归核对协议与退出码。[验证范围](../work-items/W-20261215-global-registry-evolution/validation-log.md)。尚未发布。
 
