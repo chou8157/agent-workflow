@@ -4,16 +4,16 @@
 
 ```yaml
 project_status: maintenance
-current_phase: beta4_release_sealing
+current_phase: beta4_prereleased
 primary_work_item: W-20261217-release-1-4-0-beta-4
-updated_at: 2026-12-17
+updated_at: 2026-12-18
 ```
 
 ## 当前结论
 
-- [全局登记簿加固](work-items/W-20261217-global-registry-hardening/README.md)已完成本地开发、全量回归、隔离组合包验收和远端三环境 CI，当前进入 `1.4.0-beta.4` 封板。Skill 文档重复与渐进式加载列入[独立后续迭代](capability-ideas.md)。
+- `1.4.0-beta.4` 已于 2026-12-18 [预发布并通过公开下载核验](work-items/W-20261217-release-1-4-0-beta-4/progress/002-预发布与下载核验.md)。标签指向 `4ffeba7`，分支与标签三环境 CI 均通过。完整包 93 个清单文件，结构 v7，隔离更新与回滚通过。
 - `1.4.0-beta.3` 已在 2026-12-16 [预发布并通过下载核验](work-items/W-20261215-global-registry-evolution/progress/005-beta3预发布与下载核验.md)。标签对应 `52f6e9a`，结构 v7，完整包 93 文件，分支及标签 CI 三环境通过。[本机安装与本项目同步](work-items/W-20261216-local-beta3-upgrade/README.md)已完成，保留 beta.2 备份。
-- 实验分支 `feat-global-registry-p1-20261209` 后续提交 `3afaef1`、`9b0ad7e` 记录发布、安装和文档同步。稳定发行仍为 `1.3.0/v6`，本地 `main` 为 `a0c4569`。未将本轮实验合入主线。
+- 稳定发行仍为 `1.3.0/v6`，远端 `main` 为 `a0c4569`，未合入实验分支 `feat-global-registry-p1-20261209`。
 
 ## 本机接入历史快照
 
@@ -23,8 +23,8 @@ updated_at: 2026-12-17
 
 ## 下一步与授权边界
 
-1. [六项修复和两项提示补修](work-items/W-20261217-global-registry-hardening/progress/008-最终技术验收.md)在隔离范围内通过技术验收。
-2. 本轮加固已完成本地提交和分支推送，远端三环境 CI 已通过。当前封板工作项为 [W-20261217-release-1-4-0-beta-4](work-items/W-20261217-release-1-4-0-beta-4/README.md)，尚未创建标签、Release 或更新本机安装。
+1. 本机仍使用 beta.3。更新本机、升级真实项目与迁移登记簿分别安排。
+2. Skill 文档重复与渐进式加载保留为[独立后续迭代](capability-ideas.md)。
 3. 其他修复按[公共看板](fix-backlog/README.md)分批处理。[长期规划](capability-ideas.md)中的通用工作空间、跨 Agent 兼容和工作空间资产安全另议。
 
 ## 本次版本的能力来源
@@ -33,6 +33,7 @@ updated_at: 2026-12-17
 
 | 工作项 | 纳入内容与证据 |
 | --- | --- |
+| [全局登记簿加固](work-items/W-20261217-global-registry-hardening/progress/008-最终技术验收.md) | beta.4 的六项修复与两项提示补修，含隔离业务对照 |
 | [登记簿演进](work-items/W-20261215-global-registry-evolution/README.md) | beta.3 的概览、关系、默认自动登记、批量升级和旧 SQLite 库整库切换，含 #12、#16、#18、#19 |
 | [升级安全](work-items/W-20261215-upgrade-safety/validation-log.md) | beta.3 的单项升级恢复、保护用户内容和临写复核，含 #5、#6、#7b |
 | [全局工作流登记簿 P1](work-items/W-20261209-global-registry-p1/README.md) | 默认关闭的身份、扫描、登记、补账、迁址、关系、注销、备份恢复与导出；V01–V12 本地验收 |
@@ -43,7 +44,7 @@ updated_at: 2026-12-17
 
 ## 使用与验证边界
 
-- beta.3 组合包的用户级自动登记默认开启，受本机策略与项目条件控制。只读操作不触发登记。中央管理身份、位置与显式关系，任务和活动保留在项目本地。登记不会自动创建上下级关系。
+- beta.3 和 beta.4 组合包的用户级自动登记默认开启，受本机策略与项目条件控制。只读操作不触发登记。中央管理身份、位置与显式关系，任务和活动保留在项目本地。登记不会自动创建上下级关系。
 - 程序更新、项目结构升级、整库迁移分别判断。先核对[兼容说明](../../docs/compatibility.md)。独立旧网络不自动双写，停写后按授权范围迁移。
 - 回滚只恢复运行包，不恢复项目结构或关系库；新 v7 项目和已升级项目需另行评估旧程序兼容性。
 - 38 项服务环境、PostgreSQL 和 Neo4j 专用测试跳过；未覆盖全部外部项目、真实硬件断电、网络文件系统和生产环境，未采集行/分支覆盖率。
