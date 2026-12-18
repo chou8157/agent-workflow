@@ -6,6 +6,7 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 import sqlite3
 import stat
 import sys
@@ -97,10 +98,105 @@ def _retention_warnings(items):
     return warnings
 
 
-def _portable(raw):
+def _split_aliases(value):
+    if not isinstance(value, str):
+        return []
+    parts = []
+    for item in value.replace('／', '/').replace('；', ';').replace('，', ',').split('/'):
+        for alias in item.split(';'):
+            for token in alias.split(','):
+                token = token.strip().strip('`').strip()
+                if token and token not in parts:
+                    parts.append(token)
+    return parts
+
+
+def _legacy_name_map(path, identifiers):
+    """只解释明确的名称列或 ID 赋值，不把路径、备注或身份当成名称。"""
+    with Path(path).open('rb') as stream:
+        return _parse_names(stream.read(NAME_LIMIT + 1), identifiers)
+
+
+NAME_LIMIT = 1024 * 1024
+
+
+def _parse_names(raw, identifiers):
+    if len(raw) > NAME_LIMIT:
+        raise ValueError('旧名称清单超过 1 MiB，请先核对')
+    names, columns = {}, None
+    for line in raw.decode('utf-8-sig').splitlines():
+        line = line.strip()
+        if not line or line.startswith(('<!--', '#')):
+            columns = None
+            continue
+        if '|' in line:
+            cells = [cell.strip().strip('`').strip() for cell in line.strip('|').split('|')]
+            headers = [cell.lower().replace(' ', '') for cell in cells]
+            ids = [i for i, key in enumerate(headers) if key in ('id', '节点id', '节点', 'node_id', 'workflow_id')]
+            if ids and not any(cell in identifiers for cell in cells):
+                labels = [i for i, key in enumerate(headers) if key in (
+                    '名称', '中文名称', '中文名', '展示名', '显示名', '项目名称', '中文名称／别名', '中文名称/别名', 'display_name')]
+                aliases = [i for i, key in enumerate(headers) if key in ('别名', 'aliases', 'alias')]
+                columns = (ids[0], labels[0], aliases) if labels else ()
+                continue
+            if columns == ():
+                continue
+            key, label, extra = columns or (0, 1, [2])
+            if max(key, label) >= len(cells):
+                continue
+            identifier, value = cells[key], cells[label]
+            rest = [cells[i] for i in extra if i < len(cells)]
+        else:
+            columns = None
+            match = re.fullmatch(r'(?:-\s+)?`?([^`\s=:：]+)`?\s*(?:[=:：]|\s-\s)\s*(.+)', line)
+            if not match:
+                continue
+            identifier, value = match.groups()
+            rest = []
+        if identifier not in identifiers or value.startswith(('/', './', '../', '~/', 'http:', 'https:')):
+            continue
+        parts = _split_aliases(value)
+        if not parts or parts[0] in identifiers or parts[0] in ('-', '.', '..'):
+            continue
+        aliases = parts[1:] + [alias for cell in rest for alias in _split_aliases(cell)]
+        entry = dict(display_name=parts[0], aliases=list(dict.fromkeys(
+            alias for alias in aliases if alias not in (identifier, parts[0]) and alias != '-')))
+        if identifier in names and names[identifier] != entry:
+            raise ValueError('旧名称清单存在冲突：' + identifier)
+        names[identifier] = entry
+    return names
+
+
+def workset_names(project, identifiers):
+    """仅从已核对的工作集根读取一次可选名称表，逐级拒绝链接和特殊文件。"""
+    folder = Path(project)
+    try:
+        for part in ('.agent-workflow', 'frontier'):
+            folder = folder / part
+            if not stat.S_ISDIR(folder.lstat().st_mode):
+                raise ValueError('旧名称清单目录不是本地普通目录')
+        path = folder / 'nodes.md'
+        original = path.lstat()
+    except FileNotFoundError:
+        return {}, None
+    if not stat.S_ISREG(original.st_mode) or path.resolve(strict=True) != path:
+        raise ValueError('旧名称清单必须为本地普通文件')
+    # macOS 的部分 Python 3.8 构建不提供 dir_fd。核对打开的对象后再读内容。
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as stream:
+        if not os.path.samestat(original, os.fstat(stream.fileno())) or path.resolve(strict=True) != path:
+            raise ValueError('旧名称清单位置发生变化')
+        raw = stream.read(NAME_LIMIT + 1)
+    return _parse_names(raw, identifiers), digest(raw)
+
+
+def _portable(raw, display_name=None, aliases=None):
     config = json.loads(raw)
     for key in ('registry', 'backend', 'network_enabled'):
         config.pop(key, None)
+    if display_name:
+        config['display_name'] = display_name
+    if aliases:
+        config['aliases'] = list(dict.fromkeys(alias for alias in aliases if isinstance(alias, str) and alias.strip()))
     return central._json_bytes(config)
 
 
@@ -112,6 +208,8 @@ def _inspect(registry, source, old, target, projects):
     edges = {_edge(*row) for row in target.execute('SELECT source,target,kind FROM edges')}
     imported = {_edge(edge['source'], edge['target'], edge['kind']) for edge in snapshot['edges']}
     gaps, items = [], []
+    configs = {}
+    children = {target for _, target, kind in imported if kind == 'contains'}
     if not snapshot['nodes']:
         gaps.append(dict(code='empty_source', message='旧库没有项目'))
     for node in snapshot['nodes']:
@@ -133,6 +231,7 @@ def _inspect(registry, source, old, target, projects):
             config = registry._read_identity(project)
             if config['node_id'] != identifier or config.get('network_enabled') is not True or config.get('backend') != 'sqlite' or config.get('registry') != str(source):
                 raise ValueError('来源绑定、网络状态或身份不一致')
+            configs[identifier] = config
             item.update(anchor=digest(anchor.read_bytes()), mode=stat.S_IMODE(anchor.stat().st_mode),
                         directory=_file_id(project), files=[central.IDENTITY])
             upgrade = _upgrade().batch_plan([project], include_inputs=True)['items'][0]
@@ -150,6 +249,42 @@ def _inspect(registry, source, old, target, projects):
             item['status'] = 'reuse' if identifier in active else 'add'
         except (OSError, ValueError, RuntimeError) as error:
             gaps.append(dict(code='project_blocked', workflow_id=identifier, message=str(error)))
+    # 只有已授权且身份、旧库绑定都有效的根能够给其子树提供名称。
+    descendants = {}
+    for parent, child, kind in imported:
+        if kind == 'contains':
+            descendants.setdefault(parent, []).append(child)
+    legacy_names = {}
+    for item in items:
+        key = item['workflow_id']
+        if key in children or item['status'] == 'blocked':
+            continue
+        scope, pending = set(), [key]
+        while pending:
+            member = pending.pop()
+            if member not in scope:
+                scope.add(member)
+                pending.extend(descendants.get(member, ()))
+        try:
+            names, checksum = workset_names(item['path'], scope.intersection(configs))
+            if checksum:
+                item['names_sha256'] = checksum
+            legacy_names.update(names)
+        except (OSError, ValueError) as error:
+            gaps.append(dict(code='legacy_names_invalid', workflow_id=key, message=str(error)))
+    for item in items:
+        key = item['workflow_id']
+        if item['status'] == 'blocked':
+            continue
+        config = configs[key]
+        legacy = legacy_names.get(key, {})
+        label = config.get('display_name')
+        if not isinstance(label, str) or not label.strip():
+            label = legacy.get('display_name') or Path(item['path']).name
+        original = config.get('aliases', [])
+        aliases = (original if isinstance(original, list) else []) + legacy.get('aliases', [])
+        item.update(display_name=label, aliases=list(dict.fromkeys(
+            a.strip() for a in aliases if isinstance(a, str) and a.strip() and a.strip() != label)))
     combined = sorted(edges | imported)
     try:
         seen = set()
@@ -209,7 +344,7 @@ def _import(registry, target, journal):
             continue
         identifier, location = item['workflow_id'], item['path']
         original = json.loads(bytes.fromhex(journal['anchors'][location]['before']))
-        name = original.get('display_name') or Path(location).name
+        name = item.get('display_name') or original.get('display_name') or Path(location).name
         target.execute("INSERT INTO nodes VALUES (?,?,?,?,'active',1,?,?,?,NULL,NULL)",
                        (identifier, location, name, str(item['workflow_version']), now, now, revision))
         target.execute('INSERT INTO path_history VALUES (?,?,?,?)', (identifier, location, now, now))
@@ -252,7 +387,8 @@ def _prepare(registry, folder, preview):
         raw = path.read_bytes()
         if digest(raw) != item['anchor'] or path.is_symlink():
             raise ValueError('锚点已变化，请重新预览')
-        anchors[item['path']] = dict(before=raw.hex(), after=_portable(raw).hex(), mode=item['mode'])
+        anchors[item['path']] = dict(before=raw.hex(), after=_portable(
+            raw, item.get('display_name'), item.get('aliases')).hex(), mode=item['mode'])
     journal = dict(id=folder.name, plan=preview, anchors=anchors, state='prepared', progress_schema=1,
                    config=registry.config_path.read_bytes().hex(), done=[])
     central._atomic_json(folder / 'journal.json', journal, overwrite=False)
@@ -274,7 +410,8 @@ def _verify(registry, journal, old, target):
         saved = journal['anchors'][str(project)]
         path = project / central.IDENTITY
         if (central._path(project) != project or _file_id(project) != item['directory'] or path.is_symlink() or
-                saved['mode'] != item['mode'] or _portable(bytes.fromhex(saved['before'])).hex() != saved['after'] or
+                saved['mode'] != item['mode'] or _portable(
+                    bytes.fromhex(saved['before']), item.get('display_name'), item.get('aliases')).hex() != saved['after'] or
                 stat.S_IMODE(path.stat().st_mode) != saved['mode'] or digest(bytes.fromhex(saved['before'])) != item['anchor'] or
                 path.read_bytes().hex() not in (saved['before'], saved['after'])):
             raise ValueError('项目位置、身份或权限变化，拒绝覆盖')

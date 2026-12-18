@@ -10,6 +10,8 @@ import stat
 
 MANIFEST_HEADER = ['路径', '用户授权', '用途', '保留至', '敏感性', 'SHA-256']
 POLICY_MARKER = '<!-- agent-workflow:artifact-policy-v7 -->'
+WORKFLOW_DIR = '.agent-workflow'
+SUGGESTION = re.compile(r'.+\.agent-workflow-v[0-9]+-suggestion')
 POLICY_TEXT = (POLICY_MARKER + '\n工作项 progress/ 仅保存可读 Markdown 阶段结论；'
                '原始日志、机器输出和临时脚本使用系统临时目录，不默认归档。'
                '只有用户明确要求保存的原始证据可放到工作项同级 evidence/，'
@@ -19,6 +21,31 @@ POLICY_TEXT = (POLICY_MARKER + '\n工作项 progress/ 仅保存可读 Markdown �
 
 def _issue(issues, code, path, message):
     issues.append({'code': code, 'path': str(path), 'message': message})
+
+
+def _nested_project_status(folder, root):
+    """默认拒绝跨项目。只有证据中的历史升级建议目录可包含同名归档。"""
+    marker = folder / WORKFLOW_DIR
+    try:
+        mode = marker.lstat().st_mode
+    except FileNotFoundError:
+        return None
+    if not stat.S_ISDIR(mode):
+        return 'unsafe'
+    if root.name != 'evidence' or folder != root / 'upgrade-suggestions':
+        return 'nested'
+    # 不打开正文。旧版、未完成升级、有真实工作记录或混入链接时仍拒绝整棵树。
+    pending = [folder]
+    while pending:
+        for path in pending.pop().iterdir():
+            mode = path.lstat().st_mode
+            if stat.S_ISDIR(mode) and (path == marker or marker in path.parents):
+                if path != marker and path.name in (WORKFLOW_DIR, '30-records', 'frontier', 'WORKFLOW_VERSION'):
+                    return 'nested'
+                pending.append(path)
+            elif not stat.S_ISREG(mode) or not SUGGESTION.fullmatch(path.name):
+                return 'nested'
+    return None
 
 
 def _files(folder, issues):
@@ -32,8 +59,11 @@ def _files(folder, issues):
             if stat.S_ISLNK(mode):
                 _issue(issues, 'unsafe_artifact_path', current, '产物路径不能是符号链接。')
             elif stat.S_ISDIR(mode):
-                if os.path.lexists(current / '.agent-workflow'):
+                status = _nested_project_status(current, folder)
+                if status == 'nested':
                     _issue(issues, 'unsafe_artifact_path', current, '产物目录包含嵌套项目，未读取其内容。')
+                elif status == 'unsafe':
+                    _issue(issues, 'unsafe_artifact_path', current, '产物目录包含不安全的 .agent-workflow 路径，未读取其内容。')
                 else:
                     pending.extend(sorted(current.iterdir(), reverse=True))
             elif stat.S_ISREG(mode) and current != folder:

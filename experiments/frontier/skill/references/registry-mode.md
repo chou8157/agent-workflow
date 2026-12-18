@@ -2,6 +2,14 @@
 
 登记簿只保存项目身份、位置、显式关系和管理历史。工作项、活动及验证由项目本地保存。完整组合包面向本机 macOS/Linux、Python 3.8+。beta.4 的用户级自动登记默认开启，beta.2 默认关闭。beta.4 进一步加固迁移恢复、项目预检、授权盘点和子树分页。
 
+## 只读健康检查
+
+用户仅要求“全局登记簿健康检查”时，无论从哪个目录或会话发起，先用 `doctor` 检查中央库、登记关系、权限和备份。按实际结果列出已查范围、缺口和未查范围。`stale_backup` 比较最新可用备份与当前修订号，不阻断读取。检查失败时保留未检查项，不能推断项目资料完整。
+
+`overview` 和 `query list/show/subtree` 默认会打开所列活动项目的身份文件。只获准查中央库或存在拒读节点时，在这些命令末尾加 `--registry-only`，每一页都保留。此时 `project_reachability=not_checked`，不能推断项目可达。`query locate` 始终访问指定项目根目录下的 `.frontier-node.json`，不能用于拒读节点。
+
+用户另有明确范围时，再按需查询已登记节点、挂载关系或项目记录。查询子树需读完续页并汇总缺口。历史清单盘点、正文校验和日期报告分别给出结论。不要自动扫描新目录、重登、改名或创建备份。
+
 ## 初始化和登记
 
 将完整包路径记为 `SKILL_ROOT`。默认中央目录为 `~/.agent-workflow/global-registry/`；可使用环境变量 `AGENT_WORKFLOW_REGISTRY_HOME`，命令参数 `--registry-home PATH` 优先。测试必须同时隔离 HOME 和中央目录。不要把中央库放进项目 Git、技能安装目录或共享报告。
@@ -11,7 +19,7 @@ REGISTRY="$SKILL_ROOT/scripts/frontier/global_registry_cli.py"
 python3 -B "$REGISTRY" policy show
 python3 -B "$REGISTRY" policy exclude "$PROJECT"
 python3 -B "$REGISTRY" policy include "$PROJECT"
-python3 -B "$REGISTRY" overview
+python3 -B "$REGISTRY" overview --registry-only
 python3 -B "$SKILL_ROOT/scripts/frontier/global_registry_cli.py" --json register "$PROJECT" --name "项目展示名"
 python3 -B "$SKILL_ROOT/scripts/frontier/global_registry_cli.py" --json reconcile "$PROJECT"
 ```
@@ -39,22 +47,22 @@ python3 -B "$SKILL_ROOT/scripts/frontier/global_registry_cli.py" --json repair "
 
 已知目录时用 `query locate "$PROJECT"` 核对稳定 ID 与中央位置。遇独立网络时按下文先预览整库。登记、补账、迁址及新增关系遇未完成的项目升级或锁竞争时停止，先处理相应事务。
 
-`overview` 默认显示 100 项，续查使用返回的 `--offset` 和 `--revision`。版本变化后从第一页重查。`rename ID NAME` 修改展示名。`relation reparent CHILD OLD_PARENT NEW_PARENT` 在一次事务内核对并换父。解除 `contains` 后两个项目仍在册。
+`overview` 默认显示 100 项，续查时将返回的 `next_offset` 原样传给 `--offset`，并保留 `--revision`。仅查中央库的续页值带 `registry-only-` 前缀，不要自行改成数字。版本变化后从第一页重查。`rename ID NAME` 修改展示名。`relation reparent CHILD OLD_PARENT NEW_PARENT` 在一次事务内核对并换父。解除 `contains` 后两个项目仍在册。
 
 ```bash
 python3 -B "$SKILL_ROOT/scripts/frontier/global_registry_cli.py" --json relation add contains "$PARENT_ID" "$CHILD_ID"
 python3 -B "$SKILL_ROOT/scripts/frontier/global_registry_cli.py" --json relation add related "$A_ID" "$B_ID"
 python3 -B "$SKILL_ROOT/scripts/frontier/global_registry_cli.py" --json relation list "$A_ID"
 python3 -B "$SKILL_ROOT/scripts/frontier/global_registry_cli.py" --json relation remove related "$A_ID" "$B_ID"
-python3 -B "$SKILL_ROOT/scripts/frontier/global_registry_cli.py" --json query list
-python3 -B "$SKILL_ROOT/scripts/frontier/global_registry_cli.py" --json query show "$WORKFLOW_ID"
-python3 -B "$SKILL_ROOT/scripts/frontier/global_registry_cli.py" --json query subtree "$WORKFLOW_ID"
+python3 -B "$SKILL_ROOT/scripts/frontier/global_registry_cli.py" --json query list --registry-only
+python3 -B "$SKILL_ROOT/scripts/frontier/global_registry_cli.py" --json query show "$WORKFLOW_ID" --registry-only
+python3 -B "$SKILL_ROOT/scripts/frontier/global_registry_cli.py" --json query subtree "$WORKFLOW_ID" --registry-only
 python3 -B "$SKILL_ROOT/scripts/frontier/global_registry_cli.py" --json unregister "$WORKFLOW_ID" --reason "停止登记"
 ```
 
 contains 底层为 DAG、禁止环；P1 新增操作限单父。related 对称、允许环、不扩展子树。membership 由 active 状态派生，不单独存储。注销只写墓碑，不删除项目或其他节点；show、relation list 和导出仍能追溯保留的关系。活动列表、子树及旧 SQLite 汇总投影排除墓碑。
 
-列表最多 100 项。普通子树查询限 100 节点、3 层。与报告共用按层级和稳定 ID 选取的规则。获准扩大范围后可用 `query subtree "$WORKFLOW_ID" --page-size 100 --max-nodes 201 --max-depth 10`，每页最多 100 项。包含边随子节点出现一次。
+列表最多 100 项。普通子树查询限 100 节点、3 层。与报告共用按层级和稳定 ID 选取的规则。获准扩大范围后可用 `query subtree "$WORKFLOW_ID" --page-size 100 --max-nodes 201 --max-depth 10 --registry-only`，每页最多 100 项。包含边随子节点出现一次。
 
 - `data.next_cursor` 有值就还有下一页，即使 `status=ok` 且 `truncated=false`。在原授权内保留范围和页大小，用返回值更新 `--cursor`。版本变化后从首页重查。
 - `data.selected_count` 是本次范围选中的总数。读到末页后，合并各页并按身份去重。只有节点数与 `data.total` 一致、未截断且各页 `gaps` 均为空，才能报告子树完整覆盖。`truncated=true` 表示节点数或深度受限，扩大范围须有授权。

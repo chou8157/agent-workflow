@@ -175,13 +175,16 @@ class SQLiteRegistry:
                 if connection is not None:
                     connection.close()
 
-    def snapshot(self):
+    def snapshot(self, *, include_labels=False):
         with self._lock, registry_guard(self.path, timeout=self.BUSY_TIMEOUT_MS / 1000):
             connection = None
             try:
                 connection = self._connect(readonly=True)
                 connection.execute("BEGIN")
                 value = self._read_snapshot(connection)
+                if include_labels and is_central(connection):
+                    value['labels'] = dict(connection.execute(
+                        "SELECT id,display_name FROM nodes WHERE lifecycle='active'"))
                 connection.commit()
                 return value
             except sqlite3.Error as error:

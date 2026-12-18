@@ -57,7 +57,7 @@ def _parser():
             operation.add_argument('--writers-stopped', action='store_true', required=True, help='确认旧程序及其他写入器已经停写')
     overview = commands.add_parser('overview', help='查看登记项目和显式关系')
     overview.add_argument('--limit', type=int, default=100, help='每页项目数，最多 100')
-    overview.add_argument('--offset', type=int, default=0, help='下一页起点')
+    overview.add_argument('--offset', default=0, help='原样传入上页返回的 next_offset')
     overview.add_argument('--revision', type=int, help='续查时传入首次查询版本')
     rename = commands.add_parser('rename', help='修改中央展示名')
     rename.add_argument('workflow_id', help='项目身份')
@@ -106,6 +106,9 @@ def _parser():
     query_subtree.add_argument("--max-depth", type=int, default=3)
     query_subtree.add_argument("--max-nodes", type=int, default=100)
     query_subtree.add_argument('--page-size', type=int, help='显式分页，每页最多 100 项，总范围由 --max-nodes 限定')
+    for read in (overview, query_list, query_show, query_subtree):
+        read.add_argument('--registry-only', action='store_true',
+                          help='仅查中央登记信息，不打开项目身份文件。存在拒读节点时必须使用，续页时保留')
     query_subtree.add_argument('--cursor', help='按 next_cursor 续页，保留原范围和页大小。末页仍需核对截断和各页缺口')
     commands.add_parser("doctor", help="检查中央登记簿")
     backup = commands.add_parser("backup", help="创建 SQLite 一致性备份")
@@ -162,7 +165,7 @@ def _dispatch(args):
     elif args.command == "register":
         result = registry.register_checked(args.project, args.display_name, args.confirm_revive)
     elif command == 'overview':
-        result = registry.overview(args.limit, args.offset, args.revision)
+        result = registry.overview(args.limit, args.offset, args.revision, registry_only=args.registry_only)
     elif command == 'rename':
         result = registry.rename(args.workflow_id, args.name)
     elif command == 'relation.reparent':
@@ -180,14 +183,14 @@ def _dispatch(args):
     elif command == "relation.list":
         result = registry.relations(args.workflow_id)
     elif command == "query.list":
-        result = registry.list_nodes(args.limit)
+        result = registry.list_nodes(args.limit, registry_only=args.registry_only)
     elif command == "query.show":
-        result = registry.show(args.workflow_id)
+        result = registry.show(args.workflow_id, registry_only=args.registry_only)
     elif command == 'query.locate':
         result = registry.locate(args.project)
     elif command == "query.subtree":
         result = registry.subtree(args.workflow_id, args.max_depth, args.max_nodes,
-                                  page_size=args.page_size, cursor=args.cursor)
+                                  page_size=args.page_size, cursor=args.cursor, registry_only=args.registry_only)
     elif args.command == "doctor":
         result = registry.doctor()
     elif args.command == "backup":
@@ -198,8 +201,10 @@ def _dispatch(args):
         result = registry.export(args.destination)
     else:
         raise RegistryError("不支持的命令")
+    blocking_warnings = [warning for warning in result.get("warnings", [])
+                         if not isinstance(warning, dict) or warning.get("code") != "stale_backup"]
     status = "error" if result.get("status") == "error" else "partial" if (
-        result.get("gaps") or result.get("warnings") or result.get("truncated") or result.get("status") == "partial") else "ok"
+        result.get("gaps") or blocking_warnings or result.get("truncated") or result.get("status") == "partial") else "ok"
     return command, result_envelope(command, result, status=status, registry_id=result.get("registry_id"),
                                    revision=result.get("revision"), warnings=result.get("warnings"),
                                    truncated=result.get("truncated", False), gaps=result.get("gaps"))
@@ -262,21 +267,34 @@ def _summary(command, envelope):
         "restore": "中央登记簿恢复完成",
         "export": "中央登记簿导出完成",
     }
+    lines = []
     if command == 'register':
         title = {'registered': '新增登记', 're-registered': '重新登记', 'updated': '登记已更新',
                  'unchanged': '登记无变化'}.get(data.get('status'), '项目登记')
+    elif command == 'doctor':
+        labels = dict(central_registry='中央登记簿', relations='登记关系', permissions='权限', backups='备份',
+                      project_workflow_records='项目本地记录', work_items='工作项',
+                      historical_evidence_content='历史证据正文', report_date_window='报告日期窗口')
+        for title, key in [('本次检查范围', 'checked_layers'), ('未检查范围', 'omitted_layers')]:
+            lines.append(title + '：' + '、'.join(labels.get(layer, layer) for layer in data.get(key, [])))
+        lines.append('结论仅适用于：中央登记簿层')
+        if data.get('recovery'):
+            lines.append(data['recovery'])
+        title = '中央登记簿检查完成'
     elif command.startswith("relation."):
         title = "关系操作完成"
     elif command.startswith("query."):
         title = "查询完成"
     else:
         title = messages.get(command, "操作完成")
-    return ["{}（{}）".format(title, {"ok": "成功", "partial": "部分完成"}[status])]
+    return ["{}（{}）".format(title, {"ok": "成功", "partial": "部分完成"}[status])] + lines
 
 
 def _human(command, envelope):
     data = envelope.get('data', {})
     lines = _summary(command, envelope)
+    if data.get('project_reachability') == 'not_checked':
+        lines.append('仅查询中央登记信息，未核对项目身份和可达性。续页请保留 --registry-only。')
     if command == 'migrate.plan' and 'plan_fingerprint' in data:
         lines.append('整库计划 {}，{}'.format(data['plan_fingerprint'], '可执行' if data['can_apply'] else '不可执行'))
         lines.append('预计合并后登记 {projected_projects} 项，保留关系 {projected_edges} 条'.format(**data))
@@ -290,7 +308,8 @@ def _human(command, envelope):
     if command == 'overview' and data:
         lines.append('共 {} 项，本页 {} 项，独立项目 {} 项，版本 {}'.format(data['total'], data['listed'], data['independent_count'], data['revision']))
         if data['truncated']:
-            lines.append('续查 --offset {} --revision {}'.format(data['next_offset'], data['revision']))
+            suffix = ' --registry-only' if data.get('project_reachability') == 'not_checked' else ''
+            lines.append('续查 --offset {} --revision {}{}'.format(data['next_offset'], data['revision'], suffix))
     if command == "scan":
         lines.append("候选 {} 个，未启用 {} 个，待补账 {} 个，冲突 {} 个。".format(
             len(data.get("candidates", [])), len(data.get("unenabled", [])), len(data.get("missing", [])), len(data.get("conflicts", []))))

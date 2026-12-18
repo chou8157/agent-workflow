@@ -216,6 +216,9 @@ def main(argv=None):
                 sys.stdout.write("范围：{} 至 {}；节点读取：{}；成功 {}，失败 {}，跳过 {}。日期缺口请查看报告。\n".format(
                     args.start, args.end, result["status"], len(coverage["succeeded"]),
                     len(coverage["failed"]), len(coverage["skipped"])))
+                layers = result['layer_status']
+                sys.stdout.write('关系检查 {}，日期窗口 {}，历史证据正文未检查，整体 {}。\n'.format(
+                    layers['relation_status'], layers['time_window_status'], layers['overall_status']))
             return 0 if result["status"] == "full" else 2
         return 0
     except Exception as error:

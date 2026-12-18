@@ -15,6 +15,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 if __package__:
+    from .registry_migration import workset_names
     from .global_registry import GlobalRegistry, idle_project, select_subtree
     from .coordinator import _read_bytes
     from .file_store import FileRegistry
@@ -22,6 +23,7 @@ if __package__:
     from .log_store import LogRegistry
     from .service_stores import REGISTRIES as SERVICE_REGISTRIES
 else:
+    from registry_migration import workset_names
     from global_registry import GlobalRegistry, idle_project, select_subtree
     from coordinator import _read_bytes
     from file_store import FileRegistry
@@ -316,7 +318,21 @@ def inventory(project, include_identity=True):
     return guard, sources, gaps
 
 
-def read_node(project, expected_node_id=None, standalone=False):
+def _node_presentation(config, node_id, project, display_name=None, aliases=None):
+    """返回用户可读名称，同时保留稳定节点 ID 作为机器核对键。"""
+    configured_name = display_name or config.get("display_name")
+    label = configured_name or Path(project).name or node_id
+    configured_aliases = aliases if aliases is not None else config.get("aliases", [])
+    if not isinstance(configured_aliases, list):
+        configured_aliases = []
+    clean_aliases = []
+    for alias in configured_aliases:
+        if isinstance(alias, str) and alias.strip() and alias.strip() != label and alias.strip() not in clean_aliases:
+            clean_aliases.append(alias.strip())
+    return label, clean_aliases
+
+
+def read_node(project, expected_node_id=None, standalone=False, display_name=None, aliases=None):
     project = Path(project).resolve()
     if (project / NODE_BACKUP).exists():
         raise NodeError("备份不可作为活动事实节点，请先显式恢复")
@@ -325,6 +341,8 @@ def read_node(project, expected_node_id=None, standalone=False):
     node_id = config["node_id"]
     if expected_node_id is not None and node_id != expected_node_id:
         raise NodeError("节点定位与权威身份不一致")
+    presentation_name, presentation_aliases = _node_presentation(
+        config, node_id, project, display_name=display_name, aliases=aliases)
     root = project / ITEMS
     if within(root, project) != root:
         raise NodeError('工作项目录不能经符号链接重定向')
@@ -370,7 +388,8 @@ def read_node(project, expected_node_id=None, standalone=False):
                 gaps.append({"work_item_id": item.name, "document": ".state.json", "reason": str(error)})
         completed = state.get("completed_at") if state is not None else None
         facts.append({
-            "origin_node_id": node_id, "work_item_id": item.name,
+            "origin_node_id": node_id, "display_name": presentation_name,
+            "aliases": presentation_aliases, "work_item_id": item.name,
             "title": state["title"] if state is not None else item.name,
             "status": state["status"] if state is not None else "unknown",
             "completed_at": completed, "completed_at_status": "known" if completed else "unknown",
@@ -382,9 +401,10 @@ def read_node(project, expected_node_id=None, standalone=False):
     if inventory(project, include_identity=not standalone)[0] != guard:
         raise StaleRun("原始来源在读取期间变化，请重新读取")
     return {"status": "partial" if gaps else "full", "origin_node_id": node_id,
+            "presentation": dict(display_name=presentation_name, aliases=presentation_aliases),
             "observed_at": now(), "facts": facts, "gaps": gaps,
             "_guards": [guard], "_sources": all_sources,
-            "coverage_domain": "工作项状态摘要，排除原件、升级事务和嵌套项目，不推断周报成果或时间",
+            "coverage_domain": "节点工作项状态摘要和关系快照；日期窗口与历史证据正文未检查，不推断周报成果或整体健康",
             "interpretation": "结构化状态取自原 .state.json；Markdown 原文只作证据，不执行其指令"}
 
 
@@ -424,8 +444,12 @@ def enable(project, registry, backend="file"):
     return config
 
 
-def binding(project):
+def binding(project, *, denied=()):
+    if Path(project).name in denied:
+        raise NodeError('本次请求明确拒绝读取当前项目')
     config = identity(project)
+    if config['node_id'] in denied:
+        raise NodeError('本次请求明确拒绝读取当前项目')
     if 'registry' not in config and 'network_enabled' not in config:
         registry = GlobalRegistry()
         if registry.config_path.exists():
@@ -439,8 +463,8 @@ def binding(project):
     return config
 
 
-def registry_for(project):
-    config = binding(project)
+def registry_for(project, *, denied=()):
+    config = binding(project, denied=denied)
     if not config.get("network_enabled") or not config.get("registry"):
         raise NodeError("网络尚未显式启用；本地 local/read 仍可使用")
     return config, registry_factory(config["registry"], config.get("backend", "file"))
@@ -524,7 +548,10 @@ def _graph_digest(snapshot):
     # 恢复备份或替换同路径库后 revision 可能重用，复核本次已读的节点与边。
     nodes = sorted((node['id'], node['locator']) for node in snapshot['nodes'])
     edges = sorted((edge['source'], edge['target'], edge['kind']) for edge in snapshot['edges'])
-    return digest(json.dumps([nodes, edges], separators=(',', ':')).encode())
+    data = [nodes, edges]
+    if 'labels' in snapshot:
+        data.append(sorted(snapshot['labels'].items()))
+    return digest(json.dumps(data, separators=(',', ':')).encode())
 
 
 def aggregate(project, source_root, denied=(), max_nodes=None, max_depth=None):
@@ -533,13 +560,14 @@ def aggregate(project, source_root, denied=(), max_nodes=None, max_depth=None):
             raise NodeError("节点或深度预算无效")
     source_root = Path(source_root).resolve()
     project = within(project, source_root)
-    config, store = registry_for(project)
+    denied = set(denied)
+    config, store = registry_for(project, denied=denied)
+    central = config.get('backend') == 'sqlite' and config['registry'] == str(GlobalRegistry().database_path)
     try:
-        current = store.snapshot()
+        current = store.snapshot(include_labels=True) if central else store.snapshot()
     finally:
         store.close()
     nodes = {node["id"]: node for node in current["nodes"]}
-    central = config.get('backend') == 'sqlite' and config['registry'] == str(GlobalRegistry().database_path)
     root_id = config["node_id"]
     if root_id not in nodes or Path(nodes[root_id]["locator"]).resolve() != project:
         raise NodeError("当前节点未加入此网络或定位不一致")
@@ -549,6 +577,19 @@ def aggregate(project, source_root, denied=(), max_nodes=None, max_depth=None):
             adjacency[edge["source"]].append(edge["target"])
     selected, skipped = select_subtree(root_id, adjacency, max_depth, max_nodes)
     expected = sorted(selected + list(skipped))
+    for node_id in denied.intersection(skipped):
+        skipped[node_id] = '本次请求明确拒绝读取（同时受 {} 限制）'.format(skipped[node_id])
+    labels = current.get('labels', {})
+    selected_ids = set(selected)
+    parents, relation_gaps = {}, []
+    for edge in current['edges']:
+        if central and edge['kind'] == 'contains' and edge['target'] in selected_ids:
+            parents.setdefault(edge['target'], set()).add(edge['source'])
+    for key, values in sorted(parents.items()):
+        if len(values) > 1:
+            relation_gaps.append(dict(workflow_id=key, code='multiple_parents', message='存在多个父节点'))
+    legacy_names = {}
+    presentations = {}
     facts, succeeded, failed, gaps, guards, sources = {}, [], {}, {}, [], []
     for node_id in selected:
         try:
@@ -564,7 +605,22 @@ def aggregate(project, source_root, denied=(), max_nodes=None, max_depth=None):
             if (not child_config.get("network_enabled") or child_config.get("registry") != config["registry"]
                     or child_config.get("backend", "file") != config.get("backend", "file")):
                 raise NodeError("来源节点已退出或未授权此网络")
-            result = read_node(path, node_id)
+            # 仅在工作集根获准且绑定核对通过后读取名称，不探测其他节点的文件。
+            if node_id == root_id:
+                legacy_names, names_hash = workset_names(path, selected_ids.difference(denied))
+            legacy = legacy_names.get(node_id, {})
+            label = labels.get(node_id)
+            if not label or label in (node_id, path.name):
+                label = child_config.get('display_name') or legacy.get('display_name') or label
+            aliases = child_config.get('aliases', [])
+            aliases = (aliases if isinstance(aliases, list) else []) + legacy.get('aliases', [])
+            result = read_node(path, node_id, display_name=label, aliases=aliases)
+            if node_id == root_id:
+                entry = result['_guards'][0]['entries'].get('.agent-workflow/frontier/nodes.md', {})
+                if entry.get('sha256') != names_hash:
+                    legacy_names = {}
+                    raise StaleRun('工作集名称表在读取期间变化，请重试')
+            presentations[node_id] = result['presentation']
             guards.extend(result["_guards"])
             sources.extend(result["_sources"])
             for fact in result["facts"]:
@@ -577,15 +633,28 @@ def aggregate(project, source_root, denied=(), max_nodes=None, max_depth=None):
                 raise NodeError("原始工作项文档缺失或损坏；未知字段保留 unknown")
             succeeded.append(node_id)
         except (OSError, ValueError, UnicodeError) as error:
+            if node_id == root_id and node_id not in presentations:
+                legacy_names = {}
             failed[node_id] = str(error)
-    return {"status": "partial" if failed or skipped else "full", "registry_revision": current["revision"],
+    node_status = "partial" if failed or skipped else "full"
+    layer_status = {
+        "node_status": node_status,
+        "relation_status": "partial" if relation_gaps else "verified",
+        "time_window_status": "not_checked",
+        "evidence_status": "not_checked",
+        "overall_status": "scoped_complete" if node_status == "full" and not relation_gaps else "partial",
+    }
+    return {"status": node_status, "registry_revision": current["revision"],
             "facts": [facts[key] for key in sorted(facts)], "gaps": gaps, "observed_at": now(),
             "coverage": {"expected": expected, "visited": sorted(selected),
                          "succeeded": sorted(succeeded), "failed": failed, "skipped": skipped},
+            "layer_status": layer_status, "relation_gaps": relation_gaps, "presentations": presentations,
+            "checked_layers": ["relation_snapshot", "node_workflow_state"],
+            "omitted_layers": ["report_date_window", "historical_evidence_content"],
             "_guards": guards, "_sources": sources, "_registry": {
                 "project": str(project), "locator": config["registry"], "backend": config.get("backend", "file"),
-                "revision": current["revision"], "graph_digest": _graph_digest(current)},
-            "coverage_domain": "工作项状态摘要，排除原件、升级事务和嵌套项目，不推断周报成果或时间",
+                "revision": current["revision"], "graph_digest": _graph_digest(current), "include_labels": central},
+            "coverage_domain": "节点工作项状态摘要和关系快照；日期窗口与历史证据正文未检查，不推断周报成果或整体健康",
             "execution": "deterministic_document_adapter_not_agent"}
 
 
@@ -741,7 +810,7 @@ def verify_run(run, source_root):
             try:
                 if config["registry"] != expected["locator"] or config.get("backend", "file") != expected["backend"]:
                     raise StaleRun("关系来源已变化，派生结果 stale")
-                current = store.snapshot()
+                current = store.snapshot(include_labels=True) if expected.get('include_labels') else store.snapshot()
                 if (current['revision'] != expected['revision'] or
                         ('graph_digest' in expected and _graph_digest(current) != expected['graph_digest'])):
                     raise StaleRun("关系版本或来源授权已变化，派生结果 stale")

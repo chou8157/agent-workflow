@@ -19,6 +19,9 @@ def summarize(result):
     coverage = result.get("coverage", {})
     return {
         "status": result["status"],
+        "layer_status": dict(result.get("layer_status", {})),
+        "checked_layers": list(result.get("checked_layers", [])),
+        "omitted_layers": list(result.get("omitted_layers", [])),
         "registry_revision": result.get("registry_revision"),
         "coverage": {
             "expected": list(coverage.get("expected", [])),
@@ -30,6 +33,8 @@ def summarize(result):
         "facts": [
             {
                 "node_id": fact["origin_node_id"],
+                "display_name": fact.get("display_name") or fact["origin_node_id"],
+                "aliases": list(fact.get("aliases", [])),
                 "work_item_id": fact["work_item_id"],
                 "title": fact["title"],
                 "status": fact["status"],
@@ -61,6 +66,34 @@ def relation_version(result, scope):
     return "未提供" if value is None else str(value)
 
 
+def _layer_lines(result):
+    layers = result.get('layer_status', {})
+    lines = [
+        '- 分层结论：' + ('；'.join('{}={}'.format(key, value) for key, value in layers.items()) or '未提供'),
+        '- 已检查层级：' + ('、'.join(result.get('checked_layers', [])) or '未提供'),
+        '- 未检查层级：' + ('、'.join(result.get('omitted_layers', [])) or '未提供'),
+    ]
+    lines.extend('- 关系缺口：[{}] {}'.format(gap['workflow_id'], gap['message'])
+                 for gap in result.get('relation_gaps', []))
+    return lines
+
+
+def window_scope(result, window):
+    """日期筛选只核对显式活动。缺日期、拒读和截断保留在整体结论中。"""
+    layers = dict(result.get('layer_status', {}))
+    incomplete = (result.get('status') != 'full' or window['unknown_date_nodes'] or
+                  window['unknown_date_work_items'])
+    layers['time_window_status'] = 'partial' if incomplete else 'verified'
+    if incomplete:
+        layers['overall_status'] = 'partial'
+    checked = list(result.get('checked_layers', []))
+    if 'report_date_window' not in checked:
+        checked.append('report_date_window')
+    omitted = [key for key in result.get('omitted_layers', []) if key != 'report_date_window']
+    return dict(layer_status=layers, checked_layers=checked, omitted_layers=omitted,
+                coverage_domain='本次所选范围内带明确日期的活动，未检查历史证据正文')
+
+
 def render_markdown(result, scope="subtree"):
     """渲染可读摘要；没有日期时明确写未知，不用文件时间补造。"""
     data = summarize(result)
@@ -69,6 +102,8 @@ def render_markdown(result, scope="subtree"):
         "# 多项目工作摘要",
         "",
         "- 聚合状态：{}".format(data["status"]),
+        "- 节点事实读取状态：{}".format(data["status"]),
+        *_layer_lines(result),
         "- 关系版本：{}".format(relation_version(result, scope)),
         "- 计划覆盖：{} 个节点；成功读取：{} 个；缺口：{} 个".format(
             len(coverage["expected"]), len(coverage["succeeded"]),
@@ -80,8 +115,10 @@ def render_markdown(result, scope="subtree"):
         lines.append("- 无已核验事实")
     for fact in data["facts"]:
         date = fact["completed_at"] if fact["completed_at_status"] == "known" else "未记录日期"
-        lines.append("- [{}] {}：{}（完成日期：{}）".format(
-            fact["node_id"], fact["title"], fact["status"], date))
+        label = fact["display_name"]
+        aliases = "；别名：" + "、".join(fact["aliases"]) if fact["aliases"] else ""
+        lines.append("- {} [{}] {}：{}（完成日期：{}）{}".format(
+            label, fact["node_id"], fact["title"], fact["status"], date, aliases))
         for activity in fact["activity_records"]:
             lines.append("  - 活动 {}：{}（{}，来源：{}）".format(
                 activity["date"], activity["summary"], activity["status"], activity["source_path"]))
@@ -92,7 +129,7 @@ def render_markdown(result, scope="subtree"):
     else:
         for node_id, reason in sorted(gaps):
             lines.append("- [{}] {}".format(node_id, reason))
-    lines.extend(["", "## 事实口径", "- 以上内容只来自节点工作流文件；未记录日期的事实不参与时间范围推断。"])
+    lines.extend(["", "## 事实口径", "- 以上内容只来自节点工作流文件；未记录日期的事实不参与时间范围推断。", "- 节点事实读取完整不代表历史证据正文、日期窗口或整体登记簿健康已完成检查。"])
     return "\n".join(lines) + "\n"
 
 
@@ -104,6 +141,8 @@ def extract_activity_records(result):
             source = activity["source"]
             records.append({
                 "node_id": fact["origin_node_id"],
+                "display_name": fact.get("display_name") or fact["origin_node_id"],
+                "aliases": list(fact.get("aliases", [])),
                 "work_item_id": fact["work_item_id"],
                 "activity_id": activity["id"],
                 "date": activity["date"],
@@ -157,9 +196,11 @@ def activity_window(result, start_date, end_date):
     }
 
 
-def render_activity_window(result, start_date, end_date, scope="subtree"):
+def render_activity_window(result, start_date, end_date, scope="subtree", *, window=None):
     """渲染日期窗口；窗口外或无日期只作为缺口提示，不声称没有工作。"""
-    window = activity_window(result, start_date, end_date)
+    if window is None:
+        window = activity_window(result, start_date, end_date)
+    result = dict(result, **window_scope(result, window))
     coverage = result.get("coverage", {})
     lines = [
         "# 记录活动摘要",
@@ -169,6 +210,7 @@ def render_activity_window(result, start_date, end_date, scope="subtree"):
         "- 计划覆盖：{} 个节点；成功读取：{} 个；失败：{} 个；跳过：{} 个".format(
             len(coverage.get("expected", [])), len(coverage.get("succeeded", [])),
             len(coverage.get("failed", {})), len(coverage.get("skipped", {}))),
+        *_layer_lines(result),
         "- 事实来源：工作项 .state.json 中的结构化 activity_records",
         "",
         "## 窗口内记录",
@@ -177,9 +219,11 @@ def render_activity_window(result, start_date, end_date, scope="subtree"):
         lines.append("- 未发现窗口内的显式日期记录")
     else:
         for record in window["records"]:
-            lines.append("- [{}] {}：{}（{}，来源：{}:{}-{}）".format(
-                record["node_id"], record["date"], record["summary"], record["status"],
-                record["source_path"], record["line_start"], record["line_end"]))
+            lines.append("- {} [{}] {}：{}（{}，来源：{}:{}-{}）".format(
+                record.get("display_name") or record["node_id"], record["node_id"], record["date"],
+                record["summary"], record["status"], record["source_path"], record["line_start"], record["line_end"]))
+            if record.get('aliases'):
+                lines.append('  - 别名：' + '、'.join(record['aliases']))
             lines.append("  - 工作项：{}；活动：{}；来源 SHA-256：{}".format(
                 record["work_item_id"], record["activity_id"], record["source_sha256"]))
             for ref in record["evidence_refs"]:
@@ -195,19 +239,27 @@ def render_activity_window(result, start_date, end_date, scope="subtree"):
         for detail in result.get("gaps", {}).get(node_id, []):
             lines.append("  - {}".format(detail))
     lines.extend(["", "## 日期记录缺口（unknown_date）"])
+
+    def gap_label(node_id):
+        info = result.get('presentations', {}).get(node_id, {})
+        name, aliases = info.get('display_name'), info.get('aliases')
+        label = '{} [{}]'.format(name, node_id) if name and name != node_id else '[{}]'.format(node_id)
+        return label + ('（别名：' + '、'.join(aliases) + '）' if aliases else '')
+
     unknown_nodes_with_items = {work_item.split("/", 1)[0] for work_item in window["unknown_date_work_items"]}
     for node_id in window["unknown_date_nodes"]:
         if node_id not in unknown_nodes_with_items:
-            lines.append("- [{}] 没有可识别的日期记录，不能判断该范围内是否有工作".format(node_id))
+            lines.append("- {} 没有可识别的日期记录，不能判断该范围内是否有工作".format(gap_label(node_id)))
     for work_item in window["unknown_date_work_items"]:
         node_id, item_id = work_item.split("/", 1)
-        lines.append("- [{}] 工作项 {} 没有可识别的日期记录，不能判断该范围内是否有工作".format(node_id, item_id))
+        lines.append("- {} 工作项 {} 没有可识别的日期记录，不能判断该范围内是否有工作".format(gap_label(node_id), item_id))
+    if not (window["unknown_date_nodes"] or window["unknown_date_work_items"]):
+        lines.append("- 未发现缺少日期记录的已读工作项")
+    if window["recorded_outside_window_work_items"]:
+        lines.extend(["", "## 仅在统计期外有记录"])
     for work_item in window["recorded_outside_window_work_items"]:
         node_id, item_id = work_item.split("/", 1)
-        lines.append("- [{}] 工作项 {} 有日期记录，但不在本次范围内；不能据此断言没有其他未记录工作".format(node_id, item_id))
-    if not (window["unknown_date_nodes"] or window["unknown_date_work_items"] or
-            window["recorded_outside_window_work_items"]):
-        lines.append("- 未发现缺少日期记录的已读工作项")
+        lines.append("- {} 工作项 {} 有日期记录，但不在本次范围内。不能据此断言没有其他未记录工作".format(gap_label(node_id), item_id))
     lines.extend(["", "## 事实口径", "- 节点读取完整不代表活动历史完整；只汇总已显式记录的活动，不从日志日期或文件时间推断工作。"])
     return "\n".join(lines) + "\n"
 

@@ -781,8 +781,15 @@ class GlobalRegistry:
         return dict(metadata, candidates=candidates, unenabled=unenabled, missing=missing,
                     conflicts=conflicts, gaps=gaps, truncated=truncated, visited_count=visited_count, observed_at=_now())
 
-    def overview(self, limit=MAX_LIST, offset=0, revision=None):
-        if not 1 <= limit <= MAX_LIST or offset < 0 or (offset and revision is None):
+    def overview(self, limit=MAX_LIST, offset=0, revision=None, *, registry_only=False):
+        # 保留普通概览的数字偏移。中央只读续页携带范围，漏传参数时先拒绝再打开数据库。
+        if isinstance(offset, str) and offset.startswith('registry-only-'):
+            if not registry_only:
+                raise RegistryError('仅查询中央登记信息的续页必须保留 --registry-only')
+            offset = offset[len('registry-only-'):]
+        if isinstance(offset, str) and offset.isascii() and offset.isdigit():
+            offset = int(offset)
+        if type(offset) is not int or not 1 <= limit <= MAX_LIST or offset < 0 or (offset and revision is None):
             raise RegistryError('分页须指定有效上限、偏移量及首次查询的 revision')
         with self._transaction(readonly=True) as connection:
             metadata = self._meta(connection)
@@ -805,9 +812,11 @@ class GlobalRegistry:
         items = [dict(self._row(row), parents=parents.get(row[0], []), independent=row[0] not in connected) for row in page]
         following = offset + len(items)
         more = following < len(rows)
+        if registry_only and more:
+            following = 'registry-only-{}'.format(following)
         return dict(metadata, items=items, edges=edges, total=len(rows), listed=len(items),
                     independent_count=len(active - connected), observed_at=_now(), truncated=more,
-                    next_offset=following if more else None, gaps=gaps + self._reachability(items))
+                    next_offset=following if more else None, **self._query_checks(items, gaps, registry_only))
 
     def rename(self, workflow_id, name):
         if not name.strip():
@@ -903,7 +912,7 @@ class GlobalRegistry:
         return dict(metadata, edges=[{"source": row[0], "target": row[1], "kind": row[2]} for row in rows], truncated=False, gaps=[])
 
     # ---------- read-only queries ----------
-    def list_nodes(self, limit=MAX_LIST):
+    def list_nodes(self, limit=MAX_LIST, *, registry_only=False):
         if type(limit) is not int or limit < 1 or limit > MAX_LIST:
             raise RegistryError("limit 必须是 1..{} 的整数".format(MAX_LIST))
         with self._transaction(readonly=True) as connection:
@@ -912,7 +921,7 @@ class GlobalRegistry:
         items = [self._row(row) for row in rows[:limit]]
         truncated = len(rows) > limit
         gaps = [{"code": "list_truncated", "limit": limit}] if truncated else []
-        return dict(metadata, items=items, truncated=truncated, gaps=gaps + self._reachability(items), observed_at=_now())
+        return dict(metadata, items=items, truncated=truncated, **self._query_checks(items, gaps, registry_only), observed_at=_now())
 
     def locate(self, project):
         """只核对指定目录，不遍历、不登记，也不自动打开独立网络。"""
@@ -934,7 +943,7 @@ class GlobalRegistry:
                 raise RegistryError('未找到同址活动登记，请核对身份、补账或迁址')
             return dict(self._meta(connection), workflow_id=key, item=self._row(row))
 
-    def show(self, workflow_id):
+    def show(self, workflow_id, *, registry_only=False):
         with self._transaction(readonly=True) as connection:
             metadata = self._meta(connection)
             row = connection.execute("SELECT {} FROM nodes WHERE id=?".format(self._NODE_COLUMNS), (workflow_id,)).fetchone()
@@ -947,7 +956,13 @@ class GlobalRegistry:
             events = [dict(zip(("sequence", "event", "observed_at", "reason", "path"), value))
                       for value in connection.execute("SELECT sequence,event,observed_at,reason,path FROM lifecycle_events WHERE workflow_id=? ORDER BY sequence", (workflow_id,))]
         return dict(metadata, item=self._row(row), path_history=history, events=events, edges=edges,
-                    truncated=False, gaps=self._reachability([self._row(row)]), observed_at=_now())
+                    truncated=False, **self._query_checks([self._row(row)], [], registry_only), observed_at=_now())
+
+    @classmethod
+    def _query_checks(cls, items, gaps, registry_only):
+        if registry_only:
+            return dict(gaps=gaps, project_reachability='not_checked')
+        return dict(gaps=gaps + cls._reachability(items))
 
     @classmethod
     def _reachability(cls, items):
@@ -963,7 +978,7 @@ class GlobalRegistry:
         return gaps
 
     def subtree(self, workflow_id, max_depth=MAX_SUBTREE_DEPTH, max_nodes=MAX_SUBTREE_NODES,
-                *, page_size=None, cursor=None):
+                *, page_size=None, cursor=None, registry_only=False):
         paged = page_size is not None
         if paged and (type(page_size) is not int or not 1 <= page_size <= MAX_SUBTREE_NODES):
             raise RegistryError('每页节点数必须在 1 到 100 之间')
@@ -993,6 +1008,8 @@ class GlobalRegistry:
 
             def token(index):
                 key = [metadata, scope, workflow_id, max_depth, max_nodes, page_size, index]
+                if registry_only:
+                    key.append('registry-only')
                 return str(index) + '-' + hashlib.sha256(_json_bytes(key)).hexdigest()
 
             if cursor is not None:
@@ -1006,19 +1023,17 @@ class GlobalRegistry:
             if offset + page_size < len(selected):
                 next_cursor = token(offset + page_size)
         else:
-            keys = sorted(selected)
+            keys = selected
         items = [nodes[key] for key in keys]
         edges = [dict(source=parent, target=key, kind='contains') for key in keys
                  for parent in parents.get(key, ()) if parent in selected_set]
-        if not paged:
-            edges.sort(key=lambda edge: (edge['source'], edge['target']))
         gaps = [dict(code='subtree_truncated', max_depth=max_depth, max_nodes=max_nodes,
                      depth_budget=sum(reason == 'depth_budget' for reason in skipped.values()),
                      node_budget=sum(reason == 'node_budget' for reason in skipped.values()))] if skipped else []
         gaps.extend(dict(code='multiple_parents', workflow_id=key) for key in keys if len(parents.get(key, ())) > 1)
         return dict(metadata, items=items, nodes=items, edges=edges, truncated=bool(skipped),
                     total=len(selected) + len(skipped), selected_count=len(selected), next_cursor=next_cursor,
-                    gaps=gaps + self._reachability(items), observed_at=_now())
+                    **self._query_checks(items, gaps, registry_only), observed_at=_now())
 
     # ---------- lifecycle and recovery ----------
     def unregister(self, workflow_id, reason=""):
@@ -1039,13 +1054,19 @@ class GlobalRegistry:
 
     def doctor(self):
         result = {"status": "ok", "home": str(self.home), "registry_id": None, "revision": None,
-                  "warnings": [], "gaps": [], "backups": [], "observed_at": _now()}
+                  "warnings": [], "gaps": [], "backups": [], "observed_at": _now(),
+                  "checked_layers": [],
+                  "omitted_layers": ["project_workflow_records", "work_items",
+                                     "historical_evidence_content", "report_date_window"],
+                  "conclusion_level": "central_registry_only"}
         try:
             with self._transaction(readonly=True) as connection:
                 result.update(self._meta(connection), integrity_check="ok")
+                result["checked_layers"].append("central_registry")
                 result['gaps'].extend({'code': 'multiple_parents', 'workflow_id': target,
                                        'message': '存在多个父节点，请核对并解除多余关系'}
                                       for target in parent_conflicts(connection))
+            result["checked_layers"].append("relations")
             directories = (self.home, self.backups_dir, self.exports_dir, self.quarantine_dir)
             files = [self.config_path, self.database_path, self.lock_path]
             for directory in directories[1:]:
@@ -1062,19 +1083,31 @@ class GlobalRegistry:
                 expected = 0o700 if path.is_dir() else 0o600
                 if mode != expected:
                     result["warnings"].append({"code": "permission", "path": str(path), "mode": oct(mode)})
+            result["checked_layers"].append("permissions")
             for path in sorted(self.backups_dir.glob("*.sqlite3")):
                 try:
                     with self._backup_reader(path, result["registry_id"]) as connection:
-                        result["backups"].append(dict(self._meta(connection), path=str(path), usable=True))
+                        backup = dict(self._meta(connection), path=str(path), usable=True)
+                    result["backups"].append(backup)
                 except (ValueError, OSError, sqlite3.Error) as error:
                     result["backups"].append({"path": str(path), "usable": False})
                     result["gaps"].append({"code": "invalid_backup", "path": str(path), "message": str(error)})
+            result["checked_layers"].append("backups")
+            latest = max((b for b in result['backups'] if b['usable']), key=lambda b: b['revision'], default=None)
+            if latest and latest['revision'] < result['revision']:
+                result['warnings'].append(dict(
+                    code='stale_backup', path=latest['path'], current_revision=result['revision'],
+                    backup_revision=latest['revision'], revision_lag=result['revision'] - latest['revision'],
+                    message='最新可用备份修订号为 {}，当前登记簿为 {}，恢复前请核对差异。'.format(
+                        latest['revision'], result['revision'])))
             if not result["backups"]:
                 result["recovery"] = "尚无备份；人工关系、墓碑及历史在中央丢失后不可恢复"
-            if result["warnings"] or result["gaps"]:
+            if result["gaps"] or any(warning.get("code") != "stale_backup" for warning in result["warnings"]):
                 result["status"] = "partial"
         except (OSError, ValueError, sqlite3.Error) as error:
             result.update(status="error", registry_id=None, revision=None)
+            result['omitted_layers'].extend(layer for layer in ('central_registry', 'relations', 'permissions', 'backups')
+                                            if layer not in result['checked_layers'])
             result["gaps"].append({"code": "registry_unavailable", "message": str(error),
                                    "recovery": "锚点仅能补身份/当前路径；中央与项目双丢失且无备份则不可恢复"})
         return result

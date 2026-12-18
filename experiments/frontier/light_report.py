@@ -97,6 +97,8 @@ def generate(project, source_root, denied=(), start_date=None, end_date=None,
         mvp_light.activity_window({"facts": []}, start_date, end_date)
     if scope == "self":
         project = node_workflow.within(project, source_root)
+        if project.name in denied:
+            raise ValueError('本次请求明确拒绝读取当前项目')
         config = None
         try:
             if (project / node_workflow.IDENTITY).exists():
@@ -105,10 +107,19 @@ def generate(project, source_root, denied=(), start_date=None, end_date=None,
             if denied:
                 raise ValueError("节点身份无法读取，不能可靠核对本次拒绝列表") from error
         local_id = config["node_id"] if config else project.name
-        if local_id in denied or project.name in denied:
+        if local_id in denied:
             raise ValueError("本次请求明确拒绝读取当前项目")
-        result = node_workflow.read_node(project, expected_node_id=local_id, standalone=True)
+        result = node_workflow.read_node(project, expected_node_id=local_id, standalone=True,
+                                         display_name=(config or {}).get('display_name'),
+                                         aliases=(config or {}).get('aliases'))
+        result['layer_status'] = dict(node_status=result['status'], relation_status='not_checked',
+                                      time_window_status='not_checked', evidence_status='not_checked',
+                                      overall_status='scoped_complete' if result['status'] == 'full' else 'partial')
+        result['checked_layers'] = ['node_workflow_state']
+        result['omitted_layers'] = ['relation_snapshot', 'report_date_window', 'historical_evidence_content']
+        result['coverage_domain'] = '仅当前项目的工作项状态，未检查关系、日期窗口和历史证据正文'
         node_id = result["origin_node_id"]
+        result["presentations"] = {node_id: result["presentation"]}
         result["coverage"] = {"expected": [node_id], "visited": [node_id],
                               "succeeded": [node_id] if result["status"] == "full" else [],
                               "failed": {} if result["status"] == "full" else {node_id: "原始工作项文档缺失或损坏"},
@@ -124,8 +135,12 @@ def generate(project, source_root, denied=(), start_date=None, end_date=None,
                                          max_nodes=max_nodes, max_depth=max_depth)
     else:
         raise ValueError("报告范围必须是 self 或 subtree")
-    report = (mvp_light.render_markdown(result, scope=scope) if start_date is None else
-              mvp_light.render_activity_window(result, start_date, end_date, scope=scope))
+    if start_date is None:
+        report = mvp_light.render_markdown(result, scope=scope)
+    else:
+        window = mvp_light.activity_window(result, start_date, end_date)
+        result.update(mvp_light.window_scope(result, window))
+        report = mvp_light.render_activity_window(result, start_date, end_date, scope=scope, window=window)
     _verify_result(result, source_root)
     return result, report
 
