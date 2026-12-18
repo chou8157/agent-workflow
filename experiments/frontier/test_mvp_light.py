@@ -68,6 +68,24 @@ def test_light_mvp_marks_denied_node_as_gap_instead_of_silent_empty(tmp_path):
     assert "[leaf] 本次请求明确拒绝读取" in mvp_light.render_markdown(result)
 
 
+
+
+def test_report_prefers_user_facing_node_name_and_keeps_stable_id(tmp_path):
+    nodes, _ = _copy_network(tmp_path)
+    anchor = nodes / "leaf" / workflow.IDENTITY
+    config = json.loads(anchor.read_text(encoding="utf-8"))
+    config.update(display_name="反馈系统", aliases=["客服系统"])
+    anchor.write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
+    result = workflow.aggregate(nodes / "root", nodes)
+    summary = mvp_light.summarize(result)
+    fact = next(item for item in summary["facts"] if item["node_id"] == "leaf")
+    assert fact["display_name"] == "反馈系统"
+    assert fact["aliases"] == ["客服系统"]
+    report = mvp_light.render_markdown(result)
+    assert "反馈系统 [leaf]" in report
+    assert "别名：客服系统" in report
+
+
 def test_activity_window_ignores_unstructured_log_dates_and_requires_activity_records(tmp_path):
     nodes, _ = _copy_network(tmp_path)
     for node_id, body in (
@@ -236,3 +254,15 @@ def test_agent_draft_rejects_undefined_fields():
             assert "未定义字段" in str(error)
         else:
             raise AssertionError("未定义字段未被拒绝: {}".format(location))
+
+
+def test_report_declares_layered_scope_and_unknown_layers(tmp_path):
+    nodes, _ = _copy_network(tmp_path)
+    result = workflow.aggregate(nodes / 'root', nodes)
+    data = mvp_light.summarize(result)
+    assert data['layer_status']['node_status'] == 'full'
+    assert data['layer_status']['time_window_status'] == 'not_checked'
+    assert data['layer_status']['evidence_status'] == 'not_checked'
+    report = mvp_light.render_markdown(result)
+    assert '未检查层级：report_date_window、historical_evidence_content' in report
+    assert '不代表历史证据正文、日期窗口或整体登记簿健康已完成检查' in report

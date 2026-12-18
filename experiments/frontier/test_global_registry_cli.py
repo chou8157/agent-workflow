@@ -110,6 +110,23 @@ def test_cli_environment_override_priority_and_chinese_output(tmp_path):
     assert "查询完成" in process.stdout and process.returncode == 0
 
 
+def test_human_doctor_output_includes_scope_without_json(tmp_path):
+    explicit = tmp_path / "explicit"
+    initialized = subprocess.run(
+        [sys.executable, "-B", str(SCRIPT), "--registry-home", str(explicit), "init"],
+        capture_output=True, text=True, timeout=30,
+    )
+    assert initialized.returncode == 0, initialized.stderr
+    process = subprocess.run(
+        [sys.executable, "-B", str(SCRIPT), "--registry-home", str(explicit), "doctor"],
+        capture_output=True, text=True, timeout=30,
+    )
+    assert process.returncode == 0, process.stderr
+    assert "本次检查范围：中央登记簿、登记关系、权限、备份" in process.stdout
+    assert "未检查范围：项目本地记录、工作项、历史证据正文、报告日期窗口" in process.stdout
+    assert "结论仅适用于：中央登记簿层" in process.stdout
+
+
 def test_scan_without_authority_retains_local_results_and_null_revision(tmp_path):
     make_project(tmp_path, "discovered")
     process, result = run("scan", tmp_path)

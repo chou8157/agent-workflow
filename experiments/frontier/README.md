@@ -15,6 +15,8 @@
 - 工作项：`.agent-workflow/30-records/work-items/W-20261009-frontier-workflow/`
 - 业务活动字段：[ACTIVITY_SCHEMA.md](ACTIVITY_SCHEMA.md)
 - Agent 声明契约：[AGENT_CLAIM_CONTRACT.md](AGENT_CLAIM_CONTRACT.md)
+- 用户视角验证契约：[VALIDATION.md](VALIDATION.md)
+- 用户视角发布门槛：`python3 -m experiments.frontier.validation_gate`
 - 活动迁移 dry-run：[ACTIVITY_MIGRATION_DRY_RUN.md](ACTIVITY_MIGRATION_DRY_RUN.md)
 - 单节点活动收口：[ACTIVITY_CLOSEOUT.md](ACTIVITY_CLOSEOUT.md)
 

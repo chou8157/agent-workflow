@@ -42,7 +42,16 @@ jobs:
             python -B experiments/frontier/build_release.py check-release --require-clean
           fi
       - name: 运行回归
-        run: python -B -m pytest tests experiments/frontier -q -p no:cacheprovider
+        run: |
+          python -B -m pytest tests experiments/frontier -q -p no:cacheprovider \
+            -p experiments.frontier.validation_run --validation-report "$RUNNER_TEMP/validation.json"
+      - name: 保存逐项测试结果
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: validation-${{ matrix.os }}-python-${{ matrix.python }}
+          path: ${{ runner.temp }}/validation.json
+          if-no-files-found: error
       - name: 构建并核验独立候选包
         run: |
           python -B experiments/frontier/build_release.py build --require-clean --output "$RUNNER_TEMP/agent-workflow" --archive "$RUNNER_TEMP/agent-workflow.tar.gz"

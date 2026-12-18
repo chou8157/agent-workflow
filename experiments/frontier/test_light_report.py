@@ -156,7 +156,14 @@ def test_normal_subtree_report_keeps_real_revision_facts_and_coverage(tmp_path, 
     result, text = light_report.generate(nodes / "root", nodes, scope="subtree", **dates)
     assert "关系版本：" + str(original["registry_revision"]) in text
     # 读取证据携带本次 observed_at；比较稳定业务事实与覆盖，不把读取时刻当业务变化。
-    assert mvp_light.summarize(result) == mvp_light.summarize(original)
+    expected = mvp_light.summarize(original)
+    if window:
+        # 同一组事实，日期筛选后有缺日期项，唯有日期检查和整体结论变化。
+        expected['layer_status'].update(time_window_status='partial', overall_status='partial')
+        expected['checked_layers'].append('report_date_window')
+        expected['omitted_layers'].remove('report_date_window')
+        assert 'time_window_status=partial' in text and 'overall_status=partial' in text
+    assert mvp_light.summarize(result) == expected
     assert _hashes(tmp_path) == before
 
 

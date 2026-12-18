@@ -440,6 +440,24 @@ def test_v09_tombstone_decision_is_in_the_write_transaction(registry, tmp_path, 
     assert registry.show(identifier)["item"]["lifecycle"] == "tombstone"
 
 
+def test_doctor_warns_when_usable_backup_is_stale_without_blocking_readonly(registry, tmp_path):
+    registry.register(project(tmp_path, "before"))
+    backup = registry.backup()
+    registry.register(project(tmp_path, "after"))
+
+    result = registry.doctor()
+
+    warnings = [warning for warning in result["warnings"] if warning["code"] == "stale_backup"]
+    assert len(warnings) == 1
+    warning = warnings[0]
+    assert warning["path"] == backup["destination"]
+    assert warning["current_revision"] == result["revision"]
+    assert warning["backup_revision"] == backup["revision"]
+    assert warning["revision_lag"] == result["revision"] - backup["revision"]
+    assert result["status"] == "ok"
+    assert registry.list_nodes()["revision"] == result["revision"]
+
+
 def test_v10_backup_portable_without_config_and_damaged_backup_doctor(registry, tmp_path):
     identifier = registry.register(project(tmp_path, "p"))["workflow_id"]
     backup = registry.backup()["destination"]
@@ -480,3 +498,11 @@ def test_v04_inaccessible_previous_location_never_assumes_move(registry, tmp_pat
     monkeypatch.setattr(module, "_location_exists", inaccessible)
     with pytest.raises(PermissionError): registry.repair(copy)
     assert registry.show(identifier)["item"]["path"] == str(p)
+
+
+def test_doctor_declares_central_scope_without_claiming_project_health(registry):
+    result = registry.doctor()
+    assert result['checked_layers'] == ['central_registry', 'relations', 'permissions', 'backups']
+    assert 'project_workflow_records' in result['omitted_layers']
+    assert 'historical_evidence_content' in result['omitted_layers']
+    assert result['conclusion_level'] == 'central_registry_only'

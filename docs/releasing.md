@@ -18,9 +18,12 @@
 
 修改 VERSION，并在 CHANGELOG 首个章节记录本次变化及升级影响。候选封板可使用 `版本 - YYYY-MM-DD`；若仍处于持续编辑阶段才使用“未发布”。正式发布时日期填写实际发布日期，已冻结的版本说明不得再被后续提交改写。
 
+将 `RUN_REPORT` 指向源码树外的新文件。按[用户视角验证说明](../experiments/frontier/VALIDATION.md)收集逐项结果和会话证据，封板前运行 `validation_gate`。缺少材料或检查未通过时保留缺口，暂缓放行。CI 负责保存各平台的测试报告，独立试用和证据核对另行完成。
+
 ```bash
 python3 -B experiments/frontier/build_release.py check-release
-python3 -B -m pytest tests experiments/frontier -q -p no:cacheprovider
+python3 -B -m pytest tests experiments/frontier -q -p no:cacheprovider \
+  -p experiments.frontier.validation_run --validation-report "$RUN_REPORT"
 ```
 
 构建输出放在源码仓库外，用 `PACKAGE_OUTPUT` 和 `ARCHIVE_OUTPUT` 指定新的绝对路径：

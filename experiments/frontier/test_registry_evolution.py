@@ -820,3 +820,30 @@ def test_paging_refuses_changed_range_with_same_revision(registry, tmp_path):
         connection.execute('UPDATE edges SET target=? WHERE target=?', (new, child))
     with pytest.raises(RegistryError, match='游标'):
         registry.subtree(parent, page_size=1, cursor=page['next_cursor'])
+
+
+def test_migration_inherits_legacy_workset_names_and_aliases(tmp_path, registry):
+    source, projects = old_network(tmp_path, 2)
+    names = projects[0] / '.agent-workflow/frontier/nodes.md'
+    names.parent.mkdir(parents=True, exist_ok=True)
+    names.write_text(
+        '| 节点 ID | 中文名称 | 别名 |\n'
+        '| --- | --- | --- |\n'
+        '| project-0 | 晓宇工作集 | 工作集 |\n'
+        '| project-1 | 反馈系统／客服系统 | feedbackserver |\n',
+        encoding='utf-8',
+    )
+    preview = registry_migration.plan(registry, source, projects)
+    assert preview['can_apply']
+    by_id = {item['workflow_id']: item for item in preview['items']}
+    assert by_id['project-1']['display_name'] == '反馈系统'
+    assert by_id['project-1']['aliases'] == ['客服系统', 'feedbackserver']
+    result = registry_migration.execute(
+        registry, 'apply', source=source, projects=projects,
+        fingerprint=preview['plan_fingerprint'], writers_stopped=True,
+    )
+    assert result['state'] == 'completed'
+    assert registry.show('project-1')['item']['display_name'] == '反馈系统'
+    anchor = json.loads((projects[1] / '.frontier-node.json').read_text(encoding='utf-8'))
+    assert anchor['display_name'] == '反馈系统'
+    assert anchor['aliases'] == ['客服系统', 'feedbackserver']
