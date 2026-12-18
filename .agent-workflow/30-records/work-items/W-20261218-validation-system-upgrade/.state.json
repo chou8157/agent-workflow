@@ -1,0 +1,89 @@
+{
+  "id": "W-20261218-validation-system-upgrade",
+  "title": "测试验证体系升级与用户视角验收",
+  "type": "迭代",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2026-12-18T12:33:42+08:00",
+  "updated_at": "2026-12-18T22:55:01+08:00",
+  "completed_at": "2026-12-18T22:22:59+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "validation-regression-20261218",
+      "date": "2026-12-18",
+      "summary": "完成产品修复后的用户视角定向验证和完整回归，门槛按设计继续阻断，保留真实用户会话验收边界。",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261218-validation-system-upgrade/progress/006-产品修复后回归与门槛复核.md",
+          "sha256": "9ea286a689b099046b0447874fd41e5276541c51b7d8f3154bc8339d66ae33dc",
+          "line_start": 1,
+          "line_end": 14,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "validation-user-view-acceptance-20261218",
+      "date": "2026-12-18",
+      "summary": "完成测试验证体系升级后的独立探索闭环，补齐 REG-04 和 REG-07，发现并修复普通中文 doctor 崩溃，发布门槛通过。",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261218-validation-system-upgrade/progress/007-最终用户视角验收.md",
+          "sha256": "1c1f8e9e2b486cc30615abb9bebd57067a94301cab6853718165d1e8603d5e65",
+          "line_start": 1,
+          "line_end": 24,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "validation-evidence-recheck-20261218",
+      "date": "2026-12-18",
+      "summary": "更正旧门槛结论，核对全量报告、真实新旧会话和独立探索，1,619 项通过、38 项环境跳过，9 组反例均阻断。",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261218-validation-system-upgrade/progress/008-验收证据复查.md",
+          "sha256": "f0fb554466dc854cb0dec979772f01f182854c672e510a2d879005d18451c52f",
+          "line_start": 3,
+          "line_end": 28,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "validation-acceptance-20261218",
+      "date": "2026-12-18",
+      "summary": "完成测试验证体系本地技术验收，复核 1,657 项全量报告和跨会话证据，重跑 52 项通过，9 组反例与默认空模板均阻断。",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261218-validation-system-upgrade/progress/009-正式验收.md",
+          "sha256": "c63a1d31435cff39c9965bad294d573a343cc686d10314c64ec1ecd80c5055a2",
+          "line_start": 3,
+          "line_end": 14,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "validation-checkpoint-20261218",
+      "date": "2026-12-18",
+      "summary": "测试体系本地提交至 d6269d1，导出提交内容复核验收材料，52 项定向测试通过。",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261218-validation-system-upgrade/progress/010-本地检查点.md",
+          "sha256": "d3c4f44ecbebbda4d4546861ca57ba68c1b65e37956aa6558d32f66d9356bd85",
+          "line_start": 3,
+          "line_end": 5,
+          "hash_scope": "lines"
+        }
+      ]
+    }
+  ]
+}

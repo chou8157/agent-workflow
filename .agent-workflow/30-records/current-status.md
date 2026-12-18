@@ -25,7 +25,8 @@ updated_at: 2026-12-18
 
 1. 本机仍使用 beta.3。更新本机、升级真实项目与迁移登记簿分别安排。
 2. Skill 文档重复与渐进式加载保留为[独立后续迭代](capability-ideas.md)。
-3. 其他修复按[公共看板](fix-backlog/README.md)分批处理。[长期规划](capability-ideas.md)中的通用工作空间、跨 Agent 兼容和工作空间资产安全另议。
+3. [测试验证体系升级](work-items/W-20261218-validation-system-upgrade/current-status.md)与 [beta.4 试用问题修复](work-items/W-20261217-global-registry-hardening/current-status.md)已通过本地技术验收。产品修复和测试体系已在本地提交，尚未推送或发布。
+4. 其他修复按[公共看板](fix-backlog/README.md)分批处理。[长期规划](capability-ideas.md)中的通用工作空间、跨 Agent 兼容和工作空间资产安全另议。
 
 ## 本次版本的能力来源
 

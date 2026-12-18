@@ -2,11 +2,11 @@
   "id": "W-20261217-global-registry-hardening",
   "title": "全局登记簿迁移安全、预检一致性与规模体验加固",
   "type": "迭代",
-  "status": "in_progress",
+  "status": "completed",
   "parent": null,
   "created_at": "2026-12-17T14:14:53+08:00",
-  "updated_at": "2026-12-17T18:10:14+08:00",
-  "completed_at": null,
+  "updated_at": "2026-12-18T22:55:01+08:00",
+  "completed_at": "2026-12-18T22:22:59+08:00",
   "blocked_reason": null,
   "activity_records": [
     {
@@ -140,6 +140,81 @@
           "sha256": "2ab21de61f1e8ae8ce9624541ae90eb2f5b162ff5d3f3621707409222762533f",
           "line_start": 3,
           "line_end": 7,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "hardening-repair-regression-20261218",
+      "date": "2026-12-18",
+      "summary": "完成 REG-01 至 REG-07 源码修复及隔离完整回归，1588 项通过、38 项跳过，发布门槛仍按设计阻断，未访问真实项目或登记簿。",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261217-global-registry-hardening/progress/011-产品修复与完整回归.md",
+          "sha256": "6ad5b853cf0268997dd2943a02fb03a7e36345f3931961cde819fa98a577ac94",
+          "line_start": 1,
+          "line_end": 36,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "hardening-user-view-acceptance-20261218",
+      "date": "2026-12-18",
+      "summary": "完成独立探索、普通中文 doctor 路径修复、用户视角定向验证和全量回归，发布门槛通过；未访问真实项目或登记簿。",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261217-global-registry-hardening/progress/012-独立探索发现与修复.md",
+          "sha256": "c729755ad6ae6e21a3cfc689e1bed42d2c2d9e6509ea8dc22d1db29248f20d8f",
+          "line_start": 1,
+          "line_end": 27,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "registry-scope-recheck-20261218",
+      "date": "2026-12-18",
+      "summary": "复查并修正历史建议目录识别、名称延续、只读预查和周报读取范围，在合成环境完成组合包复验。",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261217-global-registry-hardening/progress/013-复查与读取边界修正.md",
+          "sha256": "4f990a02123b18152cdc190287120ecdf5d0f246b75d65ed19e042864cab29a7",
+          "line_start": 3,
+          "line_end": 34,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "registry-acceptance-20261218",
+      "date": "2026-12-18",
+      "summary": "完成七类试用反馈的本地技术验收，重建组合包并复测历史归档、迁移名称、分页、备份及周报读取边界。",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261217-global-registry-hardening/progress/014-正式验收.md",
+          "sha256": "7591fe2657522393c2445341fdd6b2048e4f3e86cf0e40ccc994407dcb5cf8ab",
+          "line_start": 3,
+          "line_end": 19,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "registry-checkpoint-20261218",
+      "date": "2026-12-18",
+      "summary": "登记簿修复和使用说明在本地提交至 fb865b8，已核对配套测试与提交范围。",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261217-global-registry-hardening/progress/015-本地检查点.md",
+          "sha256": "d44f3b779c167e90e731b35ded365de9b035325cf170a47c83cea01fc6a834ba",
+          "line_start": 3,
+          "line_end": 5,
           "hash_scope": "lines"
         }
       ]
