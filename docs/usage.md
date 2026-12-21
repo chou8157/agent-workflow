@@ -45,9 +45,13 @@ python3 -B "$SKILLS_ROOT/agent-workflow/scripts/release_package.py" verify "$SKI
 
 ## 检查或升级项目
 
-### 从 1.3.0 或较早的 beta 版本试用 1.4.0-beta.5
+### 从 1.3.0 或 1.4 预览版更新至 1.4.0
 
-从 [v1.4.0-beta.5 预发布页](https://github.com/chou8157/agent-workflow/releases/tag/v1.4.0-beta.5) 下载 `agent-workflow-1.4.0-beta.5.tar.gz` 和同名 `.sha256` 文件，核对摘要后在独立用户目录、中央目录和技能目录验证完整包。beta.5 沿用 v7，默认在符合条件的项目写入成功后尝试登记。需要关闭自动登记时，请在首次项目写入前执行以下命令。临时禁用单次自动登记也可设置 `AGENT_WORKFLOW_AUTO_REGISTER=0`。
+从 [Releases](https://github.com/chou8157/agent-workflow/releases) 选择正式发行的 `agent-workflow-1.4.0.tar.gz` 和同名 `.sha256` 文件。核对摘要并在隔离目录验证。停止旧写入器，保留完整安装备份，按上文更新程序。
+
+已有 v6 项目请先在副本中运行 `unified_upgrade.py plan` 并核对 `artifact_issues`。程序更新后即使未迁移，旧工作项 `progress/` 内的日志或其他非 Markdown 原件也可能阻断收口和活动写入。保留现场并逐项确认处理方式。获准留存的原件按[记录规则](../agent-workflow/references/record-mode.md)放入同级 `evidence/`，核对授权、期限和摘要后再复检。不要通过删除旧资料或修改版本标记跳过检查。
+
+本版沿用 v7，默认在符合条件的项目写入成功后尝试登记。需要关闭自动登记时，请在首次项目写入前执行以下命令。临时禁用单次自动登记也可设置 `AGENT_WORKFLOW_AUTO_REGISTER=0`。
 
 ```bash
 REGISTRY="$SKILLS_ROOT/agent-workflow/scripts/frontier/global_registry_cli.py"
@@ -55,7 +59,7 @@ python3 -B "$REGISTRY" policy show
 python3 -B "$REGISTRY" policy off
 ```
 
-已使用 beta.3 或 beta.4 且已完成切换的项目，更新程序后无需重做整库迁移。若有未完成的迁移，先保持停写，按原事务核对状态。
+已使用 beta.3 至 beta.5 且已完成切换的项目，更新程序后无需重做整库迁移。若有未完成的迁移，先保持停写，按原事务核对状态。
 
 只检查中央登记簿时运行 `python3 -B "$REGISTRY" doctor`。`stale_backup` 表示最新可用备份早于当前修订。需要查看关联范围且有拒读节点时，用 `query subtree 节点编号 --registry-only` 预查，每页原样传入续页标识并保留该选项。普通查询会检查项目身份。
 
@@ -64,16 +68,6 @@ python3 -B "$REGISTRY" policy off
 要恢复自动登记可执行 `policy on`。项目 ID 随项目保留，中央路径和排除策略由本机管理。旧项目仍可单独预检，结构升级不会自动切换独立关系库。按[批量升级说明](../agent-workflow/references/upgrade-mode.md)确认写入范围，失败后重新预检。文档待审阅和结构是否就绪分别判断。
 
 迁移独立 SQLite 关系库前先停止旧写入器，核对全库范围、项目就绪状态和备份。按[登记簿说明](../experiments/frontier/skill/references/registry-mode.md)重新生成并确认切换计划。维护期可续办或在校验通过后回退。开放后无法自动回退，回滚程序不会撤销数据迁移，旧程序无法接管新身份文件。
-
-### 从 1.3.0 更新到 1.4.0-beta.2（实验预发）
-
-`1.4.0-beta.2` 已作为实验预发发布。先在临时技能目录验证完整包，再决定是否更新本机安装；不要把源码仓库或 `agent-workflow/` 子目录当成发行包。该包包含结构 v7 的产物治理规则和默认关闭的全局登记簿，更新 Skill 不会自动迁移所有项目。
-
-- 已有 v6 项目可先运行 `unified_upgrade.py plan`，查看 v6 → v7 的产物治理建议；旧正文和原始文件不会被自动删除。
-- 新版检查、收口和活动写入会检查产物规则，交付发布会要求先批准；这些行为不由 `global-registry` 开关控制。旧项目或自动化若依赖此前行为，先在副本中核对诊断和操作结果。
-- 启用 `global-registry` 前先确认项目范围和中央目录；未启用项目保持原有流程，中央登记簿故障不阻断本地任务和活动。
-- 试用期间保留 `1.3.0` 的安装备份。发现问题时先停止旧/新写入，再按更新事务执行 `rollback`；运行包回滚不会回滚项目任务或关系库。
-- beta 版本的长期效果、所有外部项目和生产环境仍需独立试用，不能以本地回归或包校验替代用户验收。
 
 ### 从 1.2.0 更新到 1.3.0
 
@@ -154,9 +148,9 @@ python3 -B "$PACKAGE/scripts/release_package.py" rollback \
 
 运行包回滚不会回滚项目任务或关系库。恢复旧运行包后，需先确认它仍支持项目当前结构。项目文件的恢复另行处理，不能用旧运行包备份覆盖项目数据。
 
-## 可选全局登记簿（1.4.0-beta.2，实验预发）
+## 全局登记簿（1.4.0）
 
-beta.2 默认关闭，仅在完整组合包内提供。该版本的详细命令与恢复限制见包内 `references/registry-mode.md`。中央位置默认为 `~/.agent-workflow/global-registry/`，`--registry-home` 优先于环境变量 `AGENT_WORKFLOW_REGISTRY_HOME`。测试同时隔离 HOME。
+自动登记策略默认开启。详细命令与恢复限制见包内 `references/registry-mode.md`。中央位置默认为 `~/.agent-workflow/global-registry/`，`--registry-home` 优先于环境变量 `AGENT_WORKFLOW_REGISTRY_HOME`。测试同时隔离 HOME。
 
 ```bash
 python3 -B "$PACKAGE/scripts/frontier/global_registry_cli.py" --json init
@@ -167,7 +161,7 @@ python3 -B "$PACKAGE/scripts/frontier/global_registry_cli.py" --json reconcile "
 python3 -B "$PACKAGE/scripts/frontier/global_registry_cli.py" --json query list
 ```
 
-新建且启用、历史项目显式启用、已启用项目统一升级提交后是三个自动补登记点。中央故障只产生待补警告；未启用项目保持原流程，扫描不采纳项目。直接 apply-safe 后显式 reconcile，日常记录不写中央。已有独立网络不自动迁移或双写。
+符合条件的本地写入会尝试登记当前项目。中央故障时保留本地成果并提示待补。查询和扫描不会自动采纳项目。直接 `apply-safe` 后可显式执行 `reconcile`。已有独立网络不自动迁移或双写。
 
 移动后使用 repair；副本冲突不会自动合并。注销使用 unregister，保留墓碑与关系历史；reconcile 不复活墓碑。备份/导出/恢复使用独立全局 CLI，恢复前停止写入。真实安装同步、版本发布和项目原件迁移仍按各自流程确认。
 
