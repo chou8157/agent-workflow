@@ -4,13 +4,14 @@
 
 ```yaml
 project_status: maintenance
-current_phase: beta5_candidate
+current_phase: beta5_prereleased
 primary_work_item: W-20261221-release-1-4-0-beta-5
 updated_at: 2026-12-21
 ```
 
 ## 当前结论
 
+- `1.4.0-beta.5` 已于 2026-12-21 [预发布并通过公开下载核验](work-items/W-20261221-release-1-4-0-beta-5/progress/002-预发布与下载核验.md)。标签指向 `65556e4`，结构 v7。分支与标签三环境 CI、93 个清单文件校验和隔离升级回滚均通过。本机更新另行安排。
 - `1.4.0-beta.4` 已于 2026-12-18 [预发布并通过公开下载核验](work-items/W-20261217-release-1-4-0-beta-4/progress/002-预发布与下载核验.md)。标签指向 `4ffeba7`，分支与标签三环境 CI 均通过。完整包 93 个清单文件，结构 v7，隔离更新与回滚通过。
 - `1.4.0-beta.3` 已在 2026-12-16 [预发布并通过下载核验](work-items/W-20261215-global-registry-evolution/progress/005-beta3预发布与下载核验.md)。标签对应 `52f6e9a`，结构 v7，完整包 93 文件，分支及标签 CI 三环境通过。[本机安装与本项目同步](work-items/W-20261216-local-beta3-upgrade/README.md)已完成，保留 beta.2 备份。
 - 稳定发行仍为 `1.3.0/v6`，远端 `main` 为 `a0c4569`，未合入实验分支 `feat-global-registry-p1-20261209`。
@@ -25,7 +26,7 @@ updated_at: 2026-12-21
 
 1. [本机已更新至 beta.4](work-items/W-20261218-local-beta4-upgrade/README.md)，保留 beta.3 备份。本仓库无需迁移。外部项目升级和登记簿迁移另行安排。
 2. Skill 文档重复与渐进式加载保留为[独立后续迭代](capability-ideas.md)。
-3. [测试验证体系升级](work-items/W-20261218-validation-system-upgrade/current-status.md)与 [beta.4 试用问题修复](work-items/W-20261217-global-registry-hardening/current-status.md)已通过本地技术验收。修复和验证体系已推送至实验分支，见 [beta.5 预发布工作项](work-items/W-20261221-release-1-4-0-beta-5/current-status.md)。
+3. [测试验证体系升级](work-items/W-20261218-validation-system-upgrade/current-status.md)与 [beta.4 试用问题修复](work-items/W-20261217-global-registry-hardening/current-status.md)已随 beta.5 预发布，见 [beta.5 预发布工作项](work-items/W-20261221-release-1-4-0-beta-5/current-status.md)。
 4. 其他修复按[公共看板](fix-backlog/README.md)分批处理。[长期规划](capability-ideas.md)中的通用工作空间、跨 Agent 兼容和工作空间资产安全另议。
 
 ## 本次版本的能力来源
@@ -34,6 +35,7 @@ updated_at: 2026-12-21
 
 | 工作项 | 纳入内容与证据 |
 | --- | --- |
+| [beta.5 试用修复与验证](work-items/W-20261221-release-1-4-0-beta-5/validation-log.md) | 历史归档、名称、检查范围、备份时效、分页、周报及用户视角回归 |
 | [全局登记簿加固](work-items/W-20261217-global-registry-hardening/progress/008-最终技术验收.md) | beta.4 的六项修复与两项提示补修，含隔离业务对照 |
 | [登记簿演进](work-items/W-20261215-global-registry-evolution/README.md) | beta.3 的概览、关系、默认自动登记、批量升级和旧 SQLite 库整库切换，含 #12、#16、#18、#19 |
 | [升级安全](work-items/W-20261215-upgrade-safety/validation-log.md) | beta.3 的单项升级恢复、保护用户内容和临写复核，含 #5、#6、#7b |
