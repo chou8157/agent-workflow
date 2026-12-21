@@ -38,6 +38,18 @@ def test_v09_unavailable_authority_has_error_envelope():
     assert result["status"] == "error"
 
 
+def test_human_doctor_unavailable_preserves_failure_and_unchecked_scope(tmp_path):
+    process = subprocess.run([sys.executable, "-B", str(SCRIPT), "doctor"],
+                             capture_output=True, text=True, timeout=30)
+    assert process.returncode == 2
+    assert "操作未完成（失败）" in process.stdout and "registry_unavailable" in process.stdout
+    assert "本次检查范围：无" in process.stdout
+    missing = next(line for line in process.stdout.splitlines() if line.startswith("未检查范围："))
+    for layer in ("中央登记簿", "登记关系", "权限", "备份", "项目本地记录", "工作项", "历史证据正文", "报告日期窗口"):
+        assert layer in missing
+    assert "检查完成" not in process.stdout and not (tmp_path / "central").exists()
+
+
 def test_migration_status_distinguishes_idle_and_unreadable(tmp_path):
     assert run('migrate', 'status')[0].returncode == 2
     _, initialized = run('init')

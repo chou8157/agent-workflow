@@ -43,6 +43,8 @@ def repository(root, ignore_workflow=True):
     git(root, "config", "user.name", "测试")
     git(root, "config", "user.email", "test@example.invalid")
     git(root, "config", "commit.gpgsign", "false")
+    # 快照也校验 .git，避免测试提交触发后台维护并短暂创建 maintenance.lock。
+    git(root, "config", "maintenance.auto", "false")
     scaffold_workflow.scaffold_project(root)
     task_context.create_work_item(root, "W-finalize", "收口", "任务", "")
     (root / ".gitignore").write_text(".agent-workflow/\nAGENTS.md\n" if ignore_workflow else "", encoding="utf-8")

@@ -249,7 +249,7 @@ def _subtree_summary(data, truncated, gaps):
 def _summary(command, envelope):
     data = envelope.get("data", {})
     status = envelope.get("status")
-    if status == 'error':
+    if status == 'error' and (command != 'doctor' or 'checked_layers' not in data):
         return ['操作未完成（失败）']
     if command.startswith('migrate.') and 'transaction' in data:
         return _migration_summary(data, envelope['warnings'])
@@ -276,7 +276,10 @@ def _summary(command, envelope):
                       project_workflow_records='项目本地记录', work_items='工作项',
                       historical_evidence_content='历史证据正文', report_date_window='报告日期窗口')
         for title, key in [('本次检查范围', 'checked_layers'), ('未检查范围', 'omitted_layers')]:
-            lines.append(title + '：' + '、'.join(labels.get(layer, layer) for layer in data.get(key, [])))
+            layers = '、'.join(labels.get(layer, layer) for layer in data.get(key, []))
+            lines.append(title + '：' + (layers or '无'))
+        if status == 'error':
+            return ['操作未完成（失败）'] + lines
         lines.append('结论仅适用于：中央登记簿层')
         if data.get('recovery'):
             lines.append(data['recovery'])
