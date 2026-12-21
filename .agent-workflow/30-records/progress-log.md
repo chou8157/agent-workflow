@@ -330,3 +330,7 @@
 ### 2026-12-21 - beta.5 收尾与下一轮需求
 
 - [预发布与下载核验](work-items/W-20261221-release-1-4-0-beta-5/progress/002-预发布与下载核验.md)和[本机更新](work-items/W-20261221-local-beta5-upgrade/validation-log.md)已完成。用户确认下轮同步开发[全局登记簿自动备份](capability-ideas.md#全局登记簿自动备份)。本次未操作真实登记簿。
+
+### 2026-12-21 - 1.4.0 正式发行
+
+- [受控整合](work-items/W-20261221-release-1-4-0/progress/001-主线整合与候选准备.md)后将 `c53145f` 发布为 [v1.4.0](work-items/W-20261221-release-1-4-0/progress/002-正式发行与下载核验.md)。三平台验证、正式下载和两条隔离回滚均通过。沿用 beta.5 产品行为，本机未更新，问题按用户决定后移。

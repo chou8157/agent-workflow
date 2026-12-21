@@ -4,19 +4,19 @@
 
 ```yaml
 project_status: maintenance
-current_phase: release_140_candidate
+current_phase: stable_140_published
 primary_work_item: W-20261221-release-1-4-0
 updated_at: 2026-12-21
 ```
 
 ## 当前结论
 
-- 2026-12-21 [1.4.0 正式版准备](work-items/W-20261221-release-1-4-0/current-status.md)已完成本地整合，待验收和发布。本轮仅整合 beta.5，缺陷统一后移。
+- 2026-12-21 [1.4.0 正式版](work-items/W-20261221-release-1-4-0/current-status.md)已合入 `main` 并设为 GitHub Latest。标签固定于 `c53145f`，结构 v7。三轮 CI、公开资产核对、1.3.0 和 beta.5 隔离更新回滚均通过。运行逻辑与 beta.5 一致，[问题后移](work-items/W-20261221-release-1-4-0/pending-fixes.md)。
 
 - `1.4.0-beta.5` 已于 2026-12-21 [预发布并通过公开下载核验](work-items/W-20261221-release-1-4-0-beta-5/progress/002-预发布与下载核验.md)。标签指向 `65556e4`，结构 v7。分支与标签三环境 CI、93 个清单文件校验和隔离升级回滚均通过。本机安装与备份已核验。
 - `1.4.0-beta.4` 已于 2026-12-18 [预发布并通过公开下载核验](work-items/W-20261217-release-1-4-0-beta-4/progress/002-预发布与下载核验.md)。标签指向 `4ffeba7`，分支与标签三环境 CI 均通过。完整包 93 个清单文件，结构 v7，隔离更新与回滚通过。
 - `1.4.0-beta.3` 已在 2026-12-16 [预发布并通过下载核验](work-items/W-20261215-global-registry-evolution/progress/005-beta3预发布与下载核验.md)。标签对应 `52f6e9a`，结构 v7，完整包 93 文件，分支及标签 CI 三环境通过。[本机安装与本项目同步](work-items/W-20261216-local-beta3-upgrade/README.md)已完成，保留 beta.2 备份。
-- 稳定发行仍为 `1.3.0/v6`，远端 `main` 为 `a0c4569`，未合入实验分支 `feat-global-registry-p1-20261209`。
+- 原稳定版 `1.3.0/v6` 保留原标签。实验分支 `feat-global-registry-p1-20261209` 保留在 `652fe4b`。
 
 ## 本机接入历史快照
 
@@ -50,7 +50,7 @@ updated_at: 2026-12-21
 
 ## 使用与验证边界
 
-- beta.3 和 beta.4 组合包的用户级自动登记默认开启，受本机策略与项目条件控制。只读操作不触发登记。中央管理身份、位置与显式关系，任务和活动保留在项目本地。登记不会自动创建上下级关系。
+- 自 beta.3 起，含 1.4.0 正式组合包，用户级自动登记默认开启，受本机策略与项目条件控制。只读操作不触发登记。中央管理身份、位置与显式关系，任务和活动保留在项目本地。登记不会自动创建上下级关系。
 - 程序更新、项目结构升级、整库迁移分别判断。先核对[兼容说明](../../docs/compatibility.md)。独立旧网络不自动双写，停写后按授权范围迁移。
 - 回滚只恢复运行包，不恢复项目结构或关系库；新 v7 项目和已升级项目需另行评估旧程序兼容性。
 - 38 项服务环境、PostgreSQL 和 Neo4j 专用测试跳过；未覆盖全部外部项目、真实硬件断电、网络文件系统和生产环境，未采集行/分支覆盖率。

@@ -4,6 +4,8 @@
 
 当前源码构建版本见 [VERSION](VERSION)。`main` 是集成开发主线，正式安装请从 [Releases](https://github.com/chou8157/agent-workflow/releases) 选择已经发布的完整发行包；版本号本身不代表对应版本已经发布。
 
+[下载 1.4.0 正式版](https://github.com/chou8157/agent-workflow/releases/tag/v1.4.0) · [使用与升级](docs/usage.md) · [已知限制](CHANGELOG.md#已知限制)
+
 ## 1.4.0 使用要点
 
 本版沿用 beta.5 的运行逻辑和 v7 结构。已登记的 v7 项目无需重新登记。由 1.3.0 升级时请先阅读[升级步骤](docs/usage.md)和[兼容说明](docs/compatibility.md)，尤其要检查旧工作项的原始产物以及自动登记策略。
