@@ -326,3 +326,7 @@
 - 真实使用后确认登记簿历史资料、中文名称、汇总展示、健康检查范围、备份时效和分页顺序存在问题或语义风险，详见[问题清单](work-items/W-20261217-global-registry-hardening/pending-fixes.md)。
 - 已建立[测试验证体系升级工作项](work-items/W-20261218-validation-system-upgrade/README.md)，先把真实反馈转为用户视角、允许/拒绝双向和脱敏真实形态回归，再处理产品修复。
 - 本次只更新工作流记录，未修改产品源码、真实项目、真实登记簿或安装版。
+
+### 2026-12-21 - beta.5 收尾与下一轮需求
+
+- [预发布与下载核验](work-items/W-20261221-release-1-4-0-beta-5/progress/002-预发布与下载核验.md)和[本机更新](work-items/W-20261221-local-beta5-upgrade/validation-log.md)已完成。用户确认下轮同步开发[全局登记簿自动备份](capability-ideas.md#全局登记簿自动备份)。本次未操作真实登记簿。
