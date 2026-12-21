@@ -1,0 +1,29 @@
+{
+  "id": "W-20261221-release-1-4-0-beta-5",
+  "title": "发布 1.4.0-beta.5 并验证公开组合包",
+  "type": "发布",
+  "status": "in_progress",
+  "parent": null,
+  "created_at": "2026-12-21T11:03:12+08:00",
+  "updated_at": "2026-12-21T11:13:27+08:00",
+  "completed_at": null,
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "beta5-candidate-20261221",
+      "date": "2026-12-21",
+      "summary": "完成 beta.5 候选独立试用与升级回滚验证，补齐健康检查失败提示，稳定临时 Git 仓库测试，40 项定向验证通过。",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261221-release-1-4-0-beta-5/progress/001-候选准备与独立试用.md",
+          "sha256": "b97247b070a837a4d5f3984eecce82c6c69da67c47656b0bd4d5af01b90e86f5",
+          "line_start": 3,
+          "line_end": 16,
+          "hash_scope": "lines"
+        }
+      ]
+    }
+  ]
+}

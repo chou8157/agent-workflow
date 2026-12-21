@@ -4,9 +4,9 @@
 
 ```yaml
 project_status: maintenance
-current_phase: beta4_installed
-primary_work_item: W-20261218-local-beta4-upgrade
-updated_at: 2026-12-18
+current_phase: beta5_candidate
+primary_work_item: W-20261221-release-1-4-0-beta-5
+updated_at: 2026-12-21
 ```
 
 ## 当前结论
@@ -25,7 +25,7 @@ updated_at: 2026-12-18
 
 1. [本机已更新至 beta.4](work-items/W-20261218-local-beta4-upgrade/README.md)，保留 beta.3 备份。本仓库无需迁移。外部项目升级和登记簿迁移另行安排。
 2. Skill 文档重复与渐进式加载保留为[独立后续迭代](capability-ideas.md)。
-3. [测试验证体系升级](work-items/W-20261218-validation-system-upgrade/current-status.md)与 [beta.4 试用问题修复](work-items/W-20261217-global-registry-hardening/current-status.md)已通过本地技术验收。产品修复和测试体系已在本地提交，尚未推送或发布。
+3. [测试验证体系升级](work-items/W-20261218-validation-system-upgrade/current-status.md)与 [beta.4 试用问题修复](work-items/W-20261217-global-registry-hardening/current-status.md)已通过本地技术验收。修复和验证体系已推送至实验分支，见 [beta.5 预发布工作项](work-items/W-20261221-release-1-4-0-beta-5/current-status.md)。
 4. 其他修复按[公共看板](fix-backlog/README.md)分批处理。[长期规划](capability-ideas.md)中的通用工作空间、跨 Agent 兼容和工作空间资产安全另议。
 
 ## 本次版本的能力来源
