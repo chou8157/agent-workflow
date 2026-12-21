@@ -317,6 +317,10 @@
 
 - [跨日恢复、预检和大树查询](work-items/W-20261217-global-registry-hardening/progress/002-登记簿加固与隔离验证.md)已完成首轮本地验证。未更新安装包或真实登记簿。文档治理另记入[后续迭代](capability-ideas.md)。
 
+### 2026-12-18 - beta.4 预发布与本机更新
+
+- [公开下载核验](work-items/W-20261217-release-1-4-0-beta-4/progress/002-预发布与下载核验.md)后，完成[本机安装和回滚预检](work-items/W-20261218-local-beta4-upgrade/validation-log.md)。当前仓库沿用 v7，无需迁移。
+
 ### 2026-12-18 - beta.4 真实使用复盘与测试体系升级立项
 
 - 真实使用后确认登记簿历史资料、中文名称、汇总展示、健康检查范围、备份时效和分页顺序存在问题或语义风险，详见[问题清单](work-items/W-20261217-global-registry-hardening/pending-fixes.md)。

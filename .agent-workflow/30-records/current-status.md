@@ -4,8 +4,8 @@
 
 ```yaml
 project_status: maintenance
-current_phase: beta4_prereleased
-primary_work_item: W-20261217-release-1-4-0-beta-4
+current_phase: beta4_installed
+primary_work_item: W-20261218-local-beta4-upgrade
 updated_at: 2026-12-18
 ```
 
@@ -23,7 +23,7 @@ updated_at: 2026-12-18
 
 ## 下一步与授权边界
 
-1. 本机仍使用 beta.3。更新本机、升级真实项目与迁移登记簿分别安排。
+1. [本机已更新至 beta.4](work-items/W-20261218-local-beta4-upgrade/README.md)，保留 beta.3 备份。本仓库无需迁移。外部项目升级和登记簿迁移另行安排。
 2. Skill 文档重复与渐进式加载保留为[独立后续迭代](capability-ideas.md)。
 3. [测试验证体系升级](work-items/W-20261218-validation-system-upgrade/current-status.md)与 [beta.4 试用问题修复](work-items/W-20261217-global-registry-hardening/current-status.md)已通过本地技术验收。产品修复和测试体系已在本地提交，尚未推送或发布。
 4. 其他修复按[公共看板](fix-backlog/README.md)分批处理。[长期规划](capability-ideas.md)中的通用工作空间、跨 Agent 兼容和工作空间资产安全另议。
@@ -55,7 +55,7 @@ updated_at: 2026-12-18
 
 - 新会话读取 `AGENTS.md` → 工作流 README → 本文件 → 目标工作项的 README / current-status / work-item。核对本地 Git 与工作项中的授权范围。
 - 发布操作使用[本项目发布流程](../10-project/release-process.md)、[维护者指南](../../docs/releasing.md)和[发布经验索引](release-experience.md)。候选、已发布和已安装分别记录，历史证据不冒充当前结果。
-- 安装目录仅用于运行。状态与活动使用已安装的 beta.3 脚本，不能混用旧版写入器。只做本地记录且禁止访问真实登记簿时，对该次写入设置 `AGENT_WORKFLOW_AUTO_REGISTER=0`。
+- 安装目录仅用于运行。状态与活动使用已安装的 beta.4 脚本，不能混用旧版写入器。只做本地记录且禁止访问真实登记簿时，对该次写入设置 `AGENT_WORKFLOW_AUTO_REGISTER=0`。
 
 ## 历史里程碑与候选方向
 
