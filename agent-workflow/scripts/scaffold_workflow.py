@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -23,6 +25,7 @@ CAPABILITY_DEPENDS = {
     "core": [], "work-items": ["core"], "decisions": ["core"], "contracts": ["core"],
     "knowledge": ["core"], "evidence": ["core"], "delivery": ["evidence"],
     "audit": ["evidence", "decisions"], "shared-workflow": ["core"],
+    "global-registry": ["core"],
 }
 CAPABILITY_PATHS = {
     "core": ["README.md", "WORKFLOW_VERSION", "00-core", "30-records/current-status.md"],
@@ -34,6 +37,7 @@ CAPABILITY_PATHS = {
     "delivery": ["30-records/delivery"],
     "audit": ["20-gates"],
     "shared-workflow": [],
+    "global-registry": [],
 }
 
 
@@ -82,6 +86,29 @@ def copy_missing(src: Path, dst: Path, overwrite: bool = False) -> list[str]:
             shutil.copy2(src, dst)
             written.append(str(dst))
     return written
+
+
+def reconcile_global_registry(project: Path, warnings: list[str]) -> None:
+    """本地操作完成后调用独立 CLI；基础源码缺组合模块时仅警告。"""
+    if os.environ.get('AGENT_WORKFLOW_AUTO_REGISTER') == '0':
+        return
+    script = Path(__file__).resolve().parent / "frontier" / "global_registry_cli.py"
+    if not script.is_file():
+        script = SKILL_ROOT.parent / "experiments" / "frontier" / "global_registry_cli.py"
+    prefix = "本地工作流已完成，全局登记待补；请检查后显式 reconcile："
+    if not script.is_file():
+        warnings.append(prefix + "当前基础脚本不含全局模块，请使用完整组合包。")
+        return
+    try:
+        result = subprocess.run([sys.executable, "-B", str(script), "--json", "auto-register", str(project.resolve())],
+                                capture_output=True, text=True, timeout=15)
+        payload = json.loads(result.stdout)
+        if not isinstance(payload, dict) or payload.get("schema") != "aw-global-registry-result/1":
+            raise ValueError("登记入口返回了无效结果")
+        if result.returncode or payload.get("status") != "ok":
+            warnings.append(prefix + (result.stderr.strip() or json.dumps(payload.get("gaps", []), ensure_ascii=False)))
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        warnings.append(prefix + str(error))
 
 
 def scaffold_project(project: Path, overwrite: bool = False, profile: str = "minimum", capabilities: list[str] | None = None) -> tuple[list[str], list[str]]:
@@ -142,6 +169,8 @@ def scaffold_project(project: Path, overwrite: bool = False, profile: str = "min
         manifest.parent.mkdir(parents=True, exist_ok=True)
         manifest.write_text(content, encoding="utf-8")
         written.append(str(manifest))
+    if written:
+        reconcile_global_registry(project, warnings)
     return written, warnings
 
 

@@ -1,6 +1,6 @@
 ---
 name: agent-workflow
-description: 创建、使用、记录、优化、自检和迁移项目智能体工作流系统。适用于用户要求接手项目、初始化项目、创建或集成 AGENTS.md、生成 .agent-workflow/、记录/归档/沉淀开发进展、更新工作流规则、以后都这样、优化规则、自检、迁移旧 agent_docs/ 或 stack-workflow 目录，以及管理多项目/上下游/共享工作流的场景。
+description: 创建、使用、记录、优化、自检和迁移项目智能体工作流。适用于项目接手、需求对齐、开发准备、进入开发、测试验证、验收、git checkpoint、任务收尾，以及初始化、升级、记录、多项目关联和全局登记；按上下文选择所需能力。
 ---
 
 # 智能体工作流
@@ -15,7 +15,11 @@ description: 创建、使用、记录、优化、自检和迁移项目智能体�
 
 把用户的自然语言意图映射到内部模式：
 
-- **init**：用户说“接手项目”“初始化工作流”“新项目”“创建 AGENTS.md”，或要求生成 `.agent-workflow/`。读取 `references/init-mode.md` 和 `references/document-structure.md`。
+- **任务协作**：需求对齐、前期准备、进入开发、测试验证、验收、Git checkpoint、进行收尾，先按 `references/collaboration-mode.md` 判断本次目标、已有授权和适用能力，再复用下列模式。关键词出现在问句、否定或引用中不自动成为执行授权；已有授权内的必要工作连续推进。
+
+- **全局登记**。发现、登记、补账、迁址、注销、关系管理及整库迁移按组合包的 `references/registry-mode.md` 执行。用户级自动登记默认开启，只处理当前合格项目。扫描与跨项目操作按明确授权执行。
+
+- **init**：用户要求首次初始化工作流、创建 AGENTS.md 或生成 `.agent-workflow/`。读取 `references/init-mode.md` 和 `references/document-structure.md`；接手已有工作流用 `use` 恢复，不重新初始化。
 - **init shared**：用户提到“多项目”“上下游”“共享链路”“跨仓库工作流”。读取 `references/shared-workflow.md`。
 - **use**：用户要求按项目工作流开始开发、恢复上下文或查看当前状态。读取 `references/use-mode.md`。
 - **record**：用户说“记录一下”“归档”“沉淀”“更新进展”。读取 `references/record-mode.md`。
@@ -37,6 +41,7 @@ description: 创建、使用、记录、优化、自检和迁移项目智能体�
 - 禁止静默迁移或删除旧工作流目录。
 - 项目关键事实必须标注来源和状态：`已确认`、`待确认` 或 `推断`。
 - `validation-log.md` 只能记录真实执行过的测试、命令或人工验收。
+- 测试、检查和调试的原始输出默认写到系统临时目录；工作项 `progress/` 只保留可读 Markdown 结论。用户明确要求保存原始证据时，按 `references/record-mode.md` 的独立 `evidence/` 授权清单规则执行。
 - `current-status.md` 必须保持简短，历史进入 `progress-log.md`。
 - 新初始化项目默认创建 `30-records/work-items/`。每个实际开发需求必须归属到一个工作项；公共规则、架构和跨任务记录不得复制到工作项中。
 - 多个进行中工作项而用户未指定目标时，必须先询问；只有一个进行中工作项时可以默认选择，并说明选择结果。
@@ -75,6 +80,8 @@ python3 path/to/agent-workflow/scripts/upgrade_workflow.py /path/to/project appl
 `delivery_context.py` 用于生成和发布独立外部交付物。草稿写入 staging，发布前检查内部路径、内部工作项 ID、未确认判断和敏感字段；published 版本不可原地覆盖。
 
 `capability_context.py` 管理能力模块、依赖、profile 和只读升级建议。默认初始化使用 `minimum`，启用能力前由用户确认，检查和升级不会要求未启用模块存在。
+
+组合包中的 `global_registry_cli.py` 管理用户级登记簿和本机策略。工作项、活动或交付事实保留在项目本地。`artifact_policy.py` 为检查、收口和活动写入提供 v7 产物门禁。
 
 收口时按 `references/finalize-mode.md` 执行：更新目标工作项的状态、进展和真实验证记录；项目级状态、长期 Memory 和外部交付物不因普通开发自动改写。
 

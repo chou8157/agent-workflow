@@ -18,7 +18,7 @@
       "evidence_refs": [
         {
           "path": ".agent-workflow/30-records/work-items/W-20261203-main-integration/progress/001-main-integration.md",
-          "sha256": "4777c150788808c165149a6c767f9f918c03c912b4920133c090f7099a257043",
+          "sha256": "5fc8080e4c054dae9203c7c364acae600c713008cbc71df4689d6b7b39b22bad",
           "line_start": 4,
           "line_end": 14,
           "hash_scope": "lines"

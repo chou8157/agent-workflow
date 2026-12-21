@@ -195,8 +195,13 @@ def test_contract_missing_manifest_or_workflow_cannot_be_initialized_by_fix(tmp_
 
 
 @pytest.mark.parametrize("kind", ["file-as-directory", "directory-as-file", "link-ancestor", "dangling-link"])
-def test_defect_unsafe_path_blocks_entire_repair(tmp_path, kind):
+@pytest.mark.parametrize("root_alias", [False, True])
+def test_defect_unsafe_path_blocks_entire_repair(tmp_path, kind, root_alias):
     root, wf = project(tmp_path, "standard")
+    entry_root = root
+    if root_alias:
+        entry_root = tmp_path / "project-alias"
+        entry_root.symlink_to(root, target_is_directory=True)
     missing = wf / "README.md"
     missing.unlink()
     if kind == "file-as-directory":
@@ -216,14 +221,64 @@ def test_defect_unsafe_path_blocks_entire_repair(tmp_path, kind):
             (target / "用户.md").write_text("外部资料", encoding="utf-8")
         path.symlink_to(target, target_is_directory=True)
     before = tree_snapshot(tmp_path)
-    issues = checker.check_project(root)
+    issues = checker.check_project(entry_root)
     assert any(i.code in ("unsafe_workflow_path", "workflow_path_conflict") and str(path.relative_to(root)) in i.path for i in issues)
     assert not any(i.auto_fixable for i in issues)
     with pytest.raises(ValueError):
-        checker.fix_low_risk(root)
-    result = cli("check_workflow.py", root, "--fix-low-risk", "--json")
+        checker.fix_low_risk(entry_root)
+    result = cli("check_workflow.py", entry_root, "--fix-low-risk", "--json")
     assert result.returncode == 1 and "Traceback" not in result.stderr
     assert tree_snapshot(tmp_path) == before
+
+
+def test_bug08_project_root_symlink_is_resolved_before_api_check(tmp_path):
+    root, wf = project(tmp_path)
+    (wf / "README.md").unlink()
+    item = task.create_work_item(root, "W-legacy", "旧工作项", "任务", "")
+    (item / ".state.json").unlink()
+    alias = tmp_path / "project-alias"
+    alias.symlink_to(root, target_is_directory=True)
+    before = tree_snapshot(tmp_path)
+
+    issues = checker.check_project(alias)
+    assert {issue.code for issue in issues} == {"missing_core_file", "missing_work_item_state"}
+    assert any(issue.code == "missing_core_file" and issue.path == ".agent-workflow/README.md" for issue in issues)
+    assert not any(issue.code == "unsafe_workflow_path" for issue in issues)
+
+    result = cli("check_workflow.py", alias, "--json")
+    assert result.returncode == 1
+    payload = json.loads(result.stdout)
+    assert any(issue["code"] == "missing_core_file" for issue in payload["issues"])
+    assert any(issue["code"] == "missing_work_item_state" for issue in payload["issues"])
+    assert not any(issue["code"] == "unsafe_workflow_path" for issue in payload["issues"])
+    assert tree_snapshot(tmp_path) == before
+
+
+@pytest.mark.parametrize("entry", ["plan", "fix"])
+def test_bug08_project_root_alias_allows_structure_plan_and_repair(tmp_path, entry):
+    root, wf = project(tmp_path)
+    missing = wf / "README.md"
+    original = missing.read_bytes()
+    missing.unlink()
+    alias = tmp_path / "project-alias"
+    alias.symlink_to(root, target_is_directory=True)
+    before = tree_snapshot(tmp_path)
+
+    if entry == "plan":
+        issues, actions, _, blocked = checker.structure_plan(alias)
+        assert blocked is None
+        assert [(issue.code, issue.path) for issue in issues] == [("missing_core_file", ".agent-workflow/README.md")]
+        assert [(path, kind) for path, kind, _ in actions] == [(missing, "file")]
+        assert tree_snapshot(tmp_path) == before
+    else:
+        assert checker.fix_low_risk(alias) is None
+        assert missing.read_bytes() == original
+        assert checker.check_project(alias, True) == []
+        after = tree_snapshot(tmp_path)
+        assert set(after) - set(before) == {"project/.agent-workflow/README.md"}
+        assert all(after[path] == value for path, value in before.items())
+        checker.fix_low_risk(alias)
+        assert tree_snapshot(tmp_path) == after
 
 
 @pytest.mark.parametrize("resource", ["missing", "wrong-kind"])
@@ -378,3 +433,28 @@ def test_contract_cli_repairs_structure_but_still_reports_unmigrated_task(tmp_pa
     after = tree_snapshot(root)
     assert set(after) - set(before) == {".agent-workflow/30-records/work-items/README.md"}
     assert all(after[p] == identity for p, identity in before.items())
+
+
+def test_global_registry_local_anchor_check_does_not_repair_or_read_central(tmp_path, monkeypatch):
+    monkeypatch.setenv("AGENT_WORKFLOW_AUTO_REGISTER", "0")
+    import scaffold_workflow
+    import check_workflow
+    import json
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    central = tmp_path / "central"
+    monkeypatch.setenv("AGENT_WORKFLOW_REGISTRY_HOME", str(central))
+    project = tmp_path / "project"; scaffold_workflow.scaffold_project(project)
+    manifest = project / ".agent-workflow/.capabilities.json"
+    value = json.loads(manifest.read_text()); value["enabled"].append("global-registry")
+    manifest.write_text(json.dumps(value))
+    before = {str(p.relative_to(project)): p.read_bytes() for p in project.rglob("*") if p.is_file()}
+    issues = check_workflow.check_project(project)
+    gap = next(i for i in issues if i.code == "global_registry_identity_gap")
+    assert gap.auto_fixable is False
+    check_workflow.fix_low_risk(project)
+    assert {str(p.relative_to(project)): p.read_bytes() for p in project.rglob("*") if p.is_file()} == before
+    assert not central.exists()
+    anchor = project / ".frontier-node.json"
+    anchor.write_text(json.dumps({"schema_version": 1, "node_id": "known", "backend": "sqlite", "registry": str(central / "registry.sqlite3")}))
+    assert not any(i.code == "global_registry_identity_gap" for i in check_workflow.check_project(project))
+    assert not central.exists()

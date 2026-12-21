@@ -11,7 +11,7 @@
 
 ## 主线远端验收
 
-- main push 的独立运行 47075994155，精确绑定 516e7b8，最终 completed / success。Ubuntu 22.04/Python 3.8、Ubuntu 24.04/Python 3.12、macOS 15/Python 3.12 的完整回归、发行输入检查、候选包构建校验和上传均成功；三份产物存在且未过期，见 [API 证据](main-ci-evidence.json)。
+- main push 的独立运行 47075994155，精确绑定 516e7b8，最终 completed / success。Ubuntu 22.04/Python 3.8、Ubuntu 24.04/Python 3.12、macOS 15/Python 3.12 的完整回归、发行输入检查、候选包构建校验和上传均成功；三份产物存在且未过期，见 [API 证据（原文件已清理，见摘要）](../validation-log.md#原始产物治理说明)。
 - 不用开发分支同 SHA 的绿灯替代 main 的独立运行。远端计数以原始日志为准，本轮只核对 API 的运行/任务/步骤/产物信息，不编造 passed/skipped 数量。
 - 上一轮旧 main 4b0373e 的运行 47073794062 是 cancelled/部分失败的历史事实，保持旧证据；本次 main 已包含 CI 兼容修复。
 

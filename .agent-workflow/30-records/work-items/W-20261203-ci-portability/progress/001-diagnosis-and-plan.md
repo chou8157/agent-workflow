@@ -21,11 +21,11 @@
 ## 已执行验证
 
 - 未修复原集合：5 passed，4.70 秒。
-- 加入路径回归、未修复源码：2 failed、5 passed，7.52 秒，见 baseline-regression.log。
-- 最小修复后同一集合：7 passed，9.42 秒，见 targeted-py38.log。
+- 加入路径回归、未修复源码：2 failed、5 passed，7.52 秒，见 `baseline-regression.log`（历史文件，已清理）。
+- 最小修复后同一集合：7 passed，9.42 秒，见 `targeted-py38.log`（历史文件，已清理）。
 - 工作流 YAML 解析通过，仍为 3 组矩阵、7 个步骤。
 - Python 3.8 编译试跑及三项基础脚本通过，缓存位于临时目录。
-- 官方标签依据见 runner-support.json；原始远端日志保留在第二阶段工作项。
+- 官方标签依据见 `runner-support.json`（历史文件，已清理）；原始远端日志保留在第二阶段工作项。
 
 ## 验收与回退边界
 

@@ -4,6 +4,7 @@
     "core",
     "work-items",
     "evidence",
-    "delivery"
+    "delivery",
+    "global-registry"
   ]
 }

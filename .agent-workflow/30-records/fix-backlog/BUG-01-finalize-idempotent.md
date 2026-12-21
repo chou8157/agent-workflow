@@ -2,9 +2,11 @@
 
 - 编号：#1（原分析文档编号）
 - 定级：必须修
-- 状态：待认领
-- 认领工作项：—
-- 验证证据：—
+- 状态：已随版本发布
+- 发现版本：1.3.0
+- 修复版本：1.4.0-beta.2（预发布）
+- 认领工作项：W-20261210-adaptive-collaboration
+- 验证证据：[正式验收](../work-items/W-20261210-adaptive-collaboration/progress/004-正式验收.md)、[预发布核验](../work-items/W-20261211-release-1-4-0-beta-2/validation-log.md)、[实测复核](#验证记录)
 - 来源：《07-1.3.0-真实遗留问题与修复定级》#1 + 本项目 2026-12-08 核实（属实性：属实）
 
 ## 问题描述
@@ -48,12 +50,16 @@ git 项目（基线已提交）同参数两次 finalize → 只产生 1 条记�
 
 ## 认领记录
 
-（申领后追加：日期、工作项 ID、修复方案要点）
+- 2026-12-10：W-20261210-adaptive-collaboration 同批认领 BUG-01/02；保留旧调用与 marker，增加写后快照重放检查，差异列表明确为工作区快照。
 
 ## 验证记录
 
-（验证后追加：日期、测试/复现证据链接、结论）
+- 2026-12-10 正式验收：补修末尾换行及祖先目录链接边界，4 项回归先红后绿；全量 1434 passed / 38 skipped、定向 86 passed、独立路径 6 案与包外 11 项检查通过。Agent 验收通过，仍未发布或安装，见[正式验收](../work-items/W-20261210-adaptive-collaboration/progress/004-正式验收.md)。
+- 2026-12-10：修复前对照命中失败；修复后全量 1430 passed / 38 skipped、定向 82 passed，包外 CLI 通过。BUG-01 使用新记录写后快照，旧 marker 按原规则兼容；BUG-02 修复快照归属表述，不增加自动文件归属判断。详见[验证记录](../work-items/W-20261210-adaptive-collaboration/progress/002-本地验证与边界.md)；仅本地候选，尚未发布。
+
+- 2026-12-14（原修复范围复核）：已提交工作项基线后以同样参数连续收口三次，1.3.0 写入三条，beta.2 仅写入一条。跨版本对照中先用 1.3.0 收口，保持未提交，再执行两次 beta.2。已跟踪样本的 `recorded` 依次为 `true, true, false`，未跟踪工作项与无 Git 样本均为 `true, false, false`。旧记录缺少写后快照，仍依原指纹匹配，详见[兼容说明](../../../docs/compatibility.md)。另见 [BUG-14](BUG-14-closeout-activity-replay.md) 的组合重试。
 
 ## 变更历史
 
 - 2026-12-08 创建（核实入库）。复现步骤来自行为探针或静态核实，见看板 README 核实方法说明。
+- 2026-12-14 补记 2026-12-11 的 1.4.0-beta.2 [预发布核验](../work-items/W-20261211-release-1-4-0-beta-2/validation-log.md)及 2026-12-14 的[本机安装核验](../work-items/W-20261214-local-beta2-upgrade/validation-log.md)。原验收时点的记录保留。

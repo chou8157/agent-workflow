@@ -4,103 +4,66 @@
 
 ```yaml
 project_status: maintenance
-current_phase: global_registry_p1_ready
-primary_work_item: W-20261209-global-registry-p1
-updated_at: 2026-12-09
+current_phase: beta5_installed
+primary_work_item: W-20261221-local-beta5-upgrade
+updated_at: 2026-12-21
 ```
 
-以上字段用于机器读取；项目目标、阶段判断、风险和下一步仍记录在下文。
+## 当前结论
 
-## 基本信息
+- `1.4.0-beta.5` 已于 2026-12-21 [预发布并通过公开下载核验](work-items/W-20261221-release-1-4-0-beta-5/progress/002-预发布与下载核验.md)。标签指向 `65556e4`，结构 v7。分支与标签三环境 CI、93 个清单文件校验和隔离升级回滚均通过。本机安装与备份已核验。
+- `1.4.0-beta.4` 已于 2026-12-18 [预发布并通过公开下载核验](work-items/W-20261217-release-1-4-0-beta-4/progress/002-预发布与下载核验.md)。标签指向 `4ffeba7`，分支与标签三环境 CI 均通过。完整包 93 个清单文件，结构 v7，隔离更新与回滚通过。
+- `1.4.0-beta.3` 已在 2026-12-16 [预发布并通过下载核验](work-items/W-20261215-global-registry-evolution/progress/005-beta3预发布与下载核验.md)。标签对应 `52f6e9a`，结构 v7，完整包 93 文件，分支及标签 CI 三环境通过。[本机安装与本项目同步](work-items/W-20261216-local-beta3-upgrade/README.md)已完成，保留 beta.2 备份。
+- 稳定发行仍为 `1.3.0/v6`，远端 `main` 为 `a0c4569`，未合入实验分支 `feat-global-registry-p1-20261209`。
 
-- 最近更新：2026-12-09
-- 当前目标：开发并稳定 `agent-workflow` Codex skill，用于生成、使用、记录、改进、自检、迁移和恢复多工作项上下文。
-- 当前阶段：1.3.0 已正式发布并安装；下一主工作项为[全局工作流登记簿 P1](work-items/W-20261209-global-registry-p1/README.md)，准备基线已冻结，用户授权先归档 main，再创建 `feat-global-registry-p1-20261209` 独立实验分支。main 保留准备快照，实施状态以实验分支工作项为准。
-- 方案入口：[第一阶段已定稿方案](../../docs/plans/1.2.0-phase-1-capability-and-initialization-plan.md)、[第二阶段已定稿方案](../../docs/plans/1.2.0-phase-2-check-and-record-plan.md)、[第三阶段已定稿方案](../../docs/plans/1.2.0-phase-3-input-output-protection-plan.md)；问题分类和历史证据见[源文档与阶段索引](../../docs/plans/1.2.0-module-review-and-iteration-proposal.md)。
-- 最近升级：本机安装于 2026-12-03 使用已核验正式下载资产更新为 `1.3.0`，保留 `1.2.0` 完整备份。新安装版检查当前项目为 complete / v6，无迁移与文档审阅待办；2026-12-01 的结构升级历史见 `W-20261201-local-upgrade`。
-- 版本边界：源码 VERSION、正式发行和真实安装均为 1.3.0，发行模板及仓库结构均为 v6；下载资产、真实安装和项目状态均有独立证据。后续记录提交不改变 v1.3.0 标签或发行来源。
+## 本机接入历史快照
 
-## 已完成
+以下仅描述 2026-12-14 初始化当日的范围，不代表今天的登记数量、实际策略或关系。
 
-- 2026-12-03 正式发布并安装 `1.3.0`：两解释器各 1331 passed / 38 skipped，最终包 51 命令隔离验收；发行 SHA 的候选/main/标签三环境 CI 成功，实际下载及 87 文件完整性通过，见 `W-20261203-release-1-3-0`。
+- 本机共用登记簿已于 2026-12-14 初始化，仅当前 agent-workflow 项目显式启用并登记，中央查询与完整性检查通过；其他项目未接入、未建立关系。详见[登记簿接入工作项](work-items/W-20261214-local-registry-onboarding/README.md)。本次为本机配置，不改变 beta.2 封板。
 
-- 2026-12-03 三阶段与 CI 修复已快进合入 main 并推送；同日形成下一正式版本计划，该工作项结束时尚未发布或安装，见 `W-20261203-main-integration`。
-- 2026-12-01 使用本地 `v1.2.0` 标签构建完整包，SHA-256 与正式资产一致；本机安装更新与 87 文件校验通过，项目升级事务完成，三份定制入口增量合并并记录审阅模板基线。统一状态 `complete`、工作流检查通过，原有 9 个工作项及历史不变，见 `W-20261201-local-upgrade`。
-- 2026-11-27 正式发布 `1.2.0`：`v1.2.0` 对应 `00b34b6`，GitHub Release 标记 Latest；实际下载的 87 文件发行包通过完整性、版本、结构、来源提交和 SHA-256 校验。
-- 2026-11-25 完成第一批版本集中、发行信息与一致性检查、公开文档和 CI 配置；完整回归 657 项通过、38 项专用环境跳过。候选与真实 beta 副本更新/回滚通过，详见 `W-20261125-release-governance`。
-- 2026-11-26 完成 `1.2.0` 统一升级编排第一阶段：新增只读状态、统一计划、计划指纹和明确范围执行；完整回归 663 项通过、38 项专用环境跳过，详见 `W-20261126-upgrade-experience`。
-- 2026-11-26 完成项目升级保护第二阶段：新增文档基线、三方合并、固定写集、事务日志、项目锁和失败恢复；完整回归 668 项通过、38 项专用环境跳过。源码版本已切换为本地 `1.2.0` 候选，未更新本机安装。
-- 2026-11-25 完成原主线 v5 备份：标签 `v5-20261125` 对应 `31989c7`，本机压缩包 184 个受 Git 管理的文件均与原提交一致。
-- 重新构建实验发行包，确认与原发行包及本机安装版逐文件一致；安装版为 `1.1.0-beta.1`，无需更新。
-- 前次主线切换回归 `641 passed, 38 skipped`，实验工作流检查通过；不作为本轮新增功能的验收结果。
-- 完成需求澄清和领域建模，记录在 `CONTEXT.md`。
-- 已形成 36 条设计决策，记录在 `docs/adr/0001...0036`。
-- 创建 `agent-workflow/` skill 初版，包含 `SKILL.md`、`references/`、`assets/templates/`、`scripts/` 和 `agents/openai.yaml`。
-- 使用 TDD 完成 `check_workflow.py` 和 `scaffold_workflow.py` 的核心行为测试。
-- 完成达尔文式干跑评估、小优化和本地前向测试，记录在 `agent-workflow/evaluation-notes.md`。
-- 已安装到 `/Users/yizhoucp/.codex/skills/agent-workflow`。
-- 已修复英文内容过多的问题，当前面向阅读的文档和脚本输出已中文为主。
-- 已为当前项目创建 `AGENTS.md` 和 `.agent-workflow/`，用于新 session 接手。
-- 已将源码目录统一为 `/Users/yizhoucp/Documents/agent-workflow`，初始化 Git，并将 `main` 推送到公开仓库 `chou8157/agent-workflow`。
-- 已补充仓库 `README.md` 和 `.gitignore`，缓存文件不纳入版本控制。
+## 下一步与授权边界
 
-## 下一步
+1. [本机已更新至 beta.5](work-items/W-20261221-local-beta5-upgrade/current-status.md)，保留 beta.4 备份。本仓库无需迁移。外部项目升级和登记簿迁移另行安排。
+2. 下一轮迭代同步开发[全局登记簿自动备份](capability-ideas.md#全局登记簿自动备份)。本轮仅记录，尚未实施。
+3. Skill 文档重复与渐进式加载保留为[独立后续迭代](capability-ideas.md)。
+4. [测试验证体系升级](work-items/W-20261218-validation-system-upgrade/current-status.md)与 [beta.4 试用问题修复](work-items/W-20261217-global-registry-hardening/current-status.md)已随 beta.5 预发布，见 [beta.5 预发布工作项](work-items/W-20261221-release-1-4-0-beta-5/current-status.md)。
+5. 其他修复按[公共看板](fix-backlog/README.md)分批处理。[长期规划](capability-ideas.md)中的通用工作空间、跨 Agent 兼容和工作空间资产安全另议。
 
-1. `W-20261209-global-registry-p1` 后续实施仅在 `feat-global-registry-p1-20261209` 推进；先完成独立存储与 CLI 及 V04–V10，再接三个既有流程。两个未验收草稿与正式验收分开，禁止把原型或草稿当作交付。
-2. 开工严格使用[开发前准备](work-items/W-20261209-global-registry-p1/development-readiness.md)冻结的 25 文件、11 个功能点、3 个接入点和 V01–V12；Git 提交、推送、安装同步、发布及真实项目原件迁移分别授权。
-3. 当前项目无需重新初始化或迁移；外部项目升级先只读计划。已后移功能、服务环境验证及许可证治理继续保留，不自动开展。
-4. 1.3.0 遗留问题继续按[公共看板](fix-backlog/README.md)申领，不混入 P1。
+## 本次版本的能力来源
 
-## 本项目发布治理
+以下按首次交付版本追溯。各开发阶段的“未发布”描述只代表当时事实。
 
-- 本项目的[发布流程](../10-project/release-process.md)已接入工作流入口，具体发行要求继续引用 `docs/releasing.md`；按实际状态恢复，不要求重复创建分支或从头执行。
-- 后续实际使用按工作项留事实，并更新[发布经验索引](release-experience.md)；目前仅有历史案例起点，新增流程尚无后续真实发布的使用效果证据。
-- 本次为项目文档维护，不开启新版本发布或通用能力开发。未来执行使用当前请求与对应工作项的授权，旧发布清单不自动延续到新版本。
+| 工作项 | 纳入内容与证据 |
+| --- | --- |
+| [beta.5 试用修复与验证](work-items/W-20261221-release-1-4-0-beta-5/validation-log.md) | 历史归档、名称、检查范围、备份时效、分页、周报及用户视角回归 |
+| [全局登记簿加固](work-items/W-20261217-global-registry-hardening/progress/008-最终技术验收.md) | beta.4 的六项修复与两项提示补修，含隔离业务对照 |
+| [登记簿演进](work-items/W-20261215-global-registry-evolution/README.md) | beta.3 的概览、关系、默认自动登记、批量升级和旧 SQLite 库整库切换，含 #12、#16、#18、#19 |
+| [升级安全](work-items/W-20261215-upgrade-safety/validation-log.md) | beta.3 的单项升级恢复、保护用户内容和临写复核，含 #5、#6、#7b |
+| [全局工作流登记簿 P1](work-items/W-20261209-global-registry-p1/README.md) | 默认关闭的身份、扫描、登记、补账、迁址、关系、注销、备份恢复与导出；V01–V12 本地验收 |
+| [PF-003 产物治理](work-items/W-20261210-progress-artifact-governance/README.md) | v7 规则、检查/收口/活动写入共用门禁、历史产物治理 |
+| [日常任务协作](work-items/W-20261210-adaptive-collaboration/README.md) | 七类能力路由、限定前提下的收尾去重、独立审查与会话验收 |
+| [交付治理修复](work-items/W-20261211-delivery-governance-bugs/README.md) | BUG-03/04/08：判定一致性、先批准后发布、项目根别名一致性 |
+| [beta.2 发布](work-items/W-20261211-release-1-4-0-beta-2/README.md) | 完整文档封板、回归、组合包、标签、Release 与实际下载核验 |
 
-## 讨论中的候选能力
+## 使用与验证边界
 
-- 当前讨论形成五条可能的能力主线：项目状态迁移、并行工作、多节点编排、可视化展示、全局登记与根节点；用户想法、初步建议和现状观察见[候选能力想法记录](capability-ideas.md)。
-- 全局登记方向已完成三路线隔离实测、最终选型及 P1 立项准备：采用“扫描发现 + SQLite 单一权威 + JSON 停写迁移/导出”，默认不启用、不在线双写。详见[最终方案](../../docs/research/2026-12-08-global-workflow-registry-route-selection.md)和[P1 开发前准备](work-items/W-20261209-global-registry-p1/development-readiness.md)；正式实现与 V01–V12 尚未执行。
-- 外部参考：AOCI-CODE 已完成只读调研并记录（机制、规模、安全威胁模型、验证设计），当前建议立场为“浅集成、按需启用、不深度绑定”，**不是决策、未立项**；现状是已初始化一个项目的代码结构、尚未实测效果。详见[调研记录](../../docs/research/2026-12-08-aoci-code-reference.md)。
-- 除已单独立项的全局登记 P1 外，其余内容仍只作为讨论记录，未形成正式需求、版本安排或实施授权。
+- beta.3 和 beta.4 组合包的用户级自动登记默认开启，受本机策略与项目条件控制。只读操作不触发登记。中央管理身份、位置与显式关系，任务和活动保留在项目本地。登记不会自动创建上下级关系。
+- 程序更新、项目结构升级、整库迁移分别判断。先核对[兼容说明](../../docs/compatibility.md)。独立旧网络不自动双写，停写后按授权范围迁移。
+- 回滚只恢复运行包，不恢复项目结构或关系库；新 v7 项目和已升级项目需另行评估旧程序兼容性。
+- 38 项服务环境、PostgreSQL 和 Neo4j 专用测试跳过；未覆盖全部外部项目、真实硬件断电、网络文件系统和生产环境，未采集行/分支覆盖率。
+- 完整运行包必须组合 `agent-workflow/` 与 `experiments/frontier/`；只复制基础源码不能替代发行包。
 
-## 当前阻塞
+## 发布治理与接手
 
-- P1 无待澄清的需求或方案分叉；已授权先完成 main 归档与实验分支隔离，后续合并需验证通过、效果确认并另行授权。
-- 历史发布的服务环境、外部真实项目及 R06-01/R06-02 等后移边界继续保留，不视为 P1 已验证范围。
+- 新会话读取 `AGENTS.md` → 工作流 README → 本文件 → 目标工作项的 README / current-status / work-item。核对本地 Git 与工作项中的授权范围。
+- 发布操作使用[本项目发布流程](../10-project/release-process.md)、[维护者指南](../../docs/releasing.md)和[发布经验索引](release-experience.md)。候选、已发布和已安装分别记录，历史证据不冒充当前结果。
+- 安装目录仅用于运行。状态与活动使用已安装的 beta.4 脚本，不能混用旧版写入器。只做本地记录且禁止访问真实登记簿时，对该次写入设置 `AGENT_WORKFLOW_AUTO_REGISTER=0`。
 
-## 新会话开发接手
+## 历史里程碑与候选方向
 
-- 工作目录：`/Users/yizhoucp/Documents/agent-workflow`。原准备基线为 `main`、HEAD `686f788`、源码版本 `1.3.0`、Python `3.8.3`；准备资料已在 `3e8f33d` 推送 main，后续从补齐审查记录的 main 建立实验分支。接手先核对实际分支与 `code-state.md`，保护已有改动。
-- 阅读顺序：`AGENTS.md` → `.agent-workflow/README.md` → 本文件 → P1 的 `README.md` / `current-status.md` / `work-item.md` → `development-readiness.md` → [最终方案](../../docs/research/2026-12-08-global-workflow-registry-route-selection.md)及对应门禁。
-- 已冻结边界：旧 frontier 独立网络不进入 P1 迁移；只有统一事务升级自动补登记，直接 `apply-safe` 后续显式 `reconcile`。无待澄清的开发前置项。
-- 修改前基线：稳定脚本 `609 passed in 69.17s`；frontier 基础 `179 passed, 2 skipped in 93.95s`。这些结果只证明基线可复现，正式实现后必须重新执行 V01–V12。
-- 开工仍须读项目规范、模块索引、质量门禁、安全门禁及对应源码；测试需说明证明什么、未证明什么。历史发布记录和 `/private/tmp` 探针均不是 P1 接手前提。
-- 授权边界：本次已授权准备资料提交/推送 main 与创建独立实验分支，后续实现只在新分支；功能合并 main、版本准备、发布、真实项目原件迁移和工作区外安装同步仍分别授权。
-
-## 当前风险摘要
-
-- P1 尚未实施；路线原型和修改前基线不能替代 V01–V12，真实断电、网络文件系统、跨设备和多 worktree 仍不在 P1 承诺范围内。
-- 三个外部案例尚未迁移或试跑；这不是当前版本发布阻塞，而是后续兼容性验证范围。
-- 本地源码分为基础工作流和多项目模块，必须组合构建发行包；安装内容变化需重新核对，不能只比较版本号。
-- 38 项服务环境、PostgreSQL 和 Neo4j 专用测试本轮跳过；跨机器并发、真实硬件断电不在本轮验收范围。
-- 修复提交 `7dda479` 的三环境 CI 已通过；后续资料提交会再次触发 CI，必须核对对应 HEAD。38 项专用服务环境仍未验，未采集行 / 分支覆盖率，不能承诺所有外部项目或生产行为。开源许可证策略仍待后续治理。产品版本、模板结构与项目记录结构分别管理。
-
-## 工作项摘要
-
-- 正在进行：无。
-- 待实施主工作项：`W-20261209-global-registry-p1`，开发前准备完成，状态为 `planned`，无需求或方案阻塞。
-- 最近完成：`W-20261208-global-registry-route-validation`，扫描、JSON、SQLite 三路线真实实验、组合验证、微基准和最终选型；未接入稳定版或安装版。
-- 最近完成：`W-20261203-release-1-3-0`，1.3.0 正式发行、下载核验、实际安装、当前项目复核及 Git 记录归档。
-- 最近完成：`W-20261203-main-integration`，main 合并推送及三环境 CI 已完成，发布计划与初始版本评估已归档。
-- 最近完成：`W-20261203-phase3-io-protection`，交付与报告输入输出保护、本地验收、checkpoint 及开发分支推送；169119e 的远端三环境通过；当时尚未发布或安装，现已纳入 1.3.0。
-- 最近完成：`W-20261203-ci-portability`，系统临时目录与 macOS 执行环境修复，修复提交三环境 CI 成功，见 [远端验收](work-items/W-20261203-ci-portability/progress/003-remote-acceptance.md)。
-- 最近完成：`W-20261203-phase2-check-record`，第二阶段本地实施、验收与两笔 checkpoint，见[checkpoint 记录](work-items/W-20261203-phase2-check-record/progress/004-git-checkpoint.md)。
-- 最近完成：`W-20261202-phase1-capability-init`，第一阶段能力配置与初始化兼容修复；旧提交 CI 失败为历史事实，本次累积修复提交三环境已通过；当时未发布，现已纳入 1.3.0。
-- 最近完成：`W-20261201-local-upgrade`，本机安装与当前仓库工作流升级。
-- 最近完成：`W-20261125-release-governance`，第一批发布治理与本地候选验证。
-- 最近完成：`W-20261126-upgrade-experience`，统一升级体验与保护，并完成 `1.2.0` 正式发布。
-- 最近完成：`W-20261125-mainline-promotion`，实验版主线采用、v5 备份与安装核对。
-- 最近完成：`W-20260715-multi-work-items`。
-- 最近完成：`W-20260715-workflow-upgrade`。
-- 跨任务状态：第一、二、三阶段与 CI 修复已合入 main 并纳入正式 1.3.0；真实安装已在下载核验后切换，当前项目检查完成。
+- `v1.4.0-beta.1` 保留追溯。`v1.4.0-beta.2` 固定于 `ea7622b`，v7、92 文件，2026-12-11 [发布](work-items/W-20261211-release-1-4-0-beta-2/README.md)，2026-12-14 [本机同步](work-items/W-20261214-local-beta2-upgrade/README.md)。
+- [1.3.0 正式发布](work-items/W-20261203-release-1-3-0/README.md)：2026-12-03 正式下载核验并安装，87 文件、v6；标签 `v1.3.0` 固定于 `9b8f0cf`。
+- [本机 1.2.0 更新与仓库升级](work-items/W-20261201-local-upgrade/README.md)、[1.2.0 发布](work-items/W-20261126-upgrade-experience/README.md)、[主线推广与 v5 备份](work-items/W-20261125-mainline-promotion/README.md)保留各自历史证据；v5 基线在 `v5-20261125`。
+- 三阶段改进与 CI 可移植性修复已纳入稳定 1.3.0，详见[主线整合工作项](work-items/W-20261203-main-integration/README.md)。
+- 全局登记路线选型见[最终方案](../../docs/research/2026-12-08-global-workflow-registry-route-selection.md)。[迭代规划与候选能力记录](capability-ideas.md)保留原始讨论，第二批为多工作空间管理和多会话协作，P3 高级扩展暂存。

@@ -14,6 +14,7 @@ from pathlib import Path
 import scaffold_workflow
 import task_context
 import delivery_context
+import artifact_policy
 from scaffold_workflow import read_capability_manifest
 
 WORKFLOW_DIR = ".agent-workflow"
@@ -57,12 +58,12 @@ CAPABILITY_REQUIRED = {
     "delivery": ["30-records/delivery"],
     "audit": ["20-gates"],
     "shared-workflow": [],
+    "global-registry": [],
 }
 WORK_ITEMS_README = "30-records/work-items/README.md"
 STATE_FILENAME = ".state.json"
 DELIVERY_DIR = "30-records/delivery"
 PROJECT_STATE_FIELDS = ("project_status", "current_phase", "primary_work_item", "updated_at")
-INTERNAL_WORK_ITEM = re.compile(r"\bW-[A-Za-z0-9][A-Za-z0-9_-]*\b")
 
 
 @dataclass
@@ -157,6 +158,7 @@ def repair_actions(workflow, requirement):
 
 def structure_plan(project, require_work_items=False):
     """一次只读预检同时产生诊断与可执行写集，直接 API 与 CLI 共用。"""
+    project = Path(project).resolve()
     workflow = project / WORKFLOW_DIR
     issues, actions = [], {}
     problem = path_problem(project, workflow, "directory")
@@ -227,7 +229,7 @@ def structure_plan(project, require_work_items=False):
 
 
 def check_project(project: Path, require_work_items: bool = False) -> list[Issue]:
-    project = Path(project)
+    project = Path(project).resolve()
     issues, _, enabled, blocked = structure_plan(project, require_work_items)
     agents = project / "AGENTS.md"
     workflow = project / WORKFLOW_DIR
@@ -237,6 +239,20 @@ def check_project(project: Path, require_work_items: bool = False) -> list[Issue
         issues.insert(0, Issue("agents_missing_workflow_entry", "AGENTS.md", "warning", "AGENTS.md 未提到 .agent-workflow/。"))
     if blocked:
         return issues
+
+    if enabled is not None and "global-registry" in enabled:
+        anchor = project / ".frontier-node.json"
+        try:
+            if anchor.is_symlink() or not anchor.is_file():
+                raise ValueError("身份锚点缺失或类型不安全")
+            identity = json.loads(anchor.read_text(encoding="utf-8"))
+            if (not isinstance(identity, dict) or type(identity.get("schema_version")) is not int or
+                    identity.get("schema_version") != 1 or not isinstance(identity.get("node_id"), str) or
+                    not identity["node_id"].strip()):
+                raise ValueError("身份锚点格式无效")
+        except (OSError, ValueError, UnicodeError) as error:
+            issues.append(Issue("global_registry_identity_gap", ".frontier-node.json", "warning",
+                                str(error) + "；请显式 reconcile。检查和低风险修复不访问中央库或补身份。"))
 
     work_items_root = workflow / "30-records" / "work-items"
     if require_work_items:
@@ -255,8 +271,16 @@ def check_project(project: Path, require_work_items: bool = False) -> list[Issue
                 if primary and primary not in {path.name for path in work_items_root.glob("W-*") if path.is_dir()} and primary not in ("null", "待补充"):
                     issues.append(Issue("unknown_primary_work_item", str(current_status.relative_to(project)), "warning", f"项目主工作项不存在：{primary}。"))
 
-    if work_items_root.is_dir():
+    artifact_problem = path_problem(project, work_items_root, "directory")
+    if artifact_problem:
+        issues.append(Issue("unsafe_artifact_path", artifact_problem.path, "error", artifact_problem.message))
+    elif work_items_root.is_dir():
         for item_path in sorted(work_items_root.glob("W-*")):
+            for finding in artifact_policy.inspect_work_item(item_path):
+                issues.append(Issue(finding["code"], str(Path(finding["path"]).relative_to(project.absolute())),
+                                    "error", finding["message"]))
+            if item_path.is_symlink():
+                continue
             if not item_path.is_dir():
                 continue
             state_file = item_path / STATE_FILENAME
@@ -301,7 +325,7 @@ def check_project(project: Path, require_work_items: bool = False) -> list[Issue
                 actual_hash = hashlib.sha256(artifact.read_bytes()).hexdigest()
                 if expected_hash != actual_hash:
                     raise ValueError("正文内容哈希不匹配")
-                if any(marker in content for marker in (".agent-workflow/", "待确认", "未验证")) or INTERNAL_WORK_ITEM.search(content):
+                if delivery_context.check_common_content(content):
                     raise ValueError("正文包含内部路径或未确认判断")
             except (OSError, json.JSONDecodeError, ValueError) as error:
                 relative = Path(DELIVERY_DIR) / "published" / artifact.name
@@ -312,7 +336,7 @@ def check_project(project: Path, require_work_items: bool = False) -> list[Issue
 
 
 def fix_low_risk(project: Path, require_work_items: bool = False) -> None:
-    project = Path(project)
+    project = Path(project).resolve()
     _, actions, _, blocked = structure_plan(project, require_work_items)
     if blocked:
         raise blocked

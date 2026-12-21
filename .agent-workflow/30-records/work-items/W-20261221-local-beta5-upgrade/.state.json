@@ -1,0 +1,29 @@
+{
+  "id": "W-20261221-local-beta5-upgrade",
+  "title": "本机更新至 beta.5 并核验备份与回滚条件",
+  "type": "工作流维护",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2026-12-21T12:11:40+08:00",
+  "updated_at": "2026-12-21T12:12:53+08:00",
+  "completed_at": "2026-12-21T12:12:52+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "beta5-local-upgrade-20261221",
+      "date": "2026-12-21",
+      "summary": "本机更新至 beta.5，核验 beta.4 备份和回滚条件，确认本仓库 v7 无需迁移。",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261221-local-beta5-upgrade/progress/001-本机更新与回滚预检.md",
+          "sha256": "8a2b253e06a7ecb0f6ec1270e9c59521aefcceaac0631809856b57effbf6a392",
+          "line_start": 3,
+          "line_end": 5,
+          "hash_scope": "lines"
+        }
+      ]
+    }
+  ]
+}

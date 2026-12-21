@@ -301,3 +301,24 @@ def test_standalone_report_respects_registered_id_in_deny_list(tmp_path):
     assert "拒绝读取" in result.stderr
     assert not result.stdout
     assert _hashes(nodes) == before
+
+
+def test_global_registry_old_cli_leave_is_not_unregister(tmp_path, monkeypatch):
+    from experiments.frontier.global_registry import GlobalRegistry
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("AGENT_WORKFLOW_REGISTRY_HOME", str(tmp_path / "global"))
+    registry = GlobalRegistry(); registry.init()
+    nodes, _ = _projects(tmp_path)
+    project = nodes / "root"
+    identifier = registry.register(project)["workflow_id"]
+    revision = registry.show(identifier)["revision"]
+    before = _hashes(project)
+    result = _run("leave", project)
+    assert result.returncode == 2 and "已退出关联" not in result.stdout
+    assert "退出关联未完成" in result.stdout and _hashes(project) == before
+    assert "partial" in result.stdout
+    assert "硬删除" in result.stderr
+    assert registry.show(identifier)["revision"] == revision
+    assert registry.show(identifier)["item"]["lifecycle"] == "active"
+    registry.unregister(identifier)
+    assert registry.show(identifier)["item"]["lifecycle"] == "tombstone"

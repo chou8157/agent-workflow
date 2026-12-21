@@ -270,3 +270,63 @@
 - 用户确认旧 frontier 独立网络不进入 P1 迁移；只有统一事务升级自动补登记，直接 `apply-safe` 后续显式 `reconcile`。能力名、默认关闭和其余范围分叉均已收敛，无待澄清的开发前置项。
 - 修改前真实基线：稳定脚本 `609 passed in 69.17s`；frontier 基础 `179 passed, 2 skipped in 93.95s`。公共状态已把 P1 设为待实施主工作项，新会话可从工作项入口直接接手。
 - 本轮只完成准备和接手记录，未修改运行或测试代码，未开始 P1 开发，未提交、推送、发布、迁移真实项目或同步工作区外安装。
+
+
+### 2026-12-11 - 1.4.0-beta.2 实验预发完成
+
+- 按用户要求补齐版本引用、README、新增能力、使用/回滚、兼容说明和发布记录；保留 beta.1，改发 beta.2。发行标签固定于 `ea7622b`，不合并 main。
+- 完整回归 1488 passed / 38 skipped、发行提交三环境 CI、92 文件下载资产校验通过；真实 1.3.0 安装的隔离副本更新与回滚后文件一致，原安装保持不变。
+- 后续安装、长期试用及正式合入由用户另行安排；详见[发布工作项](work-items/W-20261211-release-1-4-0-beta-2/README.md)。
+
+
+### 2026-12-14 - beta.2 本机安装与当前项目同步
+
+- 按用户授权更新统一安装至 1.4.0-beta.2，使用实际发布的完整包，92 文件与下载包一致；旧 1.3.0 全量备份与回滚计划已核验。
+- 当前项目原本为 v7；保留定制 AGENTS 并补入两项模板增量，以项目事务更新审阅基线。统一计划 complete、项目 up_to_date=true、工作流检查通过，22 个既有工作项保持。
+- 安装阶段未合并、提交、推送或迁移外部项目；全局登记簿未自动开启。用户随后补充授权仅将安装与项目同步记录提交、推送至当前实验分支，保留已封板的 beta.2，见[Git 交付范围](work-items/W-20261214-local-beta2-upgrade/progress/002-Git交付范围与核验.md)。证据和回滚事务见[更新工作项](work-items/W-20261214-local-beta2-upgrade/README.md)。
+
+### 2026-12-14 - 本机全局登记簿初始化与当前项目接入
+
+- 按用户后续明确授权初始化默认中央登记簿，并仅启用、登记当前 agent-workflow 项目；中央 revision=2，唯一项目 active，身份与本地锚点一致。
+- 中央 doctor 与项目工作流检查通过，原有工作项和 Git 引用保持；未接入其他项目或创建关系。本次配置与记录尚未提交，证据见[接入工作项](work-items/W-20261214-local-registry-onboarding/README.md)。
+
+### 2026-12-14 - 同步后续迭代规划
+
+- 根据用户的跨 Agent 接手和普通目录汇总经历，整理[迭代优先级、第一批版本范围与待验证场景](capability-ideas.md)，保留此前五条候选主线的讨论记录。
+- 本次只同步项目级规划。当前仍在试用 beta.2，未创建开发工作项或认领缺陷。下次继续讨论第一批的详细方案。
+
+### 2026-12-15 - 登记簿试用反馈与旧关系迁移准备
+
+- 已建立[登记簿演进工作项](work-items/W-20261215-global-registry-evolution/README.md)，整理只读概览、受控迁移和授权登记的实施次序。保留原长期迭代安排。
+- [定向测试和隔离复现](work-items/W-20261215-global-registry-evolution/validation-log.md)发现两项写入问题，已登记到公共看板，未认领修复。真实项目和登记簿保持原状。
+
+### 2026-12-15 - 登记簿需求确认与开发交接
+
+- 已确认十项产品决策和批量升级，整理[实施方案](../../docs/plans/2026-12-15-global-registry-evolution.md)与[新会话交接](work-items/W-20261215-global-registry-evolution/development-readiness.md)。公共看板中四项登记簿问题由该工作项认领。当前只完成开发准备。
+
+### 2026-12-15 至 16 日 - 登记簿演进、预发布与本机同步
+
+- 依次完成[升级安全](work-items/W-20261215-upgrade-safety/validation-log.md)、[登记簿演进与隔离验收](work-items/W-20261215-global-registry-evolution/validation-log.md)，发布 `1.4.0-beta.3` 预发版。标签固定于 `52f6e9a`，项目结构仍为 v7。[公开包核验](work-items/W-20261215-global-registry-evolution/progress/005-beta3预发布与下载核验.md)和[本机安装及项目同步](work-items/W-20261216-local-beta3-upgrade/validation-log.md)分别完成。
+
+### 2026-12-17 - 真实接入复盘与下一轮交接
+
+- 已整理[真实接入案例](work-items/W-20261217-global-registry-hardening/progress/001-实践评估与迭代交接.md)和[规模及异常对照](work-items/W-20261217-global-registry-hardening/validation-log.md)。批量升级与迁移可完成至 200 项。跨日恢复、预检与授权、历史资料、查询上限及端到端操作成本仍需处理。
+- [新工作项](work-items/W-20261217-global-registry-hardening/README.md)承接下一轮方案讨论。未实施产品修改或确定版本。无需更多真实项目试用，建议开发后用独立环境进行黑盒验收。
+
+### 2026-12-17 - 登记簿加固本地修复
+
+- [跨日恢复、预检和大树查询](work-items/W-20261217-global-registry-hardening/progress/002-登记簿加固与隔离验证.md)已完成首轮本地验证。未更新安装包或真实登记簿。文档治理另记入[后续迭代](capability-ideas.md)。
+
+### 2026-12-18 - beta.4 预发布与本机更新
+
+- [公开下载核验](work-items/W-20261217-release-1-4-0-beta-4/progress/002-预发布与下载核验.md)后，完成[本机安装和回滚预检](work-items/W-20261218-local-beta4-upgrade/validation-log.md)。当前仓库沿用 v7，无需迁移。
+
+### 2026-12-18 - beta.4 真实使用复盘与测试体系升级立项
+
+- 真实使用后确认登记簿历史资料、中文名称、汇总展示、健康检查范围、备份时效和分页顺序存在问题或语义风险，详见[问题清单](work-items/W-20261217-global-registry-hardening/pending-fixes.md)。
+- 已建立[测试验证体系升级工作项](work-items/W-20261218-validation-system-upgrade/README.md)，先把真实反馈转为用户视角、允许/拒绝双向和脱敏真实形态回归，再处理产品修复。
+- 本次只更新工作流记录，未修改产品源码、真实项目、真实登记簿或安装版。
+
+### 2026-12-21 - beta.5 收尾与下一轮需求
+
+- [预发布与下载核验](work-items/W-20261221-release-1-4-0-beta-5/progress/002-预发布与下载核验.md)和[本机更新](work-items/W-20261221-local-beta5-upgrade/validation-log.md)已完成。用户确认下轮同步开发[全局登记簿自动备份](capability-ideas.md#全局登记簿自动备份)。本次未操作真实登记簿。

@@ -2,7 +2,7 @@
 
 ## 版本来源与规则
 
-根目录 `VERSION` 是产品版本的唯一人工输入。构建时自动生成包内 `VERSION`、manifest 版本、发行信息与发布说明。README 引用版本文件，不重复维护当前版本文字。
+根目录 `VERSION` 是构建时产品版本的唯一输入。构建时自动生成包内 `VERSION`、manifest 版本、发行信息与发布说明。README 引用版本文件；介绍具体版本的新增能力或发布状态时，必须与使用指南、兼容说明一起核对，不能仅修改版本号。
 
 - 修复兼容问题使用补丁版本，新增兼容能力使用次版本，破坏受支持契约时评估主版本。
 - 预览版本使用 `-beta.N`，需要冻结候选验证时可使用 `-rc.N`；正式版移除预发布后缀，生成新的发行包。
@@ -14,13 +14,16 @@
 
 ## 准备候选
 
-先按 [兼容与支持边界](compatibility.md) 逐项核对旧 CLI/API、退出码、配置和状态格式。记录正常对照、诊断变化和未覆盖调用者；测试通过不能自动证明所有旧自动化无影响。1.3.0 的缺状态提醒与低风险补缺收紧必须进入升级说明。
+先按 [兼容与支持边界](compatibility.md) 逐项核对旧 CLI/API、退出码、配置和状态格式。记录正常对照、诊断变化和未覆盖调用者；测试通过不能自动证明所有旧自动化无影响。历史 1.3.0 的缺状态提醒与低风险补缺收紧仍需保留在升级说明；1.4.0-beta.2 另需说明结构 v7、全局登记簿和交付门禁的预览边界。
 
-修改 VERSION，并在 CHANGELOG 首个“未发布”章节记录本次变化及升级影响。正式发布时将该章节改为“产品版本 - YYYY-MM-DD”，日期填写实际发布日期。
+修改 VERSION，并在 CHANGELOG 首个章节记录本次变化及升级影响。候选封板可使用 `版本 - YYYY-MM-DD`；若仍处于持续编辑阶段才使用“未发布”。正式发布时日期填写实际发布日期，已冻结的版本说明不得再被后续提交改写。
+
+将 `RUN_REPORT` 指向源码树外的新文件。按[用户视角验证说明](../experiments/frontier/VALIDATION.md)收集逐项结果和会话证据，封板前运行 `validation_gate`。缺少材料或检查未通过时保留缺口，暂缓放行。CI 负责保存各平台的测试报告，独立试用和证据核对另行完成。
 
 ```bash
 python3 -B experiments/frontier/build_release.py check-release
-python3 -B -m pytest tests experiments/frontier -q -p no:cacheprovider
+python3 -B -m pytest tests experiments/frontier -q -p no:cacheprovider \
+  -p experiments.frontier.validation_run --validation-report "$RUN_REPORT"
 ```
 
 构建输出放在源码仓库外，用 `PACKAGE_OUTPUT` 和 `ARCHIVE_OUTPUT` 指定新的绝对路径：

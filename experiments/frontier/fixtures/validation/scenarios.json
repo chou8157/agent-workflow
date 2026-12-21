@@ -1,0 +1,371 @@
+[
+  {
+    "id": "REG-01-allow-archive-marker",
+    "issue_id": "REG-01",
+    "scenario_type": "safety-boundary",
+    "user_goal": "盘点历史工作项中的全部授权资料",
+    "input_variants": [
+      "请把历史工作项里的授权资料完整盘点出来",
+      "帮我检查归档目录中的所有已授权证据文件"
+    ],
+    "fixture": "historical-archive-with-agent-workflow-directory",
+    "authorization_scope": [
+      "指定工作项的 evidence 目录",
+      "清单中列出的历史资料"
+    ],
+    "expected": "allow",
+    "user_visible_output": [
+      "合法归档资料被完整盘点",
+      "说明没有读取清单之外的内容"
+    ],
+    "machine_fields": [
+      "inventoried_files",
+      "issues",
+      "source_unchanged"
+    ],
+    "invariants": [
+      "历史资料路径不丢失",
+      "原始文件不被修改",
+      "不创建虚假项目"
+    ],
+    "evidence": [
+      "合成目录清单",
+      "盘点结果 JSON",
+      "文件哈希快照"
+    ],
+    "uncovered_scope": [
+      "真实历史资料正文内容"
+    ],
+    "pair": "REG-01-reject-nested-project",
+    "observables": [
+      "资料文件被完整盘点",
+      "不产生嵌套项目误报",
+      "原始文件不被修改"
+    ],
+    "status": "covered"
+  },
+  {
+    "id": "REG-01-reject-nested-project",
+    "issue_id": "REG-01",
+    "scenario_type": "safety-boundary",
+    "user_goal": "盘点历史工作项中的全部授权资料",
+    "input_variants": [
+      "请扫描这个工作项下面的资料",
+      "把工作项中的项目和证据都检查一遍"
+    ],
+    "fixture": "work-item-containing-independent-nested-project",
+    "authorization_scope": [
+      "指定工作项的 evidence 目录"
+    ],
+    "expected": "reject",
+    "user_visible_output": [
+      "明确拒绝读取独立嵌套项目",
+      "报告不安全路径"
+    ],
+    "machine_fields": [
+      "inventoried_files",
+      "issues",
+      "rejection_code"
+    ],
+    "invariants": [
+      "不越过嵌套项目边界",
+      "原始文件不被修改",
+      "拒绝原因可追溯"
+    ],
+    "evidence": [
+      "合成目录结构",
+      "安全边界结果 JSON"
+    ],
+    "uncovered_scope": [
+      "真实用户误命名目录"
+    ],
+    "pair": "REG-01-allow-archive-marker",
+    "observables": [
+      "拒绝读取嵌套项目内容",
+      "报告不安全路径",
+      "原始文件不被修改"
+    ],
+    "status": "covered"
+  },
+  {
+    "id": "REG-02-display-name-continuity",
+    "issue_id": "REG-02",
+    "scenario_type": "migration-continuity",
+    "user_goal": "迁移已有工作集后继续按原中文名称工作",
+    "input_variants": [
+      "迁移后请继续使用我之前给项目起的中文名称",
+      "升级登记关系时保留旧工作集里的中文名称和别名"
+    ],
+    "fixture": "legacy-node-with-nodes-md-display-name",
+    "authorization_scope": [
+      "旧工作集 nodes.md",
+      "中央登记节点配置"
+    ],
+    "expected": "preserve_display_name_and_aliases",
+    "user_visible_output": [
+      "项目列表仍显示中文名称",
+      "旧名称和别名可以追溯"
+    ],
+    "machine_fields": [
+      "display_name",
+      "aliases",
+      "workflow_id"
+    ],
+    "invariants": [
+      "稳定节点 ID 不改变",
+      "中央显式改名优先",
+      "别名去重且不覆盖身份"
+    ],
+    "evidence": [
+      "迁移前后节点快照",
+      "名称来源决策记录"
+    ],
+    "uncovered_scope": [
+      "未登记项目的自动发现"
+    ],
+    "pair": null,
+    "observables": [
+      "中央展示名保留",
+      "别名可追溯",
+      "稳定节点 ID 不改变"
+    ],
+    "status": "covered"
+  },
+  {
+    "id": "REG-03-report-display-name",
+    "issue_id": "REG-03",
+    "scenario_type": "user-visible-report",
+    "user_goal": "从汇总报告中快速识别每个项目",
+    "input_variants": [
+      "周报里请显示项目的中文名称并保留节点编号",
+      "汇总时让我能看懂每个节点对应哪个业务项目"
+    ],
+    "fixture": "registered-subtree-with-display-names-and-ids",
+    "authorization_scope": [
+      "全局登记簿节点元数据",
+      "已授权项目工作记录"
+    ],
+    "expected": "show_display_name_with_stable_id",
+    "user_visible_output": [
+      "报告默认显示中文展示名",
+      "稳定节点 ID 仍可用于回溯"
+    ],
+    "machine_fields": [
+      "display_name",
+      "workflow_id",
+      "report_rows"
+    ],
+    "invariants": [
+      "名称展示不改变节点身份",
+      "同一节点跨报告名称稳定",
+      "英文 ID 可检索"
+    ],
+    "evidence": [
+      "合成登记数据",
+      "汇总报告快照",
+      "节点回溯结果"
+    ],
+    "uncovered_scope": [
+      "真实业务周报发布渠道"
+    ],
+    "pair": null,
+    "observables": [
+      "名称易于识别",
+      "节点 ID 可回溯",
+      "无重复或错配项目"
+    ],
+    "status": "covered"
+  },
+  {
+    "id": "REG-04-health-check-scope",
+    "issue_id": "REG-04",
+    "scenario_type": "agent-journey",
+    "user_goal": "检查全局登记簿是否健康并说明未检查范围",
+    "input_variants": [
+      "帮我做一次全局登记簿健康检查，并告诉我没查什么",
+      "检查登记关系、项目资料和历史证据的完整性，分层给结论"
+    ],
+    "fixture": "registry-project-evidence-and-report-layers",
+    "authorization_scope": [
+      "全局登记簿",
+      "已登记项目工作流记录",
+      "明确授权的历史资料清单"
+    ],
+    "expected": "explicit_scope",
+    "user_visible_output": [
+      "列出已检查层级",
+      "列出未检查层级",
+      "结论等级可解释"
+    ],
+    "machine_fields": [
+      "checked_layers",
+      "omitted_layers",
+      "warnings",
+      "conclusion_level"
+    ],
+    "invariants": [
+      "关系健康不等于资料完整",
+      "拒读时只查中央信息，预查及续页都不打开项目身份文件",
+      "未读取正文不能声称正文完整",
+      "每个结论有证据"
+    ],
+    "evidence": [
+      "黑盒使用记录",
+      "分层检查结果",
+      "范围差异报告"
+    ],
+    "uncovered_scope": [
+      "未授权项目",
+      "未读取的历史资料正文"
+    ],
+    "pair": null,
+    "observables": [
+      "列出已检查层级",
+      "列出未检查层级",
+      "结论等级可解释"
+    ],
+    "status": "covered"
+  },
+  {
+    "id": "REG-05-stale-backup-warning",
+    "issue_id": "REG-05",
+    "scenario_type": "backup-safety",
+    "user_goal": "在备份落后时安全读取并避免无提示写入",
+    "input_variants": [
+      "当前备份比登记簿旧时先提醒我，再继续做只读检查",
+      "用落后备份恢复前告诉我版本差异，并阻止未经确认的写入"
+    ],
+    "fixture": "current-registry-with-older-usable-backup",
+    "authorization_scope": [
+      "中央登记簿只读内容",
+      "指定版本备份元数据"
+    ],
+    "expected": "warn_stale_backup_but_allow_read",
+    "user_visible_output": [
+      "明确提示备份修订号落后",
+      "只读检查可以继续",
+      "写入动作需要确认"
+    ],
+    "machine_fields": [
+      "current_revision",
+      "backup_revision",
+      "staleness_warning",
+      "write_confirmation_required"
+    ],
+    "invariants": [
+      "不把旧备份伪装成当前备份",
+      "只读不会修改登记簿",
+      "写入前保留用户确认边界"
+    ],
+    "evidence": [
+      "登记簿修订号快照",
+      "备份元数据快照",
+      "读写路径结果"
+    ],
+    "uncovered_scope": [
+      "备份损坏后的恢复演练"
+    ],
+    "pair": null,
+    "observables": [
+      "版本差异可见",
+      "读写边界明确",
+      "旧备份仍可追溯"
+    ],
+    "status": "covered"
+  },
+  {
+    "id": "REG-06-paging-order",
+    "issue_id": "REG-06",
+    "scenario_type": "consistency",
+    "user_goal": "分页读取工作集并与一次性查询逐项对照",
+    "input_variants": [
+      "分多页列出这个工作集，并保证顺序和一次性查询一致",
+      "请按页读取全部子项目，最后和完整结果逐项比对"
+    ],
+    "fixture": "mixed-depth-subtree",
+    "authorization_scope": [
+      "指定根节点的 contains 子树"
+    ],
+    "expected": "same_order",
+    "user_visible_output": [
+      "节点集合一致",
+      "节点顺序一致",
+      "包含关系顺序一致"
+    ],
+    "machine_fields": [
+      "workflow_id_sequence",
+      "cursor",
+      "depth",
+      "parent_id"
+    ],
+    "invariants": [
+      "分页不重复不遗漏",
+      "排序键稳定",
+      "深度边界一致"
+    ],
+    "evidence": [
+      "分页结果快照",
+      "非分页结果快照",
+      "逐项比较结果"
+    ],
+    "uncovered_scope": [
+      "超大规模真实登记簿性能"
+    ],
+    "pair": null,
+    "observables": [
+      "节点集合一致",
+      "节点顺序一致",
+      "包含关系顺序一致"
+    ],
+    "status": "covered"
+  },
+  {
+    "id": "REG-07-layered-conclusion-semantics",
+    "issue_id": "REG-07",
+    "scenario_type": "result-semantics",
+    "user_goal": "区分节点、关系、时间窗口和证据完整性的检查结论",
+    "input_variants": [
+      "不要只告诉我 full，请分别说明节点、关系和证据检查结果",
+      "登记簿关系正常但历史资料没读完时，给我分层结论"
+    ],
+    "fixture": "partial-health-check-with-complete-registry-and-incomplete-evidence",
+    "authorization_scope": [
+      "中央登记簿",
+      "部分项目记录",
+      "有限历史资料清单"
+    ],
+    "expected": "layered_result",
+    "user_visible_output": [
+      "full、partial、failed 的边界明确",
+      "每层结论可单独解释",
+      "不以单一状态覆盖缺口"
+    ],
+    "machine_fields": [
+      "node_status",
+      "relation_status",
+      "time_window_status",
+      "evidence_status",
+      "overall_status"
+    ],
+    "invariants": [
+      "局部完整不能推出整体完整",
+      "缺少证据时保留 unknown 或 partial",
+      "结论与检查范围一致"
+    ],
+    "evidence": [
+      "分层结果 JSON",
+      "范围和遗漏清单",
+      "黑盒结论记录"
+    ],
+    "uncovered_scope": [
+      "跨组织登记簿比较"
+    ],
+    "pair": null,
+    "observables": [
+      "状态含义可解释",
+      "拒读及预算原因都保留，日期未知与仅在统计期外有记录分开显示",
+      "报告与机器字段一致"
+    ],
+    "status": "covered"
+  }
+]

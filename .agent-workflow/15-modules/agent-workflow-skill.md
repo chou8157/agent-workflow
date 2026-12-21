@@ -49,3 +49,17 @@
 ## 1.3.0 发布边界
 
 三阶段修复已合入主线，1.3.0 已正式发布并于 2026-12-03 使用下载资产更新本机安装，证据见 W-20261203-release-1-3-0。公共 CLI/API、退出码、状态格式与明确升级影响见 `docs/compatibility.md`；完整包组合构建不变，结构保持 v6。发行来源固定为 9b8f0cf，后续记录提交不改变标签或资产。
+
+## 1.4.0-beta.2 预览：PF-003 产物治理与结构 v7
+
+产物规则集中在 `agent-workflow/scripts/artifact_policy.py`，由检查、收口和活动写入复用。模板与当前项目进入 v7；旧项目升级只建议和诊断，不自动删除。beta.2 已发布且下载资产已核验，本机已于 2026-12-14 更新为 beta.2/v7，当前项目同步见 W-20261214-local-beta2-upgrade；实现见 W-20261210-progress-artifact-governance，发布证据见 W-20261211-release-1-4-0-beta-2。
+
+## 1.4.0-beta.2 预览：日常任务协作与全局登记
+
+共用规则在 `agent-workflow/references/collaboration-mode.md`，基础和组合入口均接入；按上下文调用七类能力，不新增阶段状态或项目模板。收尾脚本保留旧指纹，新记录通过写后快照识别重放，全仓文件列表明确为非归属快照。默认关闭的全局登记簿由组合包提供，详见 W-20261210-adaptive-collaboration、W-20261209-global-registry-p1 和 `registry-mode.md`；实际安装已于 2026-12-14 更新为 beta.2。
+
+登记与关系入口位于 `experiments/frontier/global_registry.py` 和 `global_registry_cli.py`。兼容接入经 `light_cli.connect`、`node_workflow.join` 到 `SQLiteRegistry.apply`，子树汇总在 `node_workflow.aggregate` 逐个核对项目绑定。涉及旧关系切换时先查[隔离复现与风险](../30-records/work-items/W-20261215-global-registry-evolution/validation-log.md)。
+
+## 1.4.0-beta.3 预发候选的登记簿迭代
+
+当前源码由用户级策略控制自动登记。`unified_upgrade.py` 负责明确清单的批量预检和升级，`project_upgrade_transaction.py` 负责单项目写入与恢复。`experiments/frontier/registry_migration.py` 单独管理完整旧 SQLite 库的计划、备份、切换与恢复。操作边界见[工作项](../30-records/work-items/W-20261215-global-registry-evolution/current-status.md)。

@@ -33,7 +33,7 @@
       "evidence_refs": [
         {
           "path": ".agent-workflow/30-records/work-items/W-20261203-ci-portability/progress/003-remote-acceptance.md",
-          "sha256": "afe60efbaf4222a541281cf926975489f976c04814f2024f0523e357800b654a",
+          "sha256": "c93f14b3f9d118374f28299d688de81f845323d7ea39fc575078541fcea519dc",
           "line_start": 3,
           "line_end": 9,
           "hash_scope": "lines"

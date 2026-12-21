@@ -92,7 +92,7 @@ def test_apply_project_keeps_existing_safe_upgrade_and_reports_review(tmp_path: 
     result = unified_upgrade.apply_plan(plan, project, None, None, False, True, False)
 
     assert result["results"]["project"]["applied"] is True
-    assert (project / ".agent-workflow/WORKFLOW_VERSION").read_text(encoding="utf-8") == "6\n"
+    assert (project / ".agent-workflow/WORKFLOW_VERSION").read_text(encoding="utf-8") == "7\n"
     assert task_context.read_state(item)["status"] == "in_progress"
     assert result["status"] == "pending"
     assert result["after"]["project"]["review_pending"] is True
@@ -123,3 +123,15 @@ def test_json_plan_has_stable_fingerprint(tmp_path: Path, capsys: pytest.Capture
     assert exit_code == 2
     assert output["summary"]["plan_fingerprint"] == output["plan_fingerprint"]
     assert len(output["plan_fingerprint"]) == 64
+
+
+def test_global_registry_upgrade_adds_no_warning_field_when_disabled(tmp_path, monkeypatch):
+    monkeypatch.setenv("AGENT_WORKFLOW_AUTO_REGISTER", "0")
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    central = tmp_path / "central"
+    monkeypatch.setenv("AGENT_WORKFLOW_REGISTRY_HOME", str(central))
+    project = _project(tmp_path / "project")
+    plan = unified_upgrade.build_plan(project=project)
+    result = unified_upgrade.apply_plan(plan, project, None, None, False, True, False)
+    assert "registration_warnings" not in result["results"]
+    assert not central.exists() and not (project / ".frontier-node.json").exists()

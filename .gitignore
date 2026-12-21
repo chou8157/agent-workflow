@@ -29,5 +29,8 @@ experiments/frontier/fixtures/**/*.lock
 /.agent-workflow/.upgrade-transaction.lock
 /.agent-workflow/.upgrade-transactions/
 
+# 本机全局登记簿身份锚点；每个项目使用自己的本地身份，不纳入版本控制
+/.frontier-node.json
+
 # 本次已审阅建议稿的内容已保存在 upgrade-receipt.json
 /.agent-workflow/30-records/work-items/W-20261201-local-upgrade/progress/reviewed-v6-suggestions/

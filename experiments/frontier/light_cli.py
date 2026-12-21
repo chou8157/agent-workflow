@@ -20,15 +20,23 @@ else:
     from storage_common import RevisionConflict, mutated
 
 
+@node_workflow._idle_binding_write
 def connect(project, registry=None, parent=None, node_id=None):
     """显式接入 SQLite 关系；重复调用不清空数据库，不改变已有身份。"""
+    if parent is not None:
+        with node_workflow.idle_project(Path(parent).resolve()):
+            return _connect(project, registry, parent, node_id)
+    return _connect(project, registry, parent, node_id)
+
+
+def _connect(project, registry, parent, node_id):
     project = Path(project).resolve()
     if not (project / ".agent-workflow").is_dir():
         raise ValueError("请先为项目准备原有 .agent-workflow 工作流")
     config_path = project / node_workflow.IDENTITY
     if config_path.is_symlink():
         raise ValueError("节点身份文件不能是符号链接")
-    existing = node_workflow.identity(project) if config_path.exists() else None
+    existing = node_workflow.binding(project) if config_path.exists() else None
     if (project / node_workflow.NODE_BACKUP).exists():
         raise ValueError("备份不能接入为活动节点")
     identifier = node_id.strip() if node_id is not None else (existing or {}).get("node_id", project.name)
@@ -41,7 +49,7 @@ def connect(project, registry=None, parent=None, node_id=None):
     parent_config = None
     if parent is not None:
         parent = Path(parent).resolve()
-        parent_config = node_workflow.identity(parent)
+        parent_config = node_workflow.binding(parent)
         if (not parent_config.get("network_enabled") or not parent_config.get("registry") or
                 parent_config.get("backend", "file") != "sqlite"):
             raise ValueError("上级节点尚未接入 SQLite 关系库")
@@ -75,6 +83,11 @@ def connect(project, registry=None, parent=None, node_id=None):
         mutated(current, current["revision"], upsert_nodes=[node], add_edges=additions)
         if registered == node and not additions and existing and existing.get("network_enabled"):
             return {"status": "unchanged", "node_id": identifier, "registry_revision": current["revision"]}
+        if registry.name == 'registry.sqlite3' and (registry.parent / 'config.json').exists():
+            if registered != node or not existing or not existing.get('network_enabled'):
+                raise ValueError('请先显式登记项目，再建立中央关系')
+            revision = store.apply(current['revision'], add_edges=additions)
+            return {'status': 'joined', 'node_id': identifier, 'registry_revision': revision}
     finally:
         store.close()
     node_workflow.initialize_node(project, identifier)
@@ -100,11 +113,11 @@ def record(project, item_id, activity_date, summary, status, evidence,
     relative = Path(evidence)
     if relative.is_absolute() or ".." in relative.parts:
         raise ValueError("证据必须是项目内相对路径，且不能包含 ..")
-    if (not relative.parts or relative.parts[0] != ".agent-workflow" or
-            relative.suffix not in (".md", ".json")):
-        raise ValueError("证据必须是 .agent-workflow 内的 Markdown 或 JSON 文件")
     if relative.name == ".state.json":
         raise ValueError("请引用独立的进展或验证证据，不能把活动状态文件作为自身证据")
+    if (not relative.parts or relative.parts[0] != ".agent-workflow" or
+            relative.suffix != ".md"):
+        raise ValueError("活动证据必须是 .agent-workflow 内的 Markdown 结论；原始文件按 evidence/ 授权规则保留")
     ref = activity_closeout.evidence_ref(project, relative.as_posix(),
                                         line_start=line_start, line_end=line_end, hash_scope="lines")
     payload = {"date": normalized_date, "summary": summary.strip(), "status": status, "evidence_refs": [ref]}
@@ -142,7 +155,7 @@ def main(argv=None):
     local.add_argument("--date", required=True, help="实际活动日期 YYYY-MM-DD，不从日志推断")
     local.add_argument("--summary", required=True, help="本次活动的事实摘要")
     local.add_argument("--status", required=True, choices=sorted(activity_closeout.ACTIVITY_STATUSES), help="本次活动状态，不更改工作项生命周期")
-    local.add_argument("--evidence", required=True, help=".agent-workflow 内证据文件的项目相对路径")
+    local.add_argument("--evidence", required=True, help=".agent-workflow 内 Markdown 结论的项目相对路径")
     local.add_argument("--line-start", required=True, type=int, help="证据起始行，包含该行")
     local.add_argument("--line-end", required=True, type=int, help="证据结束行，包含该行")
     report = commands.add_parser("report", help="按起止日期只读汇总当前节点及下级活动")
@@ -171,10 +184,11 @@ def main(argv=None):
             sys.stdout.write("本地活动已记录：{}（{}）\n".format(result["record"]["id"], result["status"]))
         elif args.command == "leave":
             result = node_workflow.leave(args.project)
-            sys.stdout.write("项目已退出关联，本地工作流保留：{}（{}）\n".format(result["node_id"], result["status"]))
             if result["status"] == "partial":
-                sys.stderr.write("关系清理尚未完成，可重试前先核查关系库：{}\n".format(result.get("error", "未知原因")))
+                sys.stdout.write("退出关联未完成，本地工作流保留：{}（partial）\n".format(result["node_id"]))
+                sys.stderr.write("关系清理尚未完成：{}\n".format(result.get("error", "未知原因")))
                 return 2
+            sys.stdout.write("项目已退出关联，本地工作流保留：{}（{}）\n".format(result["node_id"], result["status"]))
         else:
             if args.week:
                 if args.start or args.end:
@@ -196,12 +210,15 @@ def main(argv=None):
                 sys.stdout.write(report)
             else:
                 light_report.write_report(report, args.output, source_root=args.source_root,
-                                          registry=result.get("_registry"), sources=result.get("_sources", ()))
+                                          registry=result.get("_registry"), sources=result.get("_sources", ()), result=result)
                 sys.stdout.write("报告已写入：{}\n".format(args.output.resolve()))
                 coverage = result["coverage"]
                 sys.stdout.write("范围：{} 至 {}；节点读取：{}；成功 {}，失败 {}，跳过 {}。日期缺口请查看报告。\n".format(
                     args.start, args.end, result["status"], len(coverage["succeeded"]),
                     len(coverage["failed"]), len(coverage["skipped"])))
+                layers = result['layer_status']
+                sys.stdout.write('关系检查 {}，日期窗口 {}，历史证据正文未检查，整体 {}。\n'.format(
+                    layers['relation_status'], layers['time_window_status'], layers['overall_status']))
             return 0 if result["status"] == "full" else 2
         return 0
     except Exception as error:

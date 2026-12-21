@@ -9,7 +9,7 @@
 
 ## 证据及边界
 
-- GitHub API 运行、任务步骤和产物元数据见 [远端验收证据](remote-ci-evidence.json)。本轮不额外下载任务日志或候选包，不沿用旧 CI 的 passed/skipped/warnings 数量。
+- GitHub API 运行、任务步骤和产物元数据见 [远端验收证据（原文件已清理，见摘要）](../validation-log.md#原始产物治理说明)。本轮不额外下载任务日志或候选包，不沿用旧 CI 的 passed/skipped/warnings 数量。
 - CI 执行仓库内既有完整 tests 与 experiments/frontier 集合；此次没有修改测试、工作流配置或产品实现。
 - 该结果补上第三阶段 Linux/macOS、Python 3.8/3.12 的远端回归及候选构建验证；不等于正式发布、安装或生产验收。
 - 本地 38 项专用服务环境缺口、未采集行/分支覆盖率及 O02/O10/R06-12a 等后移边界仍保留，不能因流水线绿色宣称已全部覆盖。

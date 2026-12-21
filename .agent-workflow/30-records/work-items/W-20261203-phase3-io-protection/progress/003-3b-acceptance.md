@@ -6,7 +6,7 @@
 
 - 最初 57 failed / 51 passed 不作为采用基线：其中 SQLite 首次读取创建 WAL/SHM 的数据库自身行为被误计为报告写入，另有来源别名测试引用不存在的夹具 README。
 - 先让 SQLite 完成一次正常 aggregate，固定辅助文件后的快照；来源别名改为实际存在且会读取的工作项 `.state.json`。原始日志全部保留，未清洗失败。
-- 采用 `3b-baseline-final.log`：同一报告集合 **45 failed / 63 passed**。失败包括 file/log 冲突、保存时机和新增硬链接拒绝契约；不等于 45 个独立漏洞。硬链接原子替换本身不会截断原文件，拒绝属于防误用约束。
+- 采用 `3b-baseline-final.log`（历史文件，已清理）：同一报告集合 **45 failed / 63 passed**。失败包括 file/log 冲突、保存时机和新增硬链接拒绝契约；不等于 45 个独立漏洞。硬链接原子替换本身不会截断原文件，拒绝属于防误用约束。
 - 第一轮修复联合交付及两个报告测试 **291 passed**；补充最终写前变化、辅助文件实际目标、离线/缺身份等后 **329 passed**。最终集合以整体回归记录为准。
 
 ## 实现和兼容
@@ -19,7 +19,7 @@
 
 ## 独立操作证据
 
-`3b-independent-results.json`（从原始 stdout 提取，命令元数据另存 `3b-independent.json`）使用仓库外 cwd、无 PYTHONPATH、临时夹具和真实子进程，对照旧版与当前源码：
+`3b-independent-results.json`（历史文件，已清理）（从原始 stdout 提取，命令元数据另存 `3b-independent.json`（历史文件，已清理））使用仓库外 cwd、无 PYTHONPATH、临时夹具和真实子进程，对照旧版与当前源码：
 
 | 场景 | 旧版 | 当前源码 |
 | --- | --- | --- |

@@ -77,7 +77,8 @@ def test_install_is_separate_atomic_and_idempotent_from_any_working_directory(pa
     _assert_ok(_run(destination / "scripts/release_package.py", outside, "verify", destination))
 
 
-def test_package_is_self_contained_for_local_and_three_level_workflow(package, tmp_path):
+def test_package_is_self_contained_for_local_and_three_level_workflow(package, tmp_path, monkeypatch):
+    monkeypatch.setenv("AGENT_WORKFLOW_AUTO_REGISTER", "0")
     outside = tmp_path / "arbitrary-cwd"
     outside.mkdir()
     release.install(package, tmp_path / "skills")
@@ -114,7 +115,8 @@ def test_package_is_self_contained_for_local_and_three_level_workflow(package, t
     release.verify(installed)
 
 
-def test_phase2_package_check_fix_task_finalize_record_and_scopes(package, tmp_path):
+def test_phase2_package_check_fix_task_finalize_record_and_scopes(package, tmp_path, monkeypatch):
+    monkeypatch.setenv("AGENT_WORKFLOW_AUTO_REGISTER", "0")
     outside = tmp_path / "outside"
     outside.mkdir()
     scripts = package / "scripts"
@@ -174,7 +176,8 @@ def test_phase2_package_check_fix_task_finalize_record_and_scopes(package, tmp_p
     ("standard", {"core", "work-items", "evidence", "decisions", "knowledge", "delivery", "audit"}),
     ("advanced", {"core", "work-items", "evidence", "decisions", "knowledge", "delivery", "audit", "contracts", "shared-workflow"}),
 ])
-def test_phase1_package_configuration_and_local_chain_outside_repository(package, tmp_path, profile, expected):
+def test_phase1_package_configuration_and_local_chain_outside_repository(package, tmp_path, profile, expected, monkeypatch):
+    monkeypatch.setenv("AGENT_WORKFLOW_AUTO_REGISTER", "0")
     outside = tmp_path / "outside"
     outside.mkdir()
     scripts = package / "scripts"
@@ -237,7 +240,8 @@ def test_phase1_package_configuration_and_local_chain_outside_repository(package
 
 
 @pytest.mark.parametrize('backend', ['file', 'log', 'sqlite'])
-def test_phase3_package_delivery_and_report_protection(package, tmp_path, backend):
+def test_phase3_package_delivery_and_report_protection(package, tmp_path, backend, monkeypatch):
+    monkeypatch.setenv("AGENT_WORKFLOW_AUTO_REGISTER", "0")
     outside = tmp_path / 'outside'; outside.mkdir()
     scripts = package / 'scripts'
     before_package = _hashes(package)
@@ -404,3 +408,106 @@ def test_source_cli_can_build_and_run_plan_from_unrelated_directory(tmp_path):
     result = _assert_ok(_run(Path(release.__file__).resolve(), tmp_path, "update-plan", destination,
                              "--skills-root", tmp_path / "skills"))
     assert "unchanged" in result.stdout
+
+
+def test_outside_package_default_registration_batch_and_migration(package, tmp_path):
+    scripts = package / 'scripts'
+    cli = scripts / 'frontier/global_registry_cli.py'
+    upgrade = scripts / 'unified_upgrade.py'
+    current, legacy = tmp_path / 'current', tmp_path / 'legacy'
+    source = tmp_path / 'old.sqlite3'
+
+    def command(*arguments):
+        return json.loads(_assert_ok(_run(cli, tmp_path, '--json', *arguments)).stdout)['data']
+
+    _assert_ok(_run(scripts / 'scaffold_workflow.py', tmp_path, current))
+    assert command('overview')['total'] == 1
+    assert '自动登记默认开启' in (current / 'AGENTS.md').read_text(encoding='utf-8')
+    assert '自动初始化中央库' in (package / 'references/capability-mode.md').read_text(encoding='utf-8')
+    command('policy', 'off')
+    _assert_ok(_run(scripts / 'scaffold_workflow.py', tmp_path, legacy))
+    _assert_ok(_run(scripts / 'frontier/light_cli.py', tmp_path, 'connect', '--project', legacy, '--registry', source))
+    command('policy', 'on')
+    (legacy / '.agent-workflow/WORKFLOW_VERSION').write_text('6\n')
+    plan = _run(upgrade, tmp_path, 'batch-plan', '--json', '--project', legacy)
+    assert plan.returncode == 2, plan.stderr
+    result = _run(upgrade, tmp_path, 'batch-apply', '--json', '--project', legacy,
+                  '--plan-fingerprint', json.loads(plan.stdout)['plan_fingerprint'])
+    assert result.returncode in (0, 2) and json.loads(result.stdout)['items'][0]['ready']
+    assert command('overview')['total'] == 1
+    scope = ['--source', source, '--project', legacy]
+    preview = command('migrate', 'plan', *scope)
+    response = command('migrate', 'apply', *scope, '--plan-fingerprint', preview['plan_fingerprint'], '--writers-stopped')
+    assert command('migrate', 'status', '--transaction', response['transaction'])['state'] == 'completed'
+    assert command('migrate', 'status')['state'] == 'idle'
+    assert command('overview')['total'] == 2
+    release.verify(package)
+
+
+def test_global_registry_package_real_project_copy_and_update_rollback(package, tmp_path, monkeypatch):
+    from experiments.frontier import release_update
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("AGENT_WORKFLOW_REGISTRY_HOME", str(tmp_path / "central"))
+    manifest = release.verify(package)
+    required = {"scripts/frontier/global_registry.py", "scripts/frontier/global_registry_cli.py", "references/registry-mode.md"}
+    assert required <= manifest["files"].keys()
+    outside = tmp_path / "outside"; outside.mkdir()
+    installation = tmp_path / "skills"
+    release.install(package, installation)
+    installed = installation / "agent-workflow"
+    cli = installed / "scripts/frontier/global_registry_cli.py"
+    def command(*args):
+        process = _assert_ok(_run(cli, outside, "--json", *args))
+        return json.loads(process.stdout)
+    command("init")
+    # 来源是仓库实际工作流，所有写操作仅作用于临时副本。
+    repository = Path(__file__).resolve().parents[2]
+    original_manifest = (repository / ".agent-workflow/.capabilities.json").read_bytes()
+    anchor = repository / ".frontier-node.json"
+    original_identity = anchor.read_bytes() if anchor.exists() else None
+    copy = tmp_path / "real-project-copy"
+    copy.mkdir()
+    shutil.copytree(repository / ".agent-workflow", copy / ".agent-workflow",
+                    ignore=shutil.ignore_patterns("__pycache__", ".capabilities.json", "*-local-registry-onboarding"))
+    manifest_copy = json.loads(original_manifest)
+    manifest_copy["enabled"] = [name for name in manifest_copy["enabled"] if name != "global-registry"]
+    (copy / ".agent-workflow/.capabilities.json").write_text(json.dumps(manifest_copy))
+    shutil.copy2(repository / "AGENTS.md", copy / "AGENTS.md")
+    _assert_ok(_run(installed / "scripts/capability_context.py", outside, copy, "enable", "global-registry"))
+    identity = json.loads((copy / ".frontier-node.json").read_text())["node_id"]
+    assert command("query", "show", identity)["data"]["item"]["membership"]
+    moved = tmp_path / "moved-copy"; copy.rename(moved)
+    (moved / "ordinary.md").write_text("副本普通内容变化")
+    command("repair", moved)
+    backup = command("backup")["data"]["destination"]
+    command("unregister", identity, "--reason", "副本验收")
+    assert command("query", "list")["data"]["items"] == []
+    command("restore", backup)
+    assert command("query", "show", identity)["data"]["item"]["path"] == str(moved)
+    command("export"); command("doctor")
+    assert (repository / ".agent-workflow/.capabilities.json").read_bytes() == original_manifest
+    assert (anchor.read_bytes() if anchor.exists() else None) == original_identity
+    assert release.verify(installed) == manifest
+    # 只在临时源码副本改变版本，驱动真实更新/回滚协议。
+    candidate_source = tmp_path / "candidate-source"
+    shutil.copytree(repository / "agent-workflow", candidate_source / "agent-workflow", ignore=shutil.ignore_patterns("__pycache__"))
+    frontier = candidate_source / "experiments/frontier"; frontier.mkdir(parents=True)
+    shutil.copytree(repository / "experiments/frontier/skill", frontier / "skill")
+    for name in set(release.RUNTIME_MODULES) | {"build_release", "release_update"}:
+        shutil.copy2(repository / "experiments/frontier" / (name + ".py"), frontier / (name + ".py"))
+    (candidate_source / "VERSION").write_text("2.0.0\n")
+    shutil.copy2(repository / "CHANGELOG.md", candidate_source / "CHANGELOG.md")
+    changelog = candidate_source / "CHANGELOG.md"
+    lines = changelog.read_text(encoding="utf-8").splitlines()
+    first_section = next(index for index, line in enumerate(lines) if line.startswith("## "))
+    lines[first_section] = "## 2.0.0 - 2026-12-11"
+    changelog.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    candidate = tmp_path / "next-package"; release.build(candidate, repository=candidate_source)
+    plan = release_update.update_plan(candidate, installation)
+    updated = release_update.update(candidate, installation, plan["expected_current"], plan["expected_source"], writers_stopped=True)
+    assert release.verify(installed)["version"] == "2.0.0"
+    assert command("query", "show", identity)["data"]["item"]["membership"]
+    rollback = release_update.rollback_plan(installation, updated["transaction"])
+    release_update.rollback(installation, updated["transaction"], rollback["expected_current"], writers_stopped=True)
+    assert release.verify(installed) == manifest
+    assert command("query", "show", identity)["data"]["item"]["membership"]

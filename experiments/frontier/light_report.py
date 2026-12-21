@@ -22,6 +22,9 @@ def _outside(path, source_root, registry=None, sources=()):
     requested = Path(os.path.abspath(os.fspath(path)))
     path = Path(path).resolve()
     source_root = Path(source_root).resolve()
+    home = node_workflow.GlobalRegistry().home
+    if path == home or home in path.parents:
+        raise ValueError('派生报告不能覆盖中央登记簿或维护资料')
     if path == source_root or source_root in path.parents:
         raise ValueError("派生报告必须写在授权来源目录之外")
     protected = [Path(source["path"]) for source in sources]
@@ -41,7 +44,7 @@ def _outside(path, source_root, registry=None, sources=()):
             else:
                 database = Path(registry["locator"]).resolve()
                 protected.extend([database] + [Path(str(database) + suffix)
-                                               for suffix in ("-wal", "-shm", "-journal")])
+                                               for suffix in ("-wal", "-shm", "-journal", ".aw-migration")])
     for source in protected:
         source = source.resolve()
         if path == source or (path.exists() and source.exists() and path.samefile(source)):
@@ -49,7 +52,15 @@ def _outside(path, source_root, registry=None, sources=()):
     return path
 
 
-def write_report(report, destination, *, source_root=None, registry=None, sources=()):
+def _verify_result(result, source_root):
+    registry = result.get('_registry')
+    # self 只携带输出保护所需的路径，不打开关系库。
+    node_workflow.verify_run(dict(source_root=str(Path(source_root).resolve()), guards=result['_guards'],
+                                  sources=result['_sources'], registry=registry if registry and 'revision' in registry else None),
+                             source_root)
+
+
+def write_report(report, destination, *, source_root=None, registry=None, sources=(), result=None):
     """原子写入；提供 source_root 时额外保护已知来源与关系资料。"""
     if source_root is None and (registry is not None or sources):
         raise ValueError("受保护的报告保存必须明确提供 source_root")
@@ -68,6 +79,8 @@ def write_report(report, destination, *, source_root=None, registry=None, source
             checked = _outside(requested, source_root, registry, sources)
             if checked != destination:
                 raise ValueError("报告输出路径在保存期间发生变化，请核对后重试")
+        if result is not None:
+            _verify_result(result, source_root)
         os.replace(temporary, str(destination))
     finally:
         if os.path.exists(temporary):
@@ -84,6 +97,8 @@ def generate(project, source_root, denied=(), start_date=None, end_date=None,
         mvp_light.activity_window({"facts": []}, start_date, end_date)
     if scope == "self":
         project = node_workflow.within(project, source_root)
+        if project.name in denied:
+            raise ValueError('本次请求明确拒绝读取当前项目')
         config = None
         try:
             if (project / node_workflow.IDENTITY).exists():
@@ -92,10 +107,19 @@ def generate(project, source_root, denied=(), start_date=None, end_date=None,
             if denied:
                 raise ValueError("节点身份无法读取，不能可靠核对本次拒绝列表") from error
         local_id = config["node_id"] if config else project.name
-        if local_id in denied or project.name in denied:
+        if local_id in denied:
             raise ValueError("本次请求明确拒绝读取当前项目")
-        result = node_workflow.read_node(project, expected_node_id=local_id, standalone=True)
+        result = node_workflow.read_node(project, expected_node_id=local_id, standalone=True,
+                                         display_name=(config or {}).get('display_name'),
+                                         aliases=(config or {}).get('aliases'))
+        result['layer_status'] = dict(node_status=result['status'], relation_status='not_checked',
+                                      time_window_status='not_checked', evidence_status='not_checked',
+                                      overall_status='scoped_complete' if result['status'] == 'full' else 'partial')
+        result['checked_layers'] = ['node_workflow_state']
+        result['omitted_layers'] = ['relation_snapshot', 'report_date_window', 'historical_evidence_content']
+        result['coverage_domain'] = '仅当前项目的工作项状态，未检查关系、日期窗口和历史证据正文'
         node_id = result["origin_node_id"]
+        result["presentations"] = {node_id: result["presentation"]}
         result["coverage"] = {"expected": [node_id], "visited": [node_id],
                               "succeeded": [node_id] if result["status"] == "full" else [],
                               "failed": {} if result["status"] == "full" else {node_id: "原始工作项文档缺失或损坏"},
@@ -104,14 +128,21 @@ def generate(project, source_root, denied=(), start_date=None, end_date=None,
         # 本地报告不连接关系库；仅保留已知库路径以防输出文件覆盖它。
         if config and config.get("registry"):
             result["_registry"] = {"backend": config.get("backend", "file"), "locator": config["registry"]}
+        elif config and 'registry' not in config:
+            result['_registry'] = {'backend': 'sqlite', 'locator': str(node_workflow.GlobalRegistry().database_path)}
     elif scope == "subtree":
         result = node_workflow.aggregate(project, source_root, denied=denied,
                                          max_nodes=max_nodes, max_depth=max_depth)
     else:
         raise ValueError("报告范围必须是 self 或 subtree")
     if start_date is None:
-        return result, mvp_light.render_markdown(result, scope=scope)
-    return result, mvp_light.render_activity_window(result, start_date, end_date, scope=scope)
+        report = mvp_light.render_markdown(result, scope=scope)
+    else:
+        window = mvp_light.activity_window(result, start_date, end_date)
+        result.update(mvp_light.window_scope(result, window))
+        report = mvp_light.render_activity_window(result, start_date, end_date, scope=scope, window=window)
+    _verify_result(result, source_root)
+    return result, report
 
 
 def main(argv=None):
@@ -134,7 +165,7 @@ def main(argv=None):
             sys.stdout.write(report)
         else:
             destination = write_report(report, args.output, source_root=args.source_root,
-                                       registry=result.get("_registry"), sources=result.get("_sources", ()))
+                                       registry=result.get("_registry"), sources=result.get("_sources", ()), result=result)
             sys.stdout.write("报告已写入：{}\n".format(destination))
         return 0 if result["status"] == "full" else 2
     except Exception as error:

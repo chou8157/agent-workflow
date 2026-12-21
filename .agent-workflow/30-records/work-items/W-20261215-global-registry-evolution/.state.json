@@ -1,0 +1,74 @@
+{
+  "id": "W-20261215-global-registry-evolution",
+  "title": "全局登记簿概览、旧关系迁移与自动登记",
+  "type": "需求",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2026-12-15T12:39:52+08:00",
+  "updated_at": "2026-12-16T17:06:31+08:00",
+  "completed_at": "2026-12-16T17:05:24+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "activity-a6911b8b3bbb4d9190f07ebd",
+      "date": "2026-12-15",
+      "summary": "实现登记策略、关系管理、批量升级和整库迁移，完成隔离样本与两个 Python 版本的回归验证。",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261215-global-registry-evolution/progress/002-本地实现与联合验证.md",
+          "sha256": "9e697aaa598f312694f2ad784f4a2236404cc1e681c19a6700607bf98ac5ade1",
+          "line_start": 3,
+          "line_end": 5,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "activity-aa3310195f14a29974f08431",
+      "date": "2026-12-16",
+      "summary": "用完整组合包实测批量升级、迁移中断回退与续办、跨版本更新和回滚，修正三处使用问题并通过双版本回归。",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261215-global-registry-evolution/progress/003-隔离安装与端到端验收.md",
+          "sha256": "09589b23b8f8433b01f1f03b787ec0c35c59c2f89f4af28be3c1151b7282b717",
+          "line_start": 3,
+          "line_end": 5,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "activity-aba4364082766fc56fd8b2c8",
+      "date": "2026-12-16",
+      "summary": "确定 1.4.0-beta.3 预发候选，验证完整包安装、跨版更新、回滚和整库中断恢复，完成双版本回归。",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261215-global-registry-evolution/progress/004-beta3候选包验收.md",
+          "sha256": "11363ce5ed2eb985ce07e6b2d636e4ae45e18fbc030833733a79bf1b36e36fe2",
+          "line_start": 3,
+          "line_end": 5,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "activity-cfeff404432f08f5e8265bad",
+      "date": "2026-12-16",
+      "summary": "发布 1.4.0-beta.3 预发版，完成标签 CI、发行资产下载校验及隔离安装更新回滚。",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261215-global-registry-evolution/progress/005-beta3预发布与下载核验.md",
+          "sha256": "f1fcc5d98708ba8e3661c91e14c5a1b1c066bcf251b46496f6512e21ef778b6f",
+          "line_start": 3,
+          "line_end": 5,
+          "hash_scope": "lines"
+        }
+      ]
+    }
+  ]
+}

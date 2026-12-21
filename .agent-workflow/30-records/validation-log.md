@@ -101,7 +101,7 @@
 ### 2026-12-03 - 开发分支远端核验
 
 - `557b602` 已推送当前开发分支，远程 main 仍为 `e80b793`。Actions run `47032062008` 已结束：两组 Ubuntu 回归失败，macOS 因 runner 不受支持而未执行，构建及保存产物被跳过，不能宣称 CI 全通过。
-- 公开日志 API 返回 403，网页要求登录，当前浏览器服务不可用，具体失败用例未取得；原本地验收保持原结论，远端失败待核查。原始平台事实见[远端 CI 证据](work-items/W-20261202-phase1-capability-init/progress/remote-ci-evidence.json)，未开始第二阶段或改动 CI 配置。
+- 公开日志 API 返回 403，网页要求登录，当前浏览器服务不可用，具体失败用例未取得；原本地验收保持原结论，远端失败待核查。原始平台事实见[远端 CI 证据（原文件已清理，见摘要）](work-items/W-20261202-phase1-capability-init/validation-log.md#原始产物治理说明)，未开始第二阶段或改动 CI 配置。
 
 ### 2026-12-04 - 候选能力想法记录同步验证
 
@@ -188,3 +188,19 @@
 - 实际执行 `git diff --check`，无诊断；`python3 -B agent-workflow/scripts/check_workflow.py . --require-work-items --json` 返回 `ok=true`、`issues=[]`。
 - 实际执行 `python3 -B agent-workflow/scripts/task_context.py . show W-20261209-global-registry-p1 --json`，读取到主工作项且状态为 `planned`；`git diff -- agent-workflow experiments/frontier` 无输出。
 - 证明范围：公共入口已能从项目状态恢复到 P1 的权威准备文档，且未改动运行代码；不证明 P1 已实现、V01–V12 已通过或真实新会话已经执行开发。本轮未重跑产品测试，未提交、推送、发布或同步安装版。
+
+<a id="review-beta2-20261214"></a>
+
+### 2026-12-14 - 1.3.0 与 1.4.0-beta.2 缺陷复核和看板登记
+
+- 使用本地标签 `9b8f0cf` 和 `ea7622b` 对应的完整组合包，`release_package.py verify` 分别校验 87、92 个文件。三名子 Agent 分组复核，另用独立 Git 基线、CLI、SQLite 与文件系统对照。详细触发条件、观测结果及后续验收见[公共看板](fix-backlog/README.md)各条的验证记录。
+- 收口与交付复测覆盖已跟踪、未跟踪、无 Git、动态与固定证据、草稿直发、审批时间、手动改稿和存量检查。升级与交付故障证据来自同日隔离副本的强杀、写入前变更、只读文件和子进程文件大小限制实验，不能据此推算实际发生频率。
+- 登记簿检查覆盖 CLI、迁址、禁环及回退读取范围。按发行 CI 范围收集 1,526 项，与路线原型 83 项无交集。单独执行原型 83 项和正式登记簿定向 46 项，均通过。未重跑完整 CI，未在外部业务原件上做升级或故障注入。
+- `apply-safe` 从 v6 升至 v7 后显示 `7 -> 7`，读回结构版本为 7。记录为执行后状态的显示问题，不计入本批产品缺陷。Git 忽略目录的产物门禁对照见 [PF-003](pending-fixes.md)，禁环维护风险见 [R009](risk-log.md)。
+- 本次只登记缺陷与复核结论。新增 7 条，调整 4 条定级，仅补充 3 条待认领问题的证据，另 5 条回写预发布状态。未认领修复或指定迭代，未变更已完成工作项。
+- 登记后核对了总表与 19 份详情的编号、定级、发布渠道和认领信息，检查了相对链接与锚点。14 条待认领中必须修 5 条、值得修 5 条、顺手修 4 条。安装版 `check_workflow.py --require-work-items --json` 返回 `ok=true`、`issues=[]`，`git diff --check` 无诊断。
+
+### 2026-12-14 - 迭代规划同步核验
+
+- 安装版 `check_workflow.py . --require-work-items --json` 返回 `ok=true`、`issues=[]`，`git diff --check` 通过。已核对优先级表和本次差异中的本地链接。
+- 原五条候选主线正文与既有登记簿接入记录均保留。本次仅核验规划文档和工作流结构，未执行跨 Agent 接手、非 Git 收口或跨设备迁移测试。

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import fcntl
+import importlib.util
 import json
 import os
 import re
@@ -12,11 +13,35 @@ import sys
 import tempfile
 import time
 from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import datetime, timezone
 from pathlib import Path
 
 
 WORKFLOW_DIR = ".agent-workflow"
+UPGRADE_GUARD = ContextVar('upgrade_guard', default=None)
+
+
+def check_upgrade_write(path, temporary):
+    guard = UPGRADE_GUARD.get()
+    if guard is not None:
+        guard(path, Path(temporary))
+
+
+def after_local_write(project):
+    if UPGRADE_GUARD.get() is not None or os.environ.get('AGENT_WORKFLOW_AUTO_REGISTER') == '0':
+        return
+    try:
+        script = Path(__file__).resolve().with_name('scaffold_workflow.py')
+        spec = importlib.util.spec_from_file_location('_registration_hook', script)
+        scaffold = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(scaffold)
+        warnings = []
+        scaffold.reconcile_global_registry(project, warnings)
+        for warning in warnings:
+            print(warning, file=sys.stderr)
+    except (OSError, ValueError, ImportError) as error:
+        print(f'本地写入已完成，登记待补 {error}', file=sys.stderr)
 WORK_ITEMS_REL = Path("30-records") / "work-items"
 TEMPLATE_ROOT = Path(__file__).resolve().parents[1] / "assets" / "templates" / "work-item"
 VALID_STATUSES = ("planned", "in_progress", "blocked", "completed", "archived")
@@ -82,6 +107,7 @@ def write_json_atomic(path: Path, payload: dict[str, object]) -> None:
             stream.write("\n")
             stream.flush()
             os.fsync(stream.fileno())
+        check_upgrade_write(path, temporary)
         os.replace(temporary, path)
         replaced = True
         directory = os.open(path.parent, os.O_RDONLY)
@@ -214,6 +240,7 @@ def create_work_item(project: Path, item_id: str, title: str, item_type: str, pa
                 "blocked_reason": None,
             },
         )
+    after_local_write(project)
     return destination
 
 
@@ -298,6 +325,8 @@ def set_status(project: Path, item_id: str, status: str, reason: str | None = No
         else:
             state["blocked_reason"] = None
         write_json_atomic(state_path(item_path), state)
+    if previous != status or status == 'blocked':
+        after_local_write(project)
     return state_path(item_path)
 
 
@@ -318,18 +347,26 @@ def read_work_item_legacy(path: Path) -> dict[str, str]:
     return metadata
 
 
+def require_local_directory(path: Path) -> None:
+    """先检查记录路径边界，再读取工作项和历史材料。"""
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise ValueError(f"迁移路径必须是普通目录：{path}")
+    if os.path.lexists(path / WORKFLOW_DIR):
+        raise ValueError(f"记录路径包含嵌套项目，拒绝跨项目读取：{path}")
+
+
 def validate_migration_paths(project: Path) -> list[Path]:
     """迁移只访问项目内普通目录和文件，拒绝符号链接及类型冲突。"""
     root = work_items_dir(project)
     for path in (project / WORKFLOW_DIR, root.parent, root):
-        if path.is_symlink() or (path.exists() and not path.is_dir()):
-            raise ValueError(f"迁移路径必须是普通目录：{path}")
+        require_local_directory(path)
     if not root.is_dir():
         return []
     items = []
     for item_path in sorted(root.glob("W-*")):
         if item_path.is_symlink() or not item_path.is_dir():
             raise ValueError(f"工作项路径必须是普通目录：{item_path}")
+        require_local_directory(item_path)
         validate_work_item_id(item_path.name)
         for name in ("work-item.md", STATE_FILENAME, STATE_FILENAME + ".lock"):
             path = item_path / name

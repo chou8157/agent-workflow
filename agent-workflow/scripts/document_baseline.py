@@ -9,6 +9,7 @@ import json
 import os
 import re
 import tempfile
+import task_context
 from pathlib import Path
 from typing import Any
 
@@ -151,6 +152,7 @@ def _write_atomic(path: Path, raw: bytes, replace: bool = True) -> None:
             stream.write(raw)
             stream.flush()
             os.fsync(stream.fileno())
+        task_context.check_upgrade_write(path, temporary)
         if replace:
             os.replace(temporary, path)
         else:
@@ -272,6 +274,7 @@ def build_plan(project: Path) -> dict[str, Any]:
         result = three_way_merge(entry["content"], current, _template(template_relative))
         item = {"path": str(path), "relative": relative, "label": label, "status": result["status"], "conflicts": result["conflicts"]}
         if result["status"] in ("updated", "merged") and result["content"] != current:
+            item['expected_sha256'] = _digest(current.encode('utf-8'))
             item["action"] = "write_document"
             item["content"] = result["content"]
             actions.append(item)
@@ -293,6 +296,8 @@ def apply_plan(project: Path, plan: dict[str, Any]) -> list[str]:
         if item.get("action") != "write_document":
             continue
         path = _safe_path(project, item["relative"])
+        if _digest(_read(path).encode('utf-8')) != item.get('expected_sha256'):
+            raise ValueError('文档已变化，请重新生成升级计划')
         _write_atomic(path, item["content"].encode("utf-8"))
         written.append(str(path))
     if any(item.get("action") == "write_document" for item in plan.get("actions", [])):

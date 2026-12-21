@@ -1,0 +1,44 @@
+{
+  "id": "W-20261214-local-beta2-upgrade",
+  "title": "本机安装 beta.2 与当前项目工作流同步",
+  "type": "工作流维护",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2026-12-14T10:54:15+08:00",
+  "updated_at": "2026-12-14T11:44:45+08:00",
+  "completed_at": "2026-12-14T10:56:26+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "activity-0af64e59c1ac363a3f6c476c",
+      "date": "2026-12-14",
+      "summary": "完成本机 beta.2 安装、当前项目模板增量审阅与同步，完整性和升级状态核验通过",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261214-local-beta2-upgrade/progress/001-安装与项目同步.md",
+          "sha256": "9fa39f935ee7a60d80b14d48a2cc6a5b661b6a9c787d718137c8fa491851f94b",
+          "line_start": 5,
+          "line_end": 13,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "activity-71bf54985408f9f0e5418e68",
+      "date": "2026-12-14",
+      "summary": "完成安装升级记录的 Git 交付范围审阅、远端基线与工作流完整性核验，保留 beta.2 封板",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261214-local-beta2-upgrade/progress/002-Git交付范围与核验.md",
+          "sha256": "b2fbc6d305a7e62824b86ee9c24dca213dc3f7c06e3e75bbffee8bc32cfd3939",
+          "line_start": 5,
+          "line_end": 11,
+          "hash_scope": "lines"
+        }
+      ]
+    }
+  ]
+}

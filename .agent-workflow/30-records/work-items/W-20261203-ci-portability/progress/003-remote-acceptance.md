@@ -5,7 +5,7 @@
 - GitHub 运行 `47054138958`，attempt 1，精确绑定修复提交，最终 completed / success，三组任务及其全部步骤成功。
 - Ubuntu 22.04 / Python 3.8.18：1034 passed、46 skipped；Ubuntu 24.04 / Python 3.12.16：1034 passed、46 skipped；macOS 15 / Python 3.12.10：1042 passed、38 skipped。
 - 三组均从干净修复提交构建 87 文件候选包并通过包内 verify，生成压缩包与 SHA-256 文件，上传三份候选产物；没有执行正式发布或安装。
-- 已通过登录 Chrome 下载原始日志；归档回归及构建校验原始字节、日志哈希、API 任务步骤和产物元数据，见 `remote-ci-evidence.json`。
+- 已通过登录 Chrome 下载原始日志；归档回归及构建校验原始字节、日志哈希、API 任务步骤和产物元数据，见 `remote-ci-evidence.json`（历史文件，已清理）。
 - 第一、二阶段与本次 CI 修复已推送当前开发分支；本项平台兼容缺陷闭环。第三阶段尚未开始，main、其他开发分支、正式版本和本机安装未变更。
 
 ## 验收结果
