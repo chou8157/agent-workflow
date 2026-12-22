@@ -120,13 +120,15 @@ def pending(project: Path) -> list[dict[str, Any]]:
 
 def _write_set(base_plan: dict[str, Any], document_plan: dict[str, Any]) -> list[str]:
     paths: set[str] = set()
+    if document_plan.get('mode') in ('export', 'adopt'):
+        return sorted(item['path'] for item in document_plan['actions'])
     for action in base_plan.get("safe_actions", []): paths.add(str(Path(action["target"])))
     for action in base_plan.get("migration_actions", []): paths.add(str(Path(action["target"])))
     for action in base_plan.get("review_actions", []): paths.add(str(Path(action["suggestion"])))
     for action in document_plan.get("actions", []):
         if action.get("action") in ("initialize_baseline", "write_document"):
             paths.add(str(Path(action["target"] if action.get("action") == "initialize_baseline" else action["path"])))
-    if any(action.get("action") == "write_document" for action in document_plan.get("actions", [])):
+    if any(action.get('action') in ('write_document', 'record_template') for action in document_plan.get('actions', [])):
         paths.add(str(Path(document_plan["baseline"])))
     return sorted(paths)
 
@@ -154,6 +156,12 @@ def build_plan(project: Path, base_plan: dict[str, Any], document_plan: dict[str
     unfinished = pending(project)
     return {"status": "blocked" if unfinished else "ready", "control": str(_safe(project, CONTROL_DIR)),
             "lock": str(_safe(project, LOCK_FILE)), "write_set": entries, "pending": unfinished}
+
+
+def planned_files(transaction):
+    # 已有建议仍参与指纹校验，独占创建会跳过它，不应单独开启事务。
+    return [entry['path'] for entry in transaction['write_set']
+            if entry['before']['kind'] == 'missing' or not entry['path'].endswith('-suggestion')]
 
 
 def _restore(project, journal, relative, dry_run=False):
@@ -216,12 +224,24 @@ def apply(project: Path, base_plan: dict[str, Any], document_plan: dict[str, Any
             raise ValueError('项目身份或升级输入已变更，请重新预检')
         if expected_plan_fingerprint and current['plan_fingerprint'] != expected_plan_fingerprint:
             raise ValueError('项目锁内复核失败，旧计划指纹失效')
-        if not current['can_apply'] or document_baseline.build_plan(project) != document_plan:
+        review = document_plan.get('mode') in ('export', 'adopt')
+        fresh = (document_baseline.review_documents(project, document_plan.get('adopt')) if review
+                 else document_baseline.build_plan(project, safe_actions=current['safe_actions']))
+        if (not review and not current['can_apply']) or fresh != document_plan:
             raise ValueError('结构或文档已变化，拒绝执行旧计划')
         plan = build_plan(project, base_plan, document_plan)
         if base_plan.get('transaction', plan)['write_set'] != plan['write_set']:
             raise ValueError('写集已变化，拒绝执行旧计划')
         if plan["status"] == "blocked": raise ValueError("存在未完成项目事务，请先执行 recover")
+
+        def verify_sources():
+            if 'template_snapshot' in base_plan and document_baseline.template_snapshot() != base_plan['template_snapshot']:
+                raise ValueError('入口模板发生变化，请重新预检')
+            if 'scope_snapshot' in base_plan:
+                for relative, original in base_plan['scope_snapshot'].items():
+                    if relative not in journal['intended'] and _snapshot(_safe(project, relative)) != original:
+                        raise ValueError(f'项目升级输入发生变化，请重新预检：{relative}')
+
         transaction = uuid.uuid4().hex
         root = _safe(project, CONTROL_DIR) / transaction
         before = {entry["path"]: entry["before"] for entry in plan["write_set"]}
@@ -232,15 +252,20 @@ def apply(project: Path, base_plan: dict[str, Any], document_plan: dict[str, Any
                 if _digest(raw) != snapshot['sha256']:
                     raise ValueError('准备备份时文件已变化')
                 before_bytes[relative] = raw.hex()
-        root.mkdir(mode=0o700, parents=True, exist_ok=False)
         journal = {"schema_version": 1, "transaction": transaction, "state": "prepared", "created_at": datetime.now(timezone.utc).isoformat(), "before": before, "before_bytes": before_bytes, "observed_after": {}}
         journal['intended'] = {}
+        verify_sources()
+        root.mkdir(mode=0o700, parents=True, exist_ok=False)
         _write_json(root / "journal.json", journal)
 
         def verify_write(path, temporary):
             relative = _relative(project, path)
             if relative not in before or _snapshot(_safe(project, relative)) != before[relative]:
                 raise ValueError(f'写入目标已变化，拒绝覆盖：{relative}')
+            if review or relative == document_baseline.BASELINE_FILE:
+                verify_sources()
+            if relative.endswith('-suggestion') and before[relative]['kind'] == 'file':
+                return  # 独占创建不会替换原件，也不能把临时内容记作已写入。
             journal['intended'][relative] = _snapshot(temporary)
             _write_json(root / 'journal.json', journal)
             if _snapshot(_safe(project, relative)) != before[relative]:
@@ -249,8 +274,10 @@ def apply(project: Path, base_plan: dict[str, Any], document_plan: dict[str, Any
         token = task_context.UPGRADE_GUARD.set(verify_write)
         try:
             journal["state"] = "running"; _write_json(root / "journal.json", journal)
-            result = upgrade_workflow.apply_safe_upgrade(project, base_plan.get("plan_fingerprint"))
+            result = ({'status': 'reviewed'} if review else
+                      upgrade_workflow.apply_safe_upgrade(project, base_plan.get("plan_fingerprint")))
             document_written = document_baseline.apply_plan(project, document_plan)
+            verify_sources()
             journal["observed_after"] = {relative: _snapshot(_safe(project, relative)) for relative in before}
             if any(journal['observed_after'][relative] != journal['intended'].get(relative, original)
                    for relative, original in before.items()):

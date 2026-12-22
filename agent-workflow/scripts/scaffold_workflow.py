@@ -105,7 +105,13 @@ def reconcile_global_registry(project: Path, warnings: list[str]) -> None:
         payload = json.loads(result.stdout)
         if not isinstance(payload, dict) or payload.get("schema") != "aw-global-registry-result/1":
             raise ValueError("登记入口返回了无效结果")
-        if result.returncode or payload.get("status") != "ok":
+        backup_notices = [w['message'] for w in payload.get('warnings', []) if isinstance(w, dict)
+                          and w.get('code') in ('automatic_backup_failed', 'invalid_backup')]
+        warnings.extend(backup_notices)
+        notice = payload.get('data', {}).get('backup_result', {}).get('notice')
+        if isinstance(notice, str) and notice:
+            print(notice, file=sys.stderr)
+        if (result.returncode or payload.get('status') != 'ok') and (not backup_notices or payload.get('gaps')):
             warnings.append(prefix + (result.stderr.strip() or json.dumps(payload.get("gaps", []), ensure_ascii=False)))
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         warnings.append(prefix + str(error))
@@ -145,6 +151,9 @@ def scaffold_project(project: Path, overwrite: bool = False, profile: str = "min
         if workflow_dst.exists() and any(workflow_dst.iterdir()):
             raise ValueError("工作流目录非空但缺少能力清单；请先检查现有内容并生成升级计划，不重复初始化。")
 
+    # 在复制第一个模板前核对将要重建的基线和入口，防止覆盖后才发现路径或格式冲突。
+    import document_baseline
+    document_baseline.preflight_scaffold(project)
     content = json.dumps(dict(previous or {}, profile=profile, enabled=enabled), ensure_ascii=False, indent=2) + "\n"
     project.mkdir(parents=True, exist_ok=True)
 
@@ -154,11 +163,13 @@ def scaffold_project(project: Path, overwrite: bool = False, profile: str = "min
         text = agents_dst.read_text(encoding="utf-8", errors="replace")
         if WORKFLOW_DIR not in text:
             suggestion = project / "AGENTS.md.agent-workflow-suggestion"
-            suggestion.write_text(
-                "\n## 智能体工作流入口\n\n- 请阅读 `.agent-workflow/README.md`。\n- 项目状态见 `.agent-workflow/30-records/current-status.md`。\n- 需求或任务状态见 `.agent-workflow/30-records/work-items/`。\n",
-                encoding="utf-8",
-            )
-            warnings.append("已有 AGENTS.md 缺少工作流入口；已生成 AGENTS.md.agent-workflow-suggestion 供确认。")
+            try:
+                with suggestion.open('x', encoding='utf-8') as stream:
+                    stream.write("\n## 智能体工作流入口\n\n- 请阅读 `.agent-workflow/README.md`。\n- 项目状态见 `.agent-workflow/30-records/current-status.md`。\n- 需求或任务状态见 `.agent-workflow/30-records/work-items/`。\n")
+            except FileExistsError:
+                warnings.append(f"已有 AGENTS.md 缺少工作流入口，保留已有 {suggestion.name}，请人工核对。")
+            else:
+                warnings.append("已有 AGENTS.md 缺少工作流入口，已生成 AGENTS.md.agent-workflow-suggestion 供确认。")
     else:
         written += copy_missing(agents_src, agents_dst, overwrite=overwrite)
 
@@ -170,6 +181,7 @@ def scaffold_project(project: Path, overwrite: bool = False, profile: str = "min
         manifest.write_text(content, encoding="utf-8")
         written.append(str(manifest))
     if written:
+        document_baseline.scaffold_baseline(project, written)
         reconcile_global_registry(project, warnings)
     return written, warnings
 

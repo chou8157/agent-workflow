@@ -493,3 +493,374 @@ def test_phase3_archive_can_move_readonly_body_hardlink(tmp_path):
     archived = delivery_context.archive_artifact(tmp_path / 'project', 'report')
     assert alias.read_bytes() == before == archived.read_bytes()
     assert alias.samefile(archived)
+
+
+@pytest.mark.parametrize('mode', ['edit', 'legacy', 'crlf'])
+def test_approval_bytes_and_explicit_reapproval(tmp_path, mode):
+    draft = _phase3_draft(tmp_path)
+    if mode == 'crlf':
+        draft.write_bytes(b'original\r\n')
+    delivery_context.approve_artifact(tmp_path, 'report')
+    meta = draft.with_suffix('.json')
+    if mode == 'edit':
+        draft.write_bytes(b'new report\n')
+    if mode == 'legacy':
+        data = json.loads(meta.read_text())
+        data.pop('approved_sha256', None)
+        meta.write_text(json.dumps(data))
+    if mode != 'crlf':
+        before = _phase3_snapshot(tmp_path)
+        with pytest.raises(ValueError, match='重新批准'):
+            delivery_context.publish_artifact(tmp_path, 'report')
+        assert before == _phase3_snapshot(tmp_path)
+        delivery_context.approve_artifact(tmp_path, 'report')
+    target = delivery_context.publish_artifact(tmp_path, 'report')
+    assert target.read_bytes() == draft.read_bytes()
+    data = json.loads(target.with_suffix('.json').read_text())
+    assert data['approved_sha256'] == data['content_sha256'] == hashlib.sha256(target.read_bytes()).hexdigest()
+
+
+@pytest.mark.parametrize('action', ['approve', 'publish'])
+def test_delivery_file_limit_retry(tmp_path, action):
+    pytest.importorskip('resource')
+    draft = _phase3_draft(tmp_path)
+    if action == 'publish':
+        delivery_context.approve_artifact(tmp_path, 'report')
+    before = draft.with_suffix('.json').read_bytes()
+    run = subprocess.run([sys.executable, '-B', '-c',
+        'import resource,runpy,sys;resource.setrlimit(resource.RLIMIT_FSIZE,(128,128));'
+        'sys.argv.pop(0);runpy.run_path(sys.argv[0],run_name="__main__")',
+        delivery_context.__file__, str(tmp_path), action, 'report'], capture_output=True)
+    assert run.returncode != 0 and draft.with_suffix('.json').read_bytes() == before
+    assert _phase3_call(tmp_path, action, 'report').is_file()
+
+
+@pytest.mark.parametrize('operation', ['publish', 'supersede'])
+@pytest.mark.parametrize('modify', [False, True])
+def test_interrupted_pair_rechecks_user_bytes(tmp_path, monkeypatch, operation, modify):
+    d = delivery_context
+    for key in (['report'] if operation == 'publish' else ['report', 'next']):
+        _phase3_draft(tmp_path, key)
+        d.approve_artifact(tmp_path, key)
+        if operation == 'supersede':
+            d.publish_artifact(tmp_path, key)
+    def execute():
+        return (d.publish_artifact(tmp_path, 'report') if operation == 'publish'
+                else d.supersede_artifact(tmp_path, 'report', 'next'))
+    root = d.delivery_root(tmp_path) / 'published'
+    target = root / ('report.json' if operation == 'publish' else 'next.json')
+    writer_name = '_commit_file' if hasattr(d, '_commit_file') else '_write_bytes'
+    real = getattr(d, writer_name)
+    def fail(path, *args, **kwargs):
+        if path == target:
+            raise OSError('磁盘满')
+        return real(path, *args, **kwargs)
+    with monkeypatch.context() as patch:
+        patch.setattr(d, writer_name, fail)
+        with pytest.raises(OSError):
+            execute()
+    if modify:
+        changed = root / ('report.md' if operation == 'publish' else 'next.json')
+        changed.write_bytes(changed.read_bytes() + b' ')
+        before = _phase3_snapshot(tmp_path)
+        with pytest.raises(ValueError):
+            execute()
+        assert before == _phase3_snapshot(tmp_path)
+    else:
+        execute()
+        data = json.loads((root / 'report.json').read_text())
+        if operation == 'publish':
+            assert data['content_sha256'] == hashlib.sha256((root / 'report.md').read_bytes()).hexdigest()
+        else:
+            assert data['superseded_by'] == 'next' and json.loads(target.read_text())['supersedes'] == 'report'
+
+
+@pytest.mark.parametrize('operation', ['publish', 'supersede'])
+def test_first_pair_write_interruption_is_visible_and_recoverable(tmp_path, monkeypatch, operation):
+    d = delivery_context
+    for key in ['report', 'replacement']:
+        _phase3_draft(tmp_path, key)
+        d.approve_artifact(tmp_path, key)
+        if operation == 'supersede':
+            d.publish_artifact(tmp_path, key)
+    real = d._commit_file
+    def fail_first(path, *args, **kwargs):
+        if path.stem == 'report':
+            raise OSError('首次写入失败')
+        return real(path, *args, **kwargs)
+    call = 'publish' if operation == 'publish' else 'supersede-old'
+    with monkeypatch.context() as patch:
+        patch.setattr(d, '_commit_file', fail_first)
+        with pytest.raises(OSError):
+            _phase3_call(tmp_path, call, 'report')
+    assert any(i.code == 'delivery_pending' for i in check_workflow.check_project(tmp_path))
+    assert _phase3_call(tmp_path, call, 'report').is_file()
+    assert all(i.code != 'delivery_pending' for i in check_workflow.check_project(tmp_path))
+
+
+# V08：在真实 CLI 子进程的文件操作边界强制终止，不依赖 Python 异常清理。
+def _v08_cli(project, *args, exit_code=0, stop_before=None, limit=None):
+    cmd = [sys.executable, '-B']
+    if stop_before or limit:
+        pytest.importorskip('resource')
+        cmd += ['-c', '''
+import os, resource, runpy, signal, sys
+_, stop, limit, *sys.argv = sys.argv
+if limit:
+    resource.setrlimit(resource.RLIMIT_FSIZE, (int(limit), int(limit)))
+def interrupt(event, args):
+    if event in ('os.link', 'os.rename') and os.path.basename(args[1]) == stop:
+        os.kill(os.getpid(), signal.SIGKILL)
+    if event == 'os.remove' and stop == 'receipt' and os.path.basename(args[0]).startswith('.pending-'):
+        os.kill(os.getpid(), signal.SIGKILL)
+    if event == 'os.remove' and stop.startswith('cleanup:') and os.path.basename(args[0]).startswith('.delivery-'):
+        directory = os.path.dirname(args[0])
+        for name in os.listdir(directory):
+            target = 'receipt' if name.startswith('.pending-') else name
+            if target == stop.split(':')[1] and os.path.samefile(args[0], os.path.join(directory, name)):
+                os.kill(os.getpid(), signal.SIGKILL)
+if stop:
+    sys.addaudithook(interrupt)
+runpy.run_path(sys.argv[0], run_name='__main__')
+''', stop_before or '', str(limit or '')]
+    run = subprocess.run(cmd + [delivery_context.__file__, str(project), *args], capture_output=True, text=True)
+    assert run.returncode == exit_code, (args, run.stdout, run.stderr)
+    if exit_code:
+        assert not run.stdout and 'Traceback' not in run.stderr
+    return run
+
+
+def _v08_reject(project, *args):
+    before = _phase3_snapshot(project)
+    run = _v08_cli(project, *args, exit_code=1)
+    assert before == _phase3_snapshot(project)
+    return run.stderr
+
+
+@pytest.mark.parametrize('stop', ['a.json', 'b.json', 'receipt'])
+def test_v08_cli_supersede_reserves_both_ends_until_receipt_removed(tmp_path, stop):
+    for key in 'abc':
+        _phase3_draft(tmp_path, key)
+        delivery_context.approve_artifact(tmp_path, key)
+        delivery_context.publish_artifact(tmp_path, key)
+    root = delivery_context.delivery_root(tmp_path) / 'published'
+    _v08_cli(tmp_path, 'supersede', 'a', 'b', stop_before=stop, exit_code=-9)
+    assert len(list(root.glob('.pending-*'))) == 1
+    for command in [('supersede', 'c', 'b'), ('supersede', 'b', 'c'), ('supersede', 'a', 'c'),
+                    ('supersede', 'b', 'a'), ('withdraw', 'b'), ('archive', 'a'), ('archive', 'b')]:
+        _v08_reject(tmp_path, *command)
+    _v08_cli(tmp_path, 'withdraw', 'c')  # 不涉及任何一端
+    original = (root / 'a.json').stat().st_ino
+    _v08_cli(tmp_path, 'supersede', 'a', 'b')
+    if stop != 'a.json':
+        assert original == (root / 'a.json').stat().st_ino
+    assert json.loads((root / 'a.json').read_bytes())['superseded_by'] == 'b'
+    assert json.loads((root / 'b.json').read_bytes())['supersedes'] == 'a'
+    assert not list(root.glob('.pending-*'))
+
+
+@pytest.mark.parametrize('stop', ['d.md', 'd.json', 'receipt'])
+def test_v08_cli_publish_protects_staging_and_published_during_recovery(tmp_path, stop):
+    draft = _phase3_draft(tmp_path, 'd')
+    _v08_cli(tmp_path, 'approve', 'd')
+    root = delivery_context.delivery_root(tmp_path) / 'published'
+    _v08_cli(tmp_path, 'publish', 'd', stop_before=stop, exit_code=-9)
+    original = draft.read_bytes()
+    draft.write_bytes(b'manual edits\r\n')
+    _v08_reject(tmp_path, 'publish', 'd')
+    _v08_reject(tmp_path, 'approve', 'd')
+    _v08_reject(tmp_path, 'generate', 'd', 'weekly', '--audience', '客户', '--period', '12月',
+                '--content-file', str(draft))
+    _v08_reject(tmp_path, 'archive', 'd')
+    if stop == 'receipt':
+        _v08_reject(tmp_path, 'withdraw', 'd')
+    draft.write_bytes(original)
+    _v08_cli(tmp_path, 'publish', 'd')
+    assert not list(root.glob('.pending-*'))
+    assert (root / 'd.md').read_bytes() == original
+    _v08_reject(tmp_path, 'publish', 'd')
+
+
+def test_v08_cli_short_write_after_body_keeps_unpublished_and_published(tmp_path):
+    draft = _phase3_draft(tmp_path, 'd')
+    root = delivery_context.delivery_root(tmp_path) / 'published'
+    _phase3_draft(tmp_path, 'other')
+    delivery_context.approve_artifact(tmp_path, 'other')
+    delivery_context.publish_artifact(tmp_path, 'other')
+    other = [(p, p.read_bytes(), p.stat().st_ino) for p in root.glob('other.*')]
+    _v08_cli(tmp_path, 'approve', 'd')
+    approved = draft.with_suffix('.json').read_bytes()
+    draft.write_bytes(b'revised\r\n')
+    _v08_reject(tmp_path, 'publish', 'd')
+    _v08_cli(tmp_path, 'approve', 'd', limit=128, exit_code=1)
+    assert draft.with_suffix('.json').read_bytes() == approved
+    _v08_cli(tmp_path, 'approve', 'd')
+    _v08_cli(tmp_path, 'publish', 'd', limit=500, exit_code=1)
+    assert (root / 'd.md').read_bytes() == b'revised\r\n' and not (root / 'd.json').exists()
+    inode = (root / 'd.md').stat().st_ino
+    (root / 'd.json').write_text('手动补写', encoding='utf-8')
+    _v08_reject(tmp_path, 'publish', 'd')
+    (root / 'd.json').unlink()  # 仅撤销本测试注入的冲突
+    _v08_cli(tmp_path, 'publish', 'd')
+    assert (root / 'd.md').stat().st_ino == inode
+    assert all((p.read_bytes(), p.stat().st_ino) == (raw, ino) for p, raw, ino in other)
+    result = json.loads((root / 'd.json').read_bytes())
+    assert result['approved_sha256'] == result['content_sha256'] == hashlib.sha256(b'revised\r\n').hexdigest()
+
+
+@pytest.mark.parametrize('bad_time', [True, '  ', '2026-02-30T00:00:00+08:00', {'time': 1}])
+def test_v08_cli_invalid_approval_time_requires_explicit_reapproval(tmp_path, bad_time):
+    draft = _phase3_draft(tmp_path)
+    delivery_context.approve_artifact(tmp_path, 'report')
+    meta = draft.with_suffix('.json')
+    meta.write_text(json.dumps(dict(json.loads(meta.read_bytes()), approved_at=bad_time)))
+    assert '重新批准' in _v08_reject(tmp_path, 'publish', 'report')
+    _v08_cli(tmp_path, 'approve', 'report')
+    assert json.loads(meta.read_bytes())['approved_at'] != bad_time
+    _v08_cli(tmp_path, 'publish', 'report')
+
+
+@pytest.mark.parametrize('body', [b'token=example', b'W-123', b'\xff'])
+def test_v08_cli_invalid_content_cannot_receive_approval(tmp_path, body):
+    draft = _phase3_draft(tmp_path)
+    draft.write_bytes(body)
+    _v08_reject(tmp_path, 'approve', 'report')
+
+
+@pytest.mark.parametrize('damage', ['body', 'approval'])
+def test_v08_supersede_rejects_inconsistent_published_artifacts(tmp_path, damage):
+    for key in 'ab':
+        _phase3_draft(tmp_path, key)
+        delivery_context.approve_artifact(tmp_path, key)
+        delivery_context.publish_artifact(tmp_path, key)
+    root = delivery_context.delivery_root(tmp_path) / 'published'
+    if damage == 'body':
+        (root / 'b.md').write_bytes(b'changed')
+    else:
+        meta = root / 'a.json'
+        meta.write_text(json.dumps(dict(json.loads(meta.read_bytes()), approved_sha256='0' * 64)))
+    _v08_reject(tmp_path, 'supersede', 'a', 'b')
+    assert any(i.code == 'invalid_delivery_artifact' for i in check_workflow.check_project(tmp_path))
+
+
+def _interrupt_link(project, stop):
+    draft = _phase3_draft(project, 'report')
+    delivery_context.approve_artifact(project, 'report')
+    _v08_cli(project, 'publish', 'report', stop_before='cleanup:' + stop, exit_code=-9)
+    root = delivery_context.delivery_root(project) / 'published'
+    receipt, = root.glob('.pending-*')
+    temp, = root.glob('.delivery-*')
+    target = receipt if stop == 'receipt' else root / stop
+    assert target.samefile(temp) and target.stat().st_nlink == 2
+    return draft, receipt, temp, target
+
+
+@pytest.mark.parametrize('stop', ['receipt', 'report.md', 'report.json'])
+def test_v08_cli_recovers_only_own_interrupted_link(tmp_path, stop):
+    draft, receipt, temp, target = _interrupt_link(tmp_path, stop)
+    inode = target.stat().st_ino
+    before = _phase3_snapshot(tmp_path)
+    assert any(i.code == 'delivery_pending' for i in check_workflow.check_project(tmp_path))
+    assert _phase3_snapshot(tmp_path) == before
+    _v08_cli(tmp_path, 'publish', 'report')
+    assert not temp.exists() and not receipt.exists()
+    if stop != 'receipt':
+        assert target.stat().st_ino == inode and target.stat().st_nlink == 1
+    assert (target.parent / 'report.md').read_bytes() == draft.read_bytes()
+    data = json.loads((target.parent / 'report.json').read_bytes())
+    assert data['approved_sha256'] == data['content_sha256'] == hashlib.sha256(draft.read_bytes()).hexdigest()
+
+
+@pytest.mark.parametrize('damage', ['third', 'renamed', 'outside', 'legacy', 'new-inode', 'edited', 'staging'])
+def test_v08_cli_preserves_unproven_links_and_edits(tmp_path, damage):
+    draft, receipt, temp, target = _interrupt_link(tmp_path, 'report.md')
+    if damage == 'third':
+        os.link(target, tmp_path / 'manual-copy')
+    elif damage == 'renamed':
+        temp.rename(temp.parent / '.delivery-abcdefgh')
+    elif damage == 'outside':
+        temp.rename(tmp_path / temp.name)
+    elif damage == 'legacy':
+        data = json.loads(receipt.read_bytes())
+        del data['temp_id']
+        receipt.write_text(json.dumps(data, indent=2) + '\n')
+    elif damage == 'new-inode':
+        target.rename(tmp_path / 'saved')
+        temp.unlink()
+        target.write_bytes(draft.read_bytes())
+        os.link(target, temp)
+    elif damage == 'edited':
+        target.write_bytes(b'manually edited')
+    else:
+        draft.with_suffix('.json').write_bytes(draft.with_suffix('.json').read_bytes() + b' ')
+    message = _v08_reject(tmp_path, 'publish', 'report')
+    if damage not in ('edited', 'staging'):
+        assert '人工核对' in message and '硬链接' in message
+        assert any(i.code == 'delivery_pending' and '硬链接' in i.message
+                   for i in check_workflow.check_project(tmp_path))
+
+
+def test_v08_cli_interrupted_supersede_receipt_hardlink(tmp_path):
+    for key in 'ab':
+        _phase3_draft(tmp_path, key)
+        delivery_context.approve_artifact(tmp_path, key)
+        delivery_context.publish_artifact(tmp_path, key)
+    _v08_cli(tmp_path, 'supersede', 'a', 'b', stop_before='cleanup:receipt', exit_code=-9)
+    root = delivery_context.delivery_root(tmp_path) / 'published'
+    receipt, = root.glob('.pending-*')
+    temp, = root.glob('.delivery-*')
+    assert receipt.samefile(temp)
+    _v08_reject(tmp_path, 'withdraw', 'b')
+    _v08_cli(tmp_path, 'supersede', 'a', 'b')
+    assert not receipt.exists() and not temp.exists()
+    assert json.loads((root / 'a.json').read_bytes())['superseded_by'] == 'b'
+    assert json.loads((root / 'b.json').read_bytes())['supersedes'] == 'a'
+
+
+@pytest.mark.parametrize('damage', ['wrong-id', 'legacy', 'other-link', 'malformed'])
+def test_v08_cli_untrusted_receipt_cannot_bypass_protection(tmp_path, damage):
+    draft, receipt, temp, target = _interrupt_link(tmp_path, 'receipt')
+    data = json.loads(receipt.read_bytes())
+    if damage == 'other-link':
+        temp.rename(tmp_path / 'extra')
+    elif damage == 'malformed':
+        receipt.write_bytes(b'{')
+    else:
+        if damage == 'legacy':
+            del data['temp_id']
+        else:
+            data['writes'][0][0], data['writes'][1][0] = 'other.md', 'other.json'
+        receipt.write_text(json.dumps(data, indent=2) + '\n')
+    _v08_reject(tmp_path, 'publish', 'report')
+    _v08_reject(tmp_path, 'archive', 'report')
+
+
+@pytest.mark.parametrize('operation', ['publish', 'supersede'])
+@pytest.mark.parametrize('damage', ['before', 'source', 'after', 'temp_id'])
+def test_v08_corrupted_finished_receipt_is_preserved(tmp_path, operation, damage):
+    args = ['publish', 'a'] if operation == 'publish' else ['supersede', 'a', 'b']
+    for key in args[1:]:
+        _phase3_draft(tmp_path, key)
+        delivery_context.approve_artifact(tmp_path, key)
+        if operation == 'supersede':
+            delivery_context.publish_artifact(tmp_path, key)
+    _v08_cli(tmp_path, *args, stop_before='receipt', exit_code=-9)
+    receipt, = (delivery_context.delivery_root(tmp_path) / 'published').glob('.pending-*')
+    data = json.loads(receipt.read_bytes())
+    if damage in ('before', 'after'):
+        data['writes'][0][1 if damage == 'before' else 2] = 'BAD'
+    elif damage == 'source':
+        data['sources'] = [None]
+    else:
+        data['temp_id'] = 123
+    receipt.write_bytes(delivery_context._metadata_bytes(data))
+    _v08_reject(tmp_path, *args)
+    assert receipt.exists()
+
+
+def test_replacement_keeps_shared_approval_permissions(tmp_path):
+    _phase3_draft(tmp_path, 'a')
+    metadata = delivery_context.delivery_root(tmp_path) / 'staging/a.json'
+    metadata.chmod(0o640)
+    delivery_context.approve_artifact(tmp_path, 'a')
+    assert metadata.stat().st_mode & 0o777 == 0o640

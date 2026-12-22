@@ -18,6 +18,18 @@ def is_central(connection):
     return any(row[1] == 'registry_id' for row in connection.execute('PRAGMA table_info(meta)'))
 
 
+def record_change_month(connection):
+    """同业务事务只记 UTC 月份，提交后快照中断也能查出缺口。"""
+    connection.execute('CREATE TABLE IF NOT EXISTS backup_change_months (month TEXT PRIMARY KEY) WITHOUT ROWID')
+    connection.execute("INSERT OR IGNORE INTO backup_change_months VALUES (strftime('%Y-%m','now'))")
+
+
+def change_months(connection):
+    if not connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='backup_change_months'").fetchone():
+        return set()
+    return {row[0] for row in connection.execute('SELECT month FROM backup_change_months')}
+
+
 def check_maintenance(path):
     path = Path(path)
     if os.path.lexists(str(path) + '.aw-migration') or (path.name == 'registry.sqlite3' and
@@ -208,7 +220,8 @@ class SQLiteRegistry:
                 new_nodes = {node["id"]: node["locator"] for node in updated["nodes"]}
                 old_edges = {(edge["source"], edge["target"], edge["kind"]) for edge in previous["edges"]}
                 new_edges = {(edge["source"], edge["target"], edge["kind"]) for edge in updated["edges"]}
-                if is_central(connection):
+                central = is_central(connection)
+                if central:
                     if __package__:
                         from .global_registry import GlobalRegistry
                     else:
@@ -221,6 +234,10 @@ class SQLiteRegistry:
                             check_parent(connection, source, target)
                     if old_nodes != new_nodes:
                         raise ValueError('全局登记簿禁止硬删除或直接改动节点，请使用登记、迁址或注销命令')
+                    if old_edges == new_edges:
+                        # 版本校验已经由 mutated 完成。空操作不能令已有恢复点失效。
+                        connection.commit()
+                        return previous['revision']
                 # 先移除边，再更新节点，最后添加边，保持每条 SQL 的外键约束成立。
                 connection.executemany("DELETE FROM edges WHERE source=? AND target=? AND kind=?",
                                        sorted(old_edges - new_edges))
@@ -235,7 +252,7 @@ class SQLiteRegistry:
                 ])
                 connection.executemany("INSERT INTO edges(source,target,kind) VALUES (?,?,?)",
                                        sorted(new_edges - old_edges))
-                if is_central(connection) and new_edges - old_edges and parent_conflicts(connection):
+                if central and new_edges - old_edges and parent_conflicts(connection):
                     raise ValueError('存在多个父节点，拒绝新增关系')
                 changed = connection.execute(
                     "UPDATE meta SET revision=? WHERE singleton=1 AND revision=?",
@@ -243,8 +260,9 @@ class SQLiteRegistry:
                 )
                 if changed.rowcount != 1:
                     raise RevisionConflict("关系版本已变化，请重新读取后重试")
+                if central:
+                    record_change_month(connection)
                 connection.commit()
-                return updated["revision"]
             except Exception as error:
                 if connection is not None:
                     connection.rollback()
@@ -254,6 +272,16 @@ class SQLiteRegistry:
             finally:
                 if connection is not None:
                     connection.close()
+
+        if central:
+            registry.recovery_points.committed()
+            import sys
+            result = registry.recovery_points.last_result or {}
+            if result.get('notice'):
+                print(result['notice'], file=sys.stderr)
+            for notice in registry.recovery_points.warnings:
+                print(notice['message'], file=sys.stderr)
+        return updated['revision']
 
     def close(self):
         with self._lock:

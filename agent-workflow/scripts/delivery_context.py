@@ -9,6 +9,7 @@ import json
 import os
 import re
 import shutil
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -79,7 +80,11 @@ def artifact_pair(project: Path, directory: str, artifact_id: str,
 
 
 def read_artifact_metadata(path: Path, artifact_id: str) -> dict:
-    metadata = json.loads(path.read_text(encoding="utf-8"))
+    return _parse_metadata(path.read_bytes(), artifact_id)
+
+
+def _parse_metadata(raw, artifact_id):
+    metadata = json.loads(raw)
     if not isinstance(metadata, dict) or metadata.get("artifact_id") != artifact_id:
         raise ValueError("交付元数据身份必须与请求名称及文件名一致")
     return metadata
@@ -108,13 +113,13 @@ def validate_metadata(metadata: dict[str, object], published: bool = False) -> N
     missing = sorted(required - metadata.keys())
     if missing:
         raise ValueError(f"交付物缺少字段：{'、'.join(missing)}")
-    if metadata["artifact_type"] not in VALID_TYPES:
+    if not isinstance(metadata["artifact_type"], str) or metadata["artifact_type"] not in VALID_TYPES:
         raise ValueError("不支持的交付物类型")
     if not str(metadata["audience"]).strip() or not str(metadata["period"]).strip():
         raise ValueError("交付物必须填写 audience 和 period")
     if published and metadata["status"] != "published":
         raise ValueError("发布目录中的交付物必须是 published 状态")
-    if metadata["status"] not in VALID_STATUSES:
+    if not isinstance(metadata["status"], str) or metadata["status"] not in VALID_STATUSES:
         raise ValueError("不支持的交付物状态")
 
 
@@ -136,9 +141,31 @@ def check_content(content: str) -> list[str]:
     return findings
 
 
+def _valid_time(value):
+    if not isinstance(value, str) or 'T' not in value:
+        return False
+    try:
+        return datetime.fromisoformat(value.replace('Z', '+00:00')).tzinfo is not None
+    except ValueError:
+        return False
+
+
+def _approval_matches(metadata, digest):
+    return metadata.get('approved_sha256') == digest and _valid_time(metadata.get('approved_at'))
+
+
+def validate_published_digest(metadata, digest):
+    if metadata.get('content_sha256') != digest:
+        raise ValueError('正文内容哈希不匹配')
+    # 保留无审批摘要的历史发布件，不追认其为新审批。
+    if 'approved_sha256' in metadata and not _approval_matches(metadata, digest):
+        raise ValueError('发布正文与审批摘要或审批时间不符')
+
+
 def write_artifact(project: Path, artifact_id: str, artifact_type: str, audience: str, period: str, content: str,
                    source_paths: list[Path] | None = None) -> Path:
     target, meta_path = artifact_pair(project, STAGING, artifact_id, writable=(".md", ".json"))
+    _pending_for(project, 'generate', artifact_id)
     if artifact_type not in VALID_TYPES:
         raise ValueError(f"不支持的交付物类型：{artifact_type}")
     findings = check_content(content)
@@ -172,25 +199,216 @@ def write_artifact(project: Path, artifact_id: str, artifact_type: str, audience
     return target
 
 
+def _temp_id(path, name, stat):
+    return _digest(_metadata_bytes([path.name, name, stat.st_dev, stat.st_ino]))
+
+
+def _interrupted_link(path, record):
+    """只识别建链前已登记的同目录临时名，未知硬链接一律保留。"""
+    stat = path.stat()
+    if stat.st_nlink == 1:
+        return None
+    if stat.st_nlink == 2 and record and record.get('temp_id'):
+        for temp in path.parent.iterdir():
+            if (re.fullmatch(r'\.delivery-[a-z0-9_]+', temp.name)
+                    and _temp_id(path, temp.name, stat) == record['temp_id']
+                    and not temp.is_symlink() and temp.samefile(path)):
+                return temp
+    raise ValueError(f'无法确认硬链接归属：{path}。请保留全部文件，人工核对设备号、inode 和链接来源，'
+                     '确认并处理额外链接后再用原 ID 重试')
+
+
+def _commit_file(path: Path, raw: bytes, previous=None, *, journal=None) -> None:
+    """先持久化完整文件。首次写入用独占链接，更新只接受预检时的原件。"""
+    fd, temp = tempfile.mkstemp(dir=path.parent, prefix='.delivery-')
+    try:
+        with os.fdopen(fd, 'wb') as stream:
+            if journal is not None:
+                # 同时至多有一个建链窗口。首次写回执时自记，发布文件建链前原子更新回执。
+                receipt, record = journal
+                prior = _metadata_bytes(record)
+                record['temp_id'] = _temp_id(path, Path(temp).name, os.fstat(fd))
+                if path == receipt:
+                    raw = _metadata_bytes(record)
+                else:
+                    _commit_file(receipt, _metadata_bytes(record), prior)
+            if stream.write(raw) != len(raw):
+                raise OSError('交付文件短写')
+            stream.flush()
+            os.fsync(stream.fileno())
+        if previous is None:
+            os.link(temp, path)
+        else:
+            if (path.is_symlink() or path.stat().st_nlink != 1 or not os.access(path, os.W_OK)
+                    or path.read_bytes() != previous):
+                raise ValueError(f'交付原件已变化或不可写，已保留现场：{path}')
+            os.chmod(temp, path.stat().st_mode & 0o777)
+            os.replace(temp, path)
+        directory = os.open(path.parent, os.O_RDONLY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+    except OSError as error:
+        raise OSError(f'写入失败：{path}，请保留现场，排除故障后用原 ID 重试') from error
+    finally:
+        if os.path.exists(temp):
+            os.unlink(temp)
+
+
+def _pending_path(operation, paths):
+    key = hashlib.sha256(_metadata_bytes([operation, [p.name for p in paths]])).hexdigest()
+    return paths[0].parent / ('.pending-' + key)
+
+
+def _digest(raw):
+    return hashlib.sha256(raw).hexdigest() if raw is not None else None
+
+
+def pending_receipts(directory):
+    if directory.is_dir():
+        for path in directory.iterdir():
+            if re.fullmatch(r'\.pending-[a-f0-9]{64}', path.name):
+                yield path
+
+
+def read_receipt(receipt):
+    if receipt.is_symlink() or not receipt.is_file():
+        raise ValueError('交付恢复记录路径异常，请保留现场核对')
+    raw = receipt.read_bytes()
+    try:
+        info = json.loads(raw)
+    except ValueError as error:
+        raise ValueError('交付恢复记录无法解析，请保留现场人工核对') from error
+    if (not isinstance(info, dict) or not _valid_time(info.get('time')) or
+            not isinstance(info.get('writes'), list) or len(info['writes']) != 2 or
+            any(not isinstance(row, list) or len(row) != 3 or not isinstance(row[0], str) for row in info['writes'])):
+        raise ValueError('交付恢复记录异常，请保留现场核对')
+    names = [row[0] for row in info['writes']]
+    operation = info.get('operation')
+    ids = tuple(Path(name).stem for name in names if name.endswith('.json'))
+    for key in ids:
+        validate_artifact_id(key)
+    if operation == 'publish' and len(ids) == 1:
+        expected = [ids[0] + '.md', ids[0] + '.json']
+    elif operation == 'supersede' and len(set(ids)) == 2:
+        expected = [key + '.json' for key in ids]
+    else:
+        raise ValueError('交付恢复操作异常，请保留现场核对')
+    def valid_digest(value):
+        return isinstance(value, str) and re.fullmatch('[0-9a-f]{64}', value)
+
+    sources = info.get('sources')
+    if (not isinstance(sources, list) or len(sources) != len(ids) or not all(map(valid_digest, sources))
+            or ('temp_id' in info and not valid_digest(info['temp_id']))
+            or any(not valid_digest(after) or not (before is None if operation == 'publish' else valid_digest(before))
+                   for _, before, after in info['writes'])):
+        raise ValueError('交付恢复记录摘要异常，请保留现场核对')
+    if (names != expected or _pending_path(operation, [receipt.parent / name for name in expected]) != receipt
+            or raw != _metadata_bytes(info)):
+        raise ValueError('交付恢复记录与目标不符，请保留现场核对')
+    return info, ids
+
+
+def interrupted_links(receipt, info):
+    """只读检查回执及其已校验的目标名，供检查器和原操作续办共用。"""
+    paths = [receipt] + [receipt.parent / row[0] for row in info['writes']]
+    for path in paths:
+        if path.is_symlink() or path.exists() and not path.is_file():
+            raise ValueError(f'交付恢复目标异常：{path}')
+        if path.exists():
+            temp = _interrupted_link(path, info)
+            if temp is not None:
+                yield temp
+
+
+def _pending_for(project, operation, *ids):
+    """仅相同操作、相同顺序的 ID 可续办，另一份回执占用任一端也须停止。"""
+    pending = None
+    for path in pending_receipts(artifact_directory(project, PUBLISHED)):
+        info, reserved = read_receipt(path)
+        if not set(ids).intersection(reserved):
+            continue
+        if operation != info['operation'] or ids != reserved:
+            raise ValueError(f"交付写入未完成，请核对现场后以原 ID 重试 {info['operation']} {reserved!r}")
+        pending = info
+    return pending
+
+
+def _pair_commit(operation, updates, sources, pending):
+    """回执只存摘要。两端都与原值或目标值吻合时才续办，绝不重写已完成的一端。"""
+    receipt = _pending_path(operation, [p for p, _, _ in updates])
+    stamp = pending['time'] if pending else now_iso()
+    values = [(p, before, render(stamp)) for p, before, render in updates]
+    record = {'operation': operation, 'time': stamp, 'sources': [_digest(raw) for raw in sources], 'writes': []}
+    outstanding = []
+    interrupted = list(interrupted_links(receipt, pending)) if pending else []
+    if pending and 'temp_id' in pending:
+        record['temp_id'] = pending['temp_id']
+    for index, (path, before, after) in enumerate(values):
+        if path.is_symlink() or path.exists() and not path.is_file():
+            raise ValueError(f'交付恢复目标异常：{path}')
+        current = path.read_bytes() if path.exists() else None
+        if pending and current == after:
+            original = pending['writes'][index][1]
+        elif current == before:
+            original = _digest(before)
+            outstanding.append((path, after, before))
+        else:
+            raise ValueError(f'交付目标已变化，未覆盖：{path}')
+        record['writes'].append([path.name, original, _digest(after)])
+    if pending:
+        if record != pending or receipt.read_bytes() != _metadata_bytes(record):
+            raise ValueError('交付内容在中断后已变化，请保留原件并核对恢复记录')
+        # 两端与来源全部核对成功后，才允许移除本次建链留下的临时名。
+        for temp in interrupted:
+            temp.unlink()
+    else:
+        _commit_file(receipt, _metadata_bytes(record), journal=(receipt, record))
+    for path, after, before in outstanding:
+        if before is None:
+            _commit_file(path, after, journal=(receipt, record))
+        else:
+            _commit_file(path, after, before)
+    if any(p.read_bytes() != after for p, _, after in values) or receipt.read_bytes() != _metadata_bytes(record):
+        raise ValueError('交付结果与记录不符，请保留现场核对')
+    receipt.unlink()
+
+
 def publish_artifact(project: Path, artifact_id: str) -> Path:
     source, metadata_path = artifact_pair(project, STAGING, artifact_id, required=True)
-    target, target_meta = artifact_pair(project, PUBLISHED, artifact_id, absent=True)
-    metadata = read_artifact_metadata(metadata_path, artifact_id)
+    directory = artifact_directory(project, PUBLISHED)
+    target = directory / (artifact_id + '.md')
+    target_meta = directory / (artifact_id + '.json')
+    pending = _pending_for(project, 'publish', artifact_id)
+    if not pending:
+        artifact_pair(project, PUBLISHED, artifact_id, absent=True)
+    metadata_raw = metadata_path.read_bytes()
+    metadata = _parse_metadata(metadata_raw, artifact_id)
     validate_metadata(metadata)
-    if metadata["status"] != "approved":
-        raise ValueError("只有 approved 状态可以发布，请先批准草稿")
-    content = source.read_text(encoding="utf-8")
-    findings = check_content(content)
+    if pending and pending.get('sources') != [_digest(metadata_raw)]:
+        raise ValueError('发布中断后审批记录已变化，请保留原件并人工核对，勿直接重批')
+    if metadata['status'] != 'approved':
+        raise ValueError('只有 approved 状态可以发布，请先批准草稿')
+    body = source.read_bytes()
+    digest = hashlib.sha256(body).hexdigest()
+    if not _approval_matches(metadata, digest):
+        if pending:
+            raise ValueError('发布中断后正文与审批记录不符，请保留原件并人工核对，勿直接重批')
+        raise ValueError('正文已变化或审批摘要、时间无效，请核对草稿后用 approve 重新批准')
+    findings = check_content(body.decode('utf-8'))
     if findings:
-        raise ValueError("；".join(findings))
-    metadata.update({"status": "published", "published_at": now_iso(), "content_sha256": sha256(source)})
-    metadata["provenance"] = {"artifact_id": artifact_id, "source_snapshot": metadata.get("source_snapshot", {}), "generated_at": metadata.get("created_at"), "published_at": metadata["published_at"]}
-    body, raw_metadata = content.encode("utf-8"), _metadata_bytes(metadata)
-    artifact_pair(project, STAGING, artifact_id, required=True)
-    artifact_pair(project, PUBLISHED, artifact_id, absent=True)
+        raise ValueError('；'.join(findings))
+
+    def publish_metadata(stamp):
+        provenance = {'artifact_id': artifact_id, 'source_snapshot': metadata.get('source_snapshot', {}),
+                      'generated_at': metadata.get('created_at'), 'published_at': stamp}
+        return _metadata_bytes(dict(metadata, status='published', published_at=stamp,
+                                    content_sha256=digest, provenance=provenance))
+
     ensure_dirs(project)
-    _write_bytes(target, body, exclusive=True)
-    _write_bytes(target_meta, raw_metadata, exclusive=True)
+    _pair_commit('publish', [(target, None, lambda _: body), (target_meta, None, publish_metadata)],
+                 [metadata_raw], pending)
     return target
 
 
@@ -207,16 +425,25 @@ def _save_metadata(path: Path, metadata: dict[str, object]) -> None:
 
 
 def approve_artifact(project: Path, artifact_id: str) -> Path:
+    _pending_for(project, 'approve', artifact_id)
     md, meta_path, directory = _artifact_paths(project, artifact_id)
     if directory != STAGING:
         raise ValueError("只有 staging 草稿可以批准")
-    metadata = read_artifact_metadata(meta_path, artifact_id)
-    if metadata.get("status") != "draft":
-        raise ValueError("只有 draft 状态可以批准")
-    metadata.update({"status": "approved", "approved_at": now_iso()})
-    raw = _metadata_bytes(metadata)
-    artifact_pair(project, directory, artifact_id, required=True, writable=(".json",))
-    _write_bytes(meta_path, raw)
+    previous = meta_path.read_bytes()
+    metadata = _parse_metadata(previous, artifact_id)
+    validate_metadata(metadata)
+    if metadata.get('status') not in ('draft', 'approved'):
+        raise ValueError('只有 draft 或需要重批的 approved 草稿可以批准')
+    body = md.read_bytes()
+    findings = check_content(body.decode('utf-8'))
+    if findings:
+        raise ValueError('；'.join(findings))
+    digest = _digest(body)
+    if metadata['status'] == 'approved' and _approval_matches(metadata, digest):
+        return md
+    metadata.update(status='approved', approved_at=now_iso(), approved_sha256=digest)
+    artifact_pair(project, directory, artifact_id, required=True, writable=('.json',))
+    _commit_file(meta_path, _metadata_bytes(metadata), previous)
     return md
 
 
@@ -241,24 +468,41 @@ def _transition_published(project: Path, artifact_id: str, status: str, **extra:
 
 def supersede_artifact(project: Path, old_id: str, new_id: str) -> Path:
     if old_id == new_id:
-        raise ValueError("新旧交付物不能相同")
-    old_md, old_meta, old_data = _published_metadata(project, old_id)
-    _, new_meta, new_data = _published_metadata(project, new_id)
-    old_data.update(status="superseded", superseded_by=new_id, superseded_at=now_iso())
-    new_data["supersedes"] = old_id
-    old_raw, new_raw = _metadata_bytes(old_data), _metadata_bytes(new_data)
-    for artifact_id in (old_id, new_id):
-        artifact_pair(project, PUBLISHED, artifact_id, required=True, writable=(".json",))
-    _write_bytes(old_meta, old_raw)
-    _write_bytes(new_meta, new_raw)
+        raise ValueError('新旧交付物不能相同')
+    pending = _pending_for(project, 'supersede', old_id, new_id)
+    old_md, old_meta = artifact_pair(project, PUBLISHED, old_id, required=True, writable=('.json',))
+    new_md, new_meta = artifact_pair(project, PUBLISHED, new_id, required=True, writable=('.json',))
+    if old_meta.samefile(new_meta):
+        raise ValueError('新旧交付物不能相同')
+    old_raw, new_raw = old_meta.read_bytes(), new_meta.read_bytes()
+    old, new = _parse_metadata(old_raw, old_id), _parse_metadata(new_raw, new_id)
+    bodies = [old_md.read_bytes(), new_md.read_bytes()]
+    for metadata, body in zip((old, new), bodies):
+        validate_published_digest(metadata, _digest(body))
+    old_done = (pending and old.get('status') == 'superseded' and old.get('superseded_by') == new_id
+                and old.get('superseded_at') == pending['time'])
+    new_done = pending and new.get('supersedes') == old_id
+    if ((not old_done and (old.get('status') != 'published' or 'superseded_by' in old or 'superseded_at' in old))
+            or new.get('status') != 'published' or ('supersedes' in new and not new_done)):
+        raise ValueError('只有 published 状态且替代关系未占用时可以执行该操作')
+
+    def replace_old(stamp):
+        return _metadata_bytes(dict(old, status='superseded', superseded_by=new_id, superseded_at=stamp))
+
+    def replace_new(stamp):
+        return _metadata_bytes(dict(new, supersedes=old_id))
+
+    _pair_commit('supersede', [(old_meta, old_raw, replace_old), (new_meta, new_raw, replace_new)], bodies, pending)
     return old_md
 
 
 def withdraw_artifact(project: Path, artifact_id: str) -> Path:
+    _pending_for(project, 'withdraw', artifact_id)
     return _transition_published(project, artifact_id, "withdrawn", withdrawn_at=now_iso())
 
 
 def archive_artifact(project: Path, artifact_id: str) -> Path:
+    _pending_for(project, 'archive', artifact_id)
     md, meta_path, directory = _artifact_paths(project, artifact_id)
     if directory not in (PUBLISHED, STAGING):
         raise ValueError("交付物已经归档")

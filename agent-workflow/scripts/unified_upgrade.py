@@ -70,7 +70,8 @@ def build_plan(project: Path | None = None, package: Path | None = None,
     else:
         try:
             project_result = upgrade_workflow.build_upgrade_plan(project)
-            document_result = document_baseline.build_plan(project)
+            project_result['template_snapshot'] = document_baseline.template_snapshot()
+            document_result = document_baseline.build_plan(project, safe_actions=project_result['safe_actions'])
             project_result["documents"] = document_result
             transaction_result = project_upgrade_transaction.build_plan(project, project_result, document_result)
             project_result["transaction"] = transaction_result
@@ -165,14 +166,16 @@ def apply_plan(plan: dict[str, Any], project: Path | None, package: Path | None,
             if project is None:
                 raise ValueError("执行项目升级必须指定 --project")
             project_plan = plan["project"]
-            results["project"] = project_upgrade_transaction.apply(
-                project,
-                project_plan,
-                project_plan.get("documents", {}),
-                project_plan.get("plan_fingerprint"),
-            )
+            if project_upgrade_transaction.planned_files(project_plan['transaction']):
+                results["project"] = project_upgrade_transaction.apply(
+                    project, project_plan, project_plan['documents'], project_plan['plan_fingerprint'],
+                )
+            else:
+                results['project'] = dict(project_plan, applied=False, transaction_status='unchanged',
+                                          created_suggestions=[], migrated_states=[], document_written=[])
             manifest = scaffold_workflow.read_capability_manifest(project / ".agent-workflow" / ".capabilities.json")
-            if manifest and "global-registry" in manifest["enabled"]:
+            if (results['project']['transaction_status'] == 'committed' and manifest
+                    and "global-registry" in manifest["enabled"]):
                 registration_warnings = []
                 scaffold_workflow.reconcile_global_registry(project, registration_warnings)
                 if registration_warnings:
@@ -293,8 +296,7 @@ def batch_plan(projects, *, include_inputs=False):
                 raise ValueError('、'.join(summary['blockers']))
             if base['version_source'] != 'file':
                 raise ValueError('缺少版本标记，请先单独确认历史结构')
-            writes = [entry['path'] for entry in base['transaction']['write_set']
-                      if entry['before']['kind'] == 'missing' or not entry['path'].endswith('-suggestion')]
+            writes = project_upgrade_transaction.planned_files(base['transaction'])
             item.update(files=writes, ready=base['runtime_ready'] and base['structure_up_to_date'],
                         review=base['review_pending'] or bool(base['documents'].get('review')),
                         status='planned' if writes else 'unchanged')
@@ -349,6 +351,28 @@ def batch_apply(projects, fingerprint):
     return batch
 
 
+def review_plan(project, adopt=None):
+    project = project.resolve()
+    base = upgrade_workflow.build_upgrade_plan(project)
+    base['template_snapshot'] = document_baseline.template_snapshot()
+    documents = document_baseline.review_documents(project, adopt)
+    base['scope_snapshot'] = project_upgrade_transaction.scope_snapshot(project, base)
+    base['transaction'] = project_upgrade_transaction.build_plan(project, base, documents)
+    result = dict(base=base, documents=documents)
+    result['fingerprint'] = _fingerprint(result)
+    return result
+
+
+def apply_review(project, fingerprint, adopt=None):
+    plan = review_plan(project, adopt)
+    if plan['documents']['conflicts']:
+        raise ValueError(plan['documents']['conflicts'][0]['finding'])
+    if plan['fingerprint'] != fingerprint or not plan['documents']['actions']:
+        raise ValueError('无可执行的审阅动作或指纹已失效，请重新预览')
+    base = plan['base']
+    return project_upgrade_transaction.apply(project, base, plan['documents'], base['plan_fingerprint'])
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -381,8 +405,20 @@ def main(argv: list[str] | None = None) -> int:
         if name == 'batch-apply':
             batch.add_argument('--plan-fingerprint', required=True, help='确认所选清单的计划指纹')
 
+    review = sub.add_parser('review-documents', help='只读预览冲突或待采纳段，提供预览指纹才执行')
+    review.add_argument('--project', required=True, type=Path, help='项目目录')
+    review.add_argument('--adopt', choices=['workflow-upgrade'], help='核对并采纳已对齐的受管段')
+    review.add_argument('--apply-fingerprint', help='明确授权导出冲突文件或采纳指定段的预览指纹')
     args = parser.parse_args(argv)
     try:
+        if args.command == 'review-documents':
+            if args.apply_fingerprint:
+                result = apply_review(args.project, args.apply_fingerprint, args.adopt)
+            else:
+                plan = review_plan(args.project, args.adopt)
+                result = dict(plan['documents'], fingerprint=plan['fingerprint'])
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0
         if args.command == 'evidence-plan':
             result = evidence_plan(args.project)
             if args.json:

@@ -205,8 +205,16 @@ def test_global_v1_projection_cas_and_delete_protection(tmp_path, monkeypatch):
     global_store.add_relation(a, b, "contains")
     old = SQLiteRegistry(global_store.database_path)
     before = old.snapshot()
-    assert old.apply(before["revision"]) == before["revision"] + 1
-    with pytest.raises(RevisionConflict): old.apply(before["revision"])
+    # 中央视图空操作不推进修订。用实际关系变更验证 CAS，避免误报快照落后。
+    assert old.apply(before["revision"]) == before["revision"]
+    assert old.snapshot() == before
+    updated = old.apply(before["revision"], remove_edges=before["edges"])
+    assert updated == before["revision"] + 1 and old.snapshot()["edges"] == []
+    with pytest.raises(RevisionConflict):
+        old.apply(before["revision"], add_edges=before["edges"])
+    assert old.apply(updated, add_edges=before["edges"]) == updated + 1
+    assert old.snapshot()["edges"] == before["edges"]
+    assert global_store.doctor()['automatic']['covered']
     before = old.snapshot()
     with pytest.raises(ValueError, match="硬删除"):
         old.apply(before["revision"], remove_nodes=[b], remove_edges=before["edges"])

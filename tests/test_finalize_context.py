@@ -375,3 +375,200 @@ def test_replaced_directory_symlink_does_not_read_external_children(tmp_path, de
     assert not reads
     assert not retry["recorded"] and retry["path"] == first["path"]
     assert tree_snapshot(root) == before
+
+
+@pytest.mark.parametrize('fence', ['````md\r\n```', '  ~~~text'])
+def test_managed_summary_preserves_user_bytes(tmp_path, fence):
+    path = tmp_path / 'current-status.md'
+    close = fence.strip()[0] * 5
+    original = ('- 最近收口：手写  \r\n> - 最近收口：引用\r\n' + fence +
+                '\r\n- 最近收口：示例\r\n' + close + '\r\n   ').encode()
+    path.write_bytes(original)
+    for summary in ['首次', '再次\n第二行']:
+        finalize_context.update_current_status(tmp_path, summary)
+        assert path.read_bytes().startswith(original)
+    added = path.read_bytes()[len(original):]
+    assert added.count('最近收口'.encode()) == 1 and '再次 第二行'.encode() in added
+    assert b'\n' not in added.replace(b'\r\n', b'')
+
+
+@pytest.mark.parametrize('reason', ['missing', 'artifact'])
+def test_finalize_preflight_cli(tmp_path, reason):
+    scaffold_workflow.scaffold_project(tmp_path)
+    if reason == 'artifact':
+        item = task_context.create_work_item(tmp_path, 'W-check', '检查', '任务', '')
+        (item / 'progress/extra.json').write_text('{}')
+    before = tree_snapshot(tmp_path)
+    run = subprocess.run([sys.executable, '-B', finalize_context.__file__, str(tmp_path),
+                          'W-check', '--summary', '回归'], text=True, capture_output=True)
+    assert run.returncode == 1 and not run.stdout and tree_snapshot(tmp_path) == before
+    assert 'Traceback' not in run.stderr and '请' in run.stderr
+    assert ('不存在' if reason == 'missing' else '产物') in run.stderr
+
+
+@pytest.mark.parametrize('extra', ['~~~\n', '## 自动收口摘要\n', '<!-- agent-workflow:finalize-summary:end -->\n',
+                                  '## 自动收口摘要\n\n- 最近收口：历史\n'])
+def test_ambiguous_status_is_preserved(tmp_path, extra, capsys):
+    path = tmp_path / 'current-status.md'
+    path.write_text('原文\n')
+    finalize_context.update_current_status(tmp_path, '第一次')
+    before = extra.encode() + path.read_bytes()
+    path.write_bytes(before)
+    finalize_context.update_current_status(tmp_path, '第二次')
+    assert path.read_bytes() == before and '补建' in capsys.readouterr().err
+
+
+def test_internal_value_error_still_diagnostic(tmp_path, monkeypatch):
+    monkeypatch.setattr(sys, 'argv', ['finalize', str(tmp_path), 'W-test', '--summary', '说明'])
+    def fail(*args):
+        raise ValueError('内部故障')
+    monkeypatch.setattr(finalize_context, 'finalize', fail)
+    with pytest.raises(ValueError, match='内部故障'):
+        finalize_context.main()
+
+
+EXAMPLE = ('## 自动收口摘要\n\n<!-- agent-workflow:finalize-summary:start -->\n'
+           '- 最近收口：培训样例\n<!-- agent-workflow:finalize-summary:end -->\n')
+
+
+def test_v07_mixed_training_examples_and_real_section(tmp_path):
+    path = tmp_path / 'current-status.md'
+    examples = ('\ufeff````markdown\n```\n' + EXAMPLE + '`````\n\n'
+                '1. 演练\n\n   ~~~md\n    ~~~\n' + EXAMPLE + '   ~~~~\t\n\n'
+                + ''.join('> ' + row for row in EXAMPLE.splitlines(True)) + '\n'
+                + ''.join('\t' + row for row in EXAMPLE.splitlines(True)) + '\n'
+                + '    ```md\n    - 最近收口：缩进示例\n    ```\n\n'
+                + '<pre class="培训">\n' + EXAMPLE + '</pre>\n\n'
+                + '- 最近收口：手写  \n最后一行无换行')
+    original = examples.replace('\n', '\r\n').encode()
+    path.write_bytes(original)
+    finalize_context.update_current_status(tmp_path, '初稿')
+    first = path.read_bytes()
+    assert first.startswith(original) and first.count('初稿'.encode()) == 1
+    finalize_context.update_current_status(tmp_path, '核对\r\n通过')
+    assert path.read_bytes() == first.replace('初稿'.encode(), '核对 通过'.encode())
+    assert b'\n' not in first.replace(b'\r\n', b'')
+
+
+@pytest.mark.parametrize('document', [
+    '<pre>\n' + EXAMPLE + '</pre>\n', '<!--\n' + EXAMPLE + '-->\n',
+    '## 培训示例\n\n' + EXAMPLE + '\n仅用作教学。\n',
+    '课堂记录\u2028' + EXAMPLE, '    ' + EXAMPLE, '  ' + EXAMPLE,
+    EXAMPLE.replace('\n\n', '\n手写说明\n'), EXAMPLE.replace('培训样例', ''),
+    EXAMPLE + '<!-- agent-workflow:finalize-summary:start --\n',
+    '##\t自动收口摘要  ##\n\n' + EXAMPLE, '~~~未闭合\n' + EXAMPLE,
+])
+def test_v07_never_replaces_uncertain_examples(tmp_path, document, capsys):
+    path = tmp_path / 'current-status.md'
+    original = document.replace('\n', '\r\n').encode()
+    path.write_bytes(original)
+    finalize_context.update_current_status(tmp_path, '真实摘要')
+    after = path.read_bytes()
+    assert after.startswith(original)
+    if after == original:
+        assert '补建' in capsys.readouterr().err
+    else:
+        assert document.startswith('<pre>') and '真实摘要'.encode() in after[len(original):]
+
+
+def _v07_cli(project, item='W-check', summary='复核', *options):
+    return subprocess.run([sys.executable, '-B', finalize_context.__file__, str(project),
+                           item, '--summary', summary, *options], text=True, capture_output=True)
+
+
+def test_v07_multiline_protocol_and_legacy_status(tmp_path):
+    scaffold_workflow.scaffold_project(tmp_path)
+    item = task_context.create_work_item(tmp_path, 'W-check', '培训', '任务', '')
+    (item / '.state.json').unlink()
+    (item / 'work-item.md').write_text('- ID：W-check\n- 状态：planned\n- 类型：任务\n- 标题：培训\n')
+    status = item / 'current-status.md'
+    original = '## 自动收口摘要\r\n\r\n- 最近收口：历史版本  '.encode()
+    status.write_bytes(original)
+    validation = item / 'validation-log.md'
+    validation.write_bytes(b'# original\r\n')
+    args = (tmp_path, item.name, '复核\r\n## 演练\n```md', '--test', '测试\n## 历史\r~~~')
+    run = _v07_cli(*args)
+    assert run.returncode == 0 and '补建' in run.stderr
+    result = json.loads(run.stdout)
+    assert result == {'recorded': True, 'pending_confirmation': True, 'path': result['path'],
+                      'fingerprint': Path(result['path']).stem.split('-')[1]}
+    assert status.read_bytes() == original and not (item / '.state.json').exists()
+    for path in (Path(result['path']), validation):
+        assert '- 摘要：复核 ## 演练 ```md\n' in path.read_text()
+    assert '- 测试：测试 ## 历史 ~~~\n' in validation.read_text()
+    assert validation.read_bytes().startswith(b'# original\r\n')
+    before = tree_snapshot(tmp_path)
+    retry = _v07_cli(*args)
+    assert retry.returncode == 0 and tree_snapshot(tmp_path) == before
+    assert json.loads(retry.stdout) == {'recorded': False, 'pending_confirmation': False,
+                                       'path': result['path']}
+
+
+@pytest.mark.parametrize('case', ['invalid_state', 'missing_state', 'status_bytes', 'log_dir',
+                                   'log_link', 'log_hardlink', 'state_link', 'status_link',
+                                   'log_bytes', 'readonly_status', 'readonly_log', 'cyclic_path',
+                                   'nested', 'damaged', 'huge_id', 'blank', 'illegal'])
+def test_v07_cli_refusal_is_read_only(tmp_path, case):
+    import os
+    project = tmp_path / '测试 空间'
+    project.mkdir()
+    scaffold_workflow.scaffold_project(project)
+    item = task_context.create_work_item(project, 'W-check', '培训', '任务', '')
+    state = item / '.state.json'
+    status = item / 'current-status.md'
+    log = item / 'validation-log.md'
+    item_id, summary = item.name, '核对'
+    if case == 'invalid_state':
+        state.write_text('{bad')
+    elif case == 'missing_state':
+        state.unlink()
+    elif case == 'status_bytes':
+        status.write_bytes(b'\xff')
+    elif case == 'log_bytes':
+        log.write_bytes(b'\xff')
+    elif case == 'readonly_status':
+        status.chmod(0o444)
+    elif case == 'readonly_log':
+        log.write_text('只读历史')
+        log.chmod(0o444)
+    elif case == 'cyclic_path':
+        project = tmp_path / '循环入口'
+        project.symlink_to(project)
+    elif case == 'log_dir':
+        log.mkdir()
+    elif case.endswith('link'):
+        target = {'state_link': state, 'status_link': status}.get(case, log)
+        outside = tmp_path / '外部历史'
+        if target.exists():
+            target.rename(outside)
+        else:
+            outside.write_text('必须保留')
+        if case == 'log_hardlink':
+            os.link(outside, target)
+        else:
+            target.symlink_to(outside)
+    elif case == 'nested':
+        (item.parent / '.agent-workflow').mkdir()
+    elif case == 'damaged':
+        (item / 'progress/finalize-bad.md').write_text('# 开发收口\n' + finalize_context.REPLAY_TAG + '\n')
+    elif case == 'huge_id':
+        item_id = 'W-' + 'x' * 300
+    elif case == 'blank':
+        summary = ' \n'
+    elif case == 'illegal':
+        item_id = '../W-check'
+    before = tree_snapshot(tmp_path)
+    run = _v07_cli(project, item_id, summary)
+    assert tree_snapshot(tmp_path) == before
+    assert run.returncode == 1 and not run.stdout and 'Traceback' not in run.stderr
+    assert '无法收口' in run.stderr and '请' in run.stderr
+
+
+def test_v07_api_refuses_invalid_markdown_before_writing(tmp_path):
+    scaffold_workflow.scaffold_project(tmp_path)
+    task_context.create_work_item(tmp_path, 'W-check', '培训', '任务', '')
+    before = tree_snapshot(tmp_path)
+    for summary, tests in [('摘要\x00正文', []), ('核对', ['测试\x00正文'])]:
+        with pytest.raises(finalize_context.FinalizeRefusal, match='NUL'):
+            finalize_context.finalize(tmp_path, 'W-check', summary, tests)
+    assert tree_snapshot(tmp_path) == before

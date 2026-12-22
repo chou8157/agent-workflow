@@ -33,7 +33,7 @@ def _file_id(path):
 
 
 def _database_hash(connection):
-    tables = ['meta', 'nodes', 'edges', 'path_history', 'lifecycle_events', 'migration_receipts']
+    tables = ['meta', 'nodes', 'edges', 'path_history', 'lifecycle_events', 'migration_receipts', 'backup_change_months']
     schema = connection.execute("SELECT type,name,sql FROM sqlite_master ORDER BY type,name").fetchall()
     names = {name for kind, name, sql in schema if kind == 'table'}
     if names - set(tables):
@@ -588,6 +588,13 @@ def execute(registry, action, *, source=None, projects=(), fingerprint=None, tra
         if journal['state'] in ('completed', 'rolled_back') and not pending.exists():
             if action == 'rollback' and journal['state'] == 'completed':
                 raise ValueError('已经开放写入，禁止自动回退')
+            # 解除维护后进程仍可能在建立保护点之前退出。只续办当前事务的保护，不重放迁移。
+            if action == 'resume':
+                with registry._transaction(readonly=True) as reader:
+                    current = registry._meta(reader)
+                if (current['registry_id'] == journal['plan'].get('registry_id') and
+                        current['revision'] == journal.get('revision')):
+                    registry.recovery_points.committed(protected=True)
             return _status(journal)
         preview = journal['plan']
         if digest({key: value for key, value in preview.items() if key != 'plan_fingerprint'}) != preview['plan_fingerprint']:
@@ -628,4 +635,6 @@ def execute(registry, action, *, source=None, projects=(), fingerprint=None, tra
                     if _database_hash(reader) != preview[key]:
                         raise ValueError('备份已变化，保留现场')
             journal['warnings'] = _retention_warnings(preview['items'])
-        return _finish(registry, folder, journal, old, target, action == 'rollback')
+        result = _finish(registry, folder, journal, old, target, action == 'rollback')
+    registry.recovery_points.committed(protected=True)
+    return result

@@ -190,8 +190,12 @@ def inspect_work_item(item, today=None):
     return issues
 
 
+class ArtifactRefusal(ValueError):
+    """已识别的产物违规，区别于检查器内部异常。"""
+
+
 def require_clean(item):
     issues = inspect_work_item(item)
     if issues:
-        raise ValueError('工作项产物检查未通过：' + '; '.join(
+        raise ArtifactRefusal('工作项产物检查未通过：' + '; '.join(
             finding['path'] + '：' + finding['message'] for finding in issues))

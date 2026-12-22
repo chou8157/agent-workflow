@@ -301,6 +301,16 @@ def check_project(project: Path, require_work_items: bool = False) -> list[Issue
         issues.append(Issue("invalid_delivery_artifact", str(workflow.relative_to(project) / DELIVERY_DIR / "published"), "error", f"交付物无效：{error}"))
         return issues
     if published_root.is_dir():
+        for pending in sorted(delivery_context.pending_receipts(published_root)):
+            try:
+                info, ids = delivery_context.read_receipt(pending)
+                links = list(delivery_context.interrupted_links(pending, info))
+                message = f"交付写入未完成，请核对现场后按原顺序重试 {info['operation']} {ids!r}"
+                if links:
+                    message += '。存在本次写入留下的临时硬链接，请勿手动删除。'
+            except (OSError, ValueError) as error:
+                message = f'交付恢复记录异常，请保留现场人工核对。{error}'
+            issues.append(Issue('delivery_pending', str(pending.relative_to(project.resolve())), 'error', message))
         names = sorted({path.stem for path in published_root.iterdir() if path.suffix in {".md", ".json"}})
         for artifact_id in names:
             artifact = published_root / f"{artifact_id}.md"
@@ -320,11 +330,9 @@ def check_project(project: Path, require_work_items: bool = False) -> list[Issue
                     replacement = metadata.get("superseded_by", "")
                     delivery_context.validate_artifact_id(replacement)
                     delivery_context.artifact_pair(project, "published", replacement, required=True)
-                content = artifact.read_text(encoding="utf-8", errors="replace")
-                expected_hash = metadata.get("content_sha256")
-                actual_hash = hashlib.sha256(artifact.read_bytes()).hexdigest()
-                if expected_hash != actual_hash:
-                    raise ValueError("正文内容哈希不匹配")
+                body = artifact.read_bytes()
+                delivery_context.validate_published_digest(metadata, hashlib.sha256(body).hexdigest())
+                content = body.decode('utf-8', errors='replace')
                 if delivery_context.check_common_content(content):
                     raise ValueError("正文包含内部路径或未确认判断")
             except (OSError, json.JSONDecodeError, ValueError) as error:

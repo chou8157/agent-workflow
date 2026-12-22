@@ -119,6 +119,7 @@ def test_legacy_names_reject_redirect_and_handle_bad_cells(tmp_path, central):
 def test_doctor_only_counts_finished_layers_and_latest_usable_backup(tmp_path, central):
     absent = GlobalRegistry(tmp_path / 'missing').doctor()
     assert absent['status'] == 'error' and not absent['checked_layers']
+    central.recovery_points.policy('off')  # 明确构造手动备份滞后
     central.backup()
     _registered(central, tmp_path, 'p')
     assert any(w['code'] == 'stale_backup' for w in central.doctor()['warnings'])

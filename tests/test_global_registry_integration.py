@@ -149,6 +149,8 @@ def test_v03_unified_upgrade_waits_for_commit_and_warnings_do_not_rollback(tmp_p
     registry = GlobalRegistry()
     assert registry.reconcile(p)["status"] == "unchanged"
     registry.unregister(json.loads((p / ".frontier-node.json").read_text())["node_id"])
+    # 再次产生真实升级写集，才能验证已提交后登记受阻不会回滚项目。
+    (p / '.agent-workflow/WORKFLOW_VERSION').write_text('6\n')
     plan = unified_upgrade.build_plan(project=p)
     result = unified_upgrade.apply_plan(plan, p, None, None, False, True, False)
     assert "墓碑" in result["results"]["registration_warnings"][0]
@@ -161,7 +163,9 @@ def test_v03_failed_local_upgrade_never_registers(tmp_path, monkeypatch):
     monkeypatch.delenv('AGENT_WORKFLOW_AUTO_REGISTER')
     state = capability.read_state(p); state["enabled"].append("global-registry")
     capability.write_state(p, state["enabled"])
+    (p / '.agent-workflow/WORKFLOW_VERSION').write_text('6\n')
     plan = unified_upgrade.build_plan(project=p)
+    assert unified_upgrade.project_upgrade_transaction.planned_files(plan['project']['transaction'])
     def fail(*args): raise ValueError("模拟本地失败")
     monkeypatch.setattr(unified_upgrade.project_upgrade_transaction, "apply", fail)
     result = unified_upgrade.apply_plan(plan, p, None, None, False, True, False)
@@ -225,3 +229,16 @@ def test_concurrent_clean_first_use_and_partial_adoption(tmp_path, monkeypatch, 
     result = json.loads(capsys.readouterr().out)
     assert len(result['gaps']) == 1 and registry.overview()['total'] == 3
     assert all(not (project / '.frontier-node.json').exists() for project in projects[3:])
+
+
+def test_v03_unchanged_explicit_upgrade_does_not_register(tmp_path, monkeypatch):
+    p = tmp_path / '已启用但未登记'
+    with monkeypatch.context() as patch:
+        patch.setenv('AGENT_WORKFLOW_AUTO_REGISTER', '0')
+        scaffold.scaffold_project(p, capabilities=['core', 'work-items', 'global-registry'])
+    before = snapshot(p)
+    plan = unified_upgrade.build_plan(project=p)
+    result = unified_upgrade.apply_plan(plan, p, None, None, False, True, False)
+    assert result['results']['project']['transaction_status'] == 'unchanged'
+    assert snapshot(p) == before
+    assert not GlobalRegistry().home.exists()

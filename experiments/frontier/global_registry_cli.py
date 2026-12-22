@@ -111,6 +111,9 @@ def _parser():
                           help='仅查中央登记信息，不打开项目身份文件。存在拒读节点时必须使用，续页时保留')
     query_subtree.add_argument('--cursor', help='按 next_cursor 续页，保留原范围和页大小。末页仍需核对截断和各页缺口')
     commands.add_parser("doctor", help="检查中央登记簿")
+    policy_backup = commands.add_parser('backup-policy', help='本机登记簿自动备份与轮换')
+    policy_backup.add_argument('action', choices=['show', 'on', 'off', 'cleanup-on', 'cleanup-off', 'retry', 'protect'],
+                               help='查看、启停备份或清理、单独重试普通或保护备份')
     backup = commands.add_parser("backup", help="创建 SQLite 一致性备份")
     backup.add_argument("destination", type=Path, nargs="?")
     restore = commands.add_parser("restore", help="校验并恢复 SQLite 备份")
@@ -128,7 +131,13 @@ def _command(args):
 def _dispatch(args):
     registry = GlobalRegistry(args.registry_home)
     command = _command(args)
-    if command == 'policy':
+    if command == 'backup-policy':
+        points = registry.recovery_points
+        if args.action in ('retry', 'protect'):
+            result = points.create(protected=args.action == 'protect', explicit=True)
+        else:
+            result = dict(points.policy(args.action), directory=str(points.root), timezone='UTC')
+    elif command == 'policy':
         result = registry.set_policy(args.action, args.project)
     elif command == 'auto-register':
         result = registry.automatic(args.project)
@@ -147,17 +156,18 @@ def _dispatch(args):
             ])
     elif args.command in ('adopt', 'reconcile'):
         items, gaps = [], []
-        for project in dict.fromkeys(args.project):
-            try:
-                if args.command == 'adopt':
-                    result = registry.automatic(project)
-                    if result['status'] == 'skipped':
-                        raise RegistryError(result['reason'])
-                    items.append(result)
-                else:
-                    items.append(registry.reconcile(project))
-            except (OSError, ValueError, sqlite3.Error) as error:
-                gaps.append({"code": "reconcile_failed", "path": str(project), "message": str(error)})
+        with registry.recovery_points.batch():
+            for project in dict.fromkeys(args.project):
+                try:
+                    if args.command == 'adopt':
+                        result = registry.automatic(project)
+                        if result['status'] == 'skipped':
+                            raise RegistryError(result['reason'])
+                        items.append(result)
+                    else:
+                        items.append(registry.reconcile(project))
+                except (OSError, ValueError, sqlite3.Error) as error:
+                    gaps.append({"code": "reconcile_failed", "path": str(project), "message": str(error)})
         result = dict(items[-1] if items else {}, items=items, gaps=gaps,
                       status="partial" if items and gaps else "error" if gaps else "ok")
     elif args.command == "init":
@@ -201,6 +211,10 @@ def _dispatch(args):
         result = registry.export(args.destination)
     else:
         raise RegistryError("不支持的命令")
+    if registry.recovery_points.last_result:
+        result = dict(result, backup_result=registry.recovery_points.last_result)
+    if registry.recovery_points.warnings:
+        result = dict(result, warnings=result.get('warnings', []) + registry.recovery_points.warnings)
     blocking_warnings = [warning for warning in result.get("warnings", [])
                          if not isinstance(warning, dict) or warning.get("code") != "stale_backup"]
     status = "error" if result.get("status") == "error" else "partial" if (
@@ -296,6 +310,8 @@ def _summary(command, envelope):
 def _human(command, envelope):
     data = envelope.get('data', {})
     lines = _summary(command, envelope)
+    if data.get('backup_result', {}).get('notice'):
+        lines.append(data['backup_result']['notice'])
     if data.get('project_reachability') == 'not_checked':
         lines.append('仅查询中央登记信息，未核对项目身份和可达性。续页请保留 --registry-only。')
     if command == 'migrate.plan' and 'plan_fingerprint' in data:
@@ -303,6 +319,15 @@ def _human(command, envelope):
         lines.append('预计合并后登记 {projected_projects} 项，保留关系 {projected_edges} 条'.format(**data))
     elif command == 'migrate.status' and data.get('state') == 'idle':
         lines.append('当前没有待处理的迁移。查询历史结果请指定 --transaction 事务号。')
+    if command == 'backup-policy' and 'enabled' in data:
+        lines.append('自动备份{}，自动清理{}，按 UTC 保留。仅备份登记簿。目录 {}'.format(
+            '开启' if data['enabled'] else '关闭', '开启' if data['cleanup'] else '关闭', data['directory']))
+    if command == 'backup-policy' and 'destination' in data:
+        lines.append('已核验恢复点 ' + data['destination'])
+    if command in ('init', 'doctor') and data.get('automatic'):
+        info = data['automatic']
+        lines.append('登记簿自动备份 {}，占用 {} 字节，当前修订{}。仅备份登记簿，关闭用 backup-policy off。'.format(
+            info['directory'], info['bytes'], '已覆盖' if info['covered'] else '未覆盖，可单独执行 backup-policy retry'))
     if command == 'policy' and data:
         lines.append('自动登记' + ('已开启' if data['enabled'] else '已关闭'))
         lines.extend('排除 ' + entry for entry in data['excluded'])

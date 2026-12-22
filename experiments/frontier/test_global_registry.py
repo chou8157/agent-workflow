@@ -230,6 +230,9 @@ def test_v08_eight_real_processes(registry, tmp_path, mode):
         expected = 8 if mode == "distinct" else 1
         assert len(registry.list_nodes()["items"]) == expected
         assert registry.list_nodes()["revision"] == expected + 1
+        report = registry.doctor()
+        assert report['automatic']['covered']
+        assert len(report['backups']) == len({row['revision'] for row in report['backups']})
         if mode == "same_path": assert len({r[1] for r in successful}) == 1
     finally:
         for worker in workers:
@@ -441,6 +444,7 @@ def test_v09_tombstone_decision_is_in_the_write_transaction(registry, tmp_path, 
 
 
 def test_doctor_warns_when_usable_backup_is_stale_without_blocking_readonly(registry, tmp_path):
+    registry.recovery_points.policy('off')  # 明确构造手动备份滞后
     registry.register(project(tmp_path, "before"))
     backup = registry.backup()
     registry.register(project(tmp_path, "after"))

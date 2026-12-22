@@ -19,10 +19,12 @@ from collections import deque
 from pathlib import Path
 
 if __package__:
-    from .sqlite_store import check_maintenance, check_parent, parent_conflicts, registry_guard
+    from .sqlite_store import (change_months, check_maintenance, check_parent, parent_conflicts,
+                               record_change_month, registry_guard)
     from .storage_common import validate
 else:
-    from sqlite_store import check_maintenance, check_parent, parent_conflicts, registry_guard
+    from sqlite_store import (change_months, check_maintenance, check_parent, parent_conflicts,
+                              record_change_month, registry_guard)
     from storage_common import validate
 
 
@@ -208,6 +210,11 @@ class GlobalRegistry:
         self.lock_path = self.home / ".registry-init.lock"
         self.pending_path = self.home / ".restore-pending.json"
         self.policy_path = self.home / 'policy.json'
+        if __package__:
+            from .registry_backup import RecoveryPoints
+        else:
+            from registry_backup import RecoveryPoints
+        self.recovery_points = RecoveryPoints(self)
 
     def policy(self):
         if not os.path.lexists(self.policy_path):
@@ -265,7 +272,7 @@ class GlobalRegistry:
             try:
                 fcntl.flock(descriptor, fcntl.LOCK_EX)
                 if not self.config_path.exists():
-                    if any(path != self.policy_path for path in self.home.iterdir()):
+                    if any(path not in (self.policy_path, self.recovery_points.policy_path) for path in self.home.iterdir()):
                         raise RegistryError('中央目录已有数据但配置缺失，拒绝自动初始化')
                     self.init()
             finally:
@@ -425,13 +432,15 @@ class GlobalRegistry:
         return cls._meta(connection)
 
     @contextlib.contextmanager
-    def _transaction(self, readonly=False):
+    def _transaction(self, readonly=False, protect=False):
         if self.config_path.exists() and not self.lock_path.is_file():
             raise RegistryError("中央维护锁缺失；请先诊断并从备份恢复")
         with registry_guard(self.database_path, timeout=self.BUSY_TIMEOUT_MS / 1000):
             connection = self._connect(readonly=readonly)
             try:
+                before = None if readonly else self._meta(connection)['revision']
                 yield connection
+                changed = not readonly and self._meta(connection)['revision'] != before
                 connection.commit()
             except Exception as error:
                 connection.rollback()
@@ -440,6 +449,8 @@ class GlobalRegistry:
                 raise
             finally:
                 connection.close()
+        if changed:
+            self.recovery_points.committed(protected=protect)
 
     @staticmethod
     def _meta(connection):
@@ -451,6 +462,7 @@ class GlobalRegistry:
     @staticmethod
     def _bump(connection):
         connection.execute("UPDATE meta SET revision=revision+1 WHERE singleton=1")
+        record_change_month(connection)
         return connection.execute("SELECT revision FROM meta WHERE singleton=1").fetchone()[0]
 
     @staticmethod
@@ -1038,12 +1050,13 @@ class GlobalRegistry:
     # ---------- lifecycle and recovery ----------
     def unregister(self, workflow_id, reason=""):
         now = _now()
-        with self._transaction() as connection:
+        with self._transaction(protect=True) as connection:
             row = connection.execute("SELECT lifecycle FROM nodes WHERE id=?", (workflow_id,)).fetchone()
             if row is None:
                 raise RegistryError("工作流尚未登记：{}".format(workflow_id))
             if row[0] == "tombstone":
                 return dict(self._meta(connection), status="unchanged", workflow_id=workflow_id)
+            self.recovery_points.create(protected=True)
             revision = self._bump(connection)
             connection.execute("UPDATE nodes SET lifecycle='tombstone',reachable=0,updated_at=?,updated_in_revision=?,tombstone_at=?,tombstone_reason=? WHERE id=?",
                                (now, revision, now, reason or None, workflow_id))
@@ -1062,6 +1075,7 @@ class GlobalRegistry:
         try:
             with self._transaction(readonly=True) as connection:
                 result.update(self._meta(connection), integrity_check="ok")
+                changed = change_months(connection)
                 result["checked_layers"].append("central_registry")
                 result['gaps'].extend({'code': 'multiple_parents', 'workflow_id': target,
                                        'message': '存在多个父节点，请核对并解除多余关系'}
@@ -1092,8 +1106,17 @@ class GlobalRegistry:
                 except (ValueError, OSError, sqlite3.Error) as error:
                     result["backups"].append({"path": str(path), "usable": False})
                     result["gaps"].append({"code": "invalid_backup", "path": str(path), "message": str(error)})
+            try:
+                self.recovery_points.inspect(result, changed)
+            except (OSError, ValueError, sqlite3.Error) as error:
+                result['gaps'].append(dict(code='backup_catalog_unavailable', message=str(error)))
+                result['status'] = 'partial'
+                result['omitted_layers'].append('backups')
+                return result
             result["checked_layers"].append("backups")
-            latest = max((b for b in result['backups'] if b['usable']), key=lambda b: b['revision'], default=None)
+            generation = result['automatic']['generation']
+            latest = max((b for b in result['backups'] if b['usable'] and b.get('generation', generation) == generation),
+                         key=lambda b: b['revision'], default=None)
             if latest and latest['revision'] < result['revision']:
                 result['warnings'].append(dict(
                     code='stale_backup', path=latest['path'], current_revision=result['revision'],
@@ -1121,6 +1144,8 @@ class GlobalRegistry:
         try:
             connection.execute("BEGIN")
             self._validate_database(connection, registry_id)
+            if parent_conflicts(connection):
+                raise RegistryError('备份存在多个父节点，拒绝恢复')
             yield connection
         finally:
             connection.close()
@@ -1166,8 +1191,7 @@ class GlobalRegistry:
             raise RegistryError("恢复来源不能是当前权威文件")
         # 先验证来源，再创建目录；恢复只能由显式命令触发。
         with self._backup_reader(source) as connection:
-            if parent_conflicts(connection):
-                raise RegistryError('备份存在多个父节点，拒绝恢复')
+            self.recovery_points.verify_restore_source(source, self._meta(connection))
         self._prepare_home()
         with registry_guard(self.database_path, exclusive=True, timeout=self.BUSY_TIMEOUT_MS / 1000):
             config = self._config(require_database=False, allow_pending=True) if self.config_path.exists() else None
@@ -1175,6 +1199,7 @@ class GlobalRegistry:
                 raise RegistryError("孤儿数据库缺少配置，拒绝猜测恢复身份")
             with self._backup_reader(source, config["registry_id"] if config else None) as connection:
                 source_meta = self._meta(connection)
+                self.recovery_points.verify_restore_source(source, source_meta)
                 current_revision = source_meta["revision"]
                 if self.database_path.exists() and not self.pending_path.exists():
                     try:
@@ -1193,11 +1218,15 @@ class GlobalRegistry:
                     current_revision = max(current_revision, pending.get("target_revision", current_revision))
                 temporary = self.home / (".registry-restore-{}.tmp".format(_uuid()))
                 self._copy_database(connection, temporary)
+                self.recovery_points.verify_restore_source(source, source_meta)
             stage = sqlite3.connect(str(temporary), isolation_level=None)
             try:
                 stage.execute("PRAGMA journal_mode=WAL")
                 stage.execute("PRAGMA synchronous=FULL")
+                stage.execute('BEGIN IMMEDIATE')
                 stage.execute("UPDATE meta SET revision=?", (current_revision + 1,))
+                record_change_month(stage)
+                stage.commit()
             finally:
                 stage.close()
             quarantine = self.quarantine_dir / _uuid()
@@ -1212,6 +1241,8 @@ class GlobalRegistry:
                         shutil.copyfileobj(src, dst)
                         dst.flush()
                         os.fsync(dst.fileno())
+                    if preserved.stat().st_size != path.stat().st_size:
+                        raise RegistryError('恢复前现场副本不完整，拒绝切换')
             _sync_directory(quarantine)
             _atomic_json(self.pending_path, {"source": str(source), "registry_id": source_meta["registry_id"],
                                             "target_revision": current_revision + 1, "quarantine": str(quarantine)})
@@ -1222,12 +1253,13 @@ class GlobalRegistry:
                     sidecar.unlink()
             os.replace(str(temporary), str(self.database_path))
             _sync_directory(self.home)
-            if config is None:
-                _atomic_json(self.config_path, {"schema_version": SCHEMA_VERSION, "registry_id": source_meta["registry_id"],
-                                               "database": "registry.sqlite3", "initialized_at": _now()})
+            config = config or {"schema_version": SCHEMA_VERSION, "registry_id": source_meta["registry_id"],
+                                "database": "registry.sqlite3", "initialized_at": _now()}
+            _atomic_json(self.config_path, dict(config, generation=_uuid()))
             self.pending_path.unlink()
             _sync_directory(self.home)
-            return dict(source_meta, status="restored", source=str(source), revision=current_revision + 1,
+        self.recovery_points.committed(protected=True)
+        return dict(source_meta, status="restored", source=str(source), revision=current_revision + 1,
                         source_revision=source_meta["revision"], protected_target=str(quarantine))
 
     def export(self, destination=None):

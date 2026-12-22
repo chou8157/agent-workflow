@@ -87,6 +87,14 @@ python3 -B "$REGISTRY" --json migrate status --transaction "$TRANSACTION"
 
 ## 诊断、备份和恢复
 
+登记簿变更默认在本机 `backups/automatic/` 生成私有 SQLite 快照。首次使用时说明位置、占用和关闭方式。含全部定位、名称、关系、历史和注销信息，不含项目文件，不自动上传。`doctor` 只读列出当前覆盖、损坏和占用。首次写入之前可用 `backup-policy retry` 为现有库建立恢复点。
+
+- `backup-policy show` 查看设置。`off` 或 `on` 调整普通自动备份，`cleanup-off` 或 `cleanup-on` 单独调整轮换。两者默认开启，独立于自动登记。查询和无实际变化的操作不生成快照。
+- 普通副本保留最近 10 份、UTC 前 30 个自然日每天最后一份和前 12 个完整月每月最后一份有效副本，合并去重。新快照核验完成后才处理本库清单内的普通副本。手动备份、保护副本、迁移资料、恢复隔离目录和来源不明的文件单独保留。
+- 中央库在实际变更的同一事务中记录 UTC 月份，关闭普通备份时仍保留月份记录。`doctor` 能提示前 12 个完整月中有变更但没有可用自动恢复点的月份。当月先看 `automatic.covered`。旧库没有记录的月份不推断。
+- 注销前后分别保护，迁移或恢复前保留原库和现场，成功后单独保护新库。提交成功后备份失败时业务仍有效，按提示单独执行 `backup-policy retry` 或 `backup-policy protect`，不要重放业务。提交后崩溃可能留有缺口，重启后先核对 `doctor`。迁移刚解除维护时中断，可按事务号 `resume` 核验当前修订并补做保护。历史修订已被后续变更取代时不重建旧快照。首次自动生成普通副本时会提示位置、占用和关闭方式。
+- 恢复会将整库切到所选时间点，后续登记与关系可能从当前视图消失。先确认差异和授权，核对备份来源、代次与修订。恢复不还原项目目录。本机副本无法防止整机丢失。
+
 ```bash
 python3 -B "$SKILL_ROOT/scripts/frontier/global_registry_cli.py" --json doctor
 python3 -B "$SKILL_ROOT/scripts/frontier/global_registry_cli.py" --json backup
@@ -98,6 +106,6 @@ python3 -B "$SKILL_ROOT/scripts/frontier/global_registry_cli.py" --json restore 
 
 恢复前停止旧版本和手工 SQL 写入。当前包的全局及旧 SQLite 入口共享恢复锁；恢复核对 registry_id、schema、完整性和外键，把原配置/数据库/WAL/SHM 留在 quarantine，再切换。健康目标的 revision 单调递增；损坏/丢失目标的原 revision 无法证明，只能基于备份及恢复记录继续。恢复中断时 `.restore-pending.json` 会阻止新写入，保留现场，核对原备份后重新 restore。不要手工删除该标记绕过保护。
 
-配置存在但数据库丢失时不静默重建，可从匹配备份恢复。整个中央丢失时，显式 init 后 reconcile 只能从锚点补身份和当前路径；旧人工关系、墓碑、历史时间不能重建。项目与中央双丢失且无备份时不可恢复。备份默认使用唯一文件名保留，需用户按自身保留策略清理，不自动删除历史。
+配置存在但数据库丢失时不静默重建，可从匹配备份恢复。整个中央丢失时，显式 init 后 reconcile 只能从锚点补身份和当前路径；旧人工关系、墓碑、历史时间不能重建。项目与中央双丢失且无备份时不可恢复。手动备份使用唯一文件名，保留至用户自行处理。
 
 回退程序前停写并保存备份和导出。中央项目执行旧 leave 时返回 partial，保留身份及关系，真正注销用 unregister。旧独立网络保持原行为。未覆盖真实断电、网络文件系统、跨设备、多用户或远程同步。

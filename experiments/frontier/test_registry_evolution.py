@@ -245,6 +245,7 @@ def test_whole_network(registry, tmp_path, monkeypatch):
     result = registry_migration.execute(registry, 'apply', source=source, projects=projects,
                                        fingerprint=preview['plan_fingerprint'], writers_stopped=True)
     assert result['state'] == 'completed'
+    assert registry.doctor()['automatic']['covered']
     assert records() == original
     assert all(node_workflow.identity(project)['aliases'] == ['原名'] for project in projects[1:3])
     assert registry.overview()['total'] == 13 and len(registry.relations()['edges']) == 10
@@ -333,7 +334,7 @@ def test_switch_refuses_stale_plan_or_unsafe_prepare(tmp_path, registry, monkeyp
     assert node_workflow.aggregate(projects[0], tmp_path)['status'] == 'full'
 
 
-@pytest.mark.parametrize('phase', ['before_commit', 'first_before', 'first_after', 'last_before', 'last_after', 'sealed', 'completed', 'opened'])
+@pytest.mark.parametrize('phase', ['before_commit', 'first_before', 'first_after', 'last_before', 'last_after', 'sealed', 'completed', 'before_protection', 'opened'])
 def test_killed_switch_resume(tmp_path, registry, phase):
     source, projects = old_network(tmp_path, 2)
     preview = registry_migration.plan(registry, source, projects)
@@ -362,6 +363,9 @@ def checkpoint(path, data, **kwargs):
     if data.get('state') == 'completed':
         stop('completed')
 migration.central._atomic_json = checkpoint
+from experiments.frontier.registry_backup import RecoveryPoints
+if phase == 'before_protection':
+    RecoveryPoints.committed = lambda *a, **kw: stop('before_protection')
 migration.execute(migration.central.GlobalRegistry(), 'apply', source=source, projects=projects,
                   fingerprint=fingerprint, writers_stopped=True)
 stop('opened')
@@ -372,6 +376,13 @@ stop('opened')
     transaction = next((registry.home / 'migrations').iterdir()).name
     recovered = registry_migration.execute(registry, 'resume', transaction=transaction, writers_stopped=True)
     assert recovered['state'] == 'completed' and recovered['revision'] == preview['revision'] + 1
+    def confirmed():
+        return [b['path'] for b in registry.doctor()['backups'] if b['usable'] and
+                b['revision'] == recovered['revision'] and Path(b['path']).name.startswith('protected-')]
+    saved = confirmed()
+    assert len(saved) == 1
+    assert registry_migration.execute(registry, 'resume', transaction=transaction, writers_stopped=True) == recovered
+    assert confirmed() == saved
     assert registry.overview()['total'] == 2 and len(registry.relations()['edges']) == 1
     assert node_workflow.aggregate(projects[0], tmp_path)['status'] == 'full'
     with pytest.raises(ValueError, match='开放'):

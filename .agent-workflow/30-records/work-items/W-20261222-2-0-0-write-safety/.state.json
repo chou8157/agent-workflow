@@ -1,0 +1,44 @@
+{
+  "id": "W-20261222-2-0-0-write-safety",
+  "title": "2.0.0 阶段 1 写入与历史保护",
+  "type": "迭代",
+  "status": "in_progress",
+  "parent": null,
+  "created_at": "2026-12-22T11:35:12+08:00",
+  "updated_at": "2026-12-22T13:06:41+08:00",
+  "completed_at": null,
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "activity-2300e499d370bc15e1dd0152",
+      "date": "2026-12-22",
+      "summary": "完成阶段 1 的 8 项收口、交付和入口升级修复及登记簿自动备份与恢复隔离验证，记录新旧写入器兼容限制。",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261222-2-0-0-write-safety/progress/finalize-2713392ef3038867.md",
+          "sha256": "57d2166379500b8b25731f2fe2df1946591668d066b1e80d67f408a9d6052b8b",
+          "line_start": 6,
+          "line_end": 7,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "activity-5c4a96e7d8745779bb52610e",
+      "date": "2026-12-22",
+      "summary": "完成阶段 1 专项审查与隔离复验，修复示例误纳管、交付续办、空升级登记及迁移保护缺口，评估同步备份成本。",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261222-2-0-0-write-safety/progress/finalize-7c960039bc556d19.md",
+          "sha256": "8529c763687f187d9d77f5ae20bb6c8aa33a52885929cc42d6f8a564f0e2efd1",
+          "line_start": 6,
+          "line_end": 7,
+          "hash_scope": "lines"
+        }
+      ]
+    }
+  ]
+}
