@@ -1,0 +1,29 @@
+{
+  "id": "W-20261222-2-0-0-planning",
+  "title": "2.0.0 阶段 0 方案评审与保存",
+  "type": "规划",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2026-12-22T11:06:26+08:00",
+  "updated_at": "2026-12-22T11:08:31+08:00",
+  "completed_at": "2026-12-22T11:08:07+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "activity-125d1abbd2eec822d0f491cf",
+      "date": "2026-12-22",
+      "summary": "已保存 2.0.0 阶段 0 评审稿 02 和 HTML 阅读版，更新项目状态、规划及决策入口。",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261222-2-0-0-planning/progress/finalize-e134d041b9bf7952.md",
+          "sha256": "4aa3a97875b1169bff706600ca34740dab4a06142546bcac0a4c591f7b2ff7ec",
+          "line_start": 6,
+          "line_end": 7,
+          "hash_scope": "lines"
+        }
+      ]
+    }
+  ]
+}

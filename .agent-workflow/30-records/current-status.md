@@ -4,13 +4,14 @@
 
 ```yaml
 project_status: maintenance
-current_phase: stable_140_published
-primary_work_item: W-20261221-release-1-4-0
-updated_at: 2026-12-21
+current_phase: iteration_2_0_0_plan_reviewed
+primary_work_item: W-20261222-2-0-0-planning
+updated_at: 2026-12-22
 ```
 
 ## 当前结论
 
+- 2026-12-22 已保存 [2.0.0 迭代方案](../../docs/plans/2.0.0-iteration-plan.md)（[HTML 阅读版](../../docs/plans/2.0.0-iteration-plan.html)）。[阶段 0 评审](work-items/W-20261222-2-0-0-planning/current-status.md)已完成。`2.0.0` 为规划代号，阶段 1 尚未启动。各阶段共用 `feat-2-0-0-experiment`，见[实验开发与预发布策略](decision-log.md#2026-12-22---200-实验开发与预发布策略)。
 - 2026-12-21 [1.4.0 正式版](work-items/W-20261221-release-1-4-0/current-status.md)已合入 `main` 并设为 GitHub Latest。标签固定于 `c53145f`，结构 v7。三轮 CI、公开资产核对、1.3.0 和 beta.5 隔离更新回滚均通过。运行逻辑与 beta.5 一致，[问题后移](work-items/W-20261221-release-1-4-0/pending-fixes.md)。
 
 - `1.4.0-beta.5` 已于 2026-12-21 [预发布并通过公开下载核验](work-items/W-20261221-release-1-4-0-beta-5/progress/002-预发布与下载核验.md)。标签指向 `65556e4`，结构 v7。分支与标签三环境 CI、93 个清单文件校验和隔离升级回滚均通过。本机安装与备份已核验。
@@ -27,14 +28,14 @@ updated_at: 2026-12-21
 ## 下一步与授权边界
 
 1. [本机已更新至 beta.5](work-items/W-20261221-local-beta5-upgrade/current-status.md)，保留 beta.4 备份。本仓库无需迁移。外部项目升级和登记簿迁移另行安排。
-2. 下一轮迭代同步开发[全局登记簿自动备份](capability-ideas.md#全局登记簿自动备份)。本轮仅记录，尚未实施。
-3. Skill 文档重复与渐进式加载保留为[独立后续迭代](capability-ideas.md)。
-4. [测试验证体系升级](work-items/W-20261218-validation-system-upgrade/current-status.md)与 [beta.4 试用问题修复](work-items/W-20261217-global-registry-hardening/current-status.md)已随 beta.5 预发布，见 [beta.5 预发布工作项](work-items/W-20261221-release-1-4-0-beta-5/current-status.md)。
-5. 其他修复按[公共看板](fix-backlog/README.md)分批处理。[长期规划](capability-ideas.md)中的通用工作空间、跨 Agent 兼容和工作空间资产安全另议。
+2. 下一轮按方案第 10 节分阶段推进 P0、P1，涵盖写入与历史保护、通用工作空间、文档减负、跨 Agent 接手及备份迁移。P2、P3 留在[候选能力记录](capability-ideas.md)。
+3. 等待开发授权。获准后先在隔离副本复核[公共看板](fix-backlog/README.md)的 #15 和 #11。9 项问题仍待认领，20 组候选版验收均待执行。
 
 ## 本次版本的能力来源
 
 以下按首次交付版本追溯。各开发阶段的“未发布”描述只代表当时事实。
+
+[测试验证体系升级](work-items/W-20261218-validation-system-upgrade/current-status.md)与 [beta.4 试用问题修复](work-items/W-20261217-global-registry-hardening/current-status.md)已随 beta.5 预发布，见 [beta.5 预发布工作项](work-items/W-20261221-release-1-4-0-beta-5/current-status.md)。
 
 | 工作项 | 纳入内容与证据 |
 | --- | --- |
