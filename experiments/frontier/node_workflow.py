@@ -264,18 +264,26 @@ def activity_records(state, item_id, state_document):
 
 def validate_activity_evidence(activities, guard):
     """确认活动引用的文件仍是写入时的同一来源。"""
+    _validate_activity_evidence(activities, guard, set())
+
+
+def _validate_activity_evidence(activities, guard, verified):
     entries = guard.get("entries", {})
     for activity in activities:
         for ref in activity.get("evidence_refs", []):
             entry = entries.get(ref["path"])
             if not entry or entry.get("kind") != "file":
                 raise NodeError("activity_records 证据文件不存在：{}".format(ref["path"]))
+            key = (ref['path'], ref['line_start'], ref['line_end'], ref.get('hash_scope', 'file'), ref['sha256'])
+            if key in verified:
+                continue
             path = within(Path(guard["project"]) / ref["path"], guard["project"])
             raw = _read_bytes(path)
             if digest(raw) != entry["sha256"]:
                 raise StaleRun("活动证据在读取期间变化")
             if evidence_digest(raw, ref["line_start"], ref["line_end"], ref.get("hash_scope", "file")) != ref["sha256"]:
                 raise NodeError("activity_records 证据文件哈希已变化：{}".format(ref["path"]))
+            verified.add(key)
 
 
 def inventory(project, include_identity=True):
@@ -392,9 +400,11 @@ def read_node(project, expected_node_id=None, standalone=False, display_name=Non
                 gaps.append({"work_item_id": item.name, "document": ".state.json", "reason": str(error)})
             else:
                 # 先整体验证结构和 ID 唯一性。历史证据异常只排除所属活动。
+                # 仅本次读取本项时复用相同引用。节点读取结束仍重新盘点，下一次从头校验。
+                verified = set()
                 for record in records:
                     try:
-                        validate_activity_evidence([record], guard)
+                        _validate_activity_evidence([record], guard, verified)
                     except StaleRun:
                         raise
                     except NodeError as error:

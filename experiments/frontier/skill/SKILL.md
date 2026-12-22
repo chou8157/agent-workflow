@@ -11,6 +11,7 @@ description: 创建、使用、记录、检查和升级项目智能体工作流�
 
 ## 先确定操作
 
+- 换 Agent 或运行包交接时读 `references/handoff-mode.md`，核实双方入口、证据和本次权限。仅查项目状态沿用下面的只读入口。
 - 只读查看状态或接手已有工作，直接读 `references/use-mode.md`。遵守项目强制规则，未确认目标不执行。
 - 需求、准备、开发、验证、验收、Git checkpoint 或收尾读 `references/collaboration-mode.md`，再按需补读。结合上下文、问句、引述和否定核对已有授权。讨论可直接结束。
 - “全局登记簿”“发现项目”“登记/补账/迁址/注销”“迁移旧网络”读取 `references/registry-mode.md`。本机自动登记默认开启，只处理当前合格项目。扫描只读，批量采纳、关系变更和完整旧库切换分别确认。

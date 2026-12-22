@@ -324,3 +324,11 @@ def test_v03_many_activities_keep_original_offsets_and_show_omission(project):
     assert len(result['evidence']) == 3
     assert 'activity_records/2/' in result['evidence'][0]['source']
     assert '5 条' in str(result['gaps'])
+
+
+def test_planned_ancestor_requires_review_before_resuming(project):
+    item(project, 'W-root', 'planned')
+    item(project, 'W-child', parent='W-root')
+    for name in (None, 'W-child'):
+        result = resume_context.resume_context(project, name)
+        assert result['decision'] in ('blocked', 'review') and 'W-root' in str(result['items'])

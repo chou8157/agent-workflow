@@ -116,7 +116,7 @@ def item_write(project, item, *, recover=False, timeout=5.0):
 
 
 @contextmanager
-def state_lock(path: Path, timeout: float = 5.0):
+def state_lock(path: Path, timeout: float = 5.0, *, shared=False):
     """串行化同一工作项的读取、修改和写入；锁文件保留以避免 inode 竞争。"""
     path = Path(path)
     if path.is_symlink():
@@ -124,14 +124,18 @@ def state_lock(path: Path, timeout: float = 5.0):
     lock_path = state_lock_path(path)
     descriptor = None
     try:
-        descriptor = os.open(lock_path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+        mode = os.O_RDONLY if shared else os.O_RDWR
+        descriptor = os.open(lock_path, os.O_CREAT | mode | os.O_NOFOLLOW, 0o600)
+        kind = fcntl.LOCK_SH if shared else fcntl.LOCK_EX
         deadline = time.monotonic() + max(0, timeout)
         while True:
             try:
-                fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                fcntl.flock(descriptor, kind | fcntl.LOCK_NB)
                 break
             except BlockingIOError:
                 if time.monotonic() >= deadline:
+                    if shared:
+                        raise ValueError(f'父项 {path.parent.name} 共享锁超时，请等待写入结束后重新核对交接快照')
                     raise ValueError("工作项写入锁超时，请稍后重试")
                 time.sleep(min(0.05, max(0, deadline - time.monotonic())))
         yield

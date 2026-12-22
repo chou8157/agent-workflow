@@ -1,0 +1,44 @@
+{
+  "id": "W-20261222-2-0-0-trial-b",
+  "title": "2.0.0 阶段 3 跨 Agent 交接与试用 B",
+  "type": "迭代",
+  "status": "in_progress",
+  "parent": null,
+  "created_at": "2026-12-22T16:48:52+08:00",
+  "updated_at": "2026-12-22T18:11:33+08:00",
+  "completed_at": null,
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "activity-3beb30895b9ae1dd0cf0c88c",
+      "date": "2026-12-22",
+      "summary": "阶段 3 新增跨端交接核对和受保护收口，复验停写与来源检查、只读拒写和中断恢复。DSH 使用固定离线响应，真实模型自主交接待验。",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261222-2-0-0-trial-b/progress/finalize-d022187c449f3ec9.md",
+          "sha256": "d56a163d5c3ebfdbf98fe211e71cd047913f6d3bac6796813426386681de8b66",
+          "line_start": 6,
+          "line_end": 7,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "activity-4ec432bb91cc904801fc713c",
+      "date": "2026-12-22",
+      "summary": "阶段 3 完成六名子 Agent 隔离试用，修复跨端误写、中断依据漏验、父链竞态及大项目重试超时。真实 DeepSeek 模型自主交接仍待验。",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261222-2-0-0-trial-b/progress/finalize-ab38155b483d60ba.md",
+          "sha256": "a5a25b2275d002e9e361b24a78b64ca7d1276bd81cb80836eb775f2f80fd5680",
+          "line_start": 6,
+          "line_end": 7,
+          "hash_scope": "lines"
+        }
+      ]
+    }
+  ]
+}

@@ -63,3 +63,17 @@
 - 摘要：试用前独立实测已修复报告误写与漏计、登记簿备份恢复、归档和中断接手问题。日常客户端试用待验。
 - 测试：7 名子 Agent 参与隔离验证。全量 1930 项通过，零跳过，含 38 项 PostgreSQL 和 Neo4j 测试。Python 3.8 定向 257 项、系统 Python 3.9 专项 50 项通过。独立接手、256 次并发请求与 97 文件组合包复核通过。
 - 工作区差异快照（非本轮归属）：.agent-workflow/15-modules/agent-workflow-skill.md, .agent-workflow/30-records/current-status.md, .agent-workflow/30-records/fix-backlog/BUG-14-closeout-activity-replay.md, .agent-workflow/30-records/fix-backlog/README.md, .agent-workflow/30-records/progress-log.md, .agent-workflow/30-records/work-items/W-20261222-2-0-0-write-safety/.state.json, .agent-workflow/30-records/work-items/W-20261222-2-0-0-write-safety/current-status.md, agent-workflow/SKILL.md, agent-workflow/references/collaboration-mode.md, agent-workflow/references/finalize-mode.md, agent-workflow/references/init-mode.md, agent-workflow/references/record-mode.md, agent-workflow/references/use-mode.md, agent-workflow/scripts/check\_workflow.py, agent-workflow/scripts/finalize\_context.py, agent-workflow/scripts/project\_upgrade\_transaction.py, agent-workflow/scripts/scaffold\_workflow.py, agent-workflow/scripts/task\_context.py, docs/compatibility.md, experiments/frontier/activity\_closeout.py, experiments/frontier/build\_release.py, experiments/frontier/global\_registry.py, experiments/frontier/light\_cli.py, experiments/frontier/light\_report.py, experiments/frontier/mvp\_light.py, experiments/frontier/node\_workflow.py, experiments/frontier/skill/SKILL.md, experiments/frontier/skill/references/network-mode.md, experiments/frontier/test\_mvp\_light.py, experiments/frontier/test\_registry\_backup.py, .agent-workflow/30-records/work-items/W-20261222-2-0-0-trial-a/, agent-workflow/scripts/finalize\_transaction.py, agent-workflow/scripts/resume\_context.py, experiments/frontier/test\_legacy\_closeout\_replay.py, experiments/frontier/test\_light\_report\_output.py, experiments/frontier/test\_recoverable\_closeout.py, tests/test\_resume\_context.py, tests/test\_trial\_a\_workflow.py
+
+## 检查点后隔离试用
+
+2026-12-22 使用 `8e8314b` 干净源码的 97 文件组合包。3 个独立会话不继承原对话，分别在临时副本操作。原样例和两次只读接手前后的文件内容、修改时间均一致，隔离登记簿为空。
+
+- 调研首轮接手区分了“仅确认离线查看”和“已明确不能离线编辑”。补充勘误并收口后，同标识重试未改写文件。新会话回查原文，判定乙 1.2 不满足需求、1.3 仍属计划，甲仍待实测。12 月汇总保留两条活动。样例仅更新了工作项，公共状态仍有旧待办，新会话识别了差异。跨端验证时继续关注这一情形。
+- 账单先只读核对回执，再用原输入续办并重试。活动数 5 → 6 → 6，核实了新增证据摘要。仅工作项状态文件变化和已完成回执移除。客户笔记、历史进展、验证记录及发票工作项保持不变。
+- 将本机 `1.4.0-beta.5` 复制到临时安装根目录。按计划指纹执行更新，核对备份和 97 文件清单，用更新后的副本只读定位调研工作项。随后按回滚计划恢复，93 文件清单通过，逐文件内容与原安装一致。日常安装的内容和修改时间未变。
+- 实验包沿用 `1.4.0` 和 `stable` 元数据，仅验证更新机制。正式候选包仍需独立版本、兼容性和更新回滚复验。程序回滚不恢复项目和登记簿数据。真实客户端连续体验、双端交接和异机恢复仍待验。
+
+## 收口 2026-12-22T16:38:46+08:00
+- 摘要：Agent 已完成换会话接手、补充勘误、中断续办及安装副本更新回滚试用。日常安装未切换。
+- 测试：3 个独立会话参与。调研勘误重试保留两条活动，账单续办与重试为 5 → 6 → 6 条。安装副本更新后 97 文件校验通过，回滚后 93 文件校验通过且与原包内容一致。
+- 工作区差异快照（非本轮归属）：.agent-workflow/30-records/current-status.md, .agent-workflow/30-records/work-items/W-20261222-2-0-0-trial-a/current-status.md, .agent-workflow/30-records/work-items/W-20261222-2-0-0-trial-a/validation-log.md

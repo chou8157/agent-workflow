@@ -114,7 +114,7 @@ def _candidates(states, gaps):
             ended[child] = child if status in ('completed', 'archived') else ended.get(current)
             if status == 'in_progress' and ended[child]:
                 gaps.append(f'{child} 仍在进行，父项 {ended[child]} 已结束，请复核双方状态。')
-            blocked[child] = status == 'blocked' or blocked.get(current, False)
+            blocked[child] = status in ('planned', 'blocked') or blocked.get(current, False)
             current = child
     return [name for name, state in states.items()
             if state['status'] == 'in_progress' and name not in parents and not blocked[name]]
@@ -133,14 +133,16 @@ def _choose(states, requested, status_only, result):
         if states[requested]['status'] in ('planned', 'completed', 'archived'):
             return 'reference', requested, '只查阅指定项，不启动、重开或更改状态。'
         if not candidates:
-            return 'blocked', requested, '指定项或其父项已受阻，只查阅阻塞与恢复条件。'
+            return 'blocked', requested, '指定项受阻或父项尚未启动、已受阻，只查阅阻塞与恢复条件。'
         return 'resume', requested, '按指定工作项定位上下文。'
     result['candidates'] = candidates
     if len(candidates) == 1:
         return 'resume', candidates[0], '仅有一个进行中且父链未受阻的叶子项。'
     if candidates:
         return 'choose', None, '有多个进行中的叶子项，请确认目标后用 --item 指定。'
-    if any(state['status'] == 'blocked' for state in states.values()):
+    if (any(state['status'] == 'blocked' for state in states.values()) or
+            any(state['status'] == 'in_progress' and state['parent'] and
+                states[state['parent']]['status'] == 'planned' for state in states.values())):
         return 'blocked', None, '无可接手叶子项，请核对受阻项、父项依赖和恢复条件。'
     if any(state['status'] == 'in_progress' for state in states.values()):
         return 'idle', None, '仅有父项在进行，请核对待办和整体验收，等待指定目标。'
@@ -163,13 +165,14 @@ def _entry(result, project, path, purpose, *, directory=False, optional=False):
         result['context'].append(dict(path=relative, purpose=purpose))
 
 
-def _evidence(result, project, item, state):
-    """只定位本项的 Markdown 引用。保留数组下标，不按日期推断有效性。"""
+def _evidence(result, project, item, state, *, verify=None):
+    """定位本项的 Markdown 引用。仅跨端显式核对时读取通过路径检查的正文。"""
     source = str(task_context.state_path(item).relative_to(project)) + '#/activity_records'
     records = state.get('activity_records')
     if not isinstance(records, list) or not records:
         result['gaps'].append(f'{source} 暂无可列的活动依据，请核对进展原文。')
-        return
+        return False
+    complete = True
     if len(records) > 3:
         result['gaps'].append(f'{source} 共 {len(records)} 条，按存储顺序仅列末 3 条的引用。')
     for index in range(max(0, len(records) - 3), len(records)):
@@ -178,6 +181,7 @@ def _evidence(result, project, item, state):
         pointer = f'{source}/{index}/evidence_refs'
         if not isinstance(refs, list) or not refs:
             result['gaps'].append(f'{pointer} 缺少依据。')
+            complete = False
             continue
         for offset, ref in enumerate(refs):
             location = f'{pointer}/{offset}'
@@ -194,10 +198,18 @@ def _evidence(result, project, item, state):
                 _regular(project / relative)
             except (OSError, TypeError, KeyError, ValueError):
                 result['gaps'].append(f'{location} 引用缺失、格式异常或超出本项安全范围，未展开。')
+                complete = False
                 continue
             status = record.get('status')
-            result['evidence'].append(dict(source=location, path=str(relative), line_start=first, line_end=last,
-                                           activity_status=status if status in task_context.VALID_STATUSES else None))
+            entry = dict(source=location, path=str(relative), line_start=first, line_end=last,
+                         activity_status=status if status in task_context.VALID_STATUSES else None)
+            if verify is not None:
+                entry['verified'] = verify(project / relative, ref)
+                if not entry['verified']:
+                    complete = False
+                    result['gaps'].append(f'{location} 证据变化或无法校验，请核对原文。')
+            result['evidence'].append(entry)
+    return complete
 
 
 def resume_context(project: Path, item_id: str | None = None, *, status_only: bool = False) -> dict:

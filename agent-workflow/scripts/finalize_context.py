@@ -2,6 +2,7 @@
 """开发任务结束时收口已发生的低风险事实。"""
 from __future__ import annotations
 import argparse, hashlib, json, os, re, stat, subprocess, sys
+from contextlib import ExitStack
 from datetime import datetime, timezone
 from pathlib import Path
 import task_context
@@ -298,8 +299,9 @@ def _preflight(root):
             continue
         if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
             raise FinalizeRefusal(f"工作项路径异常：{path}，请核对文件类型和链接")
-        if name in ('current-status.md', 'validation-log.md'):
+        if name in (task_context.STATE_FILENAME, 'current-status.md', 'validation-log.md'):
             _require_writable(path, info)
+        if name in ('current-status.md', 'validation-log.md'):
             try:
                 with path.open(encoding='utf-8') as stream:
                     for line in stream:
@@ -496,13 +498,21 @@ def _run_plan(project, item, plan, payload, activity, receipt=None):
     return result
 
 
-def _locked(project, item, payload, activity, recover):
+def _locked(project, item, payload, activity, recover, handoff_package=None):
     request = transaction.identity(payload)
     pending = transaction.load(item, request)
     if pending is not None:
         plan, receipt = pending
+        if 'handoff_package' in plan and plan['handoff_package'] != handoff_package:
+            raise FinalizeRefusal('跨端收口须使用相同运行包，重新核对交接快照和权限后续办')
         if not recover:
             raise FinalizeRefusal('上次收口未完成，请核对原输入并使用 --recover 续办')
+        if handoff_package is not None and plan['version'] == 1:
+            # 单端中断后第一次由跨端续办。在任何业务写入前保留跨端保护，二次中断也不能降级。
+            transaction.verify(plan, transaction.targets(item, plan['key'], True))
+            plan.update(version=2, handoff_package=handoff_package, input=payload,
+                        handoff_target=transaction.identity(str(item.resolve())))
+            receipt = transaction.save(item, plan, receipt)
         return _run_plan(project, item, plan, payload, activity, receipt)
     if activity is None:
         key, files = _legacy_target(project, item, payload)
@@ -519,9 +529,20 @@ def _locked(project, item, payload, activity, recover):
         existing = activity.replay(target, request)
         if existing:
             return existing
+        if handoff_package is not None:
+            status = task_context.read_state(item)['status']
+            if status == 'blocked':
+                raise FinalizeRefusal('工作项受阻，请先复核恢复条件并显式解除阻塞')
+            if status != 'in_progress':
+                raise FinalizeRefusal('交接时该项仅供查阅，请先核实是否获准启动、重开或另建工作项')
     plan = {'version': 1, 'request': request, 'item': item.name, 'key': key, 'files': files, 'time': now_iso()}
     # 仅暂存将要记入本次收口的原始参数，供新会话只读复核。提交后随回执移除。
     plan['input'] = payload
+    if handoff_package is not None:
+        # 旧组合程序仅识别 v1，不能让它忽略跨端保护后续写。
+        plan['version'] = 2
+        plan['handoff_package'] = handoff_package
+        plan['handoff_target'] = transaction.identity(str(item.resolve()))
     if activity is not None:
         plan['operation_id'] = activity.inputs['id']
     else:
@@ -530,7 +551,7 @@ def _locked(project, item, payload, activity, recover):
 
 
 def finalize(project: Path, item_id: str, summary: str, tests: list[str] | None = None,
-             *, recover=False, activity=None) -> dict[str, object]:
+             *, recover=False, activity=None, handoff_guard=None) -> dict[str, object]:
     if not summary.strip():
         raise FinalizeRefusal('收口摘要不能为空，请提供实际进展')
     if '\x00' in summary or any('\x00' in test for test in tests or []):
@@ -541,18 +562,49 @@ def finalize(project: Path, item_id: str, summary: str, tests: list[str] | None 
         payload['activity'] = activity.inputs
     try:
         item = _item_root(project, item_id)
+        review = handoff_guard() if handoff_guard else None  # 只读或快照失效时，不创建工作项锁。
+        replay_target = None
+        if review and review['decision'] != 'recover':
+            key = fingerprint_for({'item': item_id, 'operation': activity.inputs['id']})
+            target = transaction.targets(item, key, True)['progress']
+            task_context.require_local_directory(target.parent)
+            if os.path.lexists(target):
+                # 已有进展只可核对原操作。全量产物预检放在锁外，锁内不允许回退到新写入。
+                _preflight(item)
+                replay_target = target
+            elif review['decision'] == 'blocked':
+                raise FinalizeRefusal('工作项受阻，请先复核恢复条件并显式解除阻塞')
+            elif review['decision'] == 'reference':
+                raise FinalizeRefusal('交接时该项仅供查阅，请先核实是否获准启动、重开或另建工作项')
         lock = task_context.state_lock_path(task_context.state_path(item))
         # 新检出或旧项目可能还没有锁文件。先只读预检，拒绝时不留下新文件。
         # 若期间已有其他写入器建锁，必须在同一把锁内重新判断。
-        if not os.path.lexists(lock):
+        if replay_target is None and not os.path.lexists(lock):
             try:
                 _preflight(item)
             except (ValueError, OSError):
                 if not os.path.lexists(lock):
                     raise
-        with task_context.item_write(project, item, recover=recover):
-            _preflight(_item_root(project, item_id))
-            result = _locked(project, item, payload, activity, recover)
+        with task_context.item_write(project, item, recover=recover), ExitStack() as parents:
+            package = None
+            if review:
+                # 父项只取共享锁。发生竞争立即退出，不在持有子项锁时等待父项。
+                for row in review['chain'][1:]:
+                    parent = item.parent / row['id']
+                    task_context.require_local_directory(parent)
+                    parents.enter_context(task_context.state_lock(task_context.state_path(parent), timeout=0, shared=True))
+                package = handoff_guard()['runtime']['content_sha256']
+            if replay_target is not None:
+                task_context.require_idle_item(item)
+                task_context.require_local_directory(replay_target.parent)
+                result = activity.replay(replay_target, transaction.identity(payload))
+                if result is None:
+                    raise FinalizeRefusal('收口目标已存在但没有对应活动，请核对原文')
+                if review['decision'] == 'blocked':
+                    return result  # 不触发父链同步或外部登记。
+            else:
+                _preflight(_item_root(project, item_id))
+                result = _locked(project, item, payload, activity, recover, package)
     except ValueError as error:
         if isinstance(error.__cause__, OSError) and not isinstance(error, FinalizeRefusal):
             raise error.__cause__

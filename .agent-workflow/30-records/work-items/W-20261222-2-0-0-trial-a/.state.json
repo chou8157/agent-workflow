@@ -2,11 +2,11 @@
   "id": "W-20261222-2-0-0-trial-a",
   "title": "2.0.0 阶段 2 可靠收口与试用 A",
   "type": "迭代",
-  "status": "in_progress",
+  "status": "completed",
   "parent": null,
   "created_at": "2026-12-22T14:17:37+08:00",
-  "updated_at": "2026-12-22T16:15:40+08:00",
-  "completed_at": null,
+  "updated_at": "2026-12-22T16:48:52+08:00",
+  "completed_at": "2026-12-22T16:48:52+08:00",
   "blocked_reason": null,
   "completed_at_unknown": false,
   "activity_records": [
@@ -34,6 +34,21 @@
         {
           "path": ".agent-workflow/30-records/work-items/W-20261222-2-0-0-trial-a/progress/finalize-ddd86b23a38e6f43.md",
           "sha256": "557163fe6ee09d514157ad46c20997d73442735e0e8baccbe34578d0758b3004",
+          "line_start": 6,
+          "line_end": 7,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "activity-d385555fef6fe2b72d028194",
+      "date": "2026-12-22",
+      "summary": "Agent 已完成换会话接手、补充勘误、中断续办及安装副本更新回滚试用。日常安装未切换。",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261222-2-0-0-trial-a/progress/finalize-466575c88dde26dc.md",
+          "sha256": "bbd460f262a739aea05d25ea98d3a9361b455aa10cbec4b1da81b0b3630c591e",
           "line_start": 6,
           "line_end": 7,
           "hash_scope": "lines"

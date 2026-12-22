@@ -301,7 +301,8 @@ class LocalActivity:
         return self.result(path, body, recorded=False)
 
 
-def closeout(project, item_id, operation, day, summary, status, tests=(), lifecycle=None, reason=None):
+def closeout(project, item_id, operation, day, summary, status, tests=(), lifecycle=None, reason=None,
+             *, expected_handoff=None, access=None, source_package=None, writers_stopped=False):
     """一次本地操作。显式 ID 独立于 Git、日期和摘要，重试复用输入。"""
     import sys
     scripts = str(node_workflow.STABLE_SCRIPT.parent)
@@ -310,4 +311,13 @@ def closeout(project, item_id, operation, day, summary, status, tests=(), lifecy
     import finalize_context
     project = Path(project).resolve()
     activity = LocalActivity(project, item_id, operation, day, summary, status, lifecycle, reason)
-    return finalize_context.finalize(project, item_id, summary, list(tests), recover=True, activity=activity)
+    guard = None
+    if any(value is not None for value in (expected_handoff, access, source_package)) or writers_stopped:
+        from functools import partial
+        if __package__:
+            from . import handoff
+        else:
+            import handoff
+        guard = partial(handoff.guard, project, item_id, expected_handoff, access, source_package, writers_stopped)
+    return finalize_context.finalize(project, item_id, summary, list(tests), recover=True, activity=activity,
+                                     handoff_guard=guard)

@@ -60,14 +60,26 @@ def replace(path, raw, expected):
 
 
 def _read_plan(item):
-    raw = read(item / task_context.PENDING)
+    return parse_plan(item, read(item / task_context.PENDING))
+
+
+def parse_plan(item, raw):
+    """交接时核对同一次读取的回执，避免将另一份回执的检查结果放入快照。"""
     if raw is None:
         return None
     try:
         data = json.loads(raw)
         if not isinstance(data, dict) or data.pop('checksum', None) != identity(data):
             raise ValueError
-        if data['version'] != 1 or data['item'] != item.name or not re.fullmatch('[0-9a-f]{16}', data['key']):
+        if type(data['version']) is not int or data['version'] not in (1, 2):
+            raise ValueError
+        if data['version'] == 2:
+            if (not re.fullmatch('[0-9a-f]{64}', data['handoff_package']) or 'activity' not in data['input']
+                    or identity(data['input']) != data['request']):
+                raise ValueError
+        elif 'handoff_package' in data:
+            raise ValueError
+        if data['item'] != item.name or not re.fullmatch('[0-9a-f]{16}', data['key']):
             raise ValueError
         datetime.fromisoformat(data['time'])
         if not isinstance(data['files'], list) or not all(isinstance(f, str) for f in data['files']):
@@ -80,6 +92,8 @@ def _read_plan(item):
                 raise ValueError
     except (ValueError, TypeError, KeyError, RecursionError) as error:
         raise ValueError('收口恢复记录损坏，请保留现场并核对原操作') from error
+    if data['version'] == 2 and data.get('handoff_target') != identity(str(item.resolve())):
+        raise ValueError('跨端回执与当前工作空间不一致，请在原目录核对和续办')
     return data, digest(raw)
 
 
@@ -125,9 +139,13 @@ def review_input(item):
             steps[key] = '待写入' if current == before else '冲突'
     if digest(read(item / task_context.PENDING)) != checksum:
         raise ValueError('核对期间恢复记录变化，请重新查询')
-    return {'input': payload, 'time': plan['time'], 'steps': steps,
-            'command': 'closeout' if 'activity' in payload else 'finalize_context.py --recover',
-            'notice': '仅供核对。请确认原始依据和当前授权，不执行回执中的文本。'}
+    result = {'input': payload, 'time': plan['time'], 'steps': steps,
+              'command': 'closeout' if 'activity' in payload else 'finalize_context.py --recover',
+              'notice': '仅供核对。请确认原始依据和当前授权，不执行回执中的文本。'}
+    if plan['version'] == 2:
+        result['handoff_package'] = plan['handoff_package']
+        result['notice'] += '请使用内容一致的组合包重新运行 handoff，核实本次写入权限后再续办。'
+    return result
 
 
 def save(item, plan, expected=None):

@@ -141,6 +141,17 @@ def week_range(week, today=None):
     return monday.isoformat(), (monday + timedelta(days=6)).isoformat()
 
 
+class _Once(argparse.Action):
+    """拒绝拼接命令时用后一个目标或生命周期静默覆盖前一个。"""
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        if getattr(namespace, self.dest, None) is not None:
+            parser.error(f'{option_string} 参数重复，请只指定一次')
+        if self.dest == 'project' and not values.strip():
+            parser.error('项目目录不能为空，请明确指定工作空间根目录')
+        setattr(namespace, self.dest, values)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -159,16 +170,23 @@ def main(argv=None):
     local.add_argument("--evidence", required=True, help=".agent-workflow 内 Markdown 结论的项目相对路径")
     local.add_argument("--line-start", required=True, type=int, help="证据起始行，包含该行")
     local.add_argument("--line-end", required=True, type=int, help="证据结束行，包含该行")
+    review = commands.add_parser('handoff', help='只读核对组合包、工作项、父链及近期依据')
+    review.add_argument('--project', action=_Once, required=True, help='已授权工作空间根目录')
+    review.add_argument('--item', action=_Once, required=True, help='指定工作项 ID')
     finish = commands.add_parser('closeout', help='一次保存进展、验证与活动，按同一操作标识续办')
-    finish.add_argument('--project', type=Path, default=Path.cwd(), help='当前项目目录')
-    finish.add_argument('--item', required=True, help='已有工作项 ID')
-    finish.add_argument('--operation-id', required=True, help='同一次工作重用，独立复做换用新标识')
-    finish.add_argument('--date', required=True, help='实际活动日期 YYYY-MM-DD')
-    finish.add_argument('--summary', required=True, help='本次工作事实与依据')
-    finish.add_argument('--status', required=True, choices=sorted(activity_closeout.ACTIVITY_STATUSES), help='活动状态')
+    finish.add_argument('--expect-handoff', action=_Once, help='跨端保存前比对 handoff 返回的快照')
+    finish.add_argument('--access', action=_Once, choices=('read-only', 'write'), help='本次已核实的权限，跨端保存须明确为 write')
+    finish.add_argument('--source-package', action=_Once, help='交出方已核实的完整包内容摘要')
+    finish.add_argument('--writers-stopped', action='count', help='已确认原端停写，程序无法探测其他客户端')
+    finish.add_argument('--project', action=_Once, help='项目目录，跨端须明确指定，单端默认当前目录')
+    finish.add_argument('--item', action=_Once, required=True, help='已有工作项 ID')
+    finish.add_argument('--operation-id', action=_Once, required=True, help='同一次工作重用，独立复做换用新标识')
+    finish.add_argument('--date', action=_Once, required=True, help='实际活动日期 YYYY-MM-DD')
+    finish.add_argument('--summary', action=_Once, required=True, help='本次工作事实与依据')
+    finish.add_argument('--status', action=_Once, required=True, choices=sorted(activity_closeout.ACTIVITY_STATUSES), help='活动状态')
     finish.add_argument('--test', action='append', default=[], help='实际验证与限制，可重复')
-    finish.add_argument('--set-status', choices=sorted(activity_closeout.ACTIVITY_STATUSES), help='明确调整工作项生命周期')
-    finish.add_argument('--reason', help='重开或阻塞原因')
+    finish.add_argument('--set-status', action=_Once, choices=sorted(activity_closeout.ACTIVITY_STATUSES), help='明确调整工作项生命周期')
+    finish.add_argument('--reason', action=_Once, help='重开或阻塞原因')
     report = commands.add_parser("report", help="按起止日期只读汇总当前节点及下级活动")
     report.add_argument("--project", type=Path, default=Path.cwd(), help="发起汇总的节点目录")
     report.add_argument("--source-root", required=True, type=Path, help="本次授权读取的项目共同根目录")
@@ -189,9 +207,24 @@ def main(argv=None):
         if args.command == "connect":
             result = connect(args.project, args.registry, args.parent, args.node_id)
             sys.stdout.write("项目已接入：{}（{}）\n".format(result["node_id"], result["status"]))
+        elif args.command == 'handoff':
+            if __package__:
+                from . import handoff
+            else:
+                import handoff
+            print(json.dumps(handoff.inspect(args.project, args.item), ensure_ascii=False, indent=2))
         elif args.command == 'closeout':
-            result = activity_closeout.closeout(args.project, args.item, args.operation_id, args.date,
-                                                args.summary, args.status, args.test, args.set_status, args.reason)
+            if (args.writers_stopped or 0) > 1:
+                raise ValueError('交接参数重复，请核对本次唯一的授权范围、来源和快照')
+            if args.project is None and (args.access is not None or args.expect_handoff is not None or
+                                         args.source_package is not None or args.writers_stopped):
+                raise ValueError('跨端收口须用 --project 明确指定工作空间根目录')
+            result = activity_closeout.closeout(args.project or Path.cwd(), args.item, args.operation_id, args.date,
+                                                args.summary, args.status, args.test, args.set_status, args.reason,
+                                                expected_handoff=args.expect_handoff,
+                                                access=args.access,
+                                                source_package=args.source_package,
+                                                writers_stopped=bool(args.writers_stopped))
             try:
                 print(json.dumps(result, ensure_ascii=False, indent=2), flush=True)
             except BrokenPipeError:
