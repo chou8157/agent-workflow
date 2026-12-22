@@ -13,7 +13,7 @@ POLICY_MARKER = '<!-- agent-workflow:artifact-policy-v7 -->'
 WORKFLOW_DIR = '.agent-workflow'
 SUGGESTION = re.compile(r'.+\.agent-workflow-v[0-9]+-suggestion')
 POLICY_TEXT = (POLICY_MARKER + '\n工作项 progress/ 仅保存可读 Markdown 阶段结论；'
-               '原始日志、机器输出和临时脚本使用系统临时目录，不默认归档。'
+               '原始日志、机器输出和临时脚本仅在授权允许时暂存于系统临时目录，不默认归档。'
                '只有用户明确要求保存的原始证据可放到工作项同级 evidence/，'
                '其 README.md 表格必须列出精确路径、用户授权、用途、保留至、敏感性和 SHA-256。'
                '检查和收口只诊断或阻断，不自动删除历史资料；.state.json 等正式状态文件保持原用途。')
@@ -179,7 +179,7 @@ def inspect_work_item(item, today=None):
         for path in files.values():
             if path.suffix != '.md':
                 _issue(issues, 'progress_artifact_forbidden', path,
-                       'progress/ 只允许 Markdown；临时输出放系统临时目录，用户授权证据放同级 evidence/。')
+                       'progress/ 只允许 Markdown。临时输出仅在授权允许时暂存于系统临时目录，用户授权证据放同级 evidence/。')
             else:
                 try:
                     content = path.read_text(encoding='utf-8')

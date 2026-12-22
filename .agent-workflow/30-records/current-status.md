@@ -4,14 +4,14 @@
 
 ```yaml
 project_status: maintenance
-current_phase: iteration_2_0_0_trial_b
-primary_work_item: W-20261222-2-0-0-trial-b
+current_phase: iteration_2_0_0_trial_b_verified
+primary_work_item: null
 updated_at: 2026-12-22
 ```
 
 ## 当前结论
 
-- 2026-12-22 [阶段 3 试用 B](work-items/W-20261222-2-0-0-trial-b/current-status.md)已完成[独立盲接与故障复验](work-items/W-20261222-2-0-0-trial-b/progress/002-独立盲接与故障复验.md)。[全量回归](work-items/W-20261222-2-0-0-trial-b/validation-log.md)通过 1,970 项，零跳过。DSH 客户端已由独立 Codex 子 Agent 逐轮操作，DeepSeek 模型自主交接待验，暂不评定 L2。
+- 2026-12-22 [阶段 3 试用 B](work-items/W-20261222-2-0-0-trial-b/current-status.md)完成。`fd82bf9` 后完成[实际模型双向交接](work-items/W-20261222-2-0-0-trial-b/progress/003-实际模型双向交接.md)。Codex 和本次 DSH 配置达到手动接入 L2。[全量回归](work-items/W-20261222-2-0-0-trial-b/validation-log.md)通过 1,970 项，零跳过。下一阶段为工作空间备份与迁移恢复。
 - 2026-12-22 [阶段 2 试用 A](work-items/W-20261222-2-0-0-trial-a/current-status.md)完成单端内部验证。[独立使用复验](work-items/W-20261222-2-0-0-trial-a/progress/003-独立实用验收与修复.md)全量测试 1,930 项通过，零跳过。检查点 `8e8314b` 后，Agent 已用隔离副本[复核换会话接手、中断恢复和程序更新回滚](work-items/W-20261222-2-0-0-trial-a/validation-log.md#检查点后隔离试用)。日常安装未切换。
 - 2026-12-22 [阶段 1 专项审查和隔离验收](work-items/W-20261222-2-0-0-write-safety/progress/003-专项代码审查与验收.md)完成。[全量回归](work-items/W-20261222-2-0-0-write-safety/validation-log.md#专项审查复验-2026-12-22)通过 1,768 项、环境跳过 38 项。本地检查点 `b533e71`，阶段 1 开发工作项已结束。
 - 2026-12-22 已保存 [2.0.0 迭代方案](../../docs/plans/2.0.0-iteration-plan.md)（[HTML 阅读版](../../docs/plans/2.0.0-iteration-plan.html)）。[阶段 0 评审](work-items/W-20261222-2-0-0-planning/current-status.md)已完成。`2.0.0` 为规划代号，[阶段 1](work-items/W-20261222-2-0-0-write-safety/current-status.md)已获准开发与隔离验证。各阶段共用 `feat-2-0-0-experiment`，见[实验开发与预发布策略](decision-log.md#2026-12-22---200-实验开发与预发布策略)。

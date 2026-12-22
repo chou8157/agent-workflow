@@ -7,7 +7,7 @@
 1. `AGENTS.md`
 2. `.agent-workflow/README.md`
 3. `.agent-workflow/30-records/current-status.md`（项目公共状态）
-4. 选择目标工作项后，读取 `30-records/work-items/<ID>/README.md`、`current-status.md` 和 `work-item.md`。
+4. 选定工作项后，在 `.agent-workflow/30-records/work-items/<ID>/` 下依次读 `README.md`、`current-status.md` 和 `work-item.md`。
 
 工作项生命周期状态以同目录 `.state.json` 为准；`current-status.md` 只解释当前阶段、进展、阻塞和下一步。
 
@@ -17,12 +17,20 @@
 
 ## 工作项选择
 
-用当前包 `python3 -B "$SKILL_ROOT/scripts/resume_context.py" "$PROJECT"` 定位。仅查状态加 `--status`，指定任务用 `--item W-…`。可选 `--json`。发现未完成收口先核对原操作与最新授权，按 `finalize-mode.md` 续办。定位只返回资料入口和缺口，证据仍须按需核验。
+用当前包 `python3 -B "$SKILL_ROOT/scripts/resume_context.py" "$PROJECT"` 自动定位。以下三个选项互斥，一次只用一个。
+
+- `--status` 只看工作空间概况。
+- `--item W-ID` 查看指定工作项及父链。查该项状态也只用此选项。
+- `--recovery-input W-ID` 获准后只读核对未完成收口的原输入。按 `finalize-mode.md` 复核最新授权后再续办。
+
+定位结果可加 `--json`。根据返回的路径回读原文和所需证据。
 
 - 指定项直接定位。仅一个 `in_progress` 时告知并接手。父项仅汇总时定位唯一执行子项，同时核对父项目标。受阻项只查恢复条件。
 - 多个独立目标先询问，不展开详情。无进行中任务则展示待办，获准开发才建项。项目维护可保持项目级。
 
 ## 按需读取
+
+下列编号目录均在项目的 `.agent-workflow/` 下。先按项目入口和实际文件选择资料。最小项目可能没有 `20-gates/` 等可选目录，无需补建。若缺少项目明确要求的依据或检查，暂停相关步骤并说明缺口。
 
 - 涉及执行流程：读 `00-core/workflow.md`。
 - 涉及用户偏好：读 `00-core/preferences.md`。
