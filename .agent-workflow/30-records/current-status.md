@@ -4,14 +4,15 @@
 
 ```yaml
 project_status: maintenance
-current_phase: iteration_2_0_0_write_safety
-primary_work_item: W-20261222-2-0-0-write-safety
+current_phase: iteration_2_0_0_trial_a
+primary_work_item: W-20261222-2-0-0-trial-a
 updated_at: 2026-12-22
 ```
 
 ## 当前结论
 
-- 2026-12-22 [阶段 1 专项审查和隔离验收](work-items/W-20261222-2-0-0-write-safety/progress/003-专项代码审查与验收.md)完成。[全量回归](work-items/W-20261222-2-0-0-write-safety/validation-log.md#专项审查复验-2026-12-22)通过 1,768 项、环境跳过 38 项。可准备 A 轮只读体验。试用需隔离旧写入器和登记簿副本，阶段 2 的 #14 通过前不开放 A 轮写入。
+- 2026-12-22 [阶段 2 试用 A](work-items/W-20261222-2-0-0-trial-a/current-status.md)正在进行。[独立使用复验](work-items/W-20261222-2-0-0-trial-a/progress/003-独立实用验收与修复.md)覆盖单端恢复、跨月汇总、项目保护及备份恢复。含真实临时数据库的全量测试 1,930 项通过，零跳过。日常客户端体验待验。
+- 2026-12-22 [阶段 1 专项审查和隔离验收](work-items/W-20261222-2-0-0-write-safety/progress/003-专项代码审查与验收.md)完成。[全量回归](work-items/W-20261222-2-0-0-write-safety/validation-log.md#专项审查复验-2026-12-22)通过 1,768 项、环境跳过 38 项。本地检查点 `b533e71`，阶段 1 开发工作项已结束。
 - 2026-12-22 已保存 [2.0.0 迭代方案](../../docs/plans/2.0.0-iteration-plan.md)（[HTML 阅读版](../../docs/plans/2.0.0-iteration-plan.html)）。[阶段 0 评审](work-items/W-20261222-2-0-0-planning/current-status.md)已完成。`2.0.0` 为规划代号，[阶段 1](work-items/W-20261222-2-0-0-write-safety/current-status.md)已获准开发与隔离验证。各阶段共用 `feat-2-0-0-experiment`，见[实验开发与预发布策略](decision-log.md#2026-12-22---200-实验开发与预发布策略)。
 - 2026-12-21 [1.4.0 正式版](work-items/W-20261221-release-1-4-0/current-status.md)已合入 `main` 并设为 GitHub Latest。标签固定于 `c53145f`，结构 v7。三轮 CI、公开资产核对、1.3.0 和 beta.5 隔离更新回滚均通过。运行逻辑与 beta.5 一致，[问题后移](work-items/W-20261221-release-1-4-0/pending-fixes.md)。
 
@@ -30,7 +31,7 @@ updated_at: 2026-12-22
 
 1. [本机已更新至 beta.5](work-items/W-20261221-local-beta5-upgrade/current-status.md)，保留 beta.4 备份。本仓库无需迁移。外部项目升级和登记簿迁移另行安排。
 2. 下一轮按方案第 10 节分阶段推进 P0、P1，涵盖写入与历史保护、通用工作空间、文档减负、跨 Agent 接手及备份迁移。P2、P3 留在[候选能力记录](capability-ideas.md)。
-3. 阶段 1 等待复核。阶段 2 先验证[收口和活动重试 #14](fix-backlog/BUG-14-closeout-activity-replay.md)，再评估 A 轮写入。真实项目迁移和发行另行安排。
+3. 阶段 2 接下来用隔离副本开展真实 A 轮体验。先确认试用范围，隔离旧写入器与真实登记簿。优先核对[接手成本和证据变化](work-items/W-20261222-2-0-0-trial-a/progress/002-试用A接手与读取对照.md)。实际安装、外部项目迁移与发行另行安排。
 
 ## 本次版本的能力来源
 

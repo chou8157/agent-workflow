@@ -283,6 +283,10 @@ def check_project(project: Path, require_work_items: bool = False) -> list[Issue
                 continue
             if not item_path.is_dir():
                 continue
+            try:
+                task_context.require_idle_item(item_path)
+            except ValueError as error:
+                issues.append(Issue('pending_finalize', str(item_path.relative_to(project)), 'error', str(error)))
             state_file = item_path / STATE_FILENAME
             if not state_file.is_file():
                 if require_work_items or (enabled is not None and "work-items" in enabled):

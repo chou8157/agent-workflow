@@ -1,6 +1,6 @@
 # 遗留问题公共看板
 
-2026-12-22 [阶段 1 隔离验证](../work-items/W-20261222-2-0-0-write-safety/validation-log.md)已覆盖 #15、#11、#13、#17、#9、#10b、#10a 和 #7a，均在实验分支验证，尚未发布。#14 留阶段 2。#20 沿用原记录，发行状态另行对账。
+2026-12-22 [阶段 1 隔离验证](../work-items/W-20261222-2-0-0-write-safety/validation-log.md)已覆盖 #15、#11、#13、#17、#9、#10b、#10a 和 #7a，均在实验分支验证，尚未发布。#14 已通过[阶段 2 单端隔离验证](../work-items/W-20261222-2-0-0-trial-a/validation-log.md#v07-收口与活动重试)，尚未发布。#20 沿用原记录，发行状态另行对账。
 
 历史快照截至 2026-12-17 共 **22 条**，其中 **9 条待认领**（必须修 2、值得修 4、顺手修 3），另有 1 条已验证待发布。已有 5 条随 `1.4.0-beta.2`、7 条随 `1.4.0-beta.3` 预发布。稳定版仍为 `1.3.0`。
 
@@ -39,7 +39,7 @@
 | #11 | 收口遇到可预期的输入错误时输出 Python 调用栈 | 顺手修 | 已验证 | 1.4.0-beta.2 | — | [BUG-11](BUG-11-finalize-entry-traceback.md) | `W-20261222-2-0-0-write-safety` | [阶段 1 隔离验证](../work-items/W-20261222-2-0-0-write-safety/validation-log.md#v07-收口)、[实测](BUG-11-finalize-entry-traceback.md#验证记录) | 保持退出码 1 和成功输出格式。 |
 | #12 | 登记簿 CLI 参数帮助不足，人读输出难以区分登记结果 | 顺手修 | 已随版本发布 | 1.4.0-beta.2 | 1.4.0-beta.3（预发布） | [BUG-12](BUG-12-cli-output-conformance.md) | `W-20261215-global-registry-evolution` | [修复验证](BUG-12-cli-output-conformance.md#验证记录) | 限登记簿，保留 JSON 协议与前置参数用法。 |
 | #13 | 审批后手改正文仍可沿用原审批发布 | 必须修 | 已验证 | 1.4.0-beta.2 | — | [BUG-13](BUG-13-approval-content-binding.md) | `W-20261222-2-0-0-write-safety` | [阶段 1 隔离验证](../work-items/W-20261222-2-0-0-write-safety/validation-log.md#v08-交付)、[实测](BUG-13-approval-content-binding.md#验证记录) | 与 #4 分开，明确历史审批缺少正文摘要时的处理。 |
-| #14 | 收口和记活动整组重试会重复计入汇总 | 值得修 | 待认领 | 1.4.0-beta.2 | — | [BUG-14](BUG-14-closeout-activity-replay.md) | — | [实测](BUG-14-closeout-activity-replay.md#验证记录) | 区分同一次操作重试和真实的后续工作。 |
+| #14 | 收口和记活动整组重试会重复计入汇总 | 值得修 | 已验证 | 1.4.0-beta.2 | — | [BUG-14](BUG-14-closeout-activity-replay.md) | `W-20261222-2-0-0-trial-a` | [阶段 2 隔离验证](../work-items/W-20261222-2-0-0-trial-a/validation-log.md#v07-收口与活动重试)、[实测](BUG-14-closeout-activity-replay.md#验证记录) | 区分同一次操作重试和真实的后续工作。 |
 | #15 | 收口覆盖 Markdown 围栏中的用户示例 | 必须修 | 已验证 | 1.4.0-beta.2 | — | [BUG-15](BUG-15-finalize-overwrites-example.md) | `W-20261222-2-0-0-write-safety` | [阶段 1 隔离验证](../work-items/W-20261222-2-0-0-write-safety/validation-log.md#v07-收口)、[实测](BUG-15-finalize-overwrites-example.md#验证记录) | 只更新明确受管的摘要位置。 |
 | #16 | 登记簿迁回曾用路径时 last_seen 未更新 | 值得修 | 已随版本发布 | 1.4.0-beta.2 | 1.4.0-beta.3（预发布） | [BUG-16](BUG-16-path-history-last-seen.md) | `W-20261215-global-registry-evolution` | [修复验证](BUG-16-path-history-last-seen.md#验证记录) | 核对历史时间，保持身份和当前路径正确。 |
 | #17 | 批准或发布写入中断后交付元数据损坏，原 ID 无法直接重试 | 值得修 | 已验证 | 1.4.0-beta.2 | — | [BUG-17](BUG-17-delivery-partial-write.md) | `W-20261222-2-0-0-write-safety` | [阶段 1 隔离验证](../work-items/W-20261222-2-0-0-write-safety/validation-log.md#v08-交付)、[实测](BUG-17-delivery-partial-write.md#验证记录) | 与 #9 分开，写入协议变更须单独评估。 |

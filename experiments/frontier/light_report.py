@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import os
 from pathlib import Path
+import stat
 import sys
 import tempfile
 
@@ -19,14 +20,29 @@ else:
 
 
 def _outside(path, source_root, registry=None, sources=()):
-    requested = Path(os.path.abspath(os.fspath(path)))
-    path = Path(path).resolve()
-    source_root = Path(source_root).resolve()
+    path = Path(path)
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        pass  # 允许新建外部报告。
+    else:
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            raise ValueError('报告输出目标须为普通文件，不能是符号链接或多重硬链接')
+    requested = Path(os.path.abspath(path))
+    path = path.resolve()
+    # 其他项目不在已读来源中。核对请求路径和父目录别名的真实落点，无需打开其他项目。
+    node_files = {node_workflow.IDENTITY, node_workflow.NODE_BACKUP, node_workflow.EXIT_BACKUP}
+    for target in (requested, path):
+        if (target.name.casefold() in node_files or
+                any(part.casefold() in {'.agent-workflow', '.agent-workflow-shared'} for part in target.parts)):
+            raise ValueError('派生报告不能覆盖工作流目录、节点身份或备份')
     home = node_workflow.GlobalRegistry().home
     if path == home or home in path.parents:
         raise ValueError('派生报告不能覆盖中央登记簿或维护资料')
-    if path == source_root or source_root in path.parents:
-        raise ValueError("派生报告必须写在授权来源目录之外")
+    if source_root is not None:
+        source_root = Path(source_root).resolve()
+        if path == source_root or source_root in path.parents:
+            raise ValueError("派生报告必须写在授权来源目录之外")
     protected = [Path(source["path"]) for source in sources]
     # 只使用已读上下文及后端路径约定；不连接关系库，也不扫描额外目录。
     if registry:
@@ -61,13 +77,12 @@ def _verify_result(result, source_root):
 
 
 def write_report(report, destination, *, source_root=None, registry=None, sources=(), result=None):
-    """原子写入；提供 source_root 时额外保护已知来源与关系资料。"""
+    """只原子写入独立报告文件。提供 source_root 时额外保护已知来源与关系资料。"""
     if source_root is None and (registry is not None or sources):
         raise ValueError("受保护的报告保存必须明确提供 source_root")
     requested = Path(destination)
     sources = tuple(sources)
-    destination = (_outside(requested, source_root, registry, sources)
-                   if source_root is not None else requested.resolve())
+    destination = _outside(requested, source_root, registry, sources)
     destination.parent.mkdir(parents=True, exist_ok=True)
     descriptor, temporary = tempfile.mkstemp(prefix=destination.name + ".", dir=str(destination.parent))
     try:
@@ -75,10 +90,9 @@ def write_report(report, destination, *, source_root=None, registry=None, source
             stream.write(report)
             stream.flush()
             os.fsync(stream.fileno())
-        if source_root is not None:
-            checked = _outside(requested, source_root, registry, sources)
-            if checked != destination:
-                raise ValueError("报告输出路径在保存期间发生变化，请核对后重试")
+        checked = _outside(requested, source_root, registry, sources)
+        if checked != destination:
+            raise ValueError("报告输出路径在保存期间发生变化，请核对后重试")
         if result is not None:
             _verify_result(result, source_root)
         os.replace(temporary, str(destination))
@@ -120,9 +134,12 @@ def generate(project, source_root, denied=(), start_date=None, end_date=None,
         result['coverage_domain'] = '仅当前项目的工作项状态，未检查关系、日期窗口和历史证据正文'
         node_id = result["origin_node_id"]
         result["presentations"] = {node_id: result["presentation"]}
+        failed = {}
+        if result["status"] != "full":
+            failed[node_id] = node_workflow.gap_reason(result["gaps"], "原始工作项文档缺失或损坏")
         result["coverage"] = {"expected": [node_id], "visited": [node_id],
                               "succeeded": [node_id] if result["status"] == "full" else [],
-                              "failed": {} if result["status"] == "full" else {node_id: "原始工作项文档缺失或损坏"},
+                              "failed": failed,
                               "skipped": {}}
         result["gaps"] = {node_id: result["gaps"]} if result["gaps"] else {}
         # 本地报告不连接关系库；仅保留已知库路径以防输出文件覆盖它。

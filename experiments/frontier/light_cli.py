@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from datetime import date, timedelta
 from pathlib import Path
 import sys
@@ -158,6 +159,16 @@ def main(argv=None):
     local.add_argument("--evidence", required=True, help=".agent-workflow 内 Markdown 结论的项目相对路径")
     local.add_argument("--line-start", required=True, type=int, help="证据起始行，包含该行")
     local.add_argument("--line-end", required=True, type=int, help="证据结束行，包含该行")
+    finish = commands.add_parser('closeout', help='一次保存进展、验证与活动，按同一操作标识续办')
+    finish.add_argument('--project', type=Path, default=Path.cwd(), help='当前项目目录')
+    finish.add_argument('--item', required=True, help='已有工作项 ID')
+    finish.add_argument('--operation-id', required=True, help='同一次工作重用，独立复做换用新标识')
+    finish.add_argument('--date', required=True, help='实际活动日期 YYYY-MM-DD')
+    finish.add_argument('--summary', required=True, help='本次工作事实与依据')
+    finish.add_argument('--status', required=True, choices=sorted(activity_closeout.ACTIVITY_STATUSES), help='活动状态')
+    finish.add_argument('--test', action='append', default=[], help='实际验证与限制，可重复')
+    finish.add_argument('--set-status', choices=sorted(activity_closeout.ACTIVITY_STATUSES), help='明确调整工作项生命周期')
+    finish.add_argument('--reason', help='重开或阻塞原因')
     report = commands.add_parser("report", help="按起止日期只读汇总当前节点及下级活动")
     report.add_argument("--project", type=Path, default=Path.cwd(), help="发起汇总的节点目录")
     report.add_argument("--source-root", required=True, type=Path, help="本次授权读取的项目共同根目录")
@@ -178,6 +189,17 @@ def main(argv=None):
         if args.command == "connect":
             result = connect(args.project, args.registry, args.parent, args.node_id)
             sys.stdout.write("项目已接入：{}（{}）\n".format(result["node_id"], result["status"]))
+        elif args.command == 'closeout':
+            result = activity_closeout.closeout(args.project, args.item, args.operation_id, args.date,
+                                                args.summary, args.status, args.test, args.set_status, args.reason)
+            try:
+                print(json.dumps(result, ensure_ascii=False, indent=2), flush=True)
+            except BrokenPipeError:
+                # 阻止解释器退出时再次刷新断开的管道，调用方可按原操作核对。
+                with open(os.devnull, 'w') as sink:
+                    os.dup2(sink.fileno(), sys.stdout.fileno())
+                print('本地收口已保存，输出管道中断，请用相同操作标识核对结果', file=sys.stderr)
+                return 2
         elif args.command == "record":
             result = record(args.project, args.item, args.date, args.summary, args.status,
                             args.evidence, args.line_start, args.line_end, args.id)

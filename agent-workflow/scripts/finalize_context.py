@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """开发任务结束时收口已发生的低风险事实。"""
 from __future__ import annotations
-import argparse, hashlib, json, os, re, stat, subprocess, sys, tempfile
+import argparse, hashlib, json, os, re, stat, subprocess, sys
 from datetime import datetime, timezone
 from pathlib import Path
 import task_context
 import artifact_policy
+import finalize_transaction as transaction
 from markdown_boundaries import source_lines, visible_lines
 
 REPLAY_TAG = "<!-- agent-workflow:finalize-v2 -->"
@@ -19,12 +20,22 @@ def now_iso() -> str:
 def changed_files(project: Path) -> list[str]:
     """保留 Git 路径原字符；-z 的 rename/copy 字段顺序为目标、来源。"""
     try:
-        out = subprocess.run(["git", "status", "--porcelain=v1", "-z"], cwd=project,
+        out = subprocess.run(["git", "status", "--porcelain=v1", "-z", "--", "."], cwd=project,
                              capture_output=True, check=True,
                              env=dict(os.environ, GIT_OPTIONAL_LOCKS="0")).stdout
     except (OSError, subprocess.CalledProcessError):
         return []
-    return status_paths(out)
+    paths = status_paths(out)
+    # 整个授权子目录尚未跟踪时，Git 会将其折叠为一行。仅在该情形展开。
+    if any(p.endswith('/') and Path(p).name == project.name for p in paths):
+        env = dict(os.environ, GIT_OPTIONAL_LOCKS='0')
+        prefix = subprocess.run(['git', 'rev-parse', '--show-prefix'], cwd=project,
+                                capture_output=True, env=env, check=True).stdout
+        if os.fsdecode(prefix[:-1]) in paths:
+            raw = subprocess.run(['git', 'status', '--porcelain=v1', '-z', '--untracked-files=all', '--', '.'],
+                                 cwd=project, capture_output=True, env=env, check=True).stdout
+            return status_paths(raw)
+    return paths
 
 
 def status_paths(raw):
@@ -44,7 +55,7 @@ def status_paths(raw):
 def legacy_changed_files(project: Path) -> list[str] | None:
     """旧算法仅查询既有 marker；读取失败不能伪装为空工作区参与去重。"""
     try:
-        out = subprocess.run(["git", "status", "--short"], cwd=project, text=True,
+        out = subprocess.run(["git", "status", "--short", "--", "."], cwd=project, text=True,
                              capture_output=True, check=True,
                              env=dict(os.environ, GIT_OPTIONAL_LOCKS="0")).stdout
     except (OSError, subprocess.CalledProcessError):
@@ -89,7 +100,7 @@ def worktree_mode(root, name):
         return None
 
 
-def workspace_snapshot(project, progress_dir):
+def workspace_snapshot(project, progress_dir, *, paired=False, omit=None, exclude=()):
     """单写者 Git 快照；不推断文件归属，也不把收口写入当成新请求。"""
     environment = dict(os.environ, GIT_OPTIONAL_LOCKS="0")
     try:
@@ -114,9 +125,32 @@ def workspace_snapshot(project, progress_dir):
         digest.update(value)
 
     # 完整未跟踪路径避免目录折叠；索引对象哈希能检测 MM 状态不变的暂存内容变化。
-    raw = git("status", "--porcelain=v1", "-z", "--untracked-files=all")
+    scope = project.resolve().relative_to(root.resolve())
+    limit = [] if scope == Path('.') else ['--', ':(literal)' + scope.as_posix()]
+    raw = git("status", "--porcelain=v1", "-z", "--untracked-files=all", *limit)
+    if paired:
+        # 仅规范化本项的状态文件。索引仍完整参与，不能吞掉其他业务改动。
+        item = progress_dir.parent.resolve()
+        state_path = task_context.state_path(item)
+        state = task_context.read_state(item)
+        if state is not None:
+            state.pop('updated_at', None)
+            if omit is not None:
+                state['activity_records'] = state['activity_records'][:-1]
+            if state.get('activity_records') in (None, []):
+                state.pop('activity_records', None)
+            add(transaction.identity(state).encode())
+        skip = {os.fsencode(p.relative_to(root.resolve())) for p in (state_path, item / task_context.PENDING, *exclude)}
+        fields = iter(raw.split(b'\0'))
+        kept = []
+        for field in fields:
+            if b'R' in field[:2] or b'C' in field[:2]:
+                kept.extend((field, next(fields)))
+            elif field[3:] not in skip:
+                kept.append(field)
+        raw = b'\0'.join(kept)
     add(raw)
-    add(git("ls-files", "--stage", "-z"))
+    add(git("ls-files", "--stage", "-z", *limit))
     for name in status_paths(raw):
         path = root / name
         add(os.fsencode(name))
@@ -190,20 +224,15 @@ def _one_line(value):
     return ' '.join(value.strip().splitlines())
 
 
-def update_current_status(item_path: Path, summary: str) -> None:
-    path = item_path / "current-status.md"
-    if path.is_symlink() or path.exists() and (not path.is_file() or path.stat().st_nlink != 1):
-        print('状态页路径异常，未读写，请核对文件和链接。', file=sys.stderr)
-        return
-    if not path.is_file():
-        return
-    original = path.read_bytes()
+def _status_bytes(original, summary):
+    if original is None:
+        return None
     text = original.decode('utf-8')
     lines = source_lines(text)
     location = _summary_location(lines)
     if location is False:
         print("已保留原状态页。请核对围栏、标题和标记，确认归属后补建唯一的自动收口摘要区。", file=sys.stderr)
-        return
+        return original
     line = PREFIX + _one_line(summary)
     if location is None:
         newline = re.search(r"\r\n|\r|\n", text)
@@ -212,19 +241,22 @@ def update_current_status(item_path: Path, summary: str) -> None:
         old = lines[location]
         lines[location] = line + old[len(old.rstrip("\r\n")):]
         text = "".join(lines)
-    fd, temp = tempfile.mkstemp(dir=item_path, prefix='.current-status-')
-    try:
-        with os.fdopen(fd, 'wb') as stream:
-            stream.write(text.encode('utf-8'))
-            stream.flush()
-            os.fsync(stream.fileno())
-        if path.is_symlink() or path.stat().st_nlink != 1 or path.read_bytes() != original:
-            raise FinalizeRefusal('收口期间状态页已变化，请核对原文和未完成记录')
-        os.chmod(temp, stat.S_IMODE(path.stat().st_mode))
-        os.replace(temp, path)
-    finally:
-        if os.path.exists(temp):
-            os.unlink(temp)
+    return text.encode('utf-8')
+
+
+def update_current_status(item_path: Path, summary: str, expected=None) -> None:
+    path = item_path / "current-status.md"
+    if path.is_symlink() or path.exists() and (not path.is_file() or path.stat().st_nlink != 1):
+        print('状态页路径异常，未读写，请核对文件和链接。', file=sys.stderr)
+        return
+    if not path.is_file():
+        return
+    original = path.read_bytes()
+    if expected is not None and transaction.digest(original) != expected:
+        raise FinalizeRefusal('收口期间状态页已变化，请核对原文和未完成记录')
+    output = _status_bytes(original, summary)
+    if output != original:
+        transaction.replace(path, output, transaction.digest(original))
 
 
 def _require_writable(path, info):
@@ -232,8 +264,8 @@ def _require_writable(path, info):
         raise FinalizeRefusal(f"路径不可写：{path}，请核对文件权限")
 
 
-def _preflight(project, item_id):
-    """在写入进展前核对工作项、历史状态与两个写入目标。"""
+def _item_root(project, item_id):
+    """先确定目录边界，不读取其他进程可能正在替换的文件。"""
     items = task_context.work_items_dir(project)
     try:
         task_context.validate_work_item_id(item_id)
@@ -244,6 +276,12 @@ def _preflight(project, item_id):
     root = items / item_id
     if not root.is_dir():
         raise FinalizeRefusal(f"工作项不存在：{item_id}，请核对项目和工作项 ID")
+    task_context.require_local_directory(root)
+    return root
+
+
+def _preflight(root):
+    """在写入进展前核对工作项、历史状态与写入目标。"""
     try:
         artifact_policy.require_clean(root)
     except artifact_policy.ArtifactRefusal as error:
@@ -273,68 +311,266 @@ def _preflight(project, item_id):
         if task_context.read_state(root) is None:
             task_context.legacy_state_payload(root)  # 只校验旧正文，不迁移。
     except ValueError as error:
-        raise FinalizeRefusal(f"工作项 {item_id} 状态无效：{error}，请先执行只读迁移检查") from error
-    return root
+        raise FinalizeRefusal(f"工作项 {root.name} 状态无效：{error}，请先执行只读迁移检查") from error
 
 
-def finalize(project: Path, item_id: str, summary: str, tests: list[str] | None = None) -> dict[str, object]:
-    if not summary.strip():
-        raise FinalizeRefusal("收口摘要不能为空，请提供实际进展")
-    if '\x00' in summary or any('\x00' in test for test in tests or []):
-        raise FinalizeRefusal("收口内容不能包含 NUL 字符，请核对摘要和测试命令")
+def _paired_evidence(project, item):
+    """仅回看最后一条直接引用本项收口记录且摘要可核对的活动。"""
+    state = task_context.read_state(item) or {}
+    records = state.get('activity_records') or []
+    if not isinstance(records, list) or not records or not isinstance(records[-1], dict):
+        return None
+    refs = records[-1].get('evidence_refs')
+    if not isinstance(refs, list) or len(refs) != 1 or not isinstance(refs[0], dict):
+        return None
+    ref = refs[0]
+    relative = ref.get('path')
+    if not isinstance(relative, str):
+        return None
+    path = project / relative
+    if path.parent != item / 'progress' or not re.fullmatch(r'finalize-[0-9a-f]{16}\.md', path.name):
+        return None
+    raw = transaction.read(path)
+    if raw is None:
+        return None
+    if ref.get('hash_scope') == 'lines':
+        lines = raw.decode().splitlines(keepends=True)
+        start, end = ref.get('line_start'), ref.get('line_end')
+        if type(start) != int or type(end) != int or not 1 <= start <= end <= len(lines):
+            return None
+        raw = ''.join(lines[start - 1:end]).encode()
+    return path if transaction.digest(raw) == ref.get('sha256') else None
+
+
+def _central_anchor(project):
+    """首次自动登记只生成两字段的本机身份，不排除已有锚点的变化。"""
+    path = project / '.frontier-node.json'
     try:
-        item_path = _preflight(project, item_id)
-    except OSError as error:
-        raise FinalizeRefusal(f"工作项路径无法读取：{error.filename or item_id}，请核对路径及权限") from error
-    files = changed_files(project)
-    payload = {"item": item_id, "summary": summary.strip(), "tests": tests or [], "files": files}
-    fingerprint = fingerprint_for(payload)
-    progress_dir = item_path / "progress"
-    request = fingerprint_for({"item": item_id, "summary": summary.strip(), "tests": tests or []})
-    snapshot = workspace_snapshot(project, progress_dir)
-    for previous in sorted(progress_dir.glob("finalize-*.md")):
+        if path.is_symlink() or not path.is_file() or path.stat().st_size > 512:
+            return None
+        data = json.loads(transaction.read(path))
+        if (isinstance(data, dict) and set(data) == {'schema_version', 'node_id'} and
+                data['schema_version'] == 1 and isinstance(data['node_id'], str) and
+                re.fullmatch(r'[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}', data['node_id'])):
+            return path
+    except (ValueError, TypeError, OSError):
+        pass
+    return None
+
+
+def _legacy_target(project, item, payload):
+    progress = item / 'progress'
+    request = fingerprint_for(payload)
+    snapshot = workspace_snapshot(project, progress, paired=True)
+    paired = _paired_evidence(project, item)
+    old_snapshot = None
+    before_registration = {}
+    for previous in sorted(progress.glob('finalize-*.md')):
         info = replay_info(previous)
-        if info and info[0] == request:
-            if info[1] == "pending":
-                raise FinalizeRefusal("上次收口未完成，请先核对已有记录：{}".format(previous))
-            if info[1] == snapshot:
-                return {"recorded": False, "pending_confirmation": False, "path": str(previous)}
-    marker = progress_dir / f"finalize-{fingerprint}.md"
+        if not info or info[0] != request:
+            continue
+        if info[1] == 'pending':
+            raise FinalizeRefusal(f'上次收口未完成，请先核对已有记录：{previous}')
+        if info[1] == snapshot:
+            return previous, None
+        if previous == paired and info[1] == workspace_snapshot(project, progress, paired=True, omit=paired):
+            return previous, None
+        text = previous.read_text(encoding='utf-8')
+        if text.endswith('- 写前无登记锚点\n'):
+            anchor = _central_anchor(project)
+            if anchor is not None:
+                omit = previous if previous == paired else None
+                if omit not in before_registration:
+                    before_registration[omit] = workspace_snapshot(project, progress, paired=True,
+                                                                   omit=omit, exclude=(anchor,))
+                if info[1] == before_registration[omit]:
+                    return previous, None
+        if '- 快照范围：本项活动配对' not in text:
+            if old_snapshot is None:
+                old_snapshot = workspace_snapshot(project, progress)
+            if info[1] == old_snapshot:
+                return previous, None
+    files = changed_files(project)
+    key = fingerprint_for(dict(payload, files=files))
+    marker = progress / f'finalize-{key}.md'
     if marker.exists() and replay_info(marker) is None:
-        return {"recorded": False, "pending_confirmation": False, "path": str(marker)}
-    legacy_files = legacy_changed_files(project)
-    if legacy_files is not None and legacy_files != files:
-        legacy_fingerprint = fingerprint_for(dict(payload, files=legacy_files))
-        legacy_marker = progress_dir / f"finalize-{legacy_fingerprint}.md"
-        if legacy_marker.exists() and replay_info(legacy_marker) is None:
-            return {"recorded": False, "pending_confirmation": False, "path": str(legacy_marker)}
+        return marker, None
+    legacy = legacy_changed_files(project)
+    if legacy is not None and legacy != files:
+        old = progress / ('finalize-' + fingerprint_for(dict(payload, files=legacy)) + '.md')
+        if old.exists() and replay_info(old) is None:
+            return old, None
     if marker.exists():
-        # 普通路径首次仍使用旧指纹；相同文件列表上的新内容另存，不覆盖旧记录。
-        fingerprint = fingerprint_for(dict(payload, snapshot=snapshot))
-    progress_dir.mkdir(parents=True, exist_ok=True)
-    displayed_files = render_paths(files)
-    target = progress_dir / f"finalize-{fingerprint}.md"
-    if target.exists():
-        raise FinalizeRefusal("收口记录已存在且快照不匹配，未覆盖，请核对：{}".format(target))
-    displayed_summary = _one_line(summary)
-    displayed_tests = '; '.join(_one_line(test) for test in tests or [])
-    body = (f"# 开发收口\n{REPLAY_TAG}\n- 请求标识：`{request}`\n- 重放快照：`pending`\n\n"
-            f"- 时间：{now_iso()}\n- 摘要：{displayed_summary}\n"
-            f"- 工作区差异快照（非本轮归属）：{displayed_files if files else '未检测到（可能未使用 Git）'}\n"
-            f"- 收口指纹：`{fingerprint}`\n")
-    target.write_text(body, encoding="utf-8")
-    update_current_status(item_path, summary)
-    validation = item_path / "validation-log.md"
-    with validation.open("a", encoding="utf-8") as fh:
-        fh.write(f"\n## 收口 {now_iso()}\n- 摘要：{displayed_summary}\n- 测试：{displayed_tests or '未提供测试命令，未推断结果'}\n- 工作区差异快照（非本轮归属）：{displayed_files if files else '未检测到'}\n")
-    task_context.after_local_write(project)
-    recorded_snapshot = workspace_snapshot(project, progress_dir)
-    target.write_text(body.replace("- 重放快照：`pending`", "- 重放快照：`{}`".format(recorded_snapshot), 1), encoding="utf-8")
-    return {"recorded": True, "pending_confirmation": True, "path": str(target), "fingerprint": fingerprint}
+        key = fingerprint_for(dict(payload, files=files, snapshot=snapshot))
+    return key, files
+
+
+def _render(plan, payload):
+    summary = _one_line(payload['summary'])
+    tests = '; '.join(_one_line(test) for test in payload['tests']) or '未提供测试命令，未推断结果'
+    timestamp, key = plan['time'], plan['key']
+    if 'activity' in payload:
+        header = (f"# 工作收口\n- 操作标识：`{payload['activity']['id']}`\n"
+                  f"- 输入摘要：`{plan['request']}`\n- 验证：{tests}\n")
+        scope = ''
+        footer = ''
+    else:
+        header = (f"# 开发收口\n{REPLAY_TAG}\n- 请求标识：`{fingerprint_for(payload)}`\n"
+                  "- 重放快照：`pending`\n")
+        files = render_paths(plan['files']) or '未检测到（可能未使用 Git）'
+        scope = f'- 工作区差异快照（非本轮归属）：{files}\n'
+        footer = f'- 收口指纹：`{key}`\n- 快照范围：本项活动配对\n'
+        if plan.get('no_anchor'):
+            footer += '- 写前无登记锚点\n'
+    detail = f'- 摘要：{summary}\n'
+    body = f'{header}\n- 时间：{timestamp}\n{detail}{scope}{footer}'
+    validation = f'\n## 收口 {timestamp}\n{detail}- 测试：{tests}\n{scope}'
+    return body.encode(), validation.encode()
+
+
+def _run_plan(project, item, plan, payload, activity, receipt=None):
+    paths = transaction.targets(item, plan['key'], activity is not None)
+    fresh = receipt is None
+    if not fresh:
+        transaction.verify(plan, paths)
+    if activity is None and not plan.get('sealed'):
+        # 进展、摘要和验证分别由事务核对。中断期间新增的业务内容不属于原工作。
+        scope = workspace_snapshot(project, paths['progress'].parent, paired=True, exclude=paths.values())
+        if not fresh and plan.get('scope') != scope:
+            raise FinalizeRefusal('中断期间 Git 内容已变化，请保留新增工作，恢复原工作区后再续办')
+        plan['scope'] = scope
+    body, entry = _render(plan, payload)
+    original = {key: transaction.read(path) for key, path in paths.items()}
+    if fresh and original['progress'] is not None:
+        raise FinalizeRefusal('收口目标已存在，请核对原文')
+    if plan.get('sealed'):
+        if activity is not None or not re.fullmatch(r'[0-9a-f]{64}|no-git', plan['sealed']):
+            raise FinalizeRefusal('收口快照异常，请核对原记录')
+        body = body.replace(b'`pending`', ('`' + plan['sealed'] + '`').encode(), 1)
+    outputs = {'progress': body}
+    for field, raw in original.items():
+        if field == 'progress':
+            continue
+        if not fresh and transaction.digest(raw) == plan['paths'][field][1]:
+            outputs[field] = raw
+        elif field == 'status':
+            outputs[field] = _status_bytes(raw, payload['summary'])
+        elif field == 'validation':
+            outputs[field] = (raw or b'') + entry
+        elif activity is None:
+            outputs[field] = raw
+        else:
+            outputs[field] = activity.prepare(paths['progress'], body, raw, plan['time'])
+    if fresh:
+        plan['paths'] = {k: [transaction.digest(original[k]), transaction.digest(v)] for k, v in outputs.items()}
+        receipt = transaction.save(item, plan)
+    elif any(transaction.digest(v) != plan['paths'][k][1] for k, v in outputs.items()):
+        raise FinalizeRefusal('收口计划无法复原，请保留已有内容并核对原操作')
+    if not paths['progress'].parent.exists():
+        paths['progress'].parent.mkdir()
+        transaction.sync(item)
+    for field, path in paths.items():
+        before, after = plan['paths'][field]
+        if transaction.digest(original[field]) == after:
+            continue
+        if field == 'status':
+            update_current_status(item, payload['summary'], before)
+        else:
+            if field == 'state':
+                transaction.verify(plan, paths)
+                activity.validate(paths['progress'], body)
+            transaction.replace(path, outputs[field], before)
+    transaction.verify(plan, paths, done=True)
+    if activity is None and not plan.get('sealed'):
+        plan['sealed'] = workspace_snapshot(project, paths['progress'].parent, paired=True)
+        sealed = body.replace(b'`pending`', ('`' + plan['sealed'] + '`').encode(), 1)
+        plan['paths']['progress'] = [transaction.digest(body), transaction.digest(sealed)]
+        receipt = transaction.save(item, plan, receipt)
+        transaction.replace(paths['progress'], sealed, transaction.digest(body))
+        transaction.verify(plan, paths, done=True)
+    result = {'recorded': True, 'pending_confirmation': True, 'path': str(paths['progress']),
+              'fingerprint': plan['key']}
+    if activity is not None:
+        result = activity.result(paths['progress'], body)
+    transaction.commit(item, receipt)
+    return result
+
+
+def _locked(project, item, payload, activity, recover):
+    request = transaction.identity(payload)
+    pending = transaction.load(item, request)
+    if pending is not None:
+        plan, receipt = pending
+        if not recover:
+            raise FinalizeRefusal('上次收口未完成，请核对原输入并使用 --recover 续办')
+        return _run_plan(project, item, plan, payload, activity, receipt)
+    if activity is None:
+        key, files = _legacy_target(project, item, payload)
+        if files is None:
+            return {'recorded': False, 'pending_confirmation': False, 'path': str(key)}
+        if recover:
+            raise FinalizeRefusal('未找到可续办的收口，请检查工作项和原输入')
+        state = task_context.read_state(item) or task_context.legacy_state_payload(item)
+        if state['status'] == 'archived':
+            raise FinalizeRefusal('工作项已归档，请用新工作项引用原成果')
+    else:
+        key, files = fingerprint_for({'item': item.name, 'operation': payload['activity']['id']}), []
+        target = transaction.targets(item, key, True)['progress']
+        existing = activity.replay(target, request)
+        if existing:
+            return existing
+    plan = {'version': 1, 'request': request, 'item': item.name, 'key': key, 'files': files, 'time': now_iso()}
+    # 仅暂存将要记入本次收口的原始参数，供新会话只读复核。提交后随回执移除。
+    plan['input'] = payload
+    if activity is not None:
+        plan['operation_id'] = activity.inputs['id']
+    else:
+        plan['no_anchor'] = not os.path.lexists(project / '.frontier-node.json')
+    return _run_plan(project, item, plan, payload, activity)
+
+
+def finalize(project: Path, item_id: str, summary: str, tests: list[str] | None = None,
+             *, recover=False, activity=None) -> dict[str, object]:
+    if not summary.strip():
+        raise FinalizeRefusal('收口摘要不能为空，请提供实际进展')
+    if '\x00' in summary or any('\x00' in test for test in tests or []):
+        raise FinalizeRefusal('收口内容不能包含 NUL 字符，请核对摘要和测试命令')
+    project = Path(project).resolve()
+    payload = {'item': item_id, 'summary': summary.strip(), 'tests': tests or []}
+    if activity is not None:
+        payload['activity'] = activity.inputs
+    try:
+        item = _item_root(project, item_id)
+        lock = task_context.state_lock_path(task_context.state_path(item))
+        # 新检出或旧项目可能还没有锁文件。先只读预检，拒绝时不留下新文件。
+        # 若期间已有其他写入器建锁，必须在同一把锁内重新判断。
+        if not os.path.lexists(lock):
+            try:
+                _preflight(item)
+            except (ValueError, OSError):
+                if not os.path.lexists(lock):
+                    raise
+        with task_context.item_write(project, item, recover=recover):
+            _preflight(_item_root(project, item_id))
+            result = _locked(project, item, payload, activity, recover)
+    except ValueError as error:
+        if isinstance(error.__cause__, OSError) and not isinstance(error, FinalizeRefusal):
+            raise error.__cause__
+        raise FinalizeRefusal(str(error)) from error
+    if activity is not None and activity.inputs['lifecycle'] == 'in_progress':
+        result['parent_warning'] = task_context.sync_parent(project, item)
+    if result['recorded'] or activity is not None:
+        # 响应可能在本地提交与登记之间丢失。按当前策略幂等核对，不重写本地活动。
+        registration = task_context.after_local_write(project)
+        if activity is not None:
+            result['registration'] = registration
+    return result
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="收口开发事实")
     parser.add_argument("project", type=Path); parser.add_argument("item_id"); parser.add_argument("--summary", required=True); parser.add_argument("--test", action="append", default=[])
+    parser.add_argument('--recover', action='store_true', help='核对原输入并续办中断的收口')
     args = parser.parse_args()
     try:
         project = args.project.resolve()
@@ -342,9 +578,9 @@ def main() -> int:
         print(f"无法收口：请核对项目路径和链接：{args.project}", file=sys.stderr)
         return 1
     try:
-        result = finalize(project, args.item_id, args.summary, args.test)
-    except FinalizeRefusal as error:
-        print(f"无法收口：{error}", file=sys.stderr)
+        result = finalize(project, args.item_id, args.summary, args.test, **({'recover': True} if args.recover else {}))
+    except (FinalizeRefusal, OSError) as error:
+        print(f"无法收口：{error}，请核对路径、权限和待恢复操作", file=sys.stderr)
         return 1
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0

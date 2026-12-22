@@ -5,7 +5,9 @@ import json
 import shutil
 from pathlib import Path
 
-from experiments.frontier import mvp_light, node_workflow as workflow
+import pytest
+
+from experiments.frontier import light_report, mvp_light, node_workflow as workflow
 
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures/p4"
@@ -29,6 +31,102 @@ def _file_hashes(root):
         str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
         for path in root.rglob("*") if path.is_file()
     }
+
+
+def _survey_records(project, rows):
+    item = next((project / workflow.ITEMS).glob('W-*'))
+    path = item / '.state.json'
+    state = json.loads(path.read_text(encoding='utf-8'))
+    log = item / '抽查 记录.md'
+    records = []
+    for line, (identifier, day, summary) in enumerate(rows, 1):
+        ref = dict(path=log.relative_to(project).as_posix(), line_start=line, line_end=line,
+                   hash_scope='lines', sha256=hashlib.sha256((summary + '\n').encode()).hexdigest())
+        records.append(dict(id=identifier, date=day, summary=summary, status='completed', evidence_refs=[ref]))
+    log.write_text(''.join(row[2] + '\n' for row in rows), encoding='utf-8')
+    state['activity_records'] = records
+    path.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding='utf-8')
+    return log
+
+
+@pytest.mark.parametrize('scope', ['self', 'subtree'])
+def test_monthly_report_isolates_last_month_evidence_change(tmp_path, scope):
+    nodes, _ = _copy_network(tmp_path)
+    project = nodes / 'leaf'
+    log = _survey_records(project, [('nov', '2026-11-30', '旧抽查'), ('dec1', '2026-12-01', '首日抽查'),
+                                    ('dec2', '2026-12-22', '补录复核')])
+    log.write_text('修正\n首日抽查\n补录复核\n', encoding='utf-8')
+    before = _file_hashes(nodes)
+    result, report = light_report.generate(project if scope == 'self' else nodes / 'root', nodes,
+                                           start_date='2026-12-01', end_date='2026-12-31', scope=scope)
+    assert result['status'] == 'partial' and 'leaf' in result['coverage']['failed']
+    assert '活动证据未通过校验' in result['coverage']['failed']['leaf']
+    window = mvp_light.activity_window(result, '2026-12-01', '2026-12-31')
+    assert [r['activity_id'] for r in window['records']] == ['dec1', 'dec2']
+    assert '旧抽查' not in report and '首日抽查' in report and '补录复核' in report
+    assert 'nov' in report and '2026-11-30' in report and '证据' in report
+    assert 'leaf/' + log.parent.name not in window['unknown_date_work_items']
+    assert _file_hashes(nodes) == before
+
+
+@pytest.mark.parametrize('has_older_record', [False, True])
+def test_dated_evidence_gap_is_neither_unknown_nor_only_outside(tmp_path, has_older_record):
+    nodes, _ = _copy_network(tmp_path)
+    project = nodes / 'leaf'
+    rows = [('dec', '2026-12-01', '未核验结论')]
+    if has_older_record:
+        rows.append(('nov', '2026-11-30', '旧记录'))
+    log = _survey_records(project, rows)
+    if has_older_record:
+        log.write_text('更正\n旧记录\n', encoding='utf-8')
+    else:
+        log.unlink()
+    result, report = light_report.generate(project, nodes, start_date='2026-12-01',
+                                           end_date='2026-12-31', scope='self')
+    window = mvp_light.activity_window(result, '2026-12-01', '2026-12-31')
+    assert result['layer_status']['overall_status'] == 'partial'
+    assert window['records'] == [] and '未核验结论' not in report
+    assert not window['unknown_date_work_items'] and not window['unknown_date_nodes']
+    assert not window['recorded_outside_window_work_items'] and not window['recorded_outside_window_nodes']
+    assert '未发现窗口内的显式日期记录' not in report
+    assert '证据' in report and '2026-12-01' in report and '文档缺失或损坏' not in report
+    january = mvp_light.activity_window(result, '2027-01-01', '2027-01-31')
+    assert january['recorded_outside_window_work_items'] == ['leaf/' + log.parent.name]
+
+
+@pytest.mark.parametrize('scope', ['self', 'subtree'])
+def test_pending_closeout_excludes_whole_item_and_explains_gap(tmp_path, scope):
+    nodes, _ = _copy_network(tmp_path)
+    project = nodes / 'leaf'
+    log = _survey_records(project, [('done', '2026-12-01', '上次结论'), ('next', '2026-12-22', '未落定')])
+    (log.parent / '.finalize-pending.json').write_text('{}', encoding='utf-8')
+    origin = project if scope == 'self' else nodes / 'root'
+    for dates in ({}, dict(start_date='2026-12-01', end_date='2026-12-31')):
+        result, report = light_report.generate(origin, nodes, scope=scope, **dates)
+        assert result['status'] == 'partial' and 'leaf' in result['coverage']['failed']
+        assert '收口未完成' in result['coverage']['failed']['leaf']
+        assert not any(fact['origin_node_id'] == 'leaf' for fact in result['facts'])
+        assert '上次结论' not in report and '未落定' not in report
+        assert '收口未完成' in report and log.parent.name in report
+        assert '文档缺失或损坏' not in report
+        window = mvp_light.activity_window(result, '2026-12-01', '2026-12-31')
+        assert 'leaf' not in window['unknown_date_nodes']
+        assert 'leaf/' + log.parent.name not in window['unknown_date_work_items']
+
+
+def test_same_day_report_preserves_source_order_within_each_item(tmp_path):
+    nodes, _ = _copy_network(tmp_path)
+    _survey_records(nodes / 'leaf', [('z', '2026-12-22', '初算'), ('b', '2026-12-22', '暂停'),
+                                    ('old', '2026-12-01', '补记首日'), ('r', '2026-12-22', '恢复'),
+                                    ('a', '2026-12-22', '复算完成')])
+    _survey_records(nodes / 'root', [('first', '2026-12-22', '总收口')])
+    result, report = light_report.generate(nodes / 'root', nodes, start_date='2026-12-01', end_date='2026-12-31')
+    records = mvp_light.extract_activity_records(result)
+    assert [r['activity_id'] for r in records] == ['old', 'z', 'b', 'r', 'a', 'first']
+    assert [r['date'] for r in records] == ['2026-12-01'] + ['2026-12-22'] * 5
+    positions = [report.index(text) for text in ['补记首日', '初算', '暂停', '恢复', '复算完成', '总收口']]
+    assert positions == sorted(positions)
+    assert report == mvp_light.render_activity_window(result, '2026-12-01', '2026-12-31')
 
 
 def test_light_mvp_generates_stable_three_node_report_without_writing_sources(tmp_path):

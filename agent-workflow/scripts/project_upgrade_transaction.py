@@ -219,6 +219,8 @@ def apply(project: Path, base_plan: dict[str, Any], document_plan: dict[str, Any
     project = project.resolve()
     with project_lock(project):
         if pending(project): raise ValueError("存在未完成项目事务，请先执行 recover")
+        for item in task_context.work_items_dir(project).glob('W-*'):
+            task_context.require_idle_item(item)
         current = upgrade_workflow.build_upgrade_plan(project)
         if 'scope_snapshot' in base_plan and scope_snapshot(project, current) != base_plan['scope_snapshot']:
             raise ValueError('项目身份或升级输入已变更，请重新预检')

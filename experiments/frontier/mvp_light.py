@@ -94,6 +94,28 @@ def window_scope(result, window):
                 coverage_domain='本次所选范围内带明确日期的活动，未检查历史证据正文')
 
 
+def _node_gaps(result):
+    """直接读取单节点返回列表，报告与聚合入口按节点分组。"""
+    gaps = result.get('gaps', {})
+    if isinstance(gaps, list):
+        return {result['origin_node_id']: gaps} if gaps else {}
+    return gaps
+
+
+def _gap_lines(result, node_id, reason, *, details=False):
+    gaps = _node_gaps(result).get(node_id, [])
+    if gaps and all(gap.get('kind') in ('activity_evidence', 'closeout_pending') for gap in gaps):
+        reason = '部分工作项或活动已排除'
+    yield '- [{}] {}'.format(node_id, reason)
+    for gap in gaps:
+        if gap.get('kind') == 'activity_evidence':
+            yield '  - 工作项 {work_item_id} 的活动 {activity_id}（{date}）证据缺口：{reason}'.format(**gap)
+        elif gap.get('kind') == 'closeout_pending':
+            yield '  - 工作项 {work_item_id}：{reason}'.format(**gap)
+        elif details:
+            yield '  - {}'.format(gap)
+
+
 def render_markdown(result, scope="subtree"):
     """渲染可读摘要；没有日期时明确写未知，不用文件时间补造。"""
     data = summarize(result)
@@ -128,7 +150,7 @@ def render_markdown(result, scope="subtree"):
         lines.append("- 无")
     else:
         for node_id, reason in sorted(gaps):
-            lines.append("- [{}] {}".format(node_id, reason))
+            lines.extend(_gap_lines(result, node_id, reason))
     lines.extend(["", "## 事实口径", "- 以上内容只来自节点工作流文件；未记录日期的事实不参与时间范围推断。", "- 节点事实读取完整不代表历史证据正文、日期窗口或整体登记簿健康已完成检查。"])
     return "\n".join(lines) + "\n"
 
@@ -154,8 +176,8 @@ def extract_activity_records(result):
                 "line_start": source["line_start"],
                 "line_end": source["line_end"],
             })
-    return sorted(records, key=lambda item: (
-        item["date"], item["node_id"], item["work_item_id"], item["activity_id"]))
+    # 稳定排序保留同一工作项同日活动的源数组顺序，ID 不表示发生时间。
+    return sorted(records, key=lambda item: (item["date"], item["node_id"], item["work_item_id"]))
 
 
 def activity_window(result, start_date, end_date):
@@ -183,6 +205,17 @@ def activity_window(result, start_date, end_date):
     selected_nodes = {record["node_id"] for record in selected}
     selected_work_items = {"{}/{}".format(record["node_id"], record["work_item_id"])
                            for record in selected}
+    # 结构已验证的日期仍参与覆盖判断，证据未通过的活动不进入成果列表。
+    for node_id, gaps in _node_gaps(result).items():
+        for gap in gaps:
+            if gap.get('kind') != 'activity_evidence':
+                continue
+            item = '{}/{}'.format(node_id, gap['work_item_id'])
+            recorded.add(node_id)
+            recorded_work_items.add(item)
+            if start_date <= gap['date'] <= end_date:
+                selected_nodes.add(node_id)
+                selected_work_items.add(item)
     unknown_date_work_items = sorted(expected_work_items - recorded_work_items)
     recorded_outside_window_work_items = sorted(recorded_work_items - selected_work_items)
     return {
@@ -216,7 +249,8 @@ def render_activity_window(result, start_date, end_date, scope="subtree", *, win
         "## 窗口内记录",
     ]
     if not window["records"]:
-        lines.append("- 未发现窗口内的显式日期记录")
+        lines.append("- 窗口内无可列出的已核验活动" if result['status'] != 'full'
+                     else "- 未发现窗口内的显式日期记录")
     else:
         for record in window["records"]:
             lines.append("- {} [{}] {}：{}（{}，来源：{}:{}-{}）".format(
@@ -235,9 +269,12 @@ def render_activity_window(result, start_date, end_date, scope="subtree", *, win
     if not gaps:
         lines.append("- 无节点读取缺口")
     for node_id, reason in sorted(gaps):
-        lines.append("- [{}] {}".format(node_id, reason))
-        for detail in result.get("gaps", {}).get(node_id, []):
-            lines.append("  - {}".format(detail))
+        lines.extend(_gap_lines(result, node_id, reason, details=True))
+    for fact in result.get('facts', []):
+        unpaired = fact.get('unpaired_progress')
+        if unpaired:
+            lines.append('- [{}] {} 有 {} 份分步收口未直接关联活动，无法按日期归属。请核对是否另用证据，勿重复补记。'.format(
+                fact['origin_node_id'], fact['work_item_id'], len(unpaired)))
     lines.extend(["", "## 日期记录缺口（unknown_date）"])
 
     def gap_label(node_id):

@@ -332,3 +332,19 @@ def test_dense_rotation_does_not_reread_older_calendar_slots(tmp_path, registry,
         registry.rename(key, '密集变更' + str(i))
     assert old['name'] not in checked and len(snapshots(registry)) == 11
     assert registry.doctor()['automatic']['covered'] and old['name'] in checked
+
+
+def test_wal_source_creates_standalone_snapshots_and_restores(tmp_path, registry):
+    """系统 SQLite 3.43 在普通备份连接切换日志模式后可能遗留 -shm。"""
+    key = registry.register(project(tmp_path, '店铺 订单'))['workflow_id']
+    saved, = snapshots(registry)
+    manual = Path(registry.backup()['destination'])
+    for path in (saved, manual):
+        assert not list(path.parent.glob(path.name + '-*'))
+    assert registry.doctor()['automatic']['covered']
+    assert registry.recovery_points.create()['status'] == 'unchanged'
+    registry.unregister(key)
+    registry.restore(saved)
+    assert registry.show(key)['item']['lifecycle'] == 'active'
+    assert registry.doctor()['automatic']['covered']
+    assert not list(saved.parent.glob('*.sqlite3-*'))

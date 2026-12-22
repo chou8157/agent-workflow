@@ -53,4 +53,4 @@
 6. **决策**：轻量决策进 `decision-log.md`；重大决策才建 ADR。
 7. **当前状态**：更新目标工作项的 `current-status.md`；只有项目整体状态变化时才更新根 `current-status.md`。
 
-工作项完成、阻塞或归档时，必须先通过 `task_context.py set-status` 更新 `.state.json`，再补充当前摘要；不得把生命周期状态只写进 Markdown。
+完成、阻塞或归档须更新 `.state.json`。组合包可在本次 `closeout` 中通过 `--set-status` 一起保存，分步操作按 `task_context.py set-status` 更新。核对原结果后再继续，归档后的新工作另建关联项。

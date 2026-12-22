@@ -29,7 +29,7 @@ python3 -B "$SKILL_ROOT/scripts/frontier/light_cli.py" leave --project "$PROJECT
 
 ## 记录一次实际工作
 
-先按 `references/finalize-mode.md` 在选定工作项正常收口，保留本次实际验证的证据。然后追加一条代表本次收口的活动：
+优先按 `finalize-mode.md` 用 `closeout` 一次写入，已返回活动就不再追加。以下 `record` 用于既有 Markdown 依据和旧的分步收口。
 
 1. 确认工作项、业务日期、简短事实摘要和活动状态。当前发生的操作可使用当前本地日期；补记旧活动必须有用户或原始业务日期依据。多个工作项无法确定时先澄清。
 2. 从本次收口文件中选择准确证据行，新活动只引用项目内 `.agent-workflow/` 下的 Markdown 结论；禁止引用 JSON 或 `.state.json`。用行号工具检查被引内容，不凭记忆填写。原始文件只有用户明确要求时才按 `references/record-mode.md` 的 evidence 清单规则保存；旧 JSON 引用的只读报告兼容保留，不自动迁移历史。

@@ -21,6 +21,7 @@
 - 脚手架脚本：`agent-workflow/scripts/scaffold_workflow.py`
 - 工作项脚本：`agent-workflow/scripts/task_context.py`
 - 工作项状态：每个工作项目录的 `.state.json`
+- 2.0.0 实验分支用 `agent-workflow/scripts/resume_context.py` 只读定位。`finalize_context.py` 与 `finalize_transaction.py` 协调单项保存，组合入口为 `experiments/frontier/light_cli.py closeout`。见[试用 A](../30-records/work-items/W-20261222-2-0-0-trial-a/code-state.md)。
 - 升级脚本：`agent-workflow/scripts/upgrade_workflow.py`
 - 统一升级入口：`agent-workflow/scripts/unified_upgrade.py`
 - 文档基线与三方合并：`agent-workflow/scripts/document_baseline.py`

@@ -195,6 +195,7 @@ def scaffold_shared(project: Path, name: str = SHARED_DIR, overwrite: bool = Fal
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", nargs="?", default=".", help="目标项目目录。")
+    parser.add_argument('--new-directory', action='store_true', help='仅创建全新项目目录，同名文件、目录或链接均拒绝接入。')
     parser.add_argument("--shared", action="store_true", help="生成多项目共享工作流目录。")
     parser.add_argument("--shared-name", default=SHARED_DIR, help="共享工作流目录名称。")
     parser.add_argument("--overwrite", action="store_true", help="显式替换已有模板及请求配置；日常扩展请用 enable，请谨慎使用。")
@@ -202,7 +203,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--capability", action="append", dest="capabilities", help="在 profile 预设上追加能力和依赖，可重复指定；已有项目请用 enable。")
     args = parser.parse_args(argv)
 
-    project = Path(args.project).resolve()
+    target = Path(args.project)
+    if args.new_directory:
+        if args.shared or args.overwrite:
+            parser.error('新建目录不能同时覆盖或初始化共享目录')
+        if any(name not in CAPABILITY_PATHS for name in args.capabilities or []):
+            parser.error('创建目录前请核对能力名称')
+        try:
+            target.mkdir(exist_ok=False)
+        except FileExistsError:
+            parser.error('目标已存在，未接入。请核对目录归属及上次进度')
+        except OSError as error:
+            parser.error(f'未能创建目录，请检查父目录及权限：{error}')
+        print(f'目录已创建：{target.resolve()}')
+    project = target.resolve()
     if args.shared:
         written, warnings = scaffold_shared(project, args.shared_name, args.overwrite)
     else:

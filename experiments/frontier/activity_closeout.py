@@ -171,7 +171,7 @@ def append_activity(project, item_id, payload, lock_timeout=5.0):
         raise CloseoutError("工作项路径不能包含符号链接")
     _require_clean(item)
     _record(project, payload)  # 已知无效输入在创建锁文件前拒绝。
-    with node_workflow._stable.state_lock(item / ".state.json", timeout=lock_timeout):
+    with node_workflow._stable.item_write(project, item, timeout=lock_timeout):
         result = _append_locked(project, item_id, item, payload)
     if result['status'] == 'created':
         node_workflow._stable.after_local_write(project)
@@ -200,6 +200,8 @@ def _append_locked(project, item_id, item, payload):
         if _canonical(existing) != _canonical(record):
             raise CloseoutError("相同活动 ID 已存在不同内容，拒绝覆盖")
         return {"status": "unchanged", "record": existing, "state_sha256": _digest(_read_bytes(item / ".state.json"))}
+    if state['status'] == 'archived':
+        raise CloseoutError('工作项已归档，请用新工作项引用原成果')
     updated = dict(state)
     updated["activity_records"] = records + [record]
     updated["updated_at"] = _now()
@@ -227,3 +229,85 @@ def evidence_ref(project, relative, line_start=1, line_end=None, hash_scope="fil
     if hash_scope != "file":
         ref["hash_scope"] = hash_scope
     return _evidence(project, ref)
+
+
+class LocalActivity:
+    """收口事务的活动步骤。与旧 record 共用证据校验，锁由调用方持有。"""
+
+    def __init__(self, project, item_id, operation, day, summary, status, lifecycle, reason):
+        import re
+        if not isinstance(operation, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,95}', operation):
+            raise CloseoutError('操作标识须为 1–96 位字母、数字、点、短横线或下划线，首位为字母或数字')
+        if not isinstance(day, str) or date.fromisoformat(day).isoformat() != day:
+            raise CloseoutError('请使用实际活动日期 YYYY-MM-DD')
+        if status not in ACTIVITY_STATUSES or (lifecycle is not None and lifecycle not in ACTIVITY_STATUSES):
+            raise CloseoutError('请核对活动状态和目标工作项状态')
+        self.project = project
+        self.item = project / node_workflow.ITEMS / item_id
+        self.inputs = {'id': operation, 'date': day, 'status': status,
+                       'lifecycle': lifecycle, 'reason': reason}
+        self.fields = {'id': 'closeout-' + operation, 'date': day, 'status': status, 'summary': summary.strip()}
+
+    def _existing(self, state):
+        records = node_workflow.activity_records(state, self.item.name, {'source': {}})
+        for index, record in enumerate(records):
+            if record['id'] == self.fields['id']:
+                return state['activity_records'][index]
+        return None
+
+    def _record_for(self, path, body):
+        ref = {'path': path.relative_to(self.project).as_posix(), 'line_start': 1,
+               'line_end': len(body.decode().splitlines()), 'sha256': _digest(body)}
+        return dict(self.fields, evidence_refs=[ref])
+
+    def prepare(self, path, body, raw, timestamp):
+        if raw is None:
+            raise CloseoutError('工作项缺少状态文件，请先进行只读迁移检查')
+        state = json.loads(raw)
+        node_workflow._stable.validate_state(state, self.item.name)
+        if self._existing(state):
+            raise CloseoutError('操作标识已使用，请核对原活动')
+        # 原操作可在归档后核对。新操作须在写恢复记录和 Markdown 之前拒绝。
+        if state['status'] == 'archived':
+            raise CloseoutError('工作项已归档，请用新工作项引用原成果')
+        target = self.inputs['lifecycle']
+        if state['status'] == 'completed' and target == 'in_progress' and not (self.inputs['reason'] or '').strip():
+            raise CloseoutError('重开工作项须用 --reason 说明补验原因')
+        if target is not None:
+            node_workflow._stable.transition(state, target, self.inputs['reason'], timestamp)
+        state['updated_at'] = timestamp
+        state['activity_records'] = (state.get('activity_records') or []) + [self._record_for(path, body)]
+        node_workflow._stable.validate_state(state, self.item.name)
+        return (json.dumps(state, ensure_ascii=False, indent=2, allow_nan=False) + '\n').encode()
+
+    def validate(self, path, body):
+        return _record(self.project, self._record_for(path, body))
+
+    def result(self, path, body, recorded=True):
+        record = self.validate(path, body)
+        if record != self._existing(_load_state(self.item)):
+            raise CloseoutError('活动与当前证据不一致，请检查原记录')
+        return {'operation_id': self.inputs['id'], 'recorded': recorded, 'record': record,
+                'registration': 'unchanged', 'path': str(path)}
+
+    def replay(self, path, request):
+        if self._existing(_load_state(self.item)) is None:
+            return None
+        if path.is_symlink() or not path.is_file() or path.stat().st_nlink != 1:
+            raise CloseoutError('原操作证据缺失或链接异常，请核对原记录')
+        body = path.read_bytes()
+        if body.decode().splitlines()[2:3] != [f'- 输入摘要：`{request}`']:
+            raise CloseoutError('操作标识与输入内容冲突，请核对原记录')
+        return self.result(path, body, recorded=False)
+
+
+def closeout(project, item_id, operation, day, summary, status, tests=(), lifecycle=None, reason=None):
+    """一次本地操作。显式 ID 独立于 Git、日期和摘要，重试复用输入。"""
+    import sys
+    scripts = str(node_workflow.STABLE_SCRIPT.parent)
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    import finalize_context
+    project = Path(project).resolve()
+    activity = LocalActivity(project, item_id, operation, day, summary, status, lifecycle, reason)
+    return finalize_context.finalize(project, item_id, summary, list(tests), recover=True, activity=activity)

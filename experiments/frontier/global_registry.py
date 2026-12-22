@@ -1167,6 +1167,9 @@ class GlobalRegistry:
         os.close(descriptor)
         target = sqlite3.connect(str(destination), isolation_level=None)
         try:
+            # 仅新建的独立副本使用独占连接。避免从 WAL 切回 DELETE 时，
+            # 部分系统 SQLite 在快照旁遗留 -shm，导致独立恢复点校验失败。
+            target.execute("PRAGMA locking_mode=EXCLUSIVE")
             source.backup(target, pages=8, sleep=0.001)
             target.execute("PRAGMA journal_mode=DELETE")
             target.execute("PRAGMA synchronous=FULL")
@@ -1221,12 +1224,15 @@ class GlobalRegistry:
                 self.recovery_points.verify_restore_source(source, source_meta)
             stage = sqlite3.connect(str(temporary), isolation_level=None)
             try:
+                stage.execute("PRAGMA locking_mode=EXCLUSIVE")
                 stage.execute("PRAGMA journal_mode=WAL")
                 stage.execute("PRAGMA synchronous=FULL")
                 stage.execute('BEGIN IMMEDIATE')
                 stage.execute("UPDATE meta SET revision=?", (current_revision + 1,))
                 record_change_month(stage)
                 stage.commit()
+                if stage.execute('PRAGMA wal_checkpoint(TRUNCATE)').fetchone()[0] != 0:
+                    raise RegistryError('恢复副本日志未合并，已停止切换')
             finally:
                 stage.close()
             quarantine = self.quarantine_dir / _uuid()
@@ -1255,6 +1261,13 @@ class GlobalRegistry:
             _sync_directory(self.home)
             config = config or {"schema_version": SCHEMA_VERSION, "registry_id": source_meta["registry_id"],
                                 "database": "registry.sqlite3", "initialized_at": _now()}
+            # 系统 SQLite 的只读连接不能在恢复后的新路径首次创建 WAL 辅助文件。
+            # 在维护锁内用可写连接核验落盘的库和修订，失败时保留恢复标记。
+            with contextlib.closing(sqlite3.connect(self.database_path.as_uri() + '?mode=rw',
+                                                    uri=True, isolation_level=None)) as restored:
+                meta = self._validate_database(restored, source_meta['registry_id'])
+                if meta['revision'] != current_revision + 1:
+                    raise RegistryError('恢复后修订不符，请保留现场核对')
             _atomic_json(self.config_path, dict(config, generation=_uuid()))
             self.pending_path.unlink()
             _sync_directory(self.home)

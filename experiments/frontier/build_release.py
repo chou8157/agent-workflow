@@ -36,6 +36,7 @@ REQUIRED_FILES = {
     "agents/openai.yaml", "scripts/task_context.py", "scripts/scaffold_workflow.py",
     "scripts/release_package.py", "scripts/unified_upgrade.py",
     "scripts/document_baseline.py", "scripts/project_upgrade_transaction.py",
+    "scripts/finalize_context.py", "scripts/finalize_transaction.py", "scripts/resume_context.py",
     "scripts/artifact_policy.py", "scripts/markdown_boundaries.py",
     "references/registry-mode.md",
 } | {"scripts/frontier/{}.py".format(name) for name in RUNTIME_MODULES}

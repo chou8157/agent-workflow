@@ -357,6 +357,12 @@ def read_node(project, expected_node_id=None, standalone=False, display_name=Non
         if item.is_symlink() or not item.is_dir() or os.path.lexists(item / '.agent-workflow'):
             gaps.append({"work_item_id": item.name, "reason": "工作项不是目录"})
             continue
+        pending_gap = {"kind": "closeout_pending", "work_item_id": item.name,
+                       "reason": "收口未完成，请先恢复后重查"}
+        if os.path.lexists(item / _stable.PENDING):
+            gaps.append(pending_gap)
+            continue
+        gap_start = len(gaps)
         documents = {}
         for name in DOCUMENTS:
             if name == "validation-log.md" and not (item / name).exists() and not (item / name).is_symlink():
@@ -381,11 +387,25 @@ def read_node(project, expected_node_id=None, standalone=False, display_name=Non
             field_sources = {key: field_source(documents[".state.json"], key)
                              for key in ("id", "title", "status", "completed_at")}
             try:
-                activities = activity_records(state, item.name, documents[".state.json"])
-                validate_activity_evidence(activities, guard)
+                records = activity_records(state, item.name, documents[".state.json"])
             except (ValueError, TypeError, KeyError) as error:
-                activities = []
                 gaps.append({"work_item_id": item.name, "document": ".state.json", "reason": str(error)})
+            else:
+                # 先整体验证结构和 ID 唯一性。历史证据异常只排除所属活动。
+                for record in records:
+                    try:
+                        validate_activity_evidence([record], guard)
+                    except StaleRun:
+                        raise
+                    except NodeError as error:
+                        gaps.append({"kind": "activity_evidence", "work_item_id": item.name,
+                                     "activity_id": record["id"], "date": record["date"],
+                                     "reason": str(error)})
+                    else:
+                        activities.append(record)
+        if os.path.lexists(item / _stable.PENDING):
+            gaps[gap_start:] = [pending_gap]
+            continue
         completed = state.get("completed_at") if state is not None else None
         facts.append({
             "origin_node_id": node_id, "display_name": presentation_name,
@@ -398,6 +418,10 @@ def read_node(project, expected_node_id=None, standalone=False, display_name=Non
             "sources": [document["source"] for document in documents.values()],
             "documents": [{"name": name, **document} for name, document in documents.items()],
         })
+        if state is not None:
+            unpaired = _stable.unpaired_progress(item, state)
+            if unpaired:
+                facts[-1]['unpaired_progress'] = unpaired
     if inventory(project, include_identity=not standalone)[0] != guard:
         raise StaleRun("原始来源在读取期间变化，请重新读取")
     return {"status": "partial" if gaps else "full", "origin_node_id": node_id,
@@ -554,6 +578,18 @@ def _graph_digest(snapshot):
     return digest(json.dumps(data, separators=(',', ':')).encode())
 
 
+def gap_reason(gaps, default):
+    """单项目与关联汇总使用同一套缺口分类。"""
+    kinds = {gap.get('kind') for gap in gaps}
+    if kinds == {'closeout_pending'}:
+        return '收口未完成，请先恢复后重查'
+    if kinds == {'activity_evidence'}:
+        return '活动证据未通过校验，相关活动已排除'
+    if kinds == {'closeout_pending', 'activity_evidence'}:
+        return '收口未完成，另有活动证据未通过校验'
+    return default
+
+
 def aggregate(project, source_root, denied=(), max_nodes=None, max_depth=None):
     for value, minimum in ((max_nodes, 1), (max_depth, 0)):
         if value is not None and (type(value) is not int or value < minimum):
@@ -630,7 +666,7 @@ def aggregate(project, source_root, denied=(), max_nodes=None, max_depth=None):
                 facts[key] = fact
             if result["status"] != "full":
                 gaps[node_id] = result["gaps"]
-                raise NodeError("原始工作项文档缺失或损坏；未知字段保留 unknown")
+                raise NodeError(gap_reason(result['gaps'], '原始工作项文档缺失或损坏；未知字段保留 unknown'))
             succeeded.append(node_id)
         except (OSError, ValueError, UnicodeError) as error:
             if node_id == root_id and node_id not in presentations:

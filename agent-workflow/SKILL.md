@@ -9,7 +9,7 @@ description: 创建、使用、记录、优化、自检和迁移项目智能体�
 
 ## 第一步
 
-先阅读 `references/operating-model.md`，确认模式路由和安全边界；然后只阅读当前模式对应的 reference 文件。不要默认加载所有 reference，避免上下文膨胀。
+只读查看状态和接手已有工作可直接读 `references/use-mode.md`，保留项目强制规则，未确认目标不执行。其他请求先阅读 `references/operating-model.md`，确认模式路由和安全边界；然后只阅读当前模式对应的 reference 文件。不要默认加载所有 reference，避免上下文膨胀。
 
 ## 模式路由
 

@@ -30,7 +30,7 @@ def check_upgrade_write(path, temporary):
 
 def after_local_write(project):
     if UPGRADE_GUARD.get() is not None or os.environ.get('AGENT_WORKFLOW_AUTO_REGISTER') == '0':
-        return
+        return 'disabled'
     try:
         script = Path(__file__).resolve().with_name('scaffold_workflow.py')
         spec = importlib.util.spec_from_file_location('_registration_hook', script)
@@ -40,8 +40,13 @@ def after_local_write(project):
         scaffold.reconcile_global_registry(project, warnings)
         for warning in warnings:
             print(warning, file=sys.stderr)
+        return 'attention' if warnings else 'checked'
     except (OSError, ValueError, ImportError) as error:
         print(f'本地写入已完成，登记待补 {error}', file=sys.stderr)
+        return 'attention'
+
+
+PENDING = '.finalize-pending.json'
 WORK_ITEMS_REL = Path("30-records") / "work-items"
 TEMPLATE_ROOT = Path(__file__).resolve().parents[1] / "assets" / "templates" / "work-item"
 VALID_STATUSES = ("planned", "in_progress", "blocked", "completed", "archived")
@@ -69,13 +74,54 @@ def state_path(item_path: Path) -> Path:
     return item_path / STATE_FILENAME
 
 
+def state_lock_path(path: Path) -> Path:
+    return path.with_name(path.name + ".lock")
+
+
+def require_idle_item(item):
+    if os.path.lexists(item / PENDING):
+        raise ValueError(f"{item.name} 上次收口未完成，请核对原操作后续办")
+
+
+@contextmanager
+def item_write(project, item, *, recover=False, timeout=5.0):
+    """先持升级目录共享锁，再取工作项锁。登记等外部操作留到解锁后。"""
+    workflow = Path(project) / WORKFLOW_DIR
+    for path in (workflow, item.parent.parent, item.parent, item):
+        require_local_directory(path)
+    directory = os.open(workflow, os.O_RDONLY | os.O_NOFOLLOW)
+    try:
+        try:
+            fcntl.flock(directory, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        except BlockingIOError:
+            # 这是预期的锁竞争，不让收口入口将提示还原成底层系统错误。
+            raise ValueError('项目正在升级，请稍后重试') from None
+        transactions = workflow / '.upgrade-transactions'
+        if os.path.lexists(transactions):
+            require_local_directory(transactions)
+            for entry in transactions.iterdir():
+                require_local_directory(entry)
+                journal = entry / 'journal.json'
+                if journal.is_symlink() or not journal.is_file():
+                    raise ValueError('请先核对项目升级事务')
+                data = json.loads(journal.read_text(encoding='utf-8'))
+                if not isinstance(data, dict) or data.get('schema_version') != 1 or data.get('state') not in ('committed', 'recovered'):
+                    raise ValueError('存在未完成项目升级，请先恢复')
+        with state_lock(state_path(item), timeout=timeout):
+            if not recover:
+                require_idle_item(item)
+            yield
+    finally:
+        os.close(directory)
+
+
 @contextmanager
 def state_lock(path: Path, timeout: float = 5.0):
     """串行化同一工作项的读取、修改和写入；锁文件保留以避免 inode 竞争。"""
     path = Path(path)
     if path.is_symlink():
         raise ValueError("状态文件不能是符号链接")
-    lock_path = path.with_name(path.name + ".lock")
+    lock_path = state_lock_path(path)
     descriptor = None
     try:
         descriptor = os.open(lock_path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
@@ -207,6 +253,17 @@ def create_work_item(project: Path, item_id: str, title: str, item_type: str, pa
     if not title.strip():
         raise ValueError("工作项标题不能为空。")
 
+    if parent:
+        validate_work_item_id(parent)
+        if parent == item_id:
+            raise ValueError('不能将工作项自身设为父项')
+        root = work_items_dir(project)
+        for directory in (project / WORKFLOW_DIR, root.parent, root, root / parent):
+            require_local_directory(directory)
+        path = state_path(root / parent)
+        if path.is_symlink() or not path.is_file() or path.stat().st_nlink != 1:
+            raise ValueError(f'父工作项不存在或状态文件异常：{parent}')
+        get_work_item(project, parent)
     root = ensure_work_items_root(project)
     destination = root / item_id
     try:
@@ -244,6 +301,38 @@ def create_work_item(project: Path, item_id: str, title: str, item_type: str, pa
     return destination
 
 
+def unpaired_progress(item, state):
+    """只提示新分步进展缺少直接引用。另选证据是合法用法，不能推断漏记或自动补账。"""
+    progress = item / 'progress'
+    if progress.is_symlink() or not progress.is_dir() or os.path.lexists(progress / WORKFLOW_DIR):
+        return []
+    records = state.get('activity_records')
+    records = records if isinstance(records, list) else []
+    referenced = {ref['path'] for record in records if isinstance(record, dict)
+                  and isinstance(record.get('evidence_refs'), list) for ref in record['evidence_refs']
+                  if isinstance(ref, dict) and isinstance(ref.get('path'), str)}
+    missing = []
+    for path in sorted(progress.glob('finalize-*.md')):
+        if not re.fullmatch(r'finalize-[0-9a-f]{16}\.md', path.name):
+            continue
+        relative = (Path(WORKFLOW_DIR) / WORK_ITEMS_REL / item.name / 'progress' / path.name).as_posix()
+        if relative in referenced:
+            continue
+        try:
+            if path.is_symlink() or not path.is_file() or path.stat().st_nlink != 1:
+                continue
+            with path.open('rb') as stream:
+                header = stream.read(256)
+                if not header.startswith('# 开发收口\n<!-- agent-workflow:finalize-v2 -->\n'.encode()):
+                    continue
+                stream.seek(max(0, stream.seek(0, os.SEEK_END) - 256))
+                if b'`pending`' in header or '- 快照范围：本项活动配对'.encode() in stream.read(256):
+                    missing.append(relative)
+        except OSError:
+            missing.append(relative)
+    return missing
+
+
 def read_work_item(path: Path) -> dict[str, str]:
     metadata = {
         "id": path.name,
@@ -253,7 +342,9 @@ def read_work_item(path: Path) -> dict[str, str]:
         "parent": "",
         "path": str(path),
     }
+    require_idle_item(path)
     state = read_state(path)
+    require_idle_item(path)
     if state:
         return {
             "id": str(state["id"]),
@@ -296,38 +387,90 @@ def get_work_item(project: Path, item_id: str) -> dict[str, str]:
     return read_work_item(path)
 
 
-def set_status(project: Path, item_id: str, status: str, reason: str | None = None) -> Path:
+def transition(state, status, reason, timestamp):
+    """仅调整内存中的生命周期，允许收口时与活动一次提交。"""
+    previous = state["status"]
+    if status != previous and status not in ALLOWED_TRANSITIONS[previous]:
+        raise ValueError(f"不允许的状态转换：{previous} -> {status}")
+    if previous == 'completed' and status in ('in_progress', 'archived'):
+        history = state.setdefault('completion_history', [])
+        if not isinstance(history, list):
+            raise ValueError('历史完成记录异常，请先核对')
+        history.append({'completed_at': state.get('completed_at'),
+                        'completed_at_unknown': bool(state.get('completed_at_unknown')),
+                        ('archived_at' if status == 'archived' else 'reopened_at'): timestamp,
+                        'reason': (reason or '').strip() or None,
+                        'activity_ids': [r['id'] for r in state.get('activity_records') or []
+                                         if isinstance(r, dict) and r.get('status') == 'completed' and r.get('id')]})
+    state["status"] = status
+    state["updated_at"] = timestamp
+    if status == "completed" and previous != "completed":
+        state["completed_at"] = state["updated_at"]
+        state["completed_at_unknown"] = False
+    elif status != "completed":
+        state["completed_at"] = None
+        state["completed_at_unknown"] = False
+    if status == "blocked":
+        if not reason or not reason.strip():
+            raise ValueError("设置 blocked 状态时必须提供 --reason")
+        state["blocked_reason"] = reason.strip()
+    else:
+        state["blocked_reason"] = None
+
+
+def set_status(project: Path, item_id: str, status: str, reason: str | None = None, *,
+               require_reopen_reason=False) -> Path:
     if status not in VALID_STATUSES:
         allowed = "、".join(VALID_STATUSES)
         raise ValueError(f"不支持的状态：{status}。可选值：{allowed}")
 
     metadata = get_work_item(project, item_id)
     item_path = Path(metadata["path"])
-    with state_lock(state_path(item_path)):
+    with item_write(project, item_path):
         state = read_state(item_path)
         if state is None:
             raise ValueError(f"工作项缺少 {STATE_FILENAME}，请先执行只读迁移检查：{item_id}")
-        previous = state["status"]
-        if status != previous and status not in ALLOWED_TRANSITIONS[previous]:
-            raise ValueError(f"不允许的状态转换：{previous} -> {status}")
-        state["status"] = status
-        state["updated_at"] = now_iso()
-        if status == "completed" and previous != "completed":
-            state["completed_at"] = state["updated_at"]
-            state["completed_at_unknown"] = False
-        elif status != "completed":
-            state["completed_at"] = None
-            state["completed_at_unknown"] = False
-        if status == "blocked":
-            if not reason or not reason.strip():
-                raise ValueError("设置 blocked 状态时必须提供 --reason")
-            state["blocked_reason"] = reason.strip()
-        else:
-            state["blocked_reason"] = None
-        write_json_atomic(state_path(item_path), state)
-    if previous != status or status == 'blocked':
+        previous = state['status']
+        if require_reopen_reason and previous == 'completed' and status == 'in_progress' and not (reason or '').strip():
+            raise ValueError('重开工作项须用 --reason 说明补验原因')
+        changed = previous != status or (status == 'blocked' and (reason or '').strip() != state['blocked_reason'])
+        if changed:
+            transition(state, status, reason, now_iso())
+            write_json_atomic(state_path(item_path), state)
+    if status == 'in_progress':
+        sync_parent(project, item_path)
+    if changed:
         after_local_write(project)
     return state_path(item_path)
+
+
+def sync_parent(project, item):
+    """单向启动尚未开始的父项。逐项解锁，可重复核对，不推断完成或重开。"""
+    seen = {item.name}
+    child = read_state(item)
+    while child and child['status'] == 'in_progress' and child['parent']:
+        name = child['parent']
+        try:
+            validate_work_item_id(name)
+            if name in seen:
+                raise ValueError('父链成环')
+            seen.add(name)
+            parent = work_items_dir(project) / name
+            require_local_directory(parent)
+            if not parent.is_dir() or not state_path(parent).is_file():
+                raise ValueError('父项缺少状态文件')
+            with item_write(project, parent):
+                child = read_state(parent)
+                if child['status'] == 'planned':
+                    transition(child, 'in_progress', None, now_iso())
+                    write_json_atomic(state_path(parent), child)
+                elif child['status'] != 'in_progress':
+                    raise ValueError('父项已结束或受阻，请复核依赖和验收条件')
+        except (ValueError, OSError) as error:
+            warning = f'子项已保存，父项 {name} 待核对：{error}'
+            print(warning, file=sys.stderr)
+            return warning
+    return None
 
 
 def read_work_item_legacy(path: Path) -> dict[str, str]:
@@ -429,6 +572,7 @@ def migrate_legacy_items(project: Path) -> list[Path]:
         if state_path(item_path).exists():
             continue
         with state_lock(state_path(item_path)):
+            require_idle_item(item_path)
             if state_path(item_path).exists():
                 continue
             write_json_atomic(state_path(item_path), legacy_state_payload(item_path))
@@ -470,7 +614,7 @@ def main(argv: list[str] | None = None) -> int:
     status_parser = subparsers.add_parser("set-status", help="更新工作项生命周期状态。")
     status_parser.add_argument("item_id", help="工作项 ID。")
     status_parser.add_argument("status", choices=VALID_STATUSES, help="目标状态。")
-    status_parser.add_argument("--reason", help="阻塞原因；设置 blocked 状态时必填。")
+    status_parser.add_argument("--reason", help="重开已完成项或设置 blocked 状态时必填。")
 
     migrate_parser = subparsers.add_parser("migration-check", help="检查旧工作项是否缺少状态文件。")
     migrate_parser.add_argument("--json", action="store_true", help="输出机器可读 JSON。")
@@ -503,7 +647,7 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 print(format_item(item))
         elif args.command == "set-status":
-            path = set_status(project, args.item_id, args.status, args.reason)
+            path = set_status(project, args.item_id, args.status, args.reason, require_reopen_reason=True)
             print(f"已更新工作项状态：{path}")
         elif args.command == "migration-check":
             findings = migration_report(project)
