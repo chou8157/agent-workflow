@@ -175,6 +175,9 @@ def append_activity(project, item_id, payload, lock_timeout=5.0):
         result = _append_locked(project, item_id, item, payload)
     if result['status'] == 'created':
         node_workflow._stable.after_local_write(project)
+        snapshot = node_workflow._stable.backup_after_save(project)
+        if snapshot is not None:
+            result['backup'] = snapshot
     return result
 
 

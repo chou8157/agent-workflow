@@ -38,7 +38,10 @@ REQUIRED_FILES = {
     "scripts/document_baseline.py", "scripts/project_upgrade_transaction.py",
     "scripts/finalize_context.py", "scripts/finalize_transaction.py", "scripts/resume_context.py",
     "scripts/artifact_policy.py", "scripts/markdown_boundaries.py",
-    "references/registry-mode.md", "references/handoff-mode.md",
+    "references/registry-mode.md", "references/handoff-mode.md", "references/workspace-mode.md",
+    "scripts/workspace.py", "scripts/workspace_store.py", "scripts/workspace_archive.py",
+    "scripts/workspace_assets.py", "scripts/workspace_backup.py", "scripts/workspace_inventory.py",
+    "scripts/workspace_incremental.py", "scripts/workspace_restore.py",
 } | {"scripts/frontier/{}.py".format(name) for name in RUNTIME_MODULES}
 
 

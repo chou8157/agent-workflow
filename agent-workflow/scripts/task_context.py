@@ -28,6 +28,36 @@ def check_upgrade_write(path, temporary):
         guard(path, Path(temporary))
 
 
+def backup_after_save(project):
+    """保存已提交。日常备份独立于自动登记，失败不撤销本地事实。"""
+    if UPGRADE_GUARD.get() is not None:
+        return None
+    try:
+        # 未配置的工作空间没有备份授权。保持原入口的只读成本及返回结构。
+        home = Path.home() / '.agent-workflow' / 'workspace-backups'
+        if not os.path.lexists(home):
+            return None
+        scripts = str(Path(__file__).resolve().parent)
+        if scripts not in sys.path:
+            sys.path.insert(0, scripts)
+        from workspace_store import settings_path
+        if not os.path.lexists(settings_path(Path(project).resolve())):
+            return None
+        from workspace_backup import backup
+        result = backup(project, after_save=True)
+        if result.get('report', {}).get('gaps'):
+            print('工作空间备份有资料缺口，请核对许可和清单后再依赖该恢复点。', file=sys.stderr)
+        if result.get('damaged'):
+            print('发现损坏的工作空间快照，请核对，暂停轮换。', file=sys.stderr)
+        return result
+    except Exception as error:
+        if getattr(error, 'code', None) == 'archive_limit':
+            print(f'本地已保存，最新变化未备份。{error}。请检查 history 和归档范围，勿重记活动。', file=sys.stderr)
+            return {'status': 'failed', 'reason': 'archive_limit', 'message': str(error), 'covered': False}
+        print('本地写入已完成，工作空间备份失败。仅重试 workspace.py backup。', file=sys.stderr)
+        return {'status': 'failed', 'reason': type(error).__name__}
+
+
 def after_local_write(project):
     if UPGRADE_GUARD.get() is not None or os.environ.get('AGENT_WORKFLOW_AUTO_REGISTER') == '0':
         return 'disabled'
@@ -91,11 +121,21 @@ def item_write(project, item, *, recover=False, timeout=5.0):
         require_local_directory(path)
     directory = os.open(workflow, os.O_RDONLY | os.O_NOFOLLOW)
     try:
-        try:
-            fcntl.flock(directory, fcntl.LOCK_SH | fcntl.LOCK_NB)
-        except BlockingIOError:
-            # 这是预期的锁竞争，不让收口入口将提示还原成底层系统错误。
-            raise ValueError('项目正在升级，请稍后重试') from None
+        # 短时快照与升级都持有独占锁。给正在保存的工作项一次有界等待。
+        deadline = time.monotonic() + max(0, timeout)
+        while True:
+            try:
+                fcntl.flock(directory, fcntl.LOCK_SH | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise ValueError('项目正在升级、备份或迁移，请稍后重试') from None
+                time.sleep(min(0.05, remaining))
+        if not os.path.samestat(os.fstat(directory), workflow.lstat()):
+            raise ValueError('等待时工作空间已变化，请重新核对')
+        for path in (item.parent.parent, item.parent, item):
+            require_local_directory(path)
         transactions = workflow / '.upgrade-transactions'
         if os.path.lexists(transactions):
             require_local_directory(transactions)
@@ -302,6 +342,7 @@ def create_work_item(project: Path, item_id: str, title: str, item_type: str, pa
             },
         )
     after_local_write(project)
+    backup_after_save(project)
     return destination
 
 

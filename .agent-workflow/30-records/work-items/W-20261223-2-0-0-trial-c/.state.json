@@ -1,0 +1,44 @@
+{
+  "id": "W-20261223-2-0-0-trial-c",
+  "title": "2.0.0 阶段 4 工作空间备份与迁移恢复",
+  "type": "迭代",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2026-12-23T10:44:46+08:00",
+  "updated_at": "2026-12-23T12:18:34+08:00",
+  "completed_at": "2026-12-23T12:18:11+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "trial-c-internal-20261223",
+      "date": "2026-12-23",
+      "summary": "阶段 4 完成工作空间备份、归档、同身份增量导入与迁移恢复的内部验证。修复并发收口、快照轮换中断和恢复缺口。真实异机和日常体验待验。",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261223-2-0-0-trial-c/progress/finalize-d2840716d9cd1216.md",
+          "sha256": "f942e0a4da620cb010c92fc10659548d57fb15ef210fa6af2fc758637278d4a6",
+          "line_start": 6,
+          "line_end": 7,
+          "hash_scope": "lines"
+        }
+      ]
+    },
+    {
+      "id": "trial-c-recheck-20261223",
+      "date": "2026-12-23",
+      "summary": "阶段 4 补验已修复快照可恢复性、限期资料筛查、分叉比较、激活中断和容量提示问题。真实异机、跨周使用与联合验收待验。",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261223-2-0-0-trial-c/progress/finalize-b93f6577ed26effe.md",
+          "sha256": "cd9d9f3d3098f1d9d45a88191450fc1f5473709c09c4aca658002f3dc89f4473",
+          "line_start": 6,
+          "line_end": 7,
+          "hash_scope": "lines"
+        }
+      ]
+    }
+  ]
+}

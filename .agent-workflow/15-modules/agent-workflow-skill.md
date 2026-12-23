@@ -23,6 +23,7 @@
 - 工作项状态：每个工作项目录的 `.state.json`
 - 2.0.0 实验分支用 `agent-workflow/scripts/resume_context.py` 只读定位。`finalize_context.py` 与 `finalize_transaction.py` 协调单项保存，组合入口为 `experiments/frontier/light_cli.py closeout`。见[试用 A](../30-records/work-items/W-20261222-2-0-0-trial-a/code-state.md)。
 - 试用 B 的 `light_cli.py handoff` 和受保护的 `closeout` 用 `experiments/frontier/handoff.py` 核对运行包、父链、引用和写入快照。见[跨端交接](../30-records/work-items/W-20261222-2-0-0-trial-b/code-state.md)。
+- 试用 C 通过 `agent-workflow/scripts/workspace.py` 管理日常快照、独立归档和选择性导入。见[模块分工与权限边界](../30-records/work-items/W-20261223-2-0-0-trial-c/code-state.md)。
 - 升级脚本：`agent-workflow/scripts/upgrade_workflow.py`
 - 统一升级入口：`agent-workflow/scripts/unified_upgrade.py`
 - 文档基线与三方合并：`agent-workflow/scripts/document_baseline.py`

@@ -42,13 +42,16 @@ def _safe(project: Path, relative: str | Path) -> Path:
     return path
 
 
-def _snapshot(path: Path) -> dict[str, Any]:
+def _snapshot(path: Path, *, protection=False) -> dict[str, Any]:
     if path.is_symlink():
         return {"kind": "symlink", "target": os.readlink(path)}
     if not path.exists():
         return {"kind": "missing"}
     if path.is_file():
         raw = path.read_bytes()
+        if protection:
+            from workspace_assets import check_protection_deadline
+            check_protection_deadline(raw, path.name)
         return {"kind": "file", "sha256": _digest(raw), "size": len(raw)}
     if path.is_dir():
         raise ValueError(f"事务写集不支持目录目标：{path}")
@@ -152,7 +155,7 @@ def build_plan(project: Path, base_plan: dict[str, Any], document_plan: dict[str
     entries = []
     for absolute in writes:
         relative = _relative(project, absolute)
-        entries.append({"path": relative, "before": _snapshot(_safe(project, relative))})
+        entries.append({"path": relative, "before": _snapshot(_safe(project, relative), protection=True)})
     unfinished = pending(project)
     return {"status": "blocked" if unfinished else "ready", "control": str(_safe(project, CONTROL_DIR)),
             "lock": str(_safe(project, LOCK_FILE)), "write_set": entries, "pending": unfinished}
@@ -253,6 +256,8 @@ def apply(project: Path, base_plan: dict[str, Any], document_plan: dict[str, Any
                 raw = _safe(project, relative).read_bytes()
                 if _digest(raw) != snapshot['sha256']:
                     raise ValueError('准备备份时文件已变化')
+                from workspace_assets import check_protection_deadline
+                check_protection_deadline(raw, relative)
                 before_bytes[relative] = raw.hex()
         journal = {"schema_version": 1, "transaction": transaction, "state": "prepared", "created_at": datetime.now(timezone.utc).isoformat(), "before": before, "before_bytes": before_bytes, "observed_after": {}}
         journal['intended'] = {}

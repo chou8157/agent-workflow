@@ -616,6 +616,10 @@ def finalize(project: Path, item_id: str, summary: str, tests: list[str] | None 
         registration = task_context.after_local_write(project)
         if activity is not None:
             result['registration'] = registration
+        if result['recorded']:
+            snapshot = task_context.backup_after_save(project)
+            if snapshot is not None:
+                result['backup'] = snapshot
     return result
 
 

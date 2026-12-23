@@ -228,6 +228,24 @@ def structure_plan(project, require_work_items=False):
     return issues, list(actions.values()), enabled, blocked
 
 
+def check_publication(metadata, body, require_pair):
+    """项目检查和工作空间快照共用发布内容与替代链检查。"""
+    required = {"artifact_id", "artifact_type", "audience", "period", "version", "status", "content_sha256"}
+    missing = sorted(required - metadata.keys())
+    if missing:
+        raise ValueError(f"缺少字段：{'、'.join(missing)}")
+    if metadata["status"] not in ("published", "superseded", "withdrawn"):
+        raise ValueError("发布物状态必须是 published、superseded 或 withdrawn")
+    if metadata["status"] == "superseded":
+        replacement = metadata.get("superseded_by", "")
+        delivery_context.validate_artifact_id(replacement)
+        require_pair(replacement)
+    delivery_context.validate_published_digest(metadata, hashlib.sha256(body).hexdigest())
+    content = body.decode('utf-8', errors='replace')
+    if delivery_context.check_common_content(content):
+        raise ValueError("正文包含内部路径或未确认判断")
+
+
 def check_project(project: Path, require_work_items: bool = False) -> list[Issue]:
     project = Path(project).resolve()
     issues, _, enabled, blocked = structure_plan(project, require_work_items)
@@ -324,21 +342,8 @@ def check_project(project: Path, require_work_items: bool = False) -> list[Issue
             try:
                 artifact, metadata_file = delivery_context.artifact_pair(project, "published", artifact_id, required=True)
                 metadata = delivery_context.read_artifact_metadata(metadata_file, artifact_id)
-                required = {"artifact_id", "artifact_type", "audience", "period", "version", "status", "content_sha256"}
-                missing = sorted(required - metadata.keys())
-                if missing:
-                    raise ValueError(f"缺少字段：{'、'.join(missing)}")
-                if metadata["status"] not in ("published", "superseded", "withdrawn"):
-                    raise ValueError("发布物状态必须是 published、superseded 或 withdrawn")
-                if metadata["status"] == "superseded":
-                    replacement = metadata.get("superseded_by", "")
-                    delivery_context.validate_artifact_id(replacement)
-                    delivery_context.artifact_pair(project, "published", replacement, required=True)
-                body = artifact.read_bytes()
-                delivery_context.validate_published_digest(metadata, hashlib.sha256(body).hexdigest())
-                content = body.decode('utf-8', errors='replace')
-                if delivery_context.check_common_content(content):
-                    raise ValueError("正文包含内部路径或未确认判断")
+                check_publication(metadata, artifact.read_bytes(), lambda name:
+                                  delivery_context.artifact_pair(project, "published", name, required=True))
             except (OSError, json.JSONDecodeError, ValueError) as error:
                 relative = Path(DELIVERY_DIR) / "published" / artifact.name
                 issues.append(Issue("invalid_delivery_artifact", str(Path(WORKFLOW_DIR) / relative), "error", f"交付物无效：{error}"))
