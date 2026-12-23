@@ -162,10 +162,33 @@ def validate_published_digest(metadata, digest):
         raise ValueError('发布正文与审批摘要或审批时间不符')
 
 
+def read_published_metadata(project, name):
+    _, path = artifact_pair(project, PUBLISHED, name, required=True)
+    return read_artifact_metadata(path, name)
+
+
+def validate_replacement(metadata, lookup):
+    """只核对相邻两端，避免沿损坏的历史引用递归读取。"""
+    current = metadata['artifact_id']
+    if (metadata['status'] == 'superseded') != ('superseded_by' in metadata):
+        raise ValueError('替代状态与后继记录不一致')
+    for key, reverse in (('superseded_by', 'supersedes'), ('supersedes', 'superseded_by')):
+        if key not in metadata:
+            continue
+        other = metadata[key]
+        validate_artifact_id(other)
+        if other == current:
+            raise ValueError('交付物不能替代自身')
+        peer = lookup(other)
+        if peer.get(reverse) != current or (key == 'supersedes' and peer.get('status') != 'superseded'):
+            raise ValueError(f'交付替代关系不一致，请核对 {current} 与 {other}')
+
+
 def write_artifact(project: Path, artifact_id: str, artifact_type: str, audience: str, period: str, content: str,
                    source_paths: list[Path] | None = None) -> Path:
     target, meta_path = artifact_pair(project, STAGING, artifact_id, writable=(".md", ".json"))
     _pending_for(project, 'generate', artifact_id)
+    artifact_pair(project, ARCHIVE, artifact_id, absent=True)
     if artifact_type not in VALID_TYPES:
         raise ValueError(f"不支持的交付物类型：{artifact_type}")
     findings = check_content(content)
@@ -381,6 +404,8 @@ def publish_artifact(project: Path, artifact_id: str) -> Path:
     target = directory / (artifact_id + '.md')
     target_meta = directory / (artifact_id + '.json')
     pending = _pending_for(project, 'publish', artifact_id)
+    # 归档后可能仍有原批准稿，不能让历史 ID 再次指向别的发布件。
+    artifact_pair(project, ARCHIVE, artifact_id, absent=True)
     if not pending:
         artifact_pair(project, PUBLISHED, artifact_id, absent=True)
     metadata_raw = metadata_path.read_bytes()
@@ -426,6 +451,7 @@ def _save_metadata(path: Path, metadata: dict[str, object]) -> None:
 
 def approve_artifact(project: Path, artifact_id: str) -> Path:
     _pending_for(project, 'approve', artifact_id)
+    artifact_pair(project, ARCHIVE, artifact_id, absent=True)
     md, meta_path, directory = _artifact_paths(project, artifact_id)
     if directory != STAGING:
         raise ValueError("只有 staging 草稿可以批准")
@@ -509,12 +535,23 @@ def archive_artifact(project: Path, artifact_id: str) -> Path:
     metadata = read_artifact_metadata(meta_path, artifact_id)
     if metadata.get("status") not in {"published", "withdrawn", "superseded", "draft", "approved"}:
         raise ValueError("当前状态不允许归档")
+    linked = directory == PUBLISHED and ('supersedes' in metadata or 'superseded_by' in metadata)
+    if directory == PUBLISHED:
+        validate_replacement(metadata, lambda name: read_published_metadata(project, name))
+        if linked and metadata['status'] == 'published':
+            raise ValueError('仍生效的替代版本不能直接归档，请先核对并撤回')
+        validate_published_digest(metadata, sha256(md))
     metadata.update({"status": "archived", "archived_at": now_iso()})
     raw = _metadata_bytes(metadata)
     target, target_meta = artifact_pair(project, ARCHIVE, artifact_id, absent=True)
     artifact_pair(project, directory, artifact_id, required=True, writable=(".json",))
     target.parent.mkdir(parents=True, exist_ok=True)
     try:
+        if linked:
+            # 已撤回或被替代的版本仍是发布链证据，独占归档副本，保留原配对。
+            _commit_file(target, md.read_bytes())
+            _commit_file(target_meta, raw)
+            return target
         shutil.move(str(md), str(target))
         shutil.move(str(meta_path), str(target_meta))
         _write_bytes(target_meta, raw)

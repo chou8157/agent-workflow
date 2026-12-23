@@ -154,3 +154,45 @@ def test_handoff_journey(tmp_path, starter, receiver, field, value):
     assert _files(sources) == before
     for client in (first, second):
         assert not (client.home / "登记簿").exists()
+
+
+def test_handoff_after_offline_move(tmp_path):
+    """同包跨端调用、移走原目录、异地首次续写及重试，无 Git 和中央库。"""
+    source, destination = Client(tmp_path / '原用户'), Client(tmp_path / '新用户')
+    source.run(BUILD, 'build', '--output', source.package)
+    shutil.copytree(source.package, destination.package)
+    old, new, pack = tmp_path / '来源', tmp_path / '异地', tmp_path / '工作空间.awpack'
+    source.run('scaffold_workflow.py', old)
+    source.run('task_context.py', old, 'create', ITEM, '--title', '分批核验')
+    source.run('task_context.py', old, 'set-status', ITEM, 'in_progress')
+    (old / '核对.csv').write_text('编号,有效\n002,11\n2,8\n', encoding='utf-8')
+    (old / '不带出.txt').write_text('本地用途', encoding='utf-8')
+    args = ('--item', ITEM, '--status', 'completed', '--date', FIRST_DAY, '--test', '逐行核实')
+    initial = '编号按字符串比较，首条为 11'
+    source.run(CLI, 'closeout', '--project', old, *args, '--operation-id', 'first', '--summary', initial)
+    handover = source.handoff(old, 'in_progress', initial)
+    plan_args = ('export', old, pack, '--external', '核对.csv', '--grant', 'agents-user',
+                 '--grant', 'agents-managed', '--grant', 'baseline', '--grant', 'paths')
+    before = _files(old)
+    plan = json.loads(source.run('workspace.py', *plan_args))
+    assert _files(old) == before and not pack.exists()
+    source.run('workspace.py', *plan_args, '--apply', plan['plan'], '--retain', '--stopped')
+    old.rename(tmp_path / '已离线')
+    restore = ('restore', pack, new)
+    preview = json.loads(destination.run('workspace.py', *restore))
+    assert not new.exists() and not preview['blockers']
+    restored = json.loads(destination.run('workspace.py', *restore, '--apply', preview['plan'], '--trust', '--stopped'))
+    assert restored['local'] == 'ready' and not (new / '不带出.txt').exists()
+    assert not json.loads(destination.run('workspace.py', 'policy', new))['authorized']
+    assert (new / '核对.csv').read_bytes() == before[Path('核对.csv')][0]
+    here = destination.handoff(new, 'in_progress', initial)
+    assert here['snapshot'] != handover['snapshot'] and here['evidence'] == handover['evidence']
+    summary = '两个编号不同，合计 19'
+    save = ('closeout', '--project', new, *args, '--operation-id', 'second', '--summary', summary,
+            '--writers-stopped', '--source-package', handover['runtime']['content_sha256'], '--access', 'write')
+    assert json.loads(destination.run(CLI, *save, '--expect-handoff', here['snapshot']))['recorded']
+    done = destination.handoff(new, 'in_progress', initial, summary)
+    files = _files(new)
+    assert not json.loads(destination.run(CLI, *save, '--expect-handoff', done['snapshot']))['recorded']
+    assert json.loads(destination.run('workspace.py', *restore))['blockers']
+    assert _files(new) == files

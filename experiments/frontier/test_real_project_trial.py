@@ -144,9 +144,12 @@ def test_trial_uses_system_tempdir_and_cleans_up_without_macos_path(tmp_path, mo
         assert result["failure_type"] is None
         assert all(result["checks"].values())
         assert {command["command"] for command in result["commands"]} == {"connect", "record", "report", "leave"}
-    assert len(created) == 1
+    # 试跑只建一个外层目录，工作项的原子创建只能在该副本内部暂存。
+    assert len([path for path in created if path.parent.resolve() == system_temp.resolve()]) == 1
     assert created[0].parent.resolve() == system_temp.resolve()
-    assert not created[0].exists()
+    assert all(created[0] in path.parents and path.name.startswith('.aw-create-')
+               and path.parent.name == 'work-items' for path in created[1:])
+    assert all(not path.exists() for path in created)
     assert not list(system_temp.iterdir())
     assert result["checks"]["original_workflows_unchanged"]
     assert {role: trial._manifest(source) for role, source in sources.items()} == before

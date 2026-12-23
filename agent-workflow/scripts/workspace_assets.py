@@ -11,6 +11,7 @@ import re
 import stat
 
 import artifact_policy
+import delivery_context
 import document_baseline
 import task_context
 import workspace_inventory as source
@@ -21,6 +22,7 @@ FLOW = task_context.WORKFLOW_DIR
 RECORDS = FLOW + '/30-records'
 ITEMS = RECORDS + '/work-items'
 PUBLISHED = RECORDS + '/delivery/published'
+STAGING = RECORDS + '/delivery/staging'
 BASELINE = document_baseline.BASELINE_FILE
 CORE = ('README.md', 'work-item.md', 'current-status.md', task_context.STATE_FILENAME)
 PUBLIC = ('00-core', '10-project', '15-modules', '20-gates')
@@ -288,6 +290,10 @@ class _Collection:
                     if not isinstance(parent, int) or not os.path.samestat(os.fstat(parent), path.lstat()):
                         raise _Restricted('目录已变化') from None
                     names = os.listdir(path)
+                if folder == STAGING and names_only:
+                    return dict.fromkeys(names)
+                if folder == PUBLISHED:
+                    names = self.publication_names(set(names), label)
                 # 身份、锁及事务由调用方处理，连文件属性也不采集。
                 return {name: None if names_only else source._stat(parent, name).st_mode
                         for name in sorted(names) if not _ignored(name) or
@@ -297,6 +303,37 @@ class _Collection:
         except (OSError, _Restricted):
             self.gap(label + '目录不可安全访问', restricted=True)
         return {}
+
+    def publication_names(self, names, label):
+        # 特殊 ID 的正文和 JSON 可能只有一端命中临时文件过滤规则。
+        # 仅对获准发布目录的顶层配对放行，仍经 take 检查敏感内容和链接。
+        special = {leaf.rsplit('.', 1)[0] for leaf in names
+                   if leaf.endswith(('.md', '.json')) and _ignored(leaf)}
+        for key in sorted(special):
+            body, meta = key + '.md', key + '.json'
+            paired = body in names and meta in names
+            names.difference_update((body, meta))
+            md, side = PUBLISHED + '/' + body, PUBLISHED + '/' + meta
+            try:
+                delivery_context.validate_artifact_id(key)
+                data = self.take(side, label) if paired else None
+                if not isinstance(data, dict) or data.get('artifact_id') != key:
+                    raise ValueError('发布件缺少匹配的元数据')
+                delivery_context.validate_metadata(data)
+                if data['status'] not in ('published', 'superseded', 'withdrawn'):
+                    raise ValueError('非发布记录')
+                self.take(md, label)
+                if md not in self.files:
+                    raise ValueError('缺少正文')
+                delivery_context.validate_published_digest(data, hashlib.sha256(self.files[md]).hexdigest())
+            except ArchiveLimit:
+                raise
+            except ValueError:
+                for name in (md, side):
+                    if name in self.files:
+                        self.omit(name)
+                self.gap('发布目录存在无法核验的特殊名称文件，未带出，请核对原件', restricted=True)
+        return names
 
     def take(self, name, label, *, binary=False, digest=None):
         try:
@@ -322,7 +359,7 @@ class _Collection:
                 _agents(text, self.grants)
             elif name == BASELINE:
                 _baseline(value, self.grants)
-            elif name.endswith('/.state.json'):
+            elif name.startswith(ITEMS + '/') and name.endswith('/.state.json'):
                 if not isinstance(value, dict):
                     raise ValueError('状态必须是对象')
                 task_context.validate_state(value, label)
@@ -474,6 +511,10 @@ class _Collection:
             return
         for leaf, mode in self.entries(RECORDS, '公共记录').items():
             if leaf == 'delivery':
+                # 仅核对目录项，不打开草稿，也不把草稿名称写进迁移清单。
+                drafts = self.entries(STAGING, '交付草稿', names_only=True)
+                if any(n.endswith('.json') and n[:-5] + '.md' in drafts for n in drafts):
+                    self.gap('暂存区有草稿或发布留底，未获准迁移，续办前请核对原件')
                 if 'published' in self.grants:
                     self.documents(PUBLISHED, '已发布交付物')
                 else:

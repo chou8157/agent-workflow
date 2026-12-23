@@ -15,6 +15,7 @@ SCRIPTS = node_workflow.STABLE_SCRIPT.parent
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
+import finalize_context
 import finalize_transaction as transaction
 import resume_context
 import task_context
@@ -86,8 +87,18 @@ def inspect(project, item_id):
     version = capture(workflow / 'WORKFLOW_VERSION').decode().strip()
     if version != str(runtime['workflow_version']):
         raise ValueError('工作流结构与运行包版本不一致，请只读核对升级计划')
-    for path in (project / 'AGENTS.md', workflow / 'README.md', root.parent / 'current-status.md'):
-        capture(path)
+    agents = capture(project / 'AGENTS.md')
+    capture(workflow / 'README.md')
+    capture(root.parent / 'current-status.md')
+    # 只核对公开约定的规则位置，不从 Markdown 提取路径或递归扫描可选模块。
+    for folder, names in (('00-core', ('workflow.md', 'preferences.md')),
+                          ('10-project', ('conventions.md',)),
+                          ('20-gates', ('task-gates.md', 'quality-gates.md', 'safety-gates.md'))):
+        directory = workflow / folder
+        if os.path.lexists(directory):
+            resume_context._directory(directory)
+            for name in names:
+                capture(directory / name, optional=True)
     chain = []
     visited = set()
     current = item_id
@@ -107,8 +118,9 @@ def inspect(project, item_id):
         if not isinstance(state, dict):
             raise ValueError('工作项状态必须是对象')
         task_context.validate_state(state, current)
-        for name in ('README.md', 'work-item.md', 'current-status.md'):
-            capture(item / name)
+        capture(item / 'README.md')
+        capture(item / 'work-item.md')
+        status_page = capture(item / 'current-status.md')
         row = {'id': current, 'status': state['status']}
         if state['status'] == 'blocked':
             if not isinstance(state['blocked_reason'], str) or not state['blocked_reason'].strip():
@@ -117,6 +129,7 @@ def inspect(project, item_id):
         chain.append(row)
         if current == item_id:
             target = state
+            summary_review = finalize_context.summary_needs_review(status_page)
             capture(item / 'validation-log.md', optional=True)
             pending = capture(marker, optional=True)
         current = state['parent']
@@ -147,6 +160,11 @@ def inspect(project, item_id):
     if any(row['status'] != 'in_progress' for row in chain[1:]) or (
             pending is None and target['status'] == 'blocked'):
         decision = 'blocked'
+    # 沿用检查器的入口判断，只提示人工核对，不改变证据和生命周期决策。
+    if task_context.WORKFLOW_DIR not in agents.decode('utf-8', errors='replace'):
+        result['gaps'].append('AGENTS.md 未提到 .agent-workflow/，请核对入口建议是否已合并，保留原有规则。')
+    if summary_review:
+        result['gaps'].append(f'{item_id}/current-status.md 的自动收口摘要归属不明，请回读进展和活动记录。')
     result['decision'] = decision
     result['notice'] = '只读核对。摘要一致仅说明引用未变。请回读原文并复核当前授权、阻塞和下一步。'
     result['snapshot'] = transaction.identity({'project': str(project), 'files': files, 'result': result})

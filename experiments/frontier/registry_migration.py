@@ -33,7 +33,8 @@ def _file_id(path):
 
 
 def _database_hash(connection):
-    tables = ['meta', 'nodes', 'edges', 'path_history', 'lifecycle_events', 'migration_receipts', 'backup_change_months']
+    tables = ['meta', 'nodes', 'edges', 'path_history', 'lifecycle_events', 'migration_receipts',
+              'backup_change_months', 'backup_generation']
     schema = connection.execute("SELECT type,name,sql FROM sqlite_master ORDER BY type,name").fetchall()
     names = {name for kind, name, sql in schema if kind == 'table'}
     if names - set(tables):
@@ -317,6 +318,7 @@ def plan(registry, source, projects):
     check_maintenance(source)
     with contextlib.closing(SQLiteRegistry(source)._connect(readonly=True)) as old, registry._transaction(readonly=True) as target:
         old.execute('BEGIN')
+        registry._checked_generation(target)
         return _inspect(registry, source, old, target, projects)
 
 
@@ -618,6 +620,7 @@ def execute(registry, action, *, source=None, projects=(), fingerprint=None, tra
         old = stack.enter_context(contextlib.closing(SQLiteRegistry(source)._connect()))
         old.execute('BEGIN IMMEDIATE')
         target = stack.enter_context(contextlib.closing(registry._connect()))
+        registry._checked_generation(target)
         if action == 'apply':
             check_maintenance(source)
             check_maintenance(registry.database_path)

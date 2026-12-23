@@ -5,10 +5,12 @@ from __future__ import annotations
 
 import argparse
 import fcntl
+import hashlib
 import importlib.util
 import json
 import os
 import re
+import stat
 import sys
 import tempfile
 import time
@@ -114,27 +116,30 @@ def require_idle_item(item):
 
 
 @contextmanager
-def item_write(project, item, *, recover=False, timeout=5.0):
-    """先持升级目录共享锁，再取工作项锁。登记等外部操作留到解锁后。"""
+def _workflow_write(project, *, exclusive=False, timeout=5.0):
+    """统一保护创建、日常写入及单独的旧项迁移。升级事务自身已经独占目录。"""
     workflow = Path(project) / WORKFLOW_DIR
-    for path in (workflow, item.parent.parent, item.parent, item):
-        require_local_directory(path)
+    require_local_directory(workflow)
+    if not workflow.is_dir():
+        raise ValueError('.agent-workflow/ 不存在，请先初始化项目工作流。')
     directory = os.open(workflow, os.O_RDONLY | os.O_NOFOLLOW)
     try:
         # 短时快照与升级都持有独占锁。给正在保存的工作项一次有界等待。
         deadline = time.monotonic() + max(0, timeout)
+        mode = fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH
         while True:
             try:
-                fcntl.flock(directory, fcntl.LOCK_SH | fcntl.LOCK_NB)
+                fcntl.flock(directory, mode | fcntl.LOCK_NB)
                 break
             except BlockingIOError:
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
-                    raise ValueError('项目正在升级、备份或迁移，请稍后重试') from None
+                    raise ValueError('项目正在升级、备份、迁移或保存工作项，请稍后重试') from None
                 time.sleep(min(0.05, remaining))
         if not os.path.samestat(os.fstat(directory), workflow.lstat()):
             raise ValueError('等待时工作空间已变化，请重新核对')
-        for path in (item.parent.parent, item.parent, item):
+        root = work_items_dir(workflow.parent)
+        for path in (root.parent, root):
             require_local_directory(path)
         transactions = workflow / '.upgrade-transactions'
         if os.path.lexists(transactions):
@@ -147,12 +152,23 @@ def item_write(project, item, *, recover=False, timeout=5.0):
                 data = json.loads(journal.read_text(encoding='utf-8'))
                 if not isinstance(data, dict) or data.get('schema_version') != 1 or data.get('state') not in ('committed', 'recovered'):
                     raise ValueError('存在未完成项目升级，请先恢复')
+        yield
+    finally:
+        os.close(directory)
+
+
+@contextmanager
+def item_write(project, item, *, recover=False, timeout=5.0, completing=False, completion_record=None):
+    """先锁工作流目录，再锁目标。完成时独占至提交，避免盘点后新增或重开子项。"""
+    with _workflow_write(project, exclusive=completing, timeout=timeout):
+        require_local_directory(item)
+        # 目录独占期间所有工作项写入已暂停。在创建本项锁前盘点一次，拒绝不留新锁。
+        if completing:
+            require_completion_ready(item, completion_record)
         with state_lock(state_path(item), timeout=timeout):
             if not recover:
                 require_idle_item(item)
             yield
-    finally:
-        os.close(directory)
 
 
 @contextmanager
@@ -297,6 +313,8 @@ def create_work_item(project: Path, item_id: str, title: str, item_type: str, pa
     if not title.strip():
         raise ValueError("工作项标题不能为空。")
 
+    if not item_type.strip():
+        raise ValueError('工作项类型不能为空。')
     if parent:
         validate_work_item_id(parent)
         if parent == item_id:
@@ -307,14 +325,41 @@ def create_work_item(project: Path, item_id: str, title: str, item_type: str, pa
         path = state_path(root / parent)
         if path.is_symlink() or not path.is_file() or path.stat().st_nlink != 1:
             raise ValueError(f'父工作项不存在或状态文件异常：{parent}')
-        get_work_item(project, parent)
-    root = ensure_work_items_root(project)
-    destination = root / item_id
-    try:
-        destination.mkdir()
-    except FileExistsError:
-        raise ValueError(f"工作项已存在：{item_id}")
+        with item_write(project, root / parent):
+            if get_work_item(project, parent)['status'] in ('completed', 'archived'):
+                raise ValueError(f'父项 {parent} 已结束，请先复核验收范围或另建工作项')
+            destination = _create_item(root, item_id, title, item_type, parent)
+    else:
+        with _workflow_write(project):
+            destination = _create_item(ensure_work_items_root(project), item_id, title, item_type, parent)
+    after_local_write(project)
+    backup_after_save(project)
+    return destination
 
+
+def _create_item(root, item_id, title, item_type, parent):
+    destination = root / item_id
+    if os.path.lexists(destination):
+        raise ValueError(f"工作项已存在：{item_id}")
+    # 只在同一文件系统内暂存。失败不留下缺少机器状态的 W-*，并发同名也不能覆盖。
+    scripts = str(Path(__file__).resolve().parent)
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    from workspace_archive import rename_new
+    try:
+        with tempfile.TemporaryDirectory(dir=root.resolve(), prefix='.aw-create-') as folder:
+            staged = Path(folder) / item_id
+            staged.mkdir()
+            _write_new_item(staged, item_id, title, item_type, parent)
+            rename_new(staged, staged.parent.parent / item_id)
+    except FileExistsError:
+        raise ValueError(f"工作项已存在：{item_id}") from None
+    except OSError as error:
+        raise ValueError(f'创建工作项失败，请先核对 {item_id} 是否已保存：{error}') from error
+    return destination
+
+
+def _write_new_item(destination, item_id, title, item_type, parent):
     with state_lock(state_path(destination)):
         copy_template_tree(
             TEMPLATE_ROOT,
@@ -341,9 +386,6 @@ def create_work_item(project: Path, item_id: str, title: str, item_type: str, pa
                 "blocked_reason": None,
             },
         )
-    after_local_write(project)
-    backup_after_save(project)
-    return destination
 
 
 def unpaired_progress(item, state):
@@ -463,6 +505,87 @@ def transition(state, status, reason, timestamp):
         state["blocked_reason"] = None
 
 
+def require_completion_ready(item, record_id):
+    """状态和活动原子提交。已有记录只走原操作校验，子项后来重开不影响重试。"""
+    if state_path(item).is_symlink():
+        raise ValueError('状态文件不能是符号链接')
+    state = read_state(item)
+    if not state or state['status'] not in ('in_progress', 'blocked', 'completed'):
+        return  # 状态缺失或转换不合法，由原写入器拒绝。
+    if record_id is None:
+        if state['status'] == 'completed':
+            return
+    else:
+        records = state.get('activity_records')
+        if isinstance(records, list) and any(isinstance(r, dict) and r.get('id') == record_id for r in records):
+            return  # 后续仍须校验原输入、回执和证据，不能据此认定重放成功。
+    require_children_completed(item)
+
+
+def _require_child_receipts(child, records):
+    """只核对组合收口在本子项生成的完整进展文件，不沿任意引用读取业务材料。"""
+    if not isinstance(records, list):
+        raise ValueError(f'子项 {child.name} 活动列表异常，请先核对证据')
+    for record in records:
+        identifier = record.get('id') if isinstance(record, dict) else None
+        if not isinstance(identifier, str) or not identifier.startswith('closeout-'):
+            continue
+        refs = record.get('evidence_refs')
+        try:
+            if not isinstance(refs, list) or len(refs) != 1 or not isinstance(refs[0], dict):
+                raise ValueError
+            ref = refs[0]
+            path = Path(ref['path'])
+            folder = Path(WORKFLOW_DIR) / WORK_ITEMS_REL / child.name / 'progress'
+            if (path.parent != folder or not re.fullmatch(r'closeout-[0-9a-f]{16}\.md', path.name)
+                    or ref.get('hash_scope', 'file') != 'file'):
+                raise ValueError
+            progress = child / 'progress'
+            require_local_directory(progress)
+            receipt = progress / path.name
+            info = receipt.lstat()
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                raise ValueError
+            raw = receipt.read_bytes()
+            if (hashlib.sha256(raw).hexdigest() != ref.get('sha256') or ref.get('line_start') != 1
+                    or ref.get('line_end') != len(raw.decode('utf-8').splitlines())):
+                raise ValueError
+        except (OSError, ValueError, KeyError, TypeError):
+            raise ValueError(f'子项 {child.name} 的收口证据缺失、异常或已变化，请先复核再整体验收') from None
+
+
+def require_children_completed(item):
+    """持目录独占锁时调用。只有子项记录父 ID，一次盘点机器状态，迭代核对整棵子树。"""
+    children = {}
+    for other in item.parent.iterdir():
+        if other == item or not other.name.startswith('W-'):
+            continue
+        try:
+            validate_work_item_id(other.name)
+            require_local_directory(other)
+            info = state_path(other).lstat()
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                raise ValueError('状态文件必须是独立普通文件')
+            state = read_state(other)
+            if state is None:
+                raise ValueError('缺少机器状态')
+            if state['parent'] is not None:
+                validate_work_item_id(state['parent'])
+                children.setdefault(state['parent'], []).append((other, state['status'], state.get('activity_records', [])))
+        except (OSError, ValueError, RecursionError):
+            raise ValueError(f'无法核对子项关系，请先检查 {other.name} 的 .state.json') from None
+
+    pending = [item.name]
+    while pending:
+        name = pending.pop()
+        for child, status, records in children.get(name, ()):
+            require_idle_item(child)
+            if status != 'completed':
+                raise ValueError(f'子项 {child.name} 状态为 {status}，请先核对并完成子项，再整体验收 {item.name}')
+            _require_child_receipts(child, records)
+            pending.append(child.name)
+
+
 def set_status(project: Path, item_id: str, status: str, reason: str | None = None, *,
                require_reopen_reason=False) -> Path:
     if status not in VALID_STATUSES:
@@ -471,7 +594,7 @@ def set_status(project: Path, item_id: str, status: str, reason: str | None = No
 
     metadata = get_work_item(project, item_id)
     item_path = Path(metadata["path"])
-    with item_write(project, item_path):
+    with item_write(project, item_path, completing=status == 'completed'):
         state = read_state(item_path)
         if state is None:
             raise ValueError(f"工作项缺少 {STATE_FILENAME}，请先执行只读迁移检查：{item_id}")
@@ -608,6 +731,12 @@ def migration_report(project: Path) -> list[dict[str, str]]:
 
 
 def migrate_legacy_items(project: Path) -> list[Path]:
+    with _workflow_write(project, exclusive=True):
+        return _migrate_legacy_items_locked(project)
+
+
+def _migrate_legacy_items_locked(project: Path) -> list[Path]:
+    """调用方已持有项目独占锁，避免升级事务重复加锁。"""
     migrated: list[Path] = []
     findings = migration_report(project)
     blockers = [item for item in findings if item["finding"] != "缺少状态文件"]
@@ -709,7 +838,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(json.dumps(migrated, ensure_ascii=False, indent=2))
             else:
                 print(f"已迁移 {len(migrated)} 个无冲突工作项。")
-    except ValueError as error:
+    except (ValueError, OSError) as error:
         print(f"错误：{error}", file=sys.stderr)
         return 2
     return 0

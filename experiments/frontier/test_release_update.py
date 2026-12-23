@@ -436,3 +436,78 @@ def test_release_identity_does_not_depend_on_build_umask(package, tmp_path):
     finally:
         os.umask(previous)
     assert updater._snapshot(other) == updater._snapshot(package)
+
+
+def test_missing_manifest_cannot_turn_versioned_install_into_legacy(package, tmp_path):
+    root = tmp_path / "skills"
+    newer = _new_version(package, tmp_path / "newer", _later_version(package))
+    release.install(newer, root)
+    installed = root / release.PACKAGE_NAME
+    (installed / release.MANIFEST).unlink()
+    (installed / "personal.txt").write_text("保留个人设置", encoding="utf-8")
+    before = _hashes(root)
+    with pytest.raises(ValueError, match="清单"):
+        updater.update_plan(package, root)
+    assert _hashes(root) == before
+
+
+def test_rollback_retry_cannot_replay_across_trials_of_same_package(package, tmp_path):
+    root = tmp_path / "skills"
+    release.install(package, root)
+    intermediate = _new_version(package, tmp_path / "middle", _later_version(package))
+    preview = _new_version(package, tmp_path / "preview", _later_version(package, 2, "-beta.1"))
+    first = _apply(preview, root)["transaction"]
+    expected = updater.rollback_plan(root, first)["expected_current"]
+    assert updater.rollback(root, first, expected, True)["status"] == "rolled_back"
+    assert updater.rollback(root, first, expected, True)["status"] == "unchanged"
+    _apply(intermediate, root)
+    second = _apply(preview, root)["transaction"]
+    before = _hashes(root)
+    with pytest.raises(ValueError, match="已回滚"):
+        updater.rollback_plan(root, first)
+    with pytest.raises(ValueError, match="已回滚"):
+        updater.rollback(root, first, expected, True)
+    assert _hashes(root) == before
+    plan = updater.rollback_plan(root, second)
+    assert plan["expected_current"] == expected
+    updater.rollback(root, second, plan["expected_current"], True)
+    assert _hashes(root / release.PACKAGE_NAME) == _hashes(intermediate)
+
+
+def test_control_finder_file_preserved_during_recovery_and_retry(package, legacy, monkeypatch):
+    original = _hashes(legacy / release.PACKAGE_NAME)
+
+    def interrupt(name, journal):
+        if name == "after_old_rename":
+            raise KeyboardInterrupt()
+
+    with monkeypatch.context() as patch:
+        patch.setattr(updater, "_event", interrupt)
+        with pytest.raises(KeyboardInterrupt):
+            _apply(package, legacy)
+    metadata = legacy / updater.CONTROL / ".DS_Store"
+    metadata.write_bytes(b"keep me")
+    assert updater.recover(legacy, True)["status"] == "recovered"
+    assert _hashes(legacy / release.PACKAGE_NAME) == original
+    transaction = _apply(package, legacy)["transaction"]
+    plan = updater.rollback_plan(legacy, transaction)
+    updater.rollback(legacy, transaction, plan["expected_current"], True)
+    assert metadata.read_bytes() == b"keep me"
+    assert _hashes(legacy / release.PACKAGE_NAME) == original
+
+
+@pytest.mark.parametrize("kind", ["link", "directory", "personal"])
+def test_control_does_not_ignore_unknown_entries(legacy, kind):
+    control = legacy / updater.CONTROL
+    control.mkdir()
+    entry = control / ".DS_Store"
+    if kind == "link":
+        entry.symlink_to(legacy / release.PACKAGE_NAME / "custom.txt")
+    elif kind == "directory":
+        entry.mkdir()
+    else:
+        (control / "personal.txt").write_bytes(b"keep me")
+    before = _hashes(control)
+    with pytest.raises(ValueError):
+        updater.recover(legacy, True)
+    assert _hashes(control) == before

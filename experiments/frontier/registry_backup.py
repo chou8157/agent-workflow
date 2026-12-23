@@ -142,7 +142,8 @@ class RecoveryPoints:
                 return False
             if inspect:
                 with self.registry._backup_reader(path, entry['registry_id']) as reader:
-                    return self.registry._meta(reader)['revision'] == entry['revision']
+                    return (self.registry._meta(reader)['revision'] == entry['revision']
+                            and self.registry._database_generation(reader) == entry['generation'])
             return True
         except (OSError, ValueError, sqlite3.Error):
             return False
@@ -153,7 +154,7 @@ class RecoveryPoints:
             return
         entries = self.catalog(meta['registry_id'])['entries']
         entry = next((row for row in entries if row['name'] == path.name), None)
-        if not entry or entry['revision'] != meta['revision'] or not self.valid(entry):
+        if not entry or entry['revision'] != meta['revision'] or not self.valid(entry, inspect=True):
             raise ValueError('自动备份来源或摘要与清单不符，请使用 doctor 核对其他可用恢复点')
 
     def inspect(self, result, changed):
@@ -193,43 +194,47 @@ class RecoveryPoints:
         registry = self.registry
         if not protected and not explicit and not self.policy()['enabled']:
             return {'status': 'disabled'}
-        with central.registry_guard(registry.database_path):
+
+        # 顺序固定为中央维护锁、备份目录锁、取读快照。冷读升级为独占时重新取锁。
+        @contextlib.contextmanager
+        def lock_catalog():
             if not registry.lock_path.is_file():
                 raise ValueError('缺少中央维护锁，拒绝创建备份')
             central._private_directory(registry.backups_dir)
-            with _locked(self.root), contextlib.closing(registry._connect(readonly=True)) as reader:
-                meta = registry._meta(reader)
-                if central.parent_conflicts(reader):
-                    raise ValueError('登记簿存在多个父节点，请先核对并修复关系')
-                generation = registry._config().get('generation', 'initial')
-                if not isinstance(generation, str) or not generation:
-                    raise ValueError('恢复代次异常，请核对配置')
-                index = self.catalog(meta['registry_id'])
-                kind = 'protected' if protected else 'ordinary'
-                for row in reversed(index['entries']):
-                    if (row['name'].startswith(kind + '-') and row['generation'] == generation
-                            and row['revision'] == meta['revision'] and self.valid(row, inspect=True)):
-                        if explicit and not protected and self.policy()['cleanup']:
-                            self.rotate(index, row, dt.datetime.now(dt.timezone.utc))
-                        return dict(meta, status='unchanged', destination=str(self.root / row['name']))
-                path = self.root / (kind + '-' + uuid.uuid4().hex + '.sqlite3')
-                if registry._copy_database(reader, path) != meta:
-                    raise ValueError('快照与读取修订不一致，停止清理')
-                now = dt.datetime.now(dt.timezone.utc)
-                entry = dict(meta, name=path.name, generation=generation, created=now.isoformat(), sha256=_hash(path))
-                if not self.valid(entry, inspect=True):
-                    raise ValueError('新快照复核失败，停止清理')
-                index['entries'].append(entry)
-                index['months'] = sorted(set(index['months']) | {entry['created'][:7]})
-                central._atomic_json(self.index, index)
-                if not protected and self.policy()['cleanup']:
-                    self.rotate(index, entry, now)
-                result = dict(meta, status='backup_completed', destination=str(path))
-                if not protected and not explicit and not any(
-                        row['name'].startswith('ordinary-') for row in index['entries'][:-1]):
-                    result['notice'] = (f'仅备份登记簿，包含项目名称和路径。首份自动备份占用 {path.stat().st_size} 字节，'
-                                        f'存放于 {self.root}。关闭用 backup-policy off。')
-                return result
+            with _locked(self.root):
+                yield
+
+        with registry._guarded_connection(readonly=True, before_open=lock_catalog) as reader:
+            meta = registry._meta(reader)
+            if central.parent_conflicts(reader):
+                raise ValueError('登记簿存在多个父节点，请先核对并修复关系')
+            generation = registry._checked_generation(reader)
+            index = self.catalog(meta['registry_id'])
+            kind = 'protected' if protected else 'ordinary'
+            for row in reversed(index['entries']):
+                if (row['name'].startswith(kind + '-') and row['generation'] == generation
+                        and row['revision'] == meta['revision'] and self.valid(row, inspect=True)):
+                    if explicit and not protected and self.policy()['cleanup']:
+                        self.rotate(index, row, dt.datetime.now(dt.timezone.utc))
+                    return dict(meta, status='unchanged', destination=str(self.root / row['name']))
+            path = self.root / (kind + '-' + uuid.uuid4().hex + '.sqlite3')
+            if registry._copy_database(reader, path) != meta:
+                raise ValueError('快照与读取修订不一致，停止清理')
+            now = dt.datetime.now(dt.timezone.utc)
+            entry = dict(meta, name=path.name, generation=generation, created=now.isoformat(), sha256=_hash(path))
+            if not self.valid(entry, inspect=True):
+                raise ValueError('新快照复核失败，停止清理')
+            index['entries'].append(entry)
+            index['months'] = sorted(set(index['months']) | {entry['created'][:7]})
+            central._atomic_json(self.index, index)
+            if not protected and self.policy()['cleanup']:
+                self.rotate(index, entry, now)
+            result = dict(meta, status='backup_completed', destination=str(path))
+            if not protected and not explicit and not any(
+                    row['name'].startswith('ordinary-') for row in index['entries'][:-1]):
+                result['notice'] = (f'仅备份登记簿，包含项目名称和路径。首份自动备份占用 {path.stat().st_size} 字节，'
+                                    f'存放于 {self.root}。关闭用 backup-policy off。')
+            return result
 
     def rotate(self, index, latest, now):
         ordinary = [row for row in index['entries'] if row['name'].startswith('ordinary-')]

@@ -80,6 +80,9 @@ def _snapshot(path):
         manifest = release.verify(path)
         kind, version = "manifest", manifest["version"]
     else:
+        # 缺失清单的发行包不能按未追踪旧安装处理，否则会跳过版本检查。
+        if any(name in files for name in (release.RELEASE_INFO, release.RELEASE_NOTES, "VERSION")):
+            raise ValueError("发现发行标记但缺少清单 release-manifest.json，请保留现场并核对原始发行包")
         kind, version = "legacy-untracked", None
     if manifest_path.exists():
         raw = manifest_path.read_bytes()
@@ -149,7 +152,11 @@ def _journals(root):
         raise ValueError("更新备份路径不是目录")
     result = []
     for path in sorted(control.iterdir()):
-        if not path.is_dir() or path.is_symlink():
+        mode = path.lstat().st_mode
+        # 只跳过事务根下的普通访达元数据，原地保留。链接和其他未知项仍拒绝。
+        if path.name == ".DS_Store" and stat.S_ISREG(mode):
+            continue
+        if not stat.S_ISDIR(mode):
             raise ValueError("更新备份目录包含未知内容：{}".format(path.name))
         _transaction_path(root, path.name)
         # 写入 journal 前只创建并复制临时包，不会改动安装目录。
@@ -160,9 +167,11 @@ def _journals(root):
 
 
 def assert_no_pending(root):
-    pending = [data["transaction"] for _, data in _journals(root) if data["state"] not in FINAL_STATES]
+    journals = _journals(root)
+    pending = [data["transaction"] for _, data in journals if data["state"] not in FINAL_STATES]
     if pending:
         raise ValueError("存在未完成更新 {}，请先执行 recover".format(", ".join(pending)))
+    return journals
 
 
 def _ensure_separate(source, destination, control):
@@ -335,7 +344,7 @@ def update(package, skills_root, expected_current, expected_source, writers_stop
 
 def rollback_plan(skills_root, transaction):
     root = _safe_path(skills_root)
-    assert_no_pending(root)
+    journals = assert_no_pending(root)
     path = _transaction_path(root, transaction)
     journal = _read_journal(path)
     if journal["state"] != "committed":
@@ -346,6 +355,11 @@ def rollback_plan(skills_root, transaction):
     unchanged = current["fingerprint"] == backup["fingerprint"]
     if not unchanged:
         _match(current, journal["after"]["fingerprint"], "当前安装")
+        # 同一包再次安装时指纹会重复。只有已提交的回滚才消耗原事务，
+        # 中断后恢复的回滚仍可重试，已在目标版本时仍返回 unchanged。
+        if any(data["state"] == "committed" and data["operation"] == "rollback"
+               and data.get("related_transaction") == transaction for _, data in journals):
+            raise ValueError("该事务已回滚，请使用本轮安装的事务编号重新检查回退点")
     return {"status": "unchanged" if unchanged else "planned", "operation": "rollback", "transaction": transaction,
             "current": current, "target": backup, "expected_current": current["fingerprint"],
             "backup": str(path / "before"), "writers_must_be_stopped": True, "project_data_changed": False}

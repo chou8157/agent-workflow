@@ -431,13 +431,59 @@ class GlobalRegistry:
                   "edges": [{"source": row[0], "target": row[1], "kind": row[2]} for row in connection.execute("SELECT source,target,kind FROM edges")]})
         return cls._meta(connection)
 
+    def _cold_stamp(self):
+        # 部分系统 SQLite 无法只读打开没有辅助文件的 WAL 库。只对完全静止的主库回退。
+        path = self.database_path
+        if any(os.path.lexists(str(path) + suffix) for suffix in ('-wal', '-shm', '-journal')):
+            raise RegistryError('登记簿存在辅助文件，请先核对数据库状态，禁止忽略日志')
+        if not path.is_file() or path.is_symlink():
+            raise RegistryError('登记簿主库不可用')
+        with path.open('rb') as stream:
+            info = os.fstat(stream.fileno())
+            header = stream.read(20)
+            if header[:16] != b'SQLite format 3\x00' or header[18:20] != b'\x02\x02':
+                raise RegistryError('中央登记簿未使用 WAL 持久化模式')
+        return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
+    @contextlib.contextmanager
+    def _guarded_connection(self, readonly, *, before_open=contextlib.nullcontext):
+        timeout = self.BUSY_TIMEOUT_MS / 1000
+        with registry_guard(self.database_path, timeout=timeout), before_open():
+            try:
+                connection = self._connect(readonly=readonly)
+            except RegistryError as error:
+                cause = error.__cause__
+                if not (readonly and isinstance(cause, sqlite3.OperationalError)
+                        and 'unable to open database file' in str(cause)):
+                    raise
+            else:
+                with contextlib.closing(connection):
+                    yield connection
+                return
+        # 释放共享锁再独占。重新核实配置、文件头及身份，不对写事务或活动日志使用 immutable。
+        with registry_guard(self.database_path, exclusive=True, timeout=timeout), before_open():
+            config = self._config()
+            stamp = self._cold_stamp()
+            uri = self.database_path.as_uri() + '?mode=ro&immutable=1'
+            try:
+                with contextlib.closing(sqlite3.connect(uri, uri=True, isolation_level=None)) as connection:
+                    connection.execute('PRAGMA query_only=ON')
+                    connection.execute('BEGIN')
+                    self._validate_database(connection, config['registry_id'])
+                    yield connection
+                if self._cold_stamp() != stamp:
+                    raise RegistryError('登记簿在只读核对期间变化，请重新检查')
+            except sqlite3.Error as error:
+                raise RegistryError('SQLite 中央登记簿不可用：{}'.format(error)) from error
+
     @contextlib.contextmanager
     def _transaction(self, readonly=False, protect=False):
         if self.config_path.exists() and not self.lock_path.is_file():
             raise RegistryError("中央维护锁缺失；请先诊断并从备份恢复")
-        with registry_guard(self.database_path, timeout=self.BUSY_TIMEOUT_MS / 1000):
-            connection = self._connect(readonly=readonly)
+        with self._guarded_connection(readonly) as connection:
             try:
+                if not readonly:
+                    self._checked_generation(connection)
                 before = None if readonly else self._meta(connection)['revision']
                 yield connection
                 changed = not readonly and self._meta(connection)['revision'] != before
@@ -447,10 +493,24 @@ class GlobalRegistry:
                 if isinstance(error, sqlite3.Error):
                     raise RegistryError("SQLite 事务失败：{}".format(error)) from error
                 raise
-            finally:
-                connection.close()
         if changed:
             self.recovery_points.committed(protected=protect)
+
+    @staticmethod
+    def _database_generation(connection):
+        if not connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' "
+                                  "AND name='backup_generation'").fetchone():
+            return 'initial'
+        row = connection.execute('SELECT generation FROM backup_generation WHERE singleton=1').fetchone()
+        if not row or not isinstance(row[0], str) or not row[0].strip():
+            raise RegistryError('数据库恢复代次异常，请核对备份')
+        return row[0]
+
+    def _checked_generation(self, connection):
+        generation = self._database_generation(connection)
+        if self._config().get('generation', 'initial') != generation:
+            raise RegistryError('配置与主库恢复代次不一致，请停写，核对同源备份后用当前版本恢复')
+        return generation
 
     @staticmethod
     def _meta(connection):
@@ -1076,6 +1136,7 @@ class GlobalRegistry:
             with self._transaction(readonly=True) as connection:
                 result.update(self._meta(connection), integrity_check="ok")
                 changed = change_months(connection)
+                generation = self._database_generation(connection)
                 result["checked_layers"].append("central_registry")
                 result['gaps'].extend({'code': 'multiple_parents', 'workflow_id': target,
                                        'message': '存在多个父节点，请核对并解除多余关系'}
@@ -1102,6 +1163,9 @@ class GlobalRegistry:
                 try:
                     with self._backup_reader(path, result["registry_id"]) as connection:
                         backup = dict(self._meta(connection), path=str(path), usable=True)
+                        manual = self._database_generation(connection)
+                        if manual != 'initial':
+                            backup['manual_generation'] = manual
                     result["backups"].append(backup)
                 except (ValueError, OSError, sqlite3.Error) as error:
                     result["backups"].append({"path": str(path), "usable": False})
@@ -1114,10 +1178,14 @@ class GlobalRegistry:
                 result['omitted_layers'].append('backups')
                 return result
             result["checked_layers"].append("backups")
-            generation = result['automatic']['generation']
-            latest = max((b for b in result['backups'] if b['usable'] and b.get('generation', generation) == generation),
+            latest = max((b for b in result['backups'] if b['usable'] and
+                          b.get('generation', b.get('manual_generation', 'initial')) == generation),
                          key=lambda b: b['revision'], default=None)
-            if latest and latest['revision'] < result['revision']:
+            if generation != result['automatic']['generation']:
+                result['automatic'].update(covered=False, latest_revision=None)
+                result['gaps'].append(dict(code='generation_mismatch', message=
+                    '配置与主库恢复代次不一致，请停写，核对同源备份后用当前版本恢复'))
+            elif latest and latest['revision'] < result['revision']:
                 result['warnings'].append(dict(
                     code='stale_backup', path=latest['path'], current_revision=result['revision'],
                     backup_revision=latest['revision'], revision_lag=result['revision'] - latest['revision'],
@@ -1222,6 +1290,7 @@ class GlobalRegistry:
                 temporary = self.home / (".registry-restore-{}.tmp".format(_uuid()))
                 self._copy_database(connection, temporary)
                 self.recovery_points.verify_restore_source(source, source_meta)
+            generation = _uuid()
             stage = sqlite3.connect(str(temporary), isolation_level=None)
             try:
                 stage.execute("PRAGMA locking_mode=EXCLUSIVE")
@@ -1229,6 +1298,10 @@ class GlobalRegistry:
                 stage.execute("PRAGMA synchronous=FULL")
                 stage.execute('BEGIN IMMEDIATE')
                 stage.execute("UPDATE meta SET revision=?", (current_revision + 1,))
+                # 与新修订一起落盘，之后的整库手动快照也能证明来源代次。
+                stage.execute('CREATE TABLE IF NOT EXISTS backup_generation ('
+                              'singleton INTEGER PRIMARY KEY CHECK(singleton=1), generation TEXT NOT NULL)')
+                stage.execute('INSERT OR REPLACE INTO backup_generation VALUES (1, ?)', (generation,))
                 record_change_month(stage)
                 stage.commit()
                 if stage.execute('PRAGMA wal_checkpoint(TRUNCATE)').fetchone()[0] != 0:
@@ -1268,7 +1341,7 @@ class GlobalRegistry:
                 meta = self._validate_database(restored, source_meta['registry_id'])
                 if meta['revision'] != current_revision + 1:
                     raise RegistryError('恢复后修订不符，请保留现场核对')
-            _atomic_json(self.config_path, dict(config, generation=_uuid()))
+            _atomic_json(self.config_path, dict(config, generation=generation))
             self.pending_path.unlink()
             _sync_directory(self.home)
         self.recovery_points.committed(protected=True)

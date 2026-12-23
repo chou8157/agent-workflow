@@ -1,0 +1,29 @@
+{
+  "id": "W-20261223-2-0-0-joint",
+  "title": "2.0.0 阶段 5 同包联合验收",
+  "type": "验收",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2026-12-23T12:30:08+08:00",
+  "updated_at": "2026-12-23T14:31:07+08:00",
+  "completed_at": "2026-12-23T14:31:05+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "joint-20261223-isolated",
+      "date": "2026-12-23",
+      "summary": "完成阶段 5 同包隔离联合验收，复核 2402 项回归和登记簿验收材料。",
+      "status": "completed",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261223-2-0-0-joint/validation-log.md",
+          "sha256": "e56911e5834915b0adcec84339c15b36d97542cb16e0a7bb235eaedc34127988",
+          "line_start": 5,
+          "line_end": 8,
+          "hash_scope": "lines"
+        }
+      ]
+    }
+  ]
+}

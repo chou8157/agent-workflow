@@ -186,6 +186,7 @@ START = "<!-- agent-workflow:finalize-summary:start -->"
 END = "<!-- agent-workflow:finalize-summary:end -->"
 TITLE = "## 自动收口摘要"
 PREFIX = "- 最近收口："
+SUMMARY_WARNING = "已保留原状态页。请核对围栏、标题和标记，确认归属后补建唯一的自动收口摘要区。"
 
 
 def _summary_location(lines):
@@ -221,6 +222,21 @@ def _summary_location(lines):
     return False
 
 
+def summary_needs_review(raw):
+    """只读复用写入时的归属判断。没有摘要节的普通状态页不提示。"""
+    if raw is None:
+        return False
+    try:
+        return _summary_location(source_lines(raw.decode('utf-8'))) is False
+    except UnicodeDecodeError:
+        return True
+
+
+def _warn_replay(raw):
+    if summary_needs_review(raw):
+        print(SUMMARY_WARNING, file=sys.stderr)
+
+
 def _one_line(value):
     return ' '.join(value.strip().splitlines())
 
@@ -232,7 +248,7 @@ def _status_bytes(original, summary):
     lines = source_lines(text)
     location = _summary_location(lines)
     if location is False:
-        print("已保留原状态页。请核对围栏、标题和标记，确认归属后补建唯一的自动收口摘要区。", file=sys.stderr)
+        print(SUMMARY_WARNING, file=sys.stderr)
         return original
     line = PREFIX + _one_line(summary)
     if location is None:
@@ -455,6 +471,8 @@ def _run_plan(project, item, plan, payload, activity, receipt=None):
             continue
         if not fresh and transaction.digest(raw) == plan['paths'][field][1]:
             outputs[field] = raw
+            if field == 'status':
+                _warn_replay(raw)
         elif field == 'status':
             outputs[field] = _status_bytes(raw, payload['summary'])
         elif field == 'validation':
@@ -585,7 +603,10 @@ def finalize(project: Path, item_id: str, summary: str, tests: list[str] | None 
             except (ValueError, OSError):
                 if not os.path.lexists(lock):
                     raise
-        with task_context.item_write(project, item, recover=recover), ExitStack() as parents:
+        completing = activity is not None and activity.inputs['lifecycle'] == 'completed'
+        record_id = activity.fields['id'] if completing else None
+        with task_context.item_write(project, item, recover=recover, completing=completing,
+                                     completion_record=record_id), ExitStack() as parents:
             package = None
             if review:
                 # 父项只取共享锁。发生竞争立即退出，不在持有子项锁时等待父项。
@@ -600,11 +621,14 @@ def finalize(project: Path, item_id: str, summary: str, tests: list[str] | None 
                 result = activity.replay(replay_target, transaction.identity(payload))
                 if result is None:
                     raise FinalizeRefusal('收口目标已存在但没有对应活动，请核对原文')
-                if review['decision'] == 'blocked':
-                    return result  # 不触发父链同步或外部登记。
             else:
                 _preflight(_item_root(project, item_id))
                 result = _locked(project, item, payload, activity, recover, package)
+            if not result['recorded']:
+                # 重放跳过摘要写入，仍按锁内的当前原文提醒，人工修复后不再提示。
+                _warn_replay(transaction.read(item / 'current-status.md'))
+                if replay_target is not None and review['decision'] == 'blocked':
+                    return result  # 不触发父链同步或外部登记。
     except ValueError as error:
         if isinstance(error.__cause__, OSError) and not isinstance(error, FinalizeRefusal):
             raise error.__cause__

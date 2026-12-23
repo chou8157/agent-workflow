@@ -112,8 +112,8 @@ def _candidates(states, gaps):
         for child in reversed(chain):
             status = chain[child]
             ended[child] = child if status in ('completed', 'archived') else ended.get(current)
-            if status == 'in_progress' and ended[child]:
-                gaps.append(f'{child} 仍在进行，父项 {ended[child]} 已结束，请复核双方状态。')
+            if status in ('planned', 'in_progress', 'blocked') and ended[child]:
+                gaps.append(f'子项 {child} 仍为 {status}，父项 {ended[child]} 已结束，请复核双方状态和整体验收。')
             blocked[child] = status in ('planned', 'blocked') or blocked.get(current, False)
             current = child
     return [name for name, state in states.items()

@@ -34,6 +34,13 @@ RELEASE_140 = {
     '.agent-workflow/00-core/workflow.md': 'a5313ea85f2bcbd1c828290a572bfec9868bacb9fd7086de15ce11ae574784d0',
 }
 
+# 首个实验候选的导航文字与 1.4.0 不同。后续模板变化仍能验证旧基线的来源。
+PREVIEW_200 = {
+    'AGENTS.md': 'd3c18fe8f98203288c6fc8eb16781545109554ddd25b0e22a7496bd9caabfe63',
+    '.agent-workflow/README.md': '0d5a5c43834cf4454d5b18b7a7c7002ee237c001bf41dad9f1746af4a585f82c',
+    '.agent-workflow/00-core/workflow.md': RELEASE_140['.agent-workflow/00-core/workflow.md'],
+}
+
 MANAGED_START = re.compile(r'^<!-- agent-workflow:managed:start id="([A-Za-z0-9._-]+)" -->$')
 MANAGED_END = re.compile(r'^<!-- agent-workflow:managed:end id="([A-Za-z0-9._-]+)" -->$')
 
@@ -319,7 +326,7 @@ def scaffold_baseline(project, written):
 
 def _trusted(entry, source):
     # 只校验本地摘要无法证明模板来源。历史基线需要随包提供的版本摘要。
-    return entry['sha256'] in (RELEASE_140[source], _digest(_template(source).encode('utf-8')))
+    return entry['sha256'] in (RELEASE_140[source], PREVIEW_200[source], _digest(_template(source).encode('utf-8')))
 
 
 def _managed_span(text, name):

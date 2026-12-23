@@ -140,6 +140,20 @@ def _reference(files, ref):
     return path
 
 
+def _shared_record(record):
+    """旧 record 的默认 ID 不含工作项。仅对可重算且整条相同的记录兼容。"""
+    refs = record.get('evidence_refs')
+    if not (record['id'].startswith('activity-') and isinstance(refs, list) and len(refs) == 1
+            and isinstance(refs[0], dict) and refs[0].get('hash_scope') == 'lines'):
+        return None
+    identity = {key: record.get(key) for key in ('date', 'summary', 'status')}
+    identity['evidence_refs'] = [{k: v for k, v in refs[0].items() if k != 'sha256'}]
+    raw = json.dumps(identity, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+    if record['id'] == 'activity-' + sha256(raw.encode()).hexdigest()[:24]:
+        return json.dumps(record, ensure_ascii=False, sort_keys=True)
+    return None
+
+
 def _activities(files, state, item, owners, references, gaps):
     records = state.get('activity_records', [])
     if not isinstance(records, list):
@@ -153,7 +167,7 @@ def _activities(files, state, item, owners, references, gaps):
         users = owners[record['id'].strip()]
         if item in users:
             gaps.add(label + 'ID 重复或冲突')
-        users.add(item)
+        users[item] = None
         day = record.get('date')
         try:
             if not isinstance(day, str) or date.fromisoformat(day).isoformat() != day:
@@ -177,6 +191,8 @@ def _activities(files, state, item, owners, references, gaps):
                 gaps.add(label + '证据路径重复')
             seen.add(path)
         references.update(seen)
+        if not gaps:
+            users[item] = _shared_record(record)
 
 
 def _state(raw):
@@ -244,7 +260,7 @@ class _Records:
     def __init__(self, files):
         self.paths = defaultdict(set)
         self.refs = defaultdict(set)
-        self.owners = defaultdict(set)
+        self.owners = defaultdict(dict)
         self.dependencies = defaultdict(set)
         self.gaps = defaultdict(set)
         for path, raw in files.items():
@@ -279,9 +295,13 @@ class _Records:
         for item in _unorderable(parents, parents):
             self.gaps[item].add('父工作项引用成环')
         for owners in self.owners.values():
-            if len(owners) > 1:
+            if len(owners) > 1 and not self.shared(owners):
                 for item in owners:
                     self.gaps[item].add('跨工作项活动 ID 重复或冲突')
+
+    def shared(self, owners):
+        return (not any(self.gaps[item] for item in owners) and None not in owners.values()
+                and len(set(owners.values())) == 1)
 
     def incomplete(self, unavailable=()):
         """缺口沿反向引用传播。父项或被引用项冲突时，不可仅补它的子项。"""
@@ -325,8 +345,10 @@ def _plan(source, target, blocked_items):
     for item in _ids(blocked_items):
         src.gaps[item].add('资料未获准或缺失')
     for identifier, owners in src.owners.items():
-        for item in owners:
-            if dst.owners.get(identifier, set()) - {item}:
+        existing = dst.owners.get(identifier, {})
+        for item, record in owners.items():
+            if existing.keys() - {item} and not (record and dst.shared(existing)
+                                                 and record in existing.values() and not src.gaps[item]):
                 src.gaps[item].add('目标已有重复或冲突的活动 ID')
 
     differences = {}

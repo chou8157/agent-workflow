@@ -6,6 +6,10 @@
 
 [下载 1.4.0 正式版](https://github.com/chou8157/agent-workflow/releases/tag/v1.4.0) · [使用与升级](docs/usage.md) · [已知限制](CHANGELOG.md#已知限制)
 
+## 实验分支试用
+
+`2.0.0-beta.1` 是本分支的本地候选版本，尚未发布。先看[试用与回退](docs/usage.md#实验预览版)和[兼容边界](docs/compatibility.md)。使用完整组合包，保留正式安装与原始资料。新能力包括[跨端接手](experiments/frontier/skill/references/handoff-mode.md)、[工作空间归档与恢复](agent-workflow/references/workspace-mode.md)及[登记簿自动备份](experiments/frontier/skill/references/registry-mode.md)。
+
 ## 1.4.0 使用要点
 
 本版沿用 beta.5 的运行逻辑和 v7 结构。已登记的 v7 项目无需重新登记。由 1.3.0 升级时请先阅读[升级步骤](docs/usage.md)和[兼容说明](docs/compatibility.md)，尤其要检查旧工作项的原始产物以及自动登记策略。

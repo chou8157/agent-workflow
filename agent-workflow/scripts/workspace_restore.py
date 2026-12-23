@@ -42,6 +42,14 @@ def _load(path):
     for name in files:
         if name in meta['external'] or name == 'AGENTS.md':
             continue
+        # 特殊名称只允许在已授权的发布目录直接成对出现，不放宽隐藏目录规则。
+        folder, _, leaf = name.rpartition('/')
+        if (folder == FLOW + '/' + check_workflow.DELIVERY_DIR + '/published'
+                and leaf.startswith('.') and leaf.endswith(('.md', '.json')) and 'published' in meta['grants']):
+            key = name.rsplit('.', 1)[0]
+            if key + '.md' in files and key + '.json' in files:
+                delivery_context.validate_artifact_id(leaf.rsplit('.', 1)[0])
+                continue
         if (not name.startswith(FLOW + '/') or name == MARKER or name.endswith('.lock')
                 or any(part.startswith('.') and part not in ('.capabilities.json', '.document-baseline.json',
                                                              '.state.json') for part in name.split('/')[1:])):
@@ -61,15 +69,14 @@ def inspect(path, read=None):
 
 def _check_publications(files):
     prefix = FLOW + '/' + check_workflow.DELIVERY_DIR + '/published/'
-    def pair(name):
+    def lookup(name):
         delivery_context.validate_artifact_id(name)
-        return files[prefix + name + '.md'], files[prefix + name + '.json']
+        return delivery_context._parse_metadata(files[prefix + name + '.json'], name)
 
     names = {Path(path).stem for path in files if path.startswith(prefix) and path != prefix + 'README.md'}
     try:
         for name in names:
-            body, raw = pair(name)
-            check_workflow.check_publication(delivery_context._parse_metadata(raw, name), body, pair)
+            check_workflow.check_publication(lookup(name), files[prefix + name + '.md'], lookup)
     except (KeyError, ValueError, TypeError):
         raise ValueError('获准的发布资料不完整或正文校验失败，须核对原件和许可') from None
 
@@ -105,18 +112,39 @@ def _catalog_conflict(target, node):
         return False
     location = os.environ.get('AGENT_WORKFLOW_REGISTRY_HOME') or Path.home() / FLOW / 'global-registry'
     database = checked(Path(location) / 'registry.sqlite3')
-    if not database.exists():
-        return False
-    if not database.is_file() or database.stat().st_nlink != 1:
-        raise ValueError('中央定位库异常，须先核对身份')
-    try:
-        connection = sqlite3.connect(database.as_uri() + '?mode=ro', uri=True, timeout=1)
+    # SQLite 的 mode=ro 仍可能新建或改写共享内存。仅在停写且无待合并日志时
+    # 用 immutable 读主库，并在查询前后核对。绝不能跳过 WAL 中较新的身份记录。
+    def checkpoint():
+        for suffix in ('-wal', '-journal'):
+            sidecar = Path(str(database) + suffix)
+            if os.path.lexists(sidecar):
+                info = sidecar.lstat()
+                if not stat.S_ISREG(info.st_mode) or info.st_size:
+                    raise ValueError('中央登记簿有未合并日志，请先停写并正常关闭登记簿，再重新预览')
+        if os.path.lexists(database.parent / '.restore-pending.json'):
+            raise ValueError('中央登记簿恢复未完成，请先核对恢复结果')
         try:
-            return bool(connection.execute("SELECT 1 FROM nodes WHERE lifecycle='active' AND "
-                                           "((id=? AND locator<>?) OR (id<>? AND locator=?)) LIMIT 1",
-                                           (node, str(target), node, str(target))).fetchone())
+            info = database.lstat()
+        except FileNotFoundError:
+            return None
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            raise ValueError('中央定位库异常，须先核对身份')
+        return info.st_dev, info.st_ino, info.st_mtime_ns, info.st_ctime_ns, info.st_size
+
+    before = checkpoint()
+    if before is None:
+        return False
+    try:
+        connection = sqlite3.connect(database.as_uri() + '?mode=ro&immutable=1', uri=True, timeout=1)
+        try:
+            conflict = connection.execute("SELECT 1 FROM nodes WHERE lifecycle='active' AND "
+                                          "((id=? AND locator<>?) OR (id<>? AND locator=?)) LIMIT 1",
+                                          (node, str(target), node, str(target))).fetchone()
         finally:
             connection.close()
+        if checkpoint() != before:
+            raise ValueError('中央登记簿在核对期间发生变化，请重新预览')
+        return bool(conflict)
     except sqlite3.Error as exc:
         raise ValueError('中央登记暂不可核实，请先独立诊断或恢复登记簿') from exc
 
@@ -154,7 +182,7 @@ def _write_stage(stage, files):
             stream.flush()
             os.fsync(stream.fileno())
     for name in files:
-        if name.endswith('/.state.json'):
+        if name.startswith(ITEMS) and name.endswith('/.state.json'):
             for sub in ('changes', 'progress'):
                 (stage / name).parent.joinpath(sub).mkdir(mode=0o700, exist_ok=True)
 

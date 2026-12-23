@@ -403,6 +403,13 @@ def read_node(project, expected_node_id=None, standalone=False, display_name=Non
                 # 仅本次读取本项时复用相同引用。节点读取结束仍重新盘点，下一次从头校验。
                 verified = set()
                 for record in records:
+                    if not record['evidence_refs']:
+                        # 旧格式允许仅记录日期与摘要。兼容读取，报告单列缺口。
+                        gaps.append({'kind': 'activity_evidence', 'work_item_id': item.name,
+                                     'activity_id': record['id'], 'date': record['date'],
+                                     'reason': '缺少证据引用，仅保留历史活动记录'})
+                        activities.append(record)
+                        continue
                     try:
                         _validate_activity_evidence([record], guard, verified)
                     except StaleRun:

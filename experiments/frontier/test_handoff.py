@@ -418,3 +418,18 @@ def test_nested_cwd_does_not_search_upward(runtime, project):
     before = snapshot(project)
     command(runtime, subdirectory, 'handoff', refusal='工作空间根目录')
     assert snapshot(project) == before
+
+
+@pytest.mark.parametrize('rule', ['00-core/preferences.md', '10-project/conventions.md',
+                                  '20-gates/quality-gates.md', '20-gates/safety-gates.md'])
+def test_rule_change_requires_fresh_handoff(runtime, project, rule):
+    path = project / '.agent-workflow' / rule
+    path.parent.mkdir(exist_ok=True)
+    before = command(runtime, project, 'handoff')
+    path.write_text('先核对验收来源。', encoding='utf-8')
+    command(runtime, project, 'closeout', *request(), *access(before), refusal='变化')
+    review = command(runtime, project, 'handoff')
+    path.write_text('外发前须签字。', encoding='utf-8')
+    command(runtime, project, 'closeout', *request(), *access(review), refusal='变化')
+    path.unlink()
+    command(runtime, project, 'closeout', *request(), *access(review), refusal='变化')

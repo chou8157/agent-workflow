@@ -26,7 +26,7 @@
    - CLI 的 `--capability` 在 profile 预设上追加并补依赖，例如 `--profile standard --capability audit` 保留 standard 全部能力。
    - Python API `scaffold_project(capabilities=[...])` 的非空集合仍是精确请求加依赖；None/空列表仍采用 profile。这与 CLI 追加用途不同。
    - profile、请求能力、现有清单及初始化资格均在创建目录、建议文件、正文与清单前检查。
-6. 写项目层初版：只写已确认事实和明确推断，未知内容进入 `10-project/unknowns.md`。
+6. 写项目层初版：只写已确认事实和明确推断，已启用项目知识时将未知内容写入 `10-project/unknowns.md`，否则在已有状态页标明待确认。
 7. 初始化 `30-records/current-status.md`、必要日志和空的 `30-records/work-items/` 入口；不创建虚假的业务工作项。
 8. 运行 `check` 自检；低风险缺失可补齐，高风险冲突只报告。
 

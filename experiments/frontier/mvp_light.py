@@ -49,7 +49,7 @@ def summarize(result):
                         "source_path": activity["source"]["path"],
                         "source_sha256": activity["source"]["sha256"],
                     }
-                    for activity in fact.get("activity_records", [])
+                    for activity in fact.get("activity_records", []) if activity.get('evidence_refs')
                 ],
                 "source_hashes": sorted({source["sha256"] for source in fact["sources"]}),
             }
@@ -116,6 +116,18 @@ def _gap_lines(result, node_id, reason, *, details=False):
             yield '  - {}'.format(gap)
 
 
+def _display_groups(records):
+    """只合并同节点、同 ID、内容和证据均相同的展示行，保留逐项来源和日期覆盖。"""
+    groups = {}
+    for row in records:
+        if not row['evidence_refs']:
+            continue
+        refs = tuple(tuple(sorted(ref.items())) for ref in row['evidence_refs'])
+        key = (row['node_id'], row['activity_id'], row['date'], row['status'], row['summary'], refs)
+        groups.setdefault(key, []).append(row)
+    return groups.values()
+
+
 def render_markdown(result, scope="subtree"):
     """渲染可读摘要；没有日期时明确写未知，不用文件时间补造。"""
     data = summarize(result)
@@ -135,6 +147,10 @@ def render_markdown(result, scope="subtree"):
     ]
     if not data["facts"]:
         lines.append("- 无已核验事实")
+    sources = {}
+    for first, *others in _display_groups(extract_activity_records(result)):
+        key = (first['node_id'], first['work_item_id'], first['activity_id'])
+        sources[key] = '、'.join(row['source_path'] for row in [first, *others])
     for fact in data["facts"]:
         date = fact["completed_at"] if fact["completed_at_status"] == "known" else "未记录日期"
         label = fact["display_name"]
@@ -142,8 +158,11 @@ def render_markdown(result, scope="subtree"):
         lines.append("- {} [{}] {}：{}（完成日期：{}）{}".format(
             label, fact["node_id"], fact["title"], fact["status"], date, aliases))
         for activity in fact["activity_records"]:
+            key = (fact['node_id'], fact['work_item_id'], activity['id'])
+            if key not in sources:
+                continue
             lines.append("  - 活动 {}：{}（{}，来源：{}）".format(
-                activity["date"], activity["summary"], activity["status"], activity["source_path"]))
+                activity["date"], activity["summary"], activity["status"], sources[key]))
     lines.extend(["", "## 未覆盖或失败"])
     gaps = list(coverage["failed"].items()) + list(coverage["skipped"].items())
     if not gaps:
@@ -248,11 +267,13 @@ def render_activity_window(result, start_date, end_date, scope="subtree", *, win
         "",
         "## 窗口内记录",
     ]
-    if not window["records"]:
+    # 日期接口保留无引用的旧活动，报告只将有据活动列入成果区。
+    verified = _display_groups(window['records'])
+    if not verified:
         lines.append("- 窗口内无可列出的已核验活动" if result['status'] != 'full'
                      else "- 未发现窗口内的显式日期记录")
     else:
-        for record in window["records"]:
+        for record, *others in verified:
             lines.append("- {} [{}] {}：{}（{}，来源：{}:{}-{}）".format(
                 record.get("display_name") or record["node_id"], record["node_id"], record["date"],
                 record["summary"], record["status"], record["source_path"], record["line_start"], record["line_end"]))
@@ -260,6 +281,9 @@ def render_activity_window(result, start_date, end_date, scope="subtree", *, win
                 lines.append('  - 别名：' + '、'.join(record['aliases']))
             lines.append("  - 工作项：{}；活动：{}；来源 SHA-256：{}".format(
                 record["work_item_id"], record["activity_id"], record["source_sha256"]))
+            for other in others:
+                lines.append('  - 同一活动另见工作项 {work_item_id}，来源：{source_path}:{line_start}-{line_end}；'
+                             '来源 SHA-256：{source_sha256}'.format(**other))
             for ref in record["evidence_refs"]:
                 lines.append("  - 证据：{}:{}-{}；SHA-256：{}；哈希范围：{}".format(
                     ref["path"], ref["line_start"], ref["line_end"], ref["sha256"],

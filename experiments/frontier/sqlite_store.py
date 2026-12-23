@@ -187,23 +187,39 @@ class SQLiteRegistry:
                 if connection is not None:
                     connection.close()
 
-    def snapshot(self, *, include_labels=False):
-        with self._lock, registry_guard(self.path, timeout=self.BUSY_TIMEOUT_MS / 1000):
-            connection = None
+    @contextlib.contextmanager
+    def _snapshot_reader(self):
+        with registry_guard(self.path, timeout=self.BUSY_TIMEOUT_MS / 1000):
             try:
                 connection = self._connect(readonly=True)
-                connection.execute("BEGIN")
+            except sqlite3.OperationalError as error:
+                if (self.path.name != 'registry.sqlite3' or 'unable to open database file' not in str(error)
+                        or not (self.path.parent / '.registry-init.lock').is_file()):
+                    raise
+            else:
+                with contextlib.closing(connection):
+                    connection.execute('BEGIN')
+                    yield connection
+                    connection.commit()
+                return
+        # 必须先释放共享锁。中央关系快照与 doctor 共用同一套独占冷读和身份校验。
+        if __package__:
+            from .global_registry import GlobalRegistry
+        else:
+            from global_registry import GlobalRegistry
+        with GlobalRegistry(self.path.parent)._transaction(readonly=True) as reader:
+            yield reader
+
+    def snapshot(self, *, include_labels=False):
+        try:
+            with self._lock, self._snapshot_reader() as connection:
                 value = self._read_snapshot(connection)
                 if include_labels and is_central(connection):
                     value['labels'] = dict(connection.execute(
                         "SELECT id,display_name FROM nodes WHERE lifecycle='active'"))
-                connection.commit()
                 return value
-            except sqlite3.Error as error:
-                raise ValueError("SQLite 关系权威读取失败：{}".format(error)) from error
-            finally:
-                if connection is not None:
-                    connection.close()
+        except sqlite3.Error as error:
+            raise ValueError("SQLite 关系权威读取失败：{}".format(error)) from error
 
     def apply(self, expected_revision, upsert_nodes=None, add_edges=None,
               remove_edges=None, remove_nodes=None):
@@ -227,6 +243,7 @@ class SQLiteRegistry:
                     else:
                         from global_registry import GlobalRegistry
                     registry = GlobalRegistry(self.path.parent)
+                    registry._checked_generation(connection)
                     for source, target, kind in new_edges - old_edges:
                         for identifier in (source, target):
                             registry._require_ready(connection, identifier, guards)

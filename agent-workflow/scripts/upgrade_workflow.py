@@ -179,7 +179,11 @@ def build_upgrade_plan(project: Path) -> dict[str, object]:
         structure_checked = True
         for finding in task_context.migration_report(project):
             if finding["finding"] == "缺少状态文件":
-                migrations.append({"action": "migrate_state", "target": str(task_context.work_items_dir(project) / finding["id"] / task_context.STATE_FILENAME), "id": finding["id"], "message": "迁移合法旧状态，保留原文档与未知日期。"})
+                item = task_context.work_items_dir(project) / finding['id']
+                # 迁移动作和目标路径相同时，旧正文的状态、标题等仍可能已改变。
+                migrations.append({"action": "migrate_state", "target": str(item / task_context.STATE_FILENAME),
+                                   "source_sha256": hashlib.sha256((item / 'work-item.md').read_bytes()).hexdigest(),
+                                   "id": finding["id"], "message": "迁移合法旧状态，保留原文档与未知日期。"})
             else:
                 conflicts.append(finding)
     except (ValueError, OSError, UnicodeError) as error:
@@ -300,7 +304,7 @@ def _apply_locked(project, expected_plan_fingerprint):
             target.parent.mkdir(parents=True, exist_ok=True)
             content = Path(action["source"]).read_bytes() if action["action"] == "copy_template" else (json.dumps(action["payload"], ensure_ascii=False, indent=2) + "\n").encode("utf-8")
             write_atomic(target, content, replace=action.get("replace", False))
-        migrated = [str(path) for path in task_context.migrate_legacy_items(project)]
+        migrated = [str(path) for path in task_context._migrate_legacy_items_locked(project)]
         for review in plan["review_actions"]:
             suggestion = Path(review["suggestion"])
             check_path(project, suggestion)

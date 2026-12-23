@@ -4,14 +4,16 @@
 
 ```yaml
 project_status: maintenance
-current_phase: iteration_2_0_0_trial_c_verified
+current_phase: iteration_2_0_0_personal_preview_preparation
 primary_work_item: null
 updated_at: 2026-12-23
 ```
 
 ## 当前结论
 
-- 2026-12-23 [阶段 4 试用 C](work-items/W-20261223-2-0-0-trial-c/current-status.md)完成[独立场景补验及修复](work-items/W-20261223-2-0-0-trial-c/progress/002-独立场景补验与修复.md)。[最终全量 2,341 项通过](work-items/W-20261223-2-0-0-trial-c/validation-log.md)，零跳过。自动备份默认关闭，真实异机、长期使用和阶段 5 联合验收尚未进行。
+- 2026-12-23 [个人预发前复审](work-items/W-20261223-2-0-0-readiness/current-status.md)完成。修复后[全量 2,426 项通过](work-items/W-20261223-2-0-0-readiness/validation-log.md)，零跳过。独立恢复和真实 DSH 双向接手已复验。可准备个人预发，切换前需从干净提交复建、停写并分别核对程序、项目与登记簿的回退点。旧工具仍可绕过部分保护。
+- 2026-12-23 [阶段 5 联合验收](work-items/W-20261223-2-0-0-joint/current-status.md)完成本机隔离验证。[修复记录](work-items/W-20261223-2-0-0-joint/progress/001-联合验收与修复.md)和[验收结果](work-items/W-20261223-2-0-0-joint/validation-log.md)已保存。实验预览号 `2.0.0-beta.1`，v7，2,402 项通过，零跳过。旧版仍能直接写入，不能混写。日常安装、实体异机和长期使用另行验证。
+- 2026-12-23 [阶段 4 试用 C](work-items/W-20261223-2-0-0-trial-c/current-status.md)完成[独立场景补验及修复](work-items/W-20261223-2-0-0-trial-c/progress/002-独立场景补验与修复.md)。[最终全量 2,341 项通过](work-items/W-20261223-2-0-0-trial-c/validation-log.md)，零跳过。自动备份默认关闭，该轮结束时真实异机、长期使用与联合验收尚未进行。
 - 2026-12-22 [阶段 3 试用 B](work-items/W-20261222-2-0-0-trial-b/current-status.md)完成。`fd82bf9` 后完成[实际模型双向交接](work-items/W-20261222-2-0-0-trial-b/progress/003-实际模型双向交接.md)。Codex 和本次 DSH 配置达到手动接入 L2。[全量回归](work-items/W-20261222-2-0-0-trial-b/validation-log.md)通过 1,970 项，零跳过。下一阶段为工作空间备份与迁移恢复。
 - 2026-12-22 [阶段 2 试用 A](work-items/W-20261222-2-0-0-trial-a/current-status.md)完成单端内部验证。[独立使用复验](work-items/W-20261222-2-0-0-trial-a/progress/003-独立实用验收与修复.md)全量测试 1,930 项通过，零跳过。检查点 `8e8314b` 后，Agent 已用隔离副本[复核换会话接手、中断恢复和程序更新回滚](work-items/W-20261222-2-0-0-trial-a/validation-log.md#检查点后隔离试用)。日常安装未切换。
 - 2026-12-22 [阶段 1 专项审查和隔离验收](work-items/W-20261222-2-0-0-write-safety/progress/003-专项代码审查与验收.md)完成。[全量回归](work-items/W-20261222-2-0-0-write-safety/validation-log.md#专项审查复验-2026-12-22)通过 1,768 项、环境跳过 38 项。本地检查点 `b533e71`，阶段 1 开发工作项已结束。
@@ -32,7 +34,7 @@ updated_at: 2026-12-23
 ## 下一步与授权边界
 
 1. [本机已更新至 beta.5](work-items/W-20261221-local-beta5-upgrade/current-status.md)，保留 beta.4 备份。本仓库无需迁移。外部项目升级和登记簿迁移另行安排。
-2. 下一轮按方案第 10 节分阶段推进 P0、P1，涵盖写入与历史保护、通用工作空间、文档减负、跨 Agent 接手及备份迁移。P2、P3 留在[候选能力记录](capability-ideas.md)。
+2. 下一步从阶段 5 联合验收与复审的本地检查点复建预览包，核对来源和交付内容，再评审本机试用与回退安排。P2、P3 留在[候选能力记录](capability-ideas.md)。
 3. [试用分工](decision-log.md#2026-12-22---内部试用与日常验收)已确认。真实跨端、异机和日常体验分别验收。实际安装、外部项目迁移与发行另行安排。
 
 ## 本次版本的能力来源
