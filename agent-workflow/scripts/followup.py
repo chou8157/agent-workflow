@@ -132,7 +132,7 @@ def resolve(root, rows, key):
 
 
 def linked_rows(root, rows, case):
-    links = []
+    links = {}
     for key in case['targets']:
         row = resolve(root, rows, key)
         if row and row.get('target') and not row.get('conflicts'):
@@ -140,8 +140,9 @@ def linked_rows(root, rows, case):
         if not row:
             row = sources.entry(key, '去向缺失，请核对原文', '未知', '')
             sources.conflict(row, '原始去向不可用')
-        links.append(row)
-    return links
+        # 原始去向可能在登记之后合流，按最终编号只计一次。
+        links[row['id']] = row
+    return list(links.values())
 
 
 def project(root, rows, cases):
@@ -227,6 +228,10 @@ def query(root, *, key=None, history=False, kind=None, stage=None, month=None, p
             if any(e['date'].startswith(month + '-') for e in case['events']):
                 dated.add(case['id'])
                 dated.update(link['id'] for link in case['links'])
+        # 用缺陷代表认领工作项时，按月查询和分类查询必须保留同一个去向。
+        owners = {key for key in dated if key.startswith('W-') and rows.get(key, {}).get('represented')}
+        dated.update(row['id'] for row in rows.values() if row.get('owner') in owners
+                     and row['stage'] != sources.HISTORY)
     buckets = (sources.HISTORY,) if history else sources.STAGES
     selected = []
     counts = dict.fromkeys(buckets, 0)

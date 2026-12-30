@@ -256,6 +256,32 @@ def test_unverifiable_workbooks_never_publish(root, monkeypatch, problem):
     assert path.read_bytes() == raw and not destination.exists()
 
 
+@pytest.mark.parametrize('name,old,new', [
+    ('xl/workbook.xml', 'r:id="rId1"', 'r:id="rId2"'),
+    ('xl/workbook.xml', 'r:id="rId1"', ''),
+    ('xl/_rels/workbook.xml.rels', '/worksheet"', '/styles"'),
+    ('_rels/.rels', '/officeDocument"', '/styles"'),
+    ('[Content_Types].xml', '.worksheet+xml', '.styles+xml'),
+    ('[Content_Types].xml', '</Types>', '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="other"/></Types>'),
+    ('_rels/.rels', ' Id="rId1"', ''),
+    ('xl/_rels/workbook.xml.rels', '<Relationship Id=', '<Nested><Relationship Id='),
+])
+def test_broken_sheet_relationship_is_not_backed_up(root, name, old, new):
+    with zipfile.ZipFile(io.BytesIO(workbook())) as package:
+        original = package.read(name).decode()
+    assert old in original
+    changed = original.replace(old, new)
+    if '<Nested>' in changed:
+        changed = changed.replace('</Relationships>', '</Nested></Relationships>')
+    raw = workbook(extra={name: changed})
+    path = root / 'cost.xlsx'
+    path.write_bytes(raw)
+    destination = root.parent / 'broken.awpack'
+    with pytest.raises(ValueError, match='工作簿'):
+        backup.export(root, destination, external=[path.name], grants=['paths'])
+    assert path.read_bytes() == raw and not destination.exists()
+
+
 def test_old_package_is_readable_but_rechecked_before_activation(root, tmp_path):
     # 模拟旧版已采集的原件。离线校验只说明清单与字节一致，不能替代权限复核。
     files, meta = backup.capture(root, store.policy(root))
@@ -271,3 +297,30 @@ def test_old_package_is_readable_but_rechecked_before_activation(root, tmp_path)
         restore.restore(package, root, apply=preview['plan'], stopped=True, trust=True)
     assert '/Users/demo' not in str(failure.value)
     assert not root.exists() and package.read_bytes() == original
+
+
+def test_new_item_prints_actual_backup_gaps(root, capsys):
+    store.configure(root, authorize=True, mode='on', retention='keep')
+    task_context.create_work_item(root, 'W-gap', '调研', '调研', '')
+    assert 'AGENTS.md 未授权' in capsys.readouterr().err
+
+
+def test_unregistered_archive_cannot_take_registered_destination(root, tmp_path, monkeypatch):
+    import sqlite3
+    home = tmp_path / 'registry'
+    home.mkdir()
+    monkeypatch.setenv('AGENT_WORKFLOW_REGISTRY_HOME', str(home))
+    target = tmp_path / '已登记'
+    db = home / 'registry.sqlite3'
+    conn = sqlite3.connect(db)
+    try:
+        conn.execute('CREATE TABLE nodes (id TEXT, locator TEXT, lifecycle TEXT)')
+        conn.execute('INSERT INTO nodes VALUES (?, ?, ?)', ('other', str(target), 'active'))
+        conn.commit()
+    finally:
+        conn.close()
+    before = db.read_bytes()
+    meta = {'workspace': store.identity(root)[0], 'node': None}
+    assert restore._destination(target, meta)[0]
+    assert not restore._destination(tmp_path / '未登记', meta)[0]
+    assert not target.exists() and db.read_bytes() == before

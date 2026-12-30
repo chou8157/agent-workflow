@@ -11,6 +11,7 @@ updated_at: 2026-12-30
 
 ## 当前结论
 
+- 2026-12-30 [beta.2 发布前综合验收](work-items/W-20261230-beta2-readiness/validation-log.md)在本地隔离范围内通过。2,461 项通过、38 项服务测试跳过，8 个场景及两组新旧会话对照通过。待准备干净候选提交和远端 CI。尚未发布，两端继续试用 beta.1。
 - 2026-12-30 [beta.2 第三批](work-items/W-20261230-beta2-followup/validation-log.md)完成项目待办、历史查询与本地反馈跟进的专项验证。23 条缺陷中 13 条已发布，10 条已验证待发布。沿用 v7，日常安装仍为 beta.1。
 - 2026-12-30 [beta.2 第二批](work-items/W-20261230-beta2-resume/validation-log.md)复现旧会话重复阶段与未保存跳步。修订接续指引后，DSH 与 Codex 的只读五阶段样本通过。日常安装仍为 beta.1。
 - 2026-12-30 [beta.2 方案评审](../../docs/plans/2.0.0-beta.2-review.md)已形成分批建议。[个人试用反馈与复核](work-items/W-20261230-2-0-0-beta-2-review/progress/001-试用反馈与复核.md)区分了基础备份范围与压缩误判。beta.1 继续试用。[beta.2 第一批](work-items/W-20261230-beta2-backup/validation-log.md)已完成备份范围说明和普通 XLSX 误判修复的隔离验证，未发布或安装。

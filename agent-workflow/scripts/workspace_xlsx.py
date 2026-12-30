@@ -19,7 +19,9 @@ MAX_EXPANDED = MAX_FILE_BYTES
 _TYPES = 'http://schemas.openxmlformats.org/package/2006/content-types|'
 _RELS = 'http://schemas.openxmlformats.org/package/2006/relationships|'
 _SHEET = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main|'
+_OFFICE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 _BOOK = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml'
+_PAGE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml'
 _REQUIRED = {'[Content_Types].xml': _TYPES + 'Types', '_rels/.rels': _RELS + 'Relationships',
              'xl/workbook.xml': _SHEET + 'workbook', 'xl/_rels/workbook.xml.rels': _RELS + 'Relationships'}
 _ESCAPE = re.compile(r'_x([0-9a-fA-F]{4})_')
@@ -58,7 +60,7 @@ def _parts(package, count):
     return entries
 
 
-def _check_part(name, data, members, check, found):
+def _check_part(name, data, members, check, found, sheets, relations):
     """流式检查文本、属性、批注、公式和关系，同时拼回富文本分段。"""
     parser = expat.ParserCreate(namespace_separator='|')
     parser.buffer_text = True
@@ -66,6 +68,7 @@ def _check_part(name, data, members, check, found):
     parser.ExternalEntityRefHandler = _unsupported
     stack, text, rich = [], [], []
     rich_parent = None
+    declarations = set()
 
     def screen(value):
         if value:
@@ -93,7 +96,24 @@ def _check_part(name, data, members, check, found):
             if name.startswith('xl/worksheets/') and tag == _SHEET + 'worksheet':
                 found.add(name)
         local = tag.rsplit('|', 1)[-1]
+        if name == 'xl/workbook.xml' and tag == _SHEET + 'sheet':
+            ref = attrs.get(_OFFICE + '|id')
+            if not ref or ref in sheets or stack != ['workbook', 'sheets']:
+                raise UncheckedWorkbook('工作簿工作表引用无效')
+            sheets.add(ref)
         stack.append(local)
+        if name in ('_rels/.rels', 'xl/_rels/workbook.xml.rels') and len(stack) > 1:
+            ref = attrs.get('Id')
+            if (len(stack) != 2 or tag != _RELS + 'Relationship' or not ref or ref in declarations
+                    or not attrs.get('Target') or not attrs.get('Type')):
+                raise UncheckedWorkbook('工作簿关系声明无效或重复')
+            declarations.add(ref)
+        if name == '[Content_Types].xml' and len(stack) > 1:
+            field = {_TYPES + 'Override': 'PartName', _TYPES + 'Default': 'Extension'}.get(tag)
+            part_name = attrs.get(field, '').casefold()
+            if len(stack) != 2 or not part_name or part_name in declarations or not attrs.get('ContentType'):
+                raise UncheckedWorkbook('工作簿类型声明无效或重复')
+            declarations.add(part_name)
         if local in ('is', 'si', 'text') and rich_parent is None:
             rich_parent = len(stack)
         for key, value in attrs.items():
@@ -103,6 +123,8 @@ def _check_part(name, data, members, check, found):
                     raise UncheckedWorkbook('工作簿部件清单不一致')
                 if value == '/xl/workbook.xml' and attrs.get('ContentType') == _BOOK:
                     found.add('workbook')
+                if attrs.get('ContentType') == _PAGE:
+                    found.add('sheet:' + value[1:])
                 continue
             if name.endswith('.rels') and tag == _RELS + 'Relationship' and key == 'Target':
                 target = unquote(value, errors='strict')
@@ -112,10 +134,13 @@ def _check_part(name, data, members, check, found):
                     if (part not in members or target.startswith('//') or
                             (target.startswith('/') and target != '/' + part)):
                         raise UncheckedWorkbook('工作簿内部引用无效')
-                    if name == '_rels/.rels' and part == 'xl/workbook.xml':
+                    if (name == '_rels/.rels' and part == 'xl/workbook.xml'
+                            and attrs.get('Type') == _OFFICE + '/officeDocument'):
+                        if 'root' in found:
+                            raise UncheckedWorkbook('工作簿根关系重复')
                         found.add('root')
-                    if name == 'xl/_rels/workbook.xml.rels' and part.startswith('xl/worksheets/'):
-                        found.add('sheet:' + part)
+                    if name == 'xl/_rels/workbook.xml.rels' and attrs.get('Type') == _OFFICE + '/worksheet':
+                        relations[attrs['Id']] = part
                     continue
                 screen(target)
             screen(key.rsplit('|', 1)[-1] + '=' + value)
@@ -150,11 +175,14 @@ def check_workbook(raw, check):
         with zipfile.ZipFile(BytesIO(raw)) as package:
             entries = _parts(package, count)
             members = set(package.namelist())
-            found = set()
+            found, sheets, relations = set(), set(), {}
             for entry in entries:
                 check(entry.filename)
-                _check_part(entry.filename, package.read(entry), members, check, found)
-            if not {'root', 'workbook'} <= found or not any('sheet:' + name in found for name in found):
+                _check_part(entry.filename, package.read(entry), members, check, found, sheets, relations)
+            # ZIP 成员顺序不固定。逐张核对工作簿引用、关系、内容类型和工作表根元素。
+            targets = {relations.get(ref) for ref in sheets}
+            if (not {'root', 'workbook'} <= found or not sheets or len(targets) != len(sheets)
+                    or any(not part or part not in found or 'sheet:' + part not in found for part in targets)):
                 raise UncheckedWorkbook('工作簿声明或工作表引用不完整')
     except (zipfile.BadZipFile, NotImplementedError, RuntimeError, zlib.error, expat.ExpatError,
             UnicodeError, LookupError, EOFError, struct.error):

@@ -8,7 +8,7 @@
 
 ## 实验分支试用
 
-`2.0.0-beta.1` 是本分支的本地候选版本，尚未发布。先看[试用与回退](docs/usage.md#实验预览版)和[兼容边界](docs/compatibility.md)。使用完整组合包，保留正式安装与原始资料。新能力包括[跨端接手](experiments/frontier/skill/references/handoff-mode.md)、[工作空间归档与恢复](agent-workflow/references/workspace-mode.md)及[登记簿自动备份](experiments/frontier/skill/references/registry-mode.md)。
+`2.0.0-beta.2` 是本分支的本地候选版本，尚未发布。先看[试用与回退](docs/usage.md#实验预览版)和[兼容边界](docs/compatibility.md)。使用完整组合包，保留正式安装与原始资料。新能力包括[跨端接手](experiments/frontier/skill/references/handoff-mode.md)、[工作空间归档与恢复](agent-workflow/references/workspace-mode.md)、[本地待办与反馈](agent-workflow/references/followup-mode.md)及[登记簿自动备份](experiments/frontier/skill/references/registry-mode.md)。
 
 ## 1.4.0 使用要点
 

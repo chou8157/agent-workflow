@@ -65,12 +65,22 @@ def check_detail(root, row, link):
         conflict(row, '详情链接或编号需复核')
         return
     name = 'fix-backlog/' + match[2]
+    # 只核对已经获准读取的同一详情页，不跟随其他文档或外部链接。
+    anchors = set(re.findall(r'\]\((?:\./)*' + re.escape(match[2]) + r'#([^)]+)\)', row['evidence']))
     found = False
+    body = False
     table = []
     fields = {'状态': 'status', '修复版本': 'fix', '认领工作项': 'owner', '发现版本': 'version', '发现及复现版本': 'version'}
     for source, line in lines(root, name):
-        if line.startswith('## '):
-            break
+        heading = re.fullmatch(r'#{2,6}\s+(.+)', line)
+        if heading:
+            body = True
+        if body:
+            if not anchors:
+                break
+            if heading:
+                anchors.discard(re.sub(r'[^\w -]', '', heading[1].lower()).replace(' ', '-'))
+            continue
         if line.startswith('- ') and '：' in line:
             values = [line[2:].split('：', 1)]
         elif line.startswith('|'):
@@ -103,6 +113,8 @@ def check_detail(root, row, link):
                 conflict(row, f"{source} {label}为 {value}，总表为 {row[field]}")
     if not found:
         conflict(row, name + ' 缺少可核对的状态')
+    if anchors:
+        conflict(row, name + ' 未找到所引用的验证章节')
 
 
 def board(root, warnings):
@@ -140,6 +152,7 @@ def sections(root, name, warnings):
             if row:
                 yield row
             row = None
+            status_field = None
             if name == FIXES:
                 if line.startswith('## '):
                     group = {'待修复项': '待修复', '已处理': '已处理'}.get(line[3:])
@@ -158,6 +171,8 @@ def sections(root, name, warnings):
                 day, title, status = match.groups()
                 key = 'IDEA-' + sha256((day + title).encode()).hexdigest()[:12]
                 row = entry(key, title, status, source, date=day)
+                if status in STAGES or status in CLOSED or status == '搁置':
+                    status_field = (source, status)
                 if status.endswith('正式发布前解决'):
                     row['stage'] = '待处理'
         elif row:
@@ -165,6 +180,16 @@ def sections(root, name, warnings):
             if not match:
                 continue
             label, value = match.groups()
+            if label in ('状态', '跟进状态'):
+                # 两个标签描述同一状态，不能让较晚的行把待办移入历史。
+                if status_field is None:
+                    status_field = (source, value)
+                elif value != status_field[1]:
+                    if status_field[0] not in row['sources']:
+                        row['sources'].append(status_field[0])
+                    row['sources'].append(source)
+                    conflict(row, source + ' 同一段落含不同的状态')
+                    continue
             if label in row.get('fields', {}) and row['fields'][label] != value:
                 row['sources'].append(source)
                 conflict(row, source + ' 同一段落含不同的' + label)

@@ -110,8 +110,6 @@ def _check_source(files, meta):
 
 
 def _catalog_conflict(target, node):
-    if not node:
-        return False
     location = os.environ.get('AGENT_WORKFLOW_REGISTRY_HOME') or Path.home() / FLOW / 'global-registry'
     database = checked(Path(location) / 'registry.sqlite3')
     # SQLite 的 mode=ro 仍可能新建或改写共享内存。仅在停写且无待合并日志时
@@ -139,8 +137,9 @@ def _catalog_conflict(target, node):
     try:
         connection = sqlite3.connect(database.as_uri() + '?mode=ro&immutable=1', uri=True, timeout=1)
         try:
+            # 无锚点的归档也不能占用已登记的位置。IS NOT 同时处理 NULL。
             conflict = connection.execute("SELECT 1 FROM nodes WHERE lifecycle='active' AND "
-                                          "((id=? AND locator<>?) OR (id<>? AND locator=?)) LIMIT 1",
+                                          "((id=? AND locator<>?) OR (id IS NOT ? AND locator=?)) LIMIT 1",
                                           (node, str(target), node, str(target))).fetchone()
         finally:
             connection.close()

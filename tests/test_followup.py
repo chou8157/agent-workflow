@@ -248,15 +248,39 @@ def test_cli_is_local_to_git_subdirectory(root, tmp_path):
 
 def test_version_owner_and_repeated_sources(root):
     detail = root / RECORDS / 'fix-backlog' / DETAIL
-    detail.write_text('# BUG-21\n- 状态：已验证\n- 修复版本：beta.2\n- 认领工作项：W-different\n')
+    detail.write_text('# BUG-21\n- 状态：已验证\n- 修复版本：beta.2\n- 认领工作项：W-different\n\n## 验证\n')
     result = app.query(root, key='#21')
     assert result['stage'] == '待核实' and len(result['conflicts']) == 2
     assert result['sources'][-1].endswith(':4')
     detail.write_text('# BUG-21\n- 状态：已验证\n- 发现版本：beta.1，实验分支 `abc`\n'
-                      '- 认领工作项：[第一批](../work-items/W-scope/README.md)\n')
+                      '- 认领工作项：[第一批](../work-items/W-scope/README.md)\n\n## 验证\n')
     assert app.query(root, key='#21')['stage'] == '待发布'
     (root / RECORDS / sources.IDEAS).write_text(IDEA + '- 跟进状态：待处理\n- 跟进状态：已关闭\n')
     assert app.query(root, key='IDEA-cost')['stage'] == '待核实'
+
+
+@pytest.mark.parametrize('first,second', [('状态', '跟进状态'), ('跟进状态', '状态')])
+@pytest.mark.parametrize('start,end', [('待处理', '已完成'), ('已完成', '待处理')])
+def test_status_alias_conflict_stays_visible(root, first, second, start, end):
+    path = root / RECORDS / sources.IDEAS
+    path.write_text(IDEA + f'- {first}：{start}\n- {second}：{end}\n')
+    before = snapshot(root)
+    item = app.query(root, key='IDEA-cost')
+    assert item['stage'] == '待核实' and item['conflicts']
+    assert item['sources'][-2:] == [f'{sources.IDEAS}:3', f'{sources.IDEAS}:4']
+    assert app.query(root, kind='IDEA')['total'] == 1
+    assert app.query(root, kind='IDEA', history=True)['total'] == 0
+    assert snapshot(root) == before
+
+
+def test_status_alias_agreement_and_section_boundaries(root):
+    path = root / RECORDS / sources.FIXES
+    path.write_text('## 待修复项\n### PF-001 - 一\n- 状态：待处理\n- 跟进状态：待处理\n'
+                    '### PF-002 - 二\n- 跟进状态：已完成\n'
+                    '### PF-003 - 三\n- 状态：已完成\n- 跟进状态：待处理\n')
+    assert app.query(root, key='PF-001')['stage'] == '待处理'
+    assert app.query(root, key='PF-002')['stage'] == '历史'
+    assert app.query(root, key='PF-003')['stage'] == '待核实'
 
 
 def test_one_issue_one_daily_row(root, monkeypatch):
@@ -291,3 +315,56 @@ def test_month_filter_follows_linked_feedback_without_double_counting(root):
         assert [item['id'] for item in app.query(root, month=month, kind='BUG')['items']] == ['BUG-21']
         assert app.query(root, month=month, stage='待发布')['total'] == 1
     assert app.query(root, month='2026-10')['total'] == 0
+
+
+def test_month_filter_keeps_the_actual_representative(root, monkeypatch):
+    with monkeypatch.context() as clean:
+        clean.setenv('AGENT_WORKFLOW_AUTO_REGISTER', '0')
+        task_context.set_status(root, 'W-scope', 'in_progress', reason='再次核对')
+    app.record(root, REPORT)
+    app.record(root, event('link', 'owner', targets={'W-scope': '由认领工作项处理'}))
+    for month in ('2026-11', '2026-12'):
+        daily = app.query(root, month=month)['items']
+        assert [item['id'] for item in daily if item['id'] != 'IDEA-cost'] == ['BUG-21']
+        assert app.query(root, month=month, kind='BUG')['total'] == 1
+        assert app.query(root, month=month, kind='W')['total'] == 1
+        assert app.query(root, month=month, kind='FB')['total'] == 1
+    assert app.query(root, month='2026-10')['total'] == 0
+
+
+def test_redirected_idea_and_bug_count_the_same_feedback_once(root):
+    app.record(root, REPORT)
+    app.record(root, event('link', 'link', targets=TARGETS))
+    (root / RECORDS / sources.IDEAS).write_text(IDEA + '- 跟进去向：BUG-21\n')
+    assert app.query(root, key='BUG-21')['feedback'] == ['FB-cost']
+    assert len(app.query(root, key='FB-cost')['links']) == 2
+    assert app.query(root)['items'][0]['feedback_count'] == 1
+
+
+@pytest.mark.parametrize('status', ['待处理', '搁置'])
+def test_explicit_title_conflicting_with_body_cannot_trigger_visit(root, status):
+    app.record(root, REPORT)
+    app.record(root, event('link', 'link', targets={'IDEA-cost': '核对'}))
+    (root / RECORDS / sources.IDEAS).write_text(IDEA.replace('候选，未排期', status) + '- 跟进状态：已完成\n')
+    assert app.query(root, key='IDEA-cost')['stage'] == '待核实'
+    assert app.query(root, key='FB-cost')['stage'] == '待核实'
+
+
+@pytest.mark.parametrize('prefix', ['', './'])
+def test_missing_local_evidence_section_blocks_visit(root, prefix):
+    app.record(root, REPORT)
+    app.record(root, event('link', 'link', targets={'BUG-21': '核对'}))
+    board(root, '已随版本发布', 'beta.2')
+    index = root / RECORDS / sources.BOARD
+    index.write_text(index.read_text().replace(f'({DETAIL}#', f'({prefix}{DETAIL}#'))
+    detail = root / RECORDS / 'fix-backlog' / DETAIL
+    detail.write_text(detail.read_text().replace('## 验证', '## 附录\n```\n## 验证\n```'))
+    assert app.query(root, key='BUG-21')['stage'] == '待核实'
+    with pytest.raises(ValueError, match='待回访'):
+        app.record(root, event('visit', 'visit', result='复核'))
+
+
+def test_nested_heading_in_detail_is_valid_evidence(root):
+    detail = root / RECORDS / 'fix-backlog' / DETAIL
+    detail.write_text(detail.read_text().replace('## 验证', '### 验证'))
+    assert app.query(root, key='BUG-21')['stage'] == '待发布'

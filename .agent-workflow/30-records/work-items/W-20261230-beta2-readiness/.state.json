@@ -1,0 +1,28 @@
+{
+  "id": "W-20261230-beta2-readiness",
+  "title": "2.0.0-beta.2 发布前综合验收",
+  "type": "验证",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2026-12-30T17:44:28+08:00",
+  "updated_at": "2026-12-30T18:33:25+08:00",
+  "completed_at": "2026-12-30T18:33:25+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "closeout-beta2-readiness-20261230",
+      "date": "2026-12-30",
+      "status": "completed",
+      "summary": "完成 beta.2 本地候选综合验收，修复备份恢复、表格检查和跟进查询问题。未发布或切换日常安装。",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261230-beta2-readiness/progress/closeout-b1231845842c33e1.md",
+          "line_start": 1,
+          "line_end": 7,
+          "sha256": "46aecb0786481439316fe361ea358cecbc9b8d8072876dda6ca8f291f92e7686"
+        }
+      ]
+    }
+  ]
+}

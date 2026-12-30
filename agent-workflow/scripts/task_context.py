@@ -49,6 +49,9 @@ def backup_after_save(project):
         result = backup(project, after_save=True)
         scope = result['coverage']
         print('本地已保存。' + scope['summary'] + scope['next'], file=sys.stderr)
+        gaps = result.get('report', {}).get('gaps', [])
+        if gaps:
+            print(f'本次备份有 {len(gaps)} 项缺口，' + '、'.join(gaps[:3]) + '。', file=sys.stderr)
         if scope.get('latest'):
             print('最近核对的快照 ' + scope['latest'], file=sys.stderr)
         if result.get('damaged'):
