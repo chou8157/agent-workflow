@@ -22,7 +22,7 @@
 
 - 执行过测试、命令或人工验收：更新目标范围内的 `validation-log.md`。
 - 发现风险：更新目标范围内的 `risk-log.md`。
-- 发现已确认 Bug 或债务：更新目标范围内的 `pending-fixes.md`。
+- 发现已确认 Bug 或债务时沿用项目看板和认领规则。已有唯一来源只引用，无看板时记录到目标范围内的 `pending-fixes.md`。用户主动反馈和待办查询见 `followup-mode.md`。
 - 形成稳定决策：更新目标范围内的 `decision-log.md`；重大、难逆且有权衡的决策才建 ADR。
 - 深度阅读模块：更新或创建 `15-modules/*.md`。
 

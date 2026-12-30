@@ -39,6 +39,7 @@ REQUIRED_FILES = {
     "scripts/finalize_context.py", "scripts/finalize_transaction.py", "scripts/resume_context.py",
     "scripts/artifact_policy.py", "scripts/markdown_boundaries.py",
     "references/registry-mode.md", "references/handoff-mode.md", "references/workspace-mode.md",
+    "references/followup-mode.md", "scripts/followup.py", "scripts/followup_sources.py",
     "scripts/workspace.py", "scripts/workspace_store.py", "scripts/workspace_archive.py",
     "scripts/workspace_assets.py", "scripts/workspace_backup.py", "scripts/workspace_inventory.py",
     "scripts/workspace_xlsx.py", "scripts/workspace_coverage.py",

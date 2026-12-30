@@ -369,3 +369,7 @@
 ### 2026-12-30 - beta.2 第二批旧会话接续
 
 按 DSH 调研、Codex 一、DSH 二、Codex 三、DSH 四和五完成[直接继续和主动刷新对照](work-items/W-20261230-beta2-resume/validation-log.md)。补充旧会话重新定位、核对项目限制和保存凭据的指引。最终只读样本接对阶段，142 项专项测试通过。实际安装和版本不变。
+
+### 2026-12-30 - beta.2 第三批待办与反馈
+
+接入[待办和反馈入口](../../agent-workflow/references/followup-mode.md)。保留原始看板、工作项和反馈去向，补充候选转交依据。[隔离验证](work-items/W-20261230-beta2-followup/validation-log.md)覆盖合并、回访、发布后复发、跨月筛选及新旧包交叉恢复。

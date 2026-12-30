@@ -1,0 +1,28 @@
+{
+  "id": "W-20261230-beta2-followup",
+  "title": "beta.2 第三批 · 日常待办、历史查询和反馈跟进",
+  "type": "开发",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2026-12-30T17:06:31+08:00",
+  "updated_at": "2026-12-30T17:30:29+08:00",
+  "completed_at": "2026-12-30T17:30:29+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "closeout-beta2-followup-20261230",
+      "date": "2026-12-30",
+      "status": "completed",
+      "summary": "完成 B2-04 原位待办、历史查询和 B2-05 本地反馈跟进。核对 23 条缺陷，保留原始来源，实际安装和发行版本不变。",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261230-beta2-followup/progress/closeout-122b0be2dc48e0a9.md",
+          "line_start": 1,
+          "line_end": 7,
+          "sha256": "0f7ab79ffc23c994a92be74a13c7ebb2141e7c9b060ebb2788a8fa370e7d1fca"
+        }
+      ]
+    }
+  ]
+}

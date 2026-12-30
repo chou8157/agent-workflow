@@ -11,6 +11,7 @@ updated_at: 2026-12-30
 
 ## 当前结论
 
+- 2026-12-30 [beta.2 第三批](work-items/W-20261230-beta2-followup/validation-log.md)完成项目待办、历史查询与本地反馈跟进的专项验证。23 条缺陷中 13 条已发布，10 条已验证待发布。沿用 v7，日常安装仍为 beta.1。
 - 2026-12-30 [beta.2 第二批](work-items/W-20261230-beta2-resume/validation-log.md)复现旧会话重复阶段与未保存跳步。修订接续指引后，DSH 与 Codex 的只读五阶段样本通过。日常安装仍为 beta.1。
 - 2026-12-30 [beta.2 方案评审](../../docs/plans/2.0.0-beta.2-review.md)已形成分批建议。[个人试用反馈与复核](work-items/W-20261230-2-0-0-beta-2-review/progress/001-试用反馈与复核.md)区分了基础备份范围与压缩误判。beta.1 继续试用。[beta.2 第一批](work-items/W-20261230-beta2-backup/validation-log.md)已完成备份范围说明和普通 XLSX 误判修复的隔离验证，未发布或安装。
 - 2026-12-23 [本机个人试用](work-items/W-20261223-local-2-0-0-beta-1-trial/current-status.md)已开始。`2.0.0-beta.1` 来自 `eca05e6`，安装及回滚预检通过。此前[预发前复审](work-items/W-20261223-2-0-0-readiness/validation-log.md)全量 2,426 项通过。正式版仍为 `1.4.0`。
