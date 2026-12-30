@@ -1,0 +1,28 @@
+{
+  "id": "W-20261230-beta2-resume",
+  "title": "beta.2 第二批：五阶段旧会话接续和写入保护验证",
+  "type": "验证",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2026-12-30T15:34:37+08:00",
+  "updated_at": "2026-12-30T16:37:32+08:00",
+  "completed_at": "2026-12-30T16:37:32+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "closeout-beta2-resume-20261230",
+      "date": "2026-12-30",
+      "status": "completed",
+      "summary": "完成 B2-03 五阶段对照与接续指引修订。只读客户端复测接对阶段，记录由主持人完成。日常安装不变。",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261230-beta2-resume/progress/closeout-9437c8858ed9bd6f.md",
+          "line_start": 1,
+          "line_end": 7,
+          "sha256": "b000a4ddc793dc0afc0c0f2ae8e1520dab35d01c0a2d79aba1451fc2911c29b2"
+        }
+      ]
+    }
+  ]
+}

@@ -49,7 +49,11 @@ class Client:
         data = json.loads(self.run(CLI, "handoff", "--project", project, "--item", ITEM))
         assert _files(project) == before
         assert re.fullmatch(r"[0-9a-fA-F]{64}", data["snapshot"])
-        assert not data["gaps"]
+        if len(summaries) > 3:
+            assert len(data["gaps"]) == 1 and "末 3 条" in data["gaps"][0]
+            summaries = summaries[-3:]
+        else:
+            assert not data["gaps"]
         assert [(row["id"], row["status"]) for row in data["chain"]] == [(ITEM, status)]
 
         # 接手方只用本次返回的位置复核原文，不能依赖上一端传来的文件名。
@@ -196,3 +200,59 @@ def test_handoff_after_offline_move(tmp_path):
     assert not json.loads(destination.run(CLI, *save, '--expect-handoff', done['snapshot']))['recorded']
     assert json.loads(destination.run('workspace.py', *restore))['blockers']
     assert _files(new) == files
+
+
+def test_five_stage_resume(tmp_path):
+    """两个独立入口交替保存，检查脚本定位和交接。业务材料由测试方另行读取。"""
+    dsh, codex = Client(tmp_path / "甲"), Client(tmp_path / "乙")
+    dsh.run(BUILD, "build", "--output", dsh.package)
+    shutil.copytree(dsh.package, codex.package)
+    project = tmp_path / "访谈"
+    dsh.run("scaffold_workflow.py", project)
+    dsh.run("task_context.py", project, "create", ITEM, "--title", "核对访谈")
+    dsh.run("task_context.py", project, "set-status", ITEM, "in_progress")
+    revision = project / "勘误.md"
+    summaries = []
+    sender = dsh
+    for step, client in enumerate((dsh, codex, dsh, codex, dsh, dsh)):
+        sent = sender.handoff(project, "in_progress", *summaries)
+        assert sent["decision"] == "resume"
+        if step == 2:
+            revision.write_text("M73 北片扣除 8 份复访，每次 13 元", encoding="utf-8")
+        before = _files(project)
+        resume = json.loads(client.run("resume_context.py", project, "--json"))
+        assert (resume["decision"], resume["selected"]) == ("resume", ITEM)
+        current = client.handoff(project, "in_progress", *summaries)
+        # 外部勘误不在交接快照内，快照相同不能免去业务复核。
+        assert sent["snapshot"] == current["snapshot"]
+        assert [row["path"] for row in resume["evidence"]] == [row["path"] for row in current["evidence"]]
+        if step:
+            latest = project / resume["evidence"][-1]["path"]
+            assert f"待办阶段{step}" in latest.read_text(encoding="utf-8")
+        if step == 3:
+            assert revision.name in latest.read_text(encoding="utf-8")
+            assert "M73" in revision.read_text(encoding="utf-8")
+        assert _files(project) == before
+
+        note = ("调研" if not step else f"阶段{step}") + "完成"
+        if step == 2:
+            note += f"，下步核查{revision.name}"
+        if step < 5:
+            note += f"，待办阶段{step + 1}"
+        finish = ["--set-status", "completed"] if step == 5 else []
+        saved = json.loads(client.run(
+            CLI, "closeout", "--project", project, "--item", ITEM, "--date", FIRST_DAY,
+            "--operation-id", f"survey-{step}", "--status", "completed", "--summary", note,
+            "--test", "核对本阶段依据", "--access", "write", "--writers-stopped",
+            "--source-package", sent["runtime"]["content_sha256"], "--expect-handoff", current["snapshot"], *finish))
+        assert saved["recorded"]
+        summaries.append(note)
+        sender = client
+
+    for client in (codex, dsh):
+        assert client.handoff(project, "completed", *summaries)["decision"] == "reference"
+        assert json.loads(client.run("resume_context.py", project, "--json"))["decision"] == "idle"
+    state = project / ".agent-workflow/30-records/work-items" / ITEM / ".state.json"
+    records = json.loads(state.read_text(encoding="utf-8"))["activity_records"]
+    assert [row["summary"] for row in records] == summaries
+    assert len({row["id"] for row in records}) == 6
