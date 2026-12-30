@@ -47,17 +47,21 @@ def backup_after_save(project):
             return None
         from workspace_backup import backup
         result = backup(project, after_save=True)
-        if result.get('report', {}).get('gaps'):
-            print('工作空间备份有资料缺口，请核对许可和清单后再依赖该恢复点。', file=sys.stderr)
+        scope = result['coverage']
+        print('本地已保存。' + scope['summary'] + scope['next'], file=sys.stderr)
+        if scope.get('latest'):
+            print('最近核对的快照 ' + scope['latest'], file=sys.stderr)
         if result.get('damaged'):
             print('发现损坏的工作空间快照，请核对，暂停轮换。', file=sys.stderr)
         return result
     except Exception as error:
+        from workspace_coverage import skipped
+        scope = skipped('failed')
         if getattr(error, 'code', None) == 'archive_limit':
             print(f'本地已保存，最新变化未备份。{error}。请检查 history 和归档范围，勿重记活动。', file=sys.stderr)
-            return {'status': 'failed', 'reason': 'archive_limit', 'message': str(error), 'covered': False}
-        print('本地写入已完成，工作空间备份失败。仅重试 workspace.py backup。', file=sys.stderr)
-        return {'status': 'failed', 'reason': type(error).__name__}
+            return dict(status='failed', reason='archive_limit', message=str(error), covered=False, coverage=scope)
+        print('本地已保存。' + scope['summary'] + scope['next'], file=sys.stderr)
+        return dict(status='failed', reason=type(error).__name__, coverage=scope)
 
 
 def after_local_write(project):

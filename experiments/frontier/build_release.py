@@ -41,6 +41,7 @@ REQUIRED_FILES = {
     "references/registry-mode.md", "references/handoff-mode.md", "references/workspace-mode.md",
     "scripts/workspace.py", "scripts/workspace_store.py", "scripts/workspace_archive.py",
     "scripts/workspace_assets.py", "scripts/workspace_backup.py", "scripts/workspace_inventory.py",
+    "scripts/workspace_xlsx.py", "scripts/workspace_coverage.py",
     "scripts/workspace_incremental.py", "scripts/workspace_restore.py",
 } | {"scripts/frontier/{}.py".format(name) for name in RUNTIME_MODULES}
 

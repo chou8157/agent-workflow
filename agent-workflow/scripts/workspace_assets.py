@@ -346,6 +346,15 @@ class _Collection:
                 return None
             if digest is not None and hashlib.sha256(raw).hexdigest() != digest:
                 raise _Restricted('原件与授权清单摘要不符')
+            if binary and not name.endswith('.json') and (name.lower().endswith('.xlsx') or
+                    (raw.startswith(b'PK\x03\x04') and b'xl/workbook.xml' in raw)):
+                from workspace_xlsx import check_workbook, UncheckedWorkbook
+                try:
+                    check_workbook(raw, lambda text: _check_text(text, self.grants))
+                except UncheckedWorkbook as error:
+                    raise _Restricted(f'{error}，请人工核对原件') from None
+                self.put(name, raw)
+                return None
             text = raw.decode('utf-8', errors='replace' if binary else 'strict')
             if not binary and ('\0' in text or not text.strip()):
                 raise ValueError('无效正文')

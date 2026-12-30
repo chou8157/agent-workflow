@@ -1,0 +1,28 @@
+{
+  "id": "W-20261230-beta2-backup",
+  "title": "beta.2 第一批：备份范围说明和 Excel 采集修复",
+  "type": "开发",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2026-12-30T15:12:14+08:00",
+  "updated_at": "2026-12-30T15:31:14+08:00",
+  "completed_at": "2026-12-30T15:31:14+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "closeout-beta2-backup-first-20261230",
+      "date": "2026-12-30",
+      "status": "completed",
+      "summary": "完成第一批备份范围说明与普通 XLSX 压缩误判修复，BUG-21 通过隔离验证。保留原授权和归档格式。未推送、未安装或发布。",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261230-beta2-backup/progress/closeout-def183fd18bb58ab.md",
+          "line_start": 1,
+          "line_end": 7,
+          "sha256": "581b3ae9cfc5a55d480aab165b0394a528c31d23d0e299cf7eabc90bc05d2f52"
+        }
+      ]
+    }
+  ]
+}

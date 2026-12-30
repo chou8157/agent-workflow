@@ -12,6 +12,7 @@ if __name__ == '__main__':
 
 from workspace_archive import ArchiveLimit
 import workspace_backup
+import workspace_coverage as coverage
 import workspace_restore
 import workspace_store
 
@@ -59,13 +60,17 @@ def execute(argv):
     args = vars(parser().parse_args(argv))
     command = args.pop('command')
     if command == 'global':
-        return dict(enabled=workspace_store.global_policy(**args))
+        return dict(enabled=workspace_store.global_policy(**args),
+                    notice='全局开关仅影响继承者。请用 policy 确认单空间许可，未自动盘点或复制成果。')
     if command == 'policy':
         if not any(v for k, v in args.items() if k != 'root'):
-            return workspace_store.policy(args['root'])
-        return workspace_store.configure(**args)
+            config = workspace_store.policy(args['root'])
+        else:
+            config = workspace_store.configure(**args)
+        return dict(config, coverage=coverage.settings(config))
     if command == 'history':
-        return dict(entries=workspace_backup.history(**args))
+        entries = workspace_backup.history(**args)
+        return dict(entries=entries, coverage=coverage.history(entries))
     if command == 'import' and not args['items']:
         args['items'] = []
     action = {'export': workspace_backup.export, 'inspect': workspace_restore.inspect,
@@ -86,13 +91,14 @@ def main(argv=None):
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
     except ArchiveLimit as exc:
-        print(json.dumps(dict(status='error', reason='archive_limit', message=str(exc)), ensure_ascii=False),
-              file=sys.stderr)
-        return 1
+        result = dict(status='error', reason='archive_limit', message=str(exc))
     except (ValueError, OSError, RuntimeError, KeyError, TypeError, AttributeError, OverflowError) as exc:
         message = str(exc) if type(exc) == ValueError else '文件、路径、权限或清单无效，请重新核对'
-        print(json.dumps(dict(status='error', message=message), ensure_ascii=False), file=sys.stderr)
-        return 1
+        result = dict(status='error', message=message)
+    if argv[:1] == ['backup']:
+        result['coverage'] = coverage.skipped('failed')
+    print(json.dumps(result, ensure_ascii=False), file=sys.stderr)
+    return 1
 
 
 if __name__ == '__main__':

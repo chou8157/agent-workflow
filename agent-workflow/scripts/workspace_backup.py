@@ -8,6 +8,7 @@ import tempfile
 import time
 import uuid
 
+import workspace_coverage as coverage
 from workspace_store import (FLOW, MARKER, binding, check_grants, checked, digest,
                              directory_lock, fingerprint, persist, policy, private, read_json,
                              remember, require_idle, settings_path, storage, valid_id)
@@ -28,7 +29,8 @@ def capture(root, config, *, grants=(), items=None, external=(), inventory=False
                             approvals=approvals, previous=previous)
     files.pop(MARKER, None)
     if not files.get(FLOW + '/WORKFLOW_VERSION') or any(name not in files for name in external):
-        raise ValueError('工作流版本或选定成果不可用，请检查许可与路径')
+        reasons = [reason for reason in report['gaps'] if reason.startswith(('外部成果', '外部选入', '文档含有硬性'))]
+        raise ValueError('。'.join(['工作流版本或选定成果不可用，请检查许可与路径', *reasons]))
     # 未获准的原件路径也不能借授权清单带出。
     included = [g for g in grants if not g.startswith('evidence:') or g[len('evidence:'):] in files]
     if inventory:
@@ -89,7 +91,7 @@ def export(root, output, *, items=None, grants=(), external=(), inventory=False,
                     paths=sorted(files), kind='manual')
         token = fingerprint([plan, config, sorted(grants)])
         if apply is None:
-            return dict(plan, plan=token, status='preview')
+            return dict(plan, plan=token, status='preview', coverage=coverage.describe('preview', meta))
         if apply != token or not stopped or not retain:
             raise ValueError('须核对计划、停写及归档留存授权')
         home = storage(root)
@@ -98,7 +100,8 @@ def export(root, output, *, items=None, grants=(), external=(), inventory=False,
             remember(root, config)
             result = _publish(output, files, archived,
                               lambda: _stable(root, config, meta, **options))
-        return dict(result, status='exported', report=meta['report'], protection='保留原端与此独立归档作为回退点')
+        return dict(result, status='exported', report=meta['report'], external=meta['external'],
+                    coverage=coverage.describe('exported', meta), protection='保留原端与此独立归档作为回退点')
 
 
 def _catalog(folder, key):
@@ -179,7 +182,8 @@ def backup(root, *, after_save=False):
     root = checked(root)
     config = policy(root)
     if not config['enabled'] or not config['authorized']:
-        return {'status': 'disabled' if not config['enabled'] else 'unauthorized'}
+        status = 'disabled' if not config['enabled'] else 'unauthorized'
+        return dict(status=status, coverage=coverage.skipped(status))
     folder = Path(config['directory'])
     # 两次收口可能同时落盘。限时等待前一份快照完成，取得锁后重新判断有无变化。
     folder_lock = directory_lock(folder, timeout=6 if after_save else 0)
@@ -205,7 +209,8 @@ def backup(root, *, after_save=False):
             # 已核对当前原件和既有包。无发布、无轮换，不再次全量读取。
             if policy(root) != config:
                 raise ValueError('授权已变化')
-            return dict(status='unchanged', damaged=damaged, report=meta['report'])
+            return dict(status='unchanged', damaged=damaged, report=meta['report'],
+                        coverage=coverage.describe('unchanged', meta, latest=folder / valid[-1]['name']))
         now = int(time.time())
         previous = next((r['time'] for r in reversed(valid) if r['marked']), None)
         name = 'auto-' + uuid.uuid4().hex + '.awpack'
@@ -225,7 +230,7 @@ def backup(root, *, after_save=False):
         rows[-1].pop('pending')
         _save_index(folder, config['id'], rows)
         return dict(result, status='created', marked=row['marked'], removed=removed, damaged=damaged,
-                    report=meta['report'])
+                    report=meta['report'], coverage=coverage.describe('created', meta, latest=result['path']))
 
 
 def protection(root, config, files, meta, recheck):

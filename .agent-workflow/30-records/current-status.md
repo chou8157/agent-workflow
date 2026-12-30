@@ -11,7 +11,7 @@ updated_at: 2026-12-30
 
 ## 当前结论
 
-- 2026-12-30 [beta.2 方案评审](../../docs/plans/2.0.0-beta.2-review.md)已形成分批建议。[个人试用反馈与复核](work-items/W-20261230-2-0-0-beta-2-review/progress/001-试用反馈与复核.md)区分了基础备份范围与压缩误判。beta.1 继续试用，beta.2 尚未开发。
+- 2026-12-30 [beta.2 方案评审](../../docs/plans/2.0.0-beta.2-review.md)已形成分批建议。[个人试用反馈与复核](work-items/W-20261230-2-0-0-beta-2-review/progress/001-试用反馈与复核.md)区分了基础备份范围与压缩误判。beta.1 继续试用。[beta.2 第一批](work-items/W-20261230-beta2-backup/validation-log.md)已完成备份范围说明和普通 XLSX 误判修复的隔离验证，未发布或安装。
 - 2026-12-23 [本机个人试用](work-items/W-20261223-local-2-0-0-beta-1-trial/current-status.md)已开始。`2.0.0-beta.1` 来自 `eca05e6`，安装及回滚预检通过。此前[预发前复审](work-items/W-20261223-2-0-0-readiness/validation-log.md)全量 2,426 项通过。正式版仍为 `1.4.0`。
 - 2026-12-23 [阶段 5 联合验收](work-items/W-20261223-2-0-0-joint/current-status.md)完成本机隔离验证。[修复记录](work-items/W-20261223-2-0-0-joint/progress/001-联合验收与修复.md)和[验收结果](work-items/W-20261223-2-0-0-joint/validation-log.md)已保存。实验预览号 `2.0.0-beta.1`，v7，2,402 项通过，零跳过。旧版仍能直接写入，不能混写。日常安装、实体异机和长期使用另行验证。
 - 2026-12-23 [阶段 4 试用 C](work-items/W-20261223-2-0-0-trial-c/current-status.md)完成[独立场景补验及修复](work-items/W-20261223-2-0-0-trial-c/progress/002-独立场景补验与修复.md)。[最终全量 2,341 项通过](work-items/W-20261223-2-0-0-trial-c/validation-log.md)，零跳过。自动备份默认关闭，该轮结束时真实异机、长期使用与联合验收尚未进行。
@@ -34,7 +34,7 @@ updated_at: 2026-12-30
 
 ## 下一步与授权边界
 
-下一批建议先做备份范围说明和 [BUG-21](fix-backlog/BUG-21-compressed-path-false-positive.md)，再验证旧会话接续、整理待办与反馈。按[试用分工](decision-log.md#2026-12-22---内部试用与日常验收)区分个人体验和隔离验证。旧版停止写入。实施、其他项目迁移、推送、合并和发行分别核实授权。
+下一批按 B2-03 验证五阶段跨 Agent 旧会话接续，区分主动提醒和直接继续。待办与反馈整理留到第三批。按[试用分工](decision-log.md#2026-12-22---内部试用与日常验收)区分个人体验和隔离验证。旧版停止写入。实施、其他项目迁移、推送、合并和发行分别核实授权。
 
 ## 本次版本的能力来源
 
