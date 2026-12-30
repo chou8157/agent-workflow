@@ -1,0 +1,28 @@
+{
+  "id": "W-20261230-2-0-0-beta-2-review",
+  "title": "2.0.0-beta.2 方案评审与后续版本范围",
+  "type": "规划",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2026-12-30T15:02:11+08:00",
+  "updated_at": "2026-12-30T15:07:30+08:00",
+  "completed_at": "2026-12-30T15:07:30+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "closeout-review-beta2-scope-20261230-01",
+      "date": "2026-12-30",
+      "status": "completed",
+      "summary": "完成 beta.2 评审稿 01 与 2.0.0 后续范围梳理，见 docs/plans/2.0.0-beta.2-review.md。五项交付建议分三批验证。补齐 BUG-20 发行依据，登记 BUG-21 待认领。beta.1 个人试用继续，本次未实施产品改动。",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261230-2-0-0-beta-2-review/progress/closeout-9903ed6e0f89fe69.md",
+          "line_start": 1,
+          "line_end": 7,
+          "sha256": "5b3dc560ceb87649272782b17afc096986dcd341a49251cb2aaf41aaa386cef2"
+        }
+      ]
+    }
+  ]
+}

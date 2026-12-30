@@ -1,5 +1,7 @@
 # 遗留问题公共看板
 
+2026-12-30 对账后共 **23 条**。13 条已随版本发布，9 条在 2.0.0 实验分支已验证、待发布，1 条待认领。新发现的 [#21](BUG-21-compressed-path-false-positive.md) 影响已选入的压缩文件。未授权选入的工作流外成果另见[备份范围评审](../../../docs/plans/2.0.0-beta.2-review.md)。下方保留各轮原始快照。
+
 2026-12-22 [阶段 1 隔离验证](../work-items/W-20261222-2-0-0-write-safety/validation-log.md)已覆盖 #15、#11、#13、#17、#9、#10b、#10a 和 #7a，均在实验分支验证，尚未发布。#14 已通过[阶段 2 单端隔离验证](../work-items/W-20261222-2-0-0-trial-a/validation-log.md#v07-收口与活动重试)，尚未发布。#20 沿用原记录，发行状态另行对账。
 
 历史快照截至 2026-12-17 共 **22 条**，其中 **9 条待认领**（必须修 2、值得修 4、顺手修 3），另有 1 条已验证待发布。已有 5 条随 `1.4.0-beta.2`、7 条随 `1.4.0-beta.3` 预发布。稳定版仍为 `1.3.0`。
@@ -45,7 +47,8 @@
 | #17 | 批准或发布写入中断后交付元数据损坏，原 ID 无法直接重试 | 值得修 | 已验证 | 1.4.0-beta.2 | — | [BUG-17](BUG-17-delivery-partial-write.md) | `W-20261222-2-0-0-write-safety` | [阶段 1 隔离验证](../work-items/W-20261222-2-0-0-write-safety/validation-log.md#v08-交付)、[实测](BUG-17-delivery-partial-write.md#验证记录) | 与 #9 分开，写入协议变更须单独评估。 |
 | #18 | 全局库经兼容接入命令可给子项目增加第二个父级 | 必须修 | 已随版本发布 | 1.4.0-beta.2 | 1.4.0-beta.3（预发布） | [BUG-18](BUG-18-registry-parent-bypass.md) | `W-20261215-global-registry-evolution` | [修复验证](BUG-18-registry-parent-bypass.md#验证记录) | 保留独立旧库的既有语义，存量多父只诊断。 |
 | #19 | 身份冲突拒绝登记后仍改写既有锚点 | 必须修 | 已随版本发布 | 1.4.0-beta.2 | 1.4.0-beta.3（预发布） | [BUG-19](BUG-19-registry-conflict-anchor.md) | `W-20261215-global-registry-evolution` | [修复验证](BUG-19-registry-conflict-anchor.md#验证记录) | 区分确定冲突与中央暂不可用时的待补处理。 |
-| #20 | 整库迁移中断后无关历史证据过期同时阻断续办与回退 | 必须修 | 已验证 | 1.4.0-beta.3 | — | [BUG-20](BUG-20-migration-recovery-expiry.md) | W-20261217-global-registry-hardening | [隔离验证](BUG-20-migration-recovery-expiry.md#验证记录) | 本地验证，未发布。 |
+| #20 | 整库迁移中断后无关历史证据过期同时阻断续办与回退 | 必须修 | 已随版本发布 | 1.4.0-beta.3 | 1.4.0-beta.4（预发布），1.4.0（正式） | [BUG-20](BUG-20-migration-recovery-expiry.md) | W-20261217-global-registry-hardening | [隔离验证与发行对账](BUG-20-migration-recovery-expiry.md#验证记录) | 原件到期保留警告，新迁移仍严格预检。 |
+| #21 | Excel 压缩字节被误判含未授权的绝对路径 | 必须修 | 待认领 | 2.0.0-beta.1 | — | [BUG-21](BUG-21-compressed-path-false-positive.md) | — | [采集层对照](BUG-21-compressed-path-false-positive.md#验证记录) | 先固化允许和拒绝样本。保留路径、凭据、期限及原件授权约束。 |
 
 ## 看板使用规则
 

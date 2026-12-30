@@ -2,7 +2,7 @@
 
 | 定级 | 状态 | 发现及复现版本 | 修复版本 | 认领工作项 |
 | --- | --- | --- | --- | --- |
-| 必须修 | 已验证 | 1.4.0-beta.3 | — | W-20261217-global-registry-hardening |
+| 必须修 | 已随版本发布 | 1.4.0-beta.3 | 1.4.0-beta.4（预发布），1.4.0（正式） | W-20261217-global-registry-hardening |
 
 ## 问题与复现
 
@@ -32,3 +32,5 @@
 已核对[隔离实验回执摘要](../work-items/W-20261217-global-registry-hardening/validation-log.md)。当日计划可执行，次日出现 `evidence_retention_expired`，两种恢复操作均被拒绝。未发现原件被覆盖。未实施修复或修复验收。
 
 2026-12-17 本地修复已通过[隔离验证](../work-items/W-20261217-global-registry-hardening/validation-log.md)。覆盖 beta.3 遗留事务和新事务、过期后续办及回退、恢复再次中断、备份与用户修改保护、开放后拒绝回退。原件自然到期给出警告，新迁移继续严格检查。尚未发布。
+
+2026-12-30 按[加固检查点](../work-items/W-20261217-global-registry-hardening/progress/009-Git检查点范围.md)、[beta.4 预发布记录](../work-items/W-20261217-release-1-4-0-beta-4/current-status.md)和[正式发行记录](../work-items/W-20261221-release-1-4-0/current-status.md)补齐发行状态。核对 `9a630d4` 的迁移恢复改动，`git tag --contains 9a630d4` 包含 `v1.4.0-beta.4`、`v1.4.0-beta.5`、`v1.4.0`。正式标签仍有 `test_recovery_across_expiry` 回归。本次只核对本地标签与既有发行依据，未重新执行迁移或下载发行包。

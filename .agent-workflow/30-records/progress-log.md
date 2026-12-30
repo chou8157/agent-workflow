@@ -353,3 +353,11 @@
 ### 2026-12-22 - 阶段 3 跨 Agent 试用 B
 
 - `fd82bf9` 已保存交接核对、受保护收口及[故障复验](work-items/W-20261222-2-0-0-trial-b/progress/002-独立盲接与故障复验.md)。其后完成[实际模型双向交接](work-items/W-20261222-2-0-0-trial-b/progress/003-实际模型双向交接.md)，澄清客户端与模型边界，改进接手说明。Codex 和所测 DSH 配置达到手动接入 L2。[全量复验](work-items/W-20261222-2-0-0-trial-b/validation-log.md)通过 1,970 项，零跳过。
+
+### 2026-12-23 - 进入 2.0.0-beta.1 个人试用
+
+从实验分支 `eca05e6` 构建并更新本机日常安装，保留 beta.5 备份。[安装与回退核验](work-items/W-20261223-local-2-0-0-beta-1-trial/validation-log.md)完成，用户体验待验。
+
+### 2026-12-30 - beta.2 方案评审
+
+结合[试用反馈和压缩对照](work-items/W-20261230-2-0-0-beta-2-review/progress/001-试用反馈与复核.md)，形成[五项交付和后续批次建议](../../docs/plans/2.0.0-beta.2-review.md)。BUG-20 已补发行依据，BUG-21 已登记。个人试用继续。

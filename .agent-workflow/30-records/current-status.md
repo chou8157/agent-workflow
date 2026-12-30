@@ -4,14 +4,15 @@
 
 ```yaml
 project_status: maintenance
-current_phase: iteration_2_0_0_personal_preview_preparation
-primary_work_item: null
-updated_at: 2026-12-23
+current_phase: iteration_2_0_0_personal_preview_trial
+primary_work_item: W-20261223-local-2-0-0-beta-1-trial
+updated_at: 2026-12-30
 ```
 
 ## 当前结论
 
-- 2026-12-23 [个人预发前复审](work-items/W-20261223-2-0-0-readiness/current-status.md)完成。修复后[全量 2,426 项通过](work-items/W-20261223-2-0-0-readiness/validation-log.md)，零跳过。独立恢复和真实 DSH 双向接手已复验。可准备个人预发，切换前需从干净提交复建、停写并分别核对程序、项目与登记簿的回退点。旧工具仍可绕过部分保护。
+- 2026-12-30 [beta.2 方案评审](../../docs/plans/2.0.0-beta.2-review.md)已形成分批建议。[个人试用反馈与复核](work-items/W-20261230-2-0-0-beta-2-review/progress/001-试用反馈与复核.md)区分了基础备份范围与压缩误判。beta.1 继续试用，beta.2 尚未开发。
+- 2026-12-23 [本机个人试用](work-items/W-20261223-local-2-0-0-beta-1-trial/current-status.md)已开始。`2.0.0-beta.1` 来自 `eca05e6`，安装及回滚预检通过。此前[预发前复审](work-items/W-20261223-2-0-0-readiness/validation-log.md)全量 2,426 项通过。正式版仍为 `1.4.0`。
 - 2026-12-23 [阶段 5 联合验收](work-items/W-20261223-2-0-0-joint/current-status.md)完成本机隔离验证。[修复记录](work-items/W-20261223-2-0-0-joint/progress/001-联合验收与修复.md)和[验收结果](work-items/W-20261223-2-0-0-joint/validation-log.md)已保存。实验预览号 `2.0.0-beta.1`，v7，2,402 项通过，零跳过。旧版仍能直接写入，不能混写。日常安装、实体异机和长期使用另行验证。
 - 2026-12-23 [阶段 4 试用 C](work-items/W-20261223-2-0-0-trial-c/current-status.md)完成[独立场景补验及修复](work-items/W-20261223-2-0-0-trial-c/progress/002-独立场景补验与修复.md)。[最终全量 2,341 项通过](work-items/W-20261223-2-0-0-trial-c/validation-log.md)，零跳过。自动备份默认关闭，该轮结束时真实异机、长期使用与联合验收尚未进行。
 - 2026-12-22 [阶段 3 试用 B](work-items/W-20261222-2-0-0-trial-b/current-status.md)完成。`fd82bf9` 后完成[实际模型双向交接](work-items/W-20261222-2-0-0-trial-b/progress/003-实际模型双向交接.md)。Codex 和本次 DSH 配置达到手动接入 L2。[全量回归](work-items/W-20261222-2-0-0-trial-b/validation-log.md)通过 1,970 项，零跳过。下一阶段为工作空间备份与迁移恢复。
@@ -33,9 +34,7 @@ updated_at: 2026-12-23
 
 ## 下一步与授权边界
 
-1. [本机已更新至 beta.5](work-items/W-20261221-local-beta5-upgrade/current-status.md)，保留 beta.4 备份。本仓库无需迁移。外部项目升级和登记簿迁移另行安排。
-2. 下一步从阶段 5 联合验收与复审的本地检查点复建预览包，核对来源和交付内容，再评审本机试用与回退安排。P2、P3 留在[候选能力记录](capability-ideas.md)。
-3. [试用分工](decision-log.md#2026-12-22---内部试用与日常验收)已确认。真实跨端、异机和日常体验分别验收。实际安装、外部项目迁移与发行另行安排。
+下一批建议先做备份范围说明和 [BUG-21](fix-backlog/BUG-21-compressed-path-false-positive.md)，再验证旧会话接续、整理待办与反馈。按[试用分工](decision-log.md#2026-12-22---内部试用与日常验收)区分个人体验和隔离验证。旧版停止写入。实施、其他项目迁移、推送、合并和发行分别核实授权。
 
 ## 本次版本的能力来源
 
@@ -67,7 +66,7 @@ updated_at: 2026-12-23
 
 - 新会话读取 `AGENTS.md` → 工作流 README → 本文件 → 目标工作项的 README / current-status / work-item。核对本地 Git 与工作项中的授权范围。
 - 发布操作使用[本项目发布流程](../10-project/release-process.md)、[维护者指南](../../docs/releasing.md)和[发布经验索引](release-experience.md)。候选、已发布和已安装分别记录，历史证据不冒充当前结果。
-- 安装目录仅用于运行。状态与活动使用已安装的 beta.5 脚本，不能混用旧版写入器。只做本地记录且禁止访问真实登记簿时，对该次写入设置 `AGENT_WORKFLOW_AUTO_REGISTER=0`。
+- 安装目录仅用于运行。状态与活动使用当前已核验的安装包脚本，不能混用旧版写入器。只做本地记录且禁止访问真实登记簿时，对该次写入设置 `AGENT_WORKFLOW_AUTO_REGISTER=0`。
 
 ## 历史里程碑与候选方向
 

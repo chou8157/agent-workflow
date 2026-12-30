@@ -1,0 +1,42 @@
+{
+  "id": "W-20261223-local-2-0-0-beta-1-trial",
+  "title": "2.0.0-beta.1 本机安装与个人试用",
+  "type": "试用",
+  "status": "in_progress",
+  "parent": null,
+  "created_at": "2026-12-23T16:33:11+08:00",
+  "updated_at": "2026-12-23T16:55:22+08:00",
+  "completed_at": null,
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "closeout-install-eca05e6",
+      "date": "2026-12-23",
+      "status": "completed",
+      "summary": "已完成本机 2.0.0-beta.1 安装并开始个人试用，保留 beta.5 回滚副本。",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261223-local-2-0-0-beta-1-trial/progress/closeout-a969ad033399a0f7.md",
+          "line_start": 1,
+          "line_end": 7,
+          "sha256": "2d6f423c49bdf540c2c9861332db006c62fecd5f2afc730a290d060ff397523e"
+        }
+      ]
+    },
+    {
+      "id": "closeout-install-dsh-eca05e6",
+      "date": "2026-12-23",
+      "status": "completed",
+      "summary": "已将与 Codex 相同的 2.0.0-beta.1 完整包安装到 ~/.dsh/skills/agent-workflow。DSH 0.3.0-rc.4 能从用户目录发现并按名称加载该技能。两端独立安装，后续更新需分别核对，个人试用继续。",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261223-local-2-0-0-beta-1-trial/progress/closeout-19301e80227b41b1.md",
+          "line_start": 1,
+          "line_end": 7,
+          "sha256": "08c28db009272287448f40a2d73a210d608c00370b20a79d014d23823168b848"
+        }
+      ]
+    }
+  ]
+}
