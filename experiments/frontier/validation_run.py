@@ -2,11 +2,66 @@
 import hashlib
 import json
 from pathlib import Path
+import re
 import uuid
 
 
 ROOT = Path(__file__).resolve().parents[2]
 SUITE = ["tests", "experiments/frontier"]
+GROUPS = {"regular": "常规及兼容", "research": "研究工具", "service": "真实服务专项"}
+RESEARCH_FILES = {"experiments/frontier/test_{}.py".format(name)
+                  for name in ("p3_cases", "p3_native_harness", "benchmark")}
+LIFECYCLE = ("experiments/frontier/test_node_workflow.py::"
+             "test_same_lifecycle_and_unavailable_authority_contract_for_all_candidates")
+# 只登记实际使用 service 夹具的函数。离线拒绝用例也有同名后端参数。
+SERVICE_TESTS = {
+    "test_initialize_reopen_and_refuse_overwrite",
+    "test_missing_registry_is_not_empty_or_implicitly_created",
+    "test_stale_cas_is_checked_inside_real_transaction",
+    "test_invalid_graph_rejects_entire_transaction",
+    "test_remove_relations_before_node_and_allow_related_cycle",
+    "test_exception_after_actual_writes_rolls_back",
+    "test_two_processes_cannot_commit_reverse_edges",
+    "test_client_process_termination_discards_uncommitted_writes",
+    "test_concurrent_snapshots_keep_revision_and_content_together",
+    "test_competing_clients_commit_only_one_expected_revision",
+    "test_logical_backup_roundtrip_preserves_revision_and_refuses_overwrite",
+    "test_native_descendants_match_multiparent_oracle",
+    "test_namespaces_do_not_share_nodes_edges_or_revisions",
+}
+
+
+def node_group(node):
+    """从完整 nodeid 复算唯一归属，未知文件、函数或后端留在常规组。"""
+    target, _, params = node.partition("[")
+    path, _, function = target.partition("::")
+    if path in RESEARCH_FILES:
+        return "research"
+    if not params.endswith("]"):
+        return "regular"
+    backend, separator, variant = params[:-1].partition("-")
+    if backend not in ("postgresql", "neo4j") or (separator and not variant):
+        return "regular"
+    if target == LIFECYCLE and not variant:
+        return "service"
+    if path != "experiments/frontier/test_service_stores.py" or function not in SERVICE_TESTS:
+        return "regular"
+    if not variant or (function == "test_invalid_graph_rejects_entire_transaction" and re.fullmatch(r"operation[0-9]+", variant)):
+        return "service"
+    if function == "test_competing_clients_commit_only_one_expected_revision" and variant.isdecimal():
+        return "service"
+    return "regular"
+
+
+def group_summary(collected, results):
+    """按采集清单计数。中断后尚无结果的节点也显示在其他项，回读仍须逐项齐全。"""
+    summary = {key: dict(total=0, passed=0, skipped=0, failed=0, other=0) for key in GROUPS}
+    for node in collected:
+        counts = summary[node_group(node)]
+        counts["total"] += 1
+        outcome = results.get(node)
+        counts[outcome if outcome in ("passed", "skipped", "failed") else "other"] += 1
+    return summary
 
 
 def source_sha256():
@@ -79,12 +134,17 @@ class _Run:
             "results": self.results,
             "skips": self.skips,
         }
+        data["group_summary"] = group_summary(data["collected"], self.results)
         raw = json.dumps(data, ensure_ascii=False, sort_keys=True, indent=2).encode("utf-8")
         with self.path.open("xb") as output:
             output.write(raw)
         terminal = config.pluginmanager.getplugin("terminalreporter")
         if terminal:
-            terminal.write_line("\n验证报告 SHA-256：" + hashlib.sha256(raw).hexdigest())
+            terminal.write_line("")
+            for group, title in GROUPS.items():
+                terminal.write_line(title + "  采集 {total}  通过 {passed}  跳过 {skipped}  失败 {failed}  其他 {other}".format(
+                    **data["group_summary"][group]))
+            terminal.write_line("验证报告 SHA-256：" + hashlib.sha256(raw).hexdigest())
 
 
 def read_report(path, expected_sha256):
@@ -112,4 +172,9 @@ def read_report(path, expected_sha256):
             raise ValueError("全量报告未采集测试文件：" + ", ".join(sorted(missing)))
     if not isinstance(skips, dict) or set(skips) != {k for k, v in results.items() if v == "skipped"}:
         raise ValueError("pytest 跳过明细与逐项结果不一致")
+    summary = group_summary(collected, results)
+    # 同源旧报告可省略此字段。比较 JSON 表示，拒绝用布尔值或浮点数冒充计数。
+    if "group_summary" in data and json.dumps(data["group_summary"], sort_keys=True) != json.dumps(summary, sort_keys=True):
+        raise ValueError("pytest 分组摘要与逐项结果不一致")
+    data["group_summary"] = summary
     return data

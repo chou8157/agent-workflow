@@ -203,4 +203,4 @@ python3 -B experiments/frontier/build_release.py check-release
 python3 -B -m pytest tests experiments/frontier -q -p no:cacheprovider
 ```
 
-服务环境、PostgreSQL、Neo4j 或真实外部系统未执行时，会在验证记录中单独标明，不能用本地测试代替实际运行验收。
+日常使用和普通回归无需 Docker。全局登记簿和轻量接入使用本地 SQLite。完整回归保留研究工具、旧配置和离线保护，默认跳过 PostgreSQL、Neo4j 的真实服务用例。查看[分组报告](experiments/frontier/VALIDATION.md#如何阅读分组)可区分各组的通过和跳过情况。验证真实后端时，按[服务专项说明](experiments/frontier/p2-services.md#验证入口)准备专用环境并显式传入 `--service-tests`。

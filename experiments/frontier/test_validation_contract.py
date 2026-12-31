@@ -451,11 +451,13 @@ def test_gate_probe_positive_and_real_pytest_failure(gate_case, probe_suite, tmp
     assert validation_gate.main(args) == 0
     report = json.loads(capsys.readouterr().out)
     assert report["test_summary"] == {"passed": len(validation_contract.SCENARIO_TESTS) + 1, "skipped": 1}
+    assert report["group_summary"]["regular"]["skipped"] == 1
     failure = probe_suite / "failed.json"
     args[3], args[5] = str(failure), hashlib.sha256(failure.read_bytes()).hexdigest()
     assert validation_gate.main(args) == 2
     report = json.loads(capsys.readouterr().out)
     assert report["test_summary"]["failed"] == 1
+    assert report["group_summary"]["regular"]["failed"] == 1
     assert any("未通过用例" in error for error in report["run_errors"])
 
 
@@ -490,3 +492,135 @@ def test_gate_rejects_untrusted_or_stale_report(gate_case, monkeypatch):
     assert "摘要不符" in validation_gate.evaluate_input(value, **forged)["run_errors"][0]
     monkeypatch.setattr(validation_run, "source_sha256", lambda: "changed")
     assert "当前源码" in validation_gate.evaluate_input(value, **options)["run_errors"][0]
+
+
+def test_group_summary_keeps_mixed_cases_and_unexpected_outcomes():
+    frontier = "experiments/frontier/"
+    store = frontier + "test_service_stores.py::"
+    lifecycle = frontier + "test_node_workflow.py::test_same_lifecycle_and_unavailable_authority_contract_for_all_candidates"
+    results = {
+        store + "test_services_require_explicit_sandbox_switch[postgresql]": "passed",
+        store + "test_new_case[neo4j]": "skipped",
+        store + "test_invalid_graph_rejects_entire_transaction[unknown-operation1]": "error",
+        lifecycle + "[sqlite]": "passed",
+        "tests/test_benchmark.py::test_platform": "skipped",
+        frontier + "test_p3_native_harness.py::test_probe": "failed",
+        frontier + "test_p3_cases.py::test_probe": "passed",
+        frontier + "test_benchmark.py::test_probe": "xpassed",
+        lifecycle + "[neo4j]": "skipped",
+        store + "test_invalid_graph_rejects_entire_transaction[postgresql-operation2]": "passed",
+        store + "test_competing_clients_commit_only_one_expected_revision[neo4j-16]": "failed",
+    }
+    assert validation_run.group_summary(list(results), results) == {
+        "regular": dict(total=5, passed=2, skipped=2, failed=0, other=1),
+        "research": dict(total=3, passed=1, skipped=0, failed=1, other=1),
+        "service": dict(total=3, passed=1, skipped=1, failed=1, other=0),
+    }
+    assert all(validation_run.node_group(frontier + node) == "regular"
+               for node in validation_contract.SCENARIO_TESTS.values())
+
+
+def test_service_inventory_matches_actual_pytest_parameters(request):
+    # 完整回归中按实际夹具复核清单，服务函数增删或参数 ID 改名不能悄悄改变分组。
+    for item in request.session.items:
+        path = item.nodeid.split("::", 1)[0]
+        params = getattr(getattr(item, "callspec", None), "params", {})
+        uses_service = (path == "experiments/frontier/test_service_stores.py" and "service" in params) or (
+            path == "experiments/frontier/test_node_workflow.py" and "require_service" in item.fixturenames
+            and params.get("backend") in ("postgresql", "neo4j"))
+        assert (validation_run.node_group(item.nodeid) == "service") == uses_service, item.nodeid
+
+
+@pytest.mark.parametrize("args,addopts,configured,passed,reason", [
+    ([], "", "both", 1, "真实服务专项未开启"),
+    ([], "--service-tests", "both", 1, "真实服务专项未开启"),
+    (["--service-tests"], "", "none", 1, "专用环境未配置"),
+    (["--service-tests"], "", "pg", 2, "专用环境未配置"),
+    (["--service-tests"], "", "both", 3, None),
+])
+def test_service_opt_in_uses_only_explicit_command_and_configured_backends(
+        tmp_path, args, addopts, configured, passed, reason):
+    # 子进程只走环境判断，绝不构造数据库连接。
+    frontier = tmp_path / "experiments/frontier"
+    frontier.mkdir(parents=True)
+    shutil.copyfile(validation_run.ROOT / "conftest.py", tmp_path / "conftest.py")
+    for name in ("service_stores.py", "storage_common.py"):
+        shutil.copyfile(Path(__file__).with_name(name), frontier / name)
+    (tmp_path / "test_probe.py").write_text(
+        'import os, pytest\n'
+        'def test_local(service_tests_enabled):\n'
+        '    if not service_tests_enabled:\n'
+        '        assert not any(k.startswith("FRONTIER_") for k in os.environ)\n'
+        '@pytest.mark.parametrize("backend", ["postgresql", "neo4j"])\n'
+        'def test_probe(require_service, backend): require_service(backend)\n', encoding="utf-8")
+    env = {k: v for k, v in os.environ.items() if not k.startswith("FRONTIER_")}
+    env.update(PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PYTEST_ADDOPTS=addopts)
+    if configured != "none":
+        env.update(FRONTIER_SERVICE_SANDBOX="1", FRONTIER_PG_DSN="synthetic")
+    if configured == "both":
+        env.update(FRONTIER_NEO4J_URI="synthetic", FRONTIER_NEO4J_USER="example",
+                   FRONTIER_NEO4J_PASSWORD="example", FRONTIER_NEO4J_DATABASE="example")
+    proc = subprocess.run([sys.executable, "-B", "-m", "pytest", "-q", "-rs", "-p", "no:cacheprovider", *args],
+                          cwd=tmp_path, env=env, text=True, capture_output=True, timeout=30)
+    assert proc.returncode == 0 and "{} passed".format(passed) in proc.stdout, proc.stdout + proc.stderr
+    if reason:
+        assert "{} skipped".format(3 - passed) in proc.stdout and "neo4j " + reason in proc.stdout
+
+
+@pytest.mark.parametrize("change", [
+    lambda run: run["group_summary"]["service"].update(total=1),
+    lambda run: run["group_summary"]["regular"].update(skipped=True),
+    lambda run: run["group_summary"].pop("research"),
+    lambda run: run["collected"].append(run["collected"][0]),
+    lambda run: run["skips"].clear(),
+])
+def test_report_rejects_inconsistent_groups_or_details(gate_case, tmp_path, change):
+    value, options = gate_case
+    run = json.loads(options["report_path"].read_bytes())
+    change(run)
+    path = tmp_path / "inconsistent.json"
+    path.write_text(json.dumps(run), encoding="utf-8")
+    options.update(report_path=path, report_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+    report = validation_gate.evaluate_input(value, **options)
+    assert not report["ready"] and "不一致" in report["run_errors"][0]
+    assert report["group_summary"] is None
+
+
+def test_gate_derives_same_source_legacy_groups_and_rejects_self_report(gate_case, tmp_path):
+    value, options = gate_case
+    run = json.loads(options["report_path"].read_bytes())
+    expected = run.pop("group_summary")
+    path = tmp_path / "legacy.json"
+    path.write_text(json.dumps(run), encoding="utf-8")
+    options.update(report_path=path, report_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+    report = validation_gate.evaluate_input(value, **options)
+    assert report["ready"] and report["group_summary"] == expected
+    assert not validation_gate.evaluate_input(dict(value, group_summary=expected), **options)["ready"]
+
+
+@pytest.mark.parametrize("filters,reason", [
+    (["-k", "not test_exit"], "用例被排除"),
+    (["--ignore=tests/test_optional.py"], "未采集测试文件"),
+])
+def test_gate_rejects_filtered_run(gate_case, probe_suite, tmp_path, filters, reason):
+    value, options = gate_case
+    path = tmp_path / "filtered.json"
+    env = dict(os.environ, PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PYTEST_ADDOPTS="", PROBE_FAIL="0")
+    proc = subprocess.run([sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-p",
+                           "experiments.frontier.validation_run", "tests", "experiments/frontier",
+                           "--validation-report", str(path), *filters], cwd=probe_suite, env=env,
+                          text=True, capture_output=True, timeout=30)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    digest = proc.stdout.split("验证报告 SHA-256：")[1].split()[0]
+    options.update(report_path=path, report_sha256=digest)
+    report = validation_gate.evaluate_input(value, **options)
+    assert not report["ready"] and reason in report["run_errors"][0]
+
+
+def test_gate_requires_mapped_node_even_with_passing_summary(gate_case, monkeypatch):
+    value, options = gate_case
+    key = next(iter(validation_contract.SCENARIO_TESTS))
+    monkeypatch.setitem(validation_contract.SCENARIO_TESTS, key, "test_probe.py::test_missing")
+    report = validation_gate.evaluate_input(value, **options)
+    assert report["group_summary"]["regular"]["failed"] == 0
+    assert not report["ready"] and any("场景没有对应的通过用例" in error for error in report["run_errors"])

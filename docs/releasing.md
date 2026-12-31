@@ -26,9 +26,13 @@
 
 ```bash
 python3 -B experiments/frontier/build_release.py check-release
-python3 -B -m pytest tests experiments/frontier -q -p no:cacheprovider \
+python3 -B -m pytest tests experiments/frontier -q -rs -p no:cacheprovider \
   -p experiments.frontier.validation_run --validation-report "$RUN_REPORT"
 ```
+
+普通回归与 CI 完整采集两个目录，默认关闭真实服务。对照上个候选的节点清单和[三组结果](../experiments/frontier/VALIDATION.md#如何阅读分组)，解释新增、移除或改名的用例。研究工具仍执行。每项跳过都要登记原因和处置，映射场景须实际通过。分组不改变门槛，也没有固定的允许跳过数量。
+
+改动服务适配器、连接、读写或并发契约时补验受影响的真实后端。共享的路由、加入、退出或恢复影响两端时分别复核。准备[专用环境](../experiments/frontier/p2-services.md#连接与隔离)后，在上面的完整命令中追加 `--service-tests` 并使用新的报告路径。配置不全时逐端注明缺口，待补验后再判断相关兼容性。保留同一候选的新旧会话和独立探索要求。
 
 构建输出放在源码仓库外，用 `PACKAGE_OUTPUT` 和 `ARCHIVE_OUTPUT` 指定新的绝对路径：
 

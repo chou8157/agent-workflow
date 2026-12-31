@@ -532,5 +532,6 @@ def evaluate_release_gate(
         "journey_errors": journey_errors, "exploration_errors": exploration_errors,
         "coverage_matrix": matrix, "target_scenarios": target, "known_product_defects": defects,
         "run_errors": run_errors, "run_id": run.get("run_id"), "source_sha256": run.get("source_sha256"),
-        "test_summary": dict(Counter(results.values())), "uncovered_scope": uncovered_scope,
+        "test_summary": dict(Counter(results.values())), "group_summary": run.get("group_summary"),
+        "uncovered_scope": uncovered_scope,
     }

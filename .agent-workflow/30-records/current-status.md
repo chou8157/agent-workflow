@@ -4,13 +4,15 @@
 
 ```yaml
 project_status: maintenance
-current_phase: iteration_2_0_0_beta5_local_checkpoint
+current_phase: iteration_2_0_0_beta6_local_checkpoint
 primary_work_item: W-20261223-local-2-0-0-beta-1-trial
 updated_at: 2026-12-31
 ```
 
 ## 当前结论
 
+- 2026-12-31 [beta.6 验收分组与服务隔离](work-items/W-20261231-beta6-development/validation-log.md)完成。常规及兼容 2,564 项、研究工具 75 项通过。38 项真实服务测试默认跳过，逐项保留原因。原有节点与组合包内容均保留。RC 待重新验收。
+- 2026-12-31 [beta.6 边界评审](../../docs/plans/2.0.0-beta.6-review.md)完成。基线 `6ce6c0a`。建议保留完整采集，分开展示常规、研究和服务专项。隔离裁剪会改变旧配置的离线退出，详见[验证](work-items/W-20261231-beta6-review/validation-log.md)。产品与门禁未调整。
 - 2026-12-31 [beta.5 集中修复](work-items/W-20261231-beta5-fixes/validation-log.md)完成。#22 至 #28 已本地复验，新增 53 个用例，联合回归 2,661 项全部通过。两端撤权后均未读清单。登记簿写入开销增加。本轮保存本地检查点，RC 仍待重新验收。
 - 2026-12-31 [RC 前联合验收](work-items/W-20261231-rc-joint/validation-log.md)未通过，候选 `755dcef` 暂缓进入 RC。PostgreSQL 和 Neo4j 补齐后联合回归 2,608 项全过。独立验证新增[七项问题](fix-backlog/README.md)，#22 至 #26 建议优先修复。
 - 2026-12-31 [beta.4 五项开发](work-items/W-20261231-beta4-development/current-status.md)已完成。已选 Markdown 保留两次完整读取，未变化时只筛查一次。新增 `list --brief`、收尾核对和入口版本校验，精简接手导航。[本地验证](work-items/W-20261231-beta4-development/validation-log.md)中联合回归 2,570 项通过，38 项服务测试跳过。真实客户端效果待核对。
@@ -44,7 +46,7 @@ updated_at: 2026-12-31
 
 ## 下一步与授权边界
 
-[beta.1 日常试用](work-items/W-20261223-local-2-0-0-beta-1-trial/current-status.md)仍独立进行。[上轮验收](work-items/W-20261231-rc-joint/current-status.md)的七项问题已由 [beta.5](work-items/W-20261231-beta5-fixes/current-status.md)修复。本地检查点保留联合验收和修复两组记录。历史实验与正式产品的边界治理尚待评审，RC 前须按最终候选重新联合验收。beta.3 的本地检查点 `12e0191` 记录了固定清单功能和[隔离验收](work-items/W-20261231-beta3-validation/validation-log.md)。源码版本保留 `2.0.0-beta.2`。
+[beta.1 日常试用](work-items/W-20261223-local-2-0-0-beta-1-trial/current-status.md)仍独立进行。[上轮验收](work-items/W-20261231-rc-joint/current-status.md)的七项问题已由 [beta.5](work-items/W-20261231-beta5-fixes/current-status.md)修复。本地检查点 `6ce6c0a` 保留联合验收和修复两组记录。本地检查点包括 [beta.6 评审](work-items/W-20261231-beta6-review/current-status.md)和[开发验证](work-items/W-20261231-beta6-development/validation-log.md)。下一步按此候选重新进行 RC 前联合验收。beta.3 的本地检查点 `12e0191` 记录了固定清单功能和[隔离验收](work-items/W-20261231-beta3-validation/validation-log.md)。源码版本保留 `2.0.0-beta.2`。
 
 beta.4 本地检查点 `755dcef` 涵盖[评审](work-items/W-20261231-beta4-review/current-status.md)、五项开发及[验证记录](work-items/W-20261231-beta4-development/validation-log.md)，保留 beta.1 的独立试用改动。按[分阶段安排](decision-log.md#rc-trial-200)，联合验收通过后再安排 RC 集中试用。目录未来新增文件自动选入、真实资料复制、推送、安装和发行分别核实授权。
 

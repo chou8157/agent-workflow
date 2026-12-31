@@ -8,9 +8,10 @@
 
 ```sh
 export PYTHONPATH="$(python3 -m site --user-site)${PYTHONPATH:+:$PYTHONPATH}"
-export HOME="$(mktemp -d /private/tmp/aw-validation.XXXXXXXX)"
+export HOME="$(mktemp -d "${TMPDIR:-/tmp}/aw-validation.XXXXXXXX")"
 export AGENT_WORKFLOW_REGISTRY_HOME="$HOME/registry" AGENT_WORKFLOW_AUTO_REGISTER=0
 export TMPDIR="$HOME" PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
+unset PYTEST_ADDOPTS
 
 # 定向正反对照。临时小套件实际运行 pytest 成功和失败分支，合成记录只用于契约测试。
 python3 -B -m pytest -q -p no:cacheprovider experiments/frontier/test_validation_contract.py
@@ -19,11 +20,25 @@ python3 -B -m pytest -q -p no:cacheprovider experiments/frontier/test_validation
 python3 -B -m experiments.frontier.validation_gate
 
 # 一轮全量，保持目录顺序，不筛选用例。报告只新建，不覆盖旧文件。
-python3 -B -m pytest tests experiments/frontier -q -p no:cacheprovider \
+python3 -B -m pytest tests experiments/frontier -q -rs -p no:cacheprovider \
   -p experiments.frontier.validation_run --validation-report "$HOME/run.json"
 ```
 
 插件记录运行 ID、采集清单、逐例结果、跳过原因、退出码和运行前后源码摘要。摘要覆盖 `VERSION`、`conftest.py`、`agent-workflow/`、`tests/`、`experiments/frontier/`，排除缓存、历史 evidence 和 releases。请从本次可信运行日志单独取得报告 SHA-256。源码、测试、文档或场景变更后需按对应副本重新验证。
+
+## 如何阅读分组
+
+普通回归和 CI 使用上面的双目录命令，无需 Docker。终端、报告和门槛检查中的 `group_summary` 来自同一轮逐项结果。
+
+| 分组 | 用途与执行方式 |
+| --- | --- |
+| `regular` 常规及兼容 | 保留全部登记簿映射、本地后端、旧身份读取和服务离线拒绝。未识别项归到这里 |
+| `research` 研究工具 | `test_p3_cases.py`、`test_p3_native_harness.py`、`test_benchmark.py` 随完整回归执行。样本回放无法证明真实模型表现 |
+| `service` 真实服务专项 | PostgreSQL、Neo4j 的存储夹具及对应的节点生命周期参数。默认跳过，每项保留原因 |
+
+每个完整 nodeid 只归一组。`total` 为采集数，`passed`、`skipped`、`failed` 和 `other` 分别记录通过、跳过、失败和其余情况。错误、XFAIL、XPASS 或未完成项须查逐项结果。回读会重新计算各组并校验摘要，同源旧报告可省略分组字段。总数随候选变化，增删节点时核对清单差异。服务用例变化时同步核对 [node_group](validation_run.py) 与实际夹具参数。
+
+普通测试会隔离继承的服务配置。涉及服务连接、并发、读写、退出或恢复时，按影响范围准备[专用回环实例](p2-services.md#连接与隔离)，在本次 pytest 命令行显式追加 `--service-tests`。缺少配置的后端仍逐项跳过，已有配置但连接失败时按实际错误处理。需要两端证据时逐端核对，记录未覆盖范围。定向专项不能替代双目录报告，发行门槛仍逐项核对全部跳过、排除、异常和场景证据。
 
 ## 提交验收材料
 

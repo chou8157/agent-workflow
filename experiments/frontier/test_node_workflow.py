@@ -611,11 +611,9 @@ def test_mutation_during_read_is_explicit_and_never_published(network, tmp_path,
 
 
 @pytest.mark.parametrize("backend", ["file", "sqlite", "log", "postgresql", "neo4j"])
-def test_same_lifecycle_and_unavailable_authority_contract_for_all_candidates(tmp_path, backend, monkeypatch):
+def test_same_lifecycle_and_unavailable_authority_contract_for_all_candidates(tmp_path, backend, monkeypatch, require_service):
     if backend in workflow.SERVICE_REGISTRIES:
-        from experiments.frontier.service_stores import configured
-        if not configured(backend):
-            pytest.skip("服务环境未启用；等待独立计时矩阵结束后运行")
+        require_service(backend)
     nodes = tmp_path / "nodes"
     shutil.copytree(str(FIXTURES / "nodes"), str(nodes))
     registry = "p2_p4_" + uuid.uuid4().hex if backend in workflow.SERVICE_REGISTRIES else tmp_path / ("registry." + backend)

@@ -41,11 +41,13 @@ jobs:
           else
             python -B experiments/frontier/build_release.py check-release --require-clean
           fi
-      - name: 运行回归
+      - name: 完整采集并按用途报告结果（默认关闭真实服务）
+        env:
+          PYTEST_ADDOPTS: ''
         run: |
-          python -B -m pytest tests experiments/frontier -q -p no:cacheprovider \
+          python -B -m pytest tests experiments/frontier -q -rs -p no:cacheprovider \
             -p experiments.frontier.validation_run --validation-report "$RUNNER_TEMP/validation.json"
-      - name: 保存逐项测试结果
+      - name: 保存逐项结果与分组摘要
         if: always()
         uses: actions/upload-artifact@v4
         with:

@@ -70,8 +70,12 @@ Neo4j 快照内部需要元节点锁写，这是当前实现对一致性的选�
 
 ## 验证入口
 
+仅在需验收真实后端时准备上述专用环境。普通回归不连接服务。专项开关需在本次命令行传入，单独设置环境变量或 `PYTEST_ADDOPTS` 不会启动专项。以下第一条同时复核存储契约和节点生命周期，缺少配置的后端会逐项跳过。第二条是独立基准，`--run-tests` 会向存储契约测试传递专项开关。请核对实际通过和跳过项目。
+
 ```sh
-env PYTHONDONTWRITEBYTECODE=1 python -m pytest experiments/frontier/test_service_stores.py -q -p no:cacheprovider
+python -B -m pytest experiments/frontier/test_service_stores.py \
+  experiments/frontier/test_node_workflow.py::test_same_lifecycle_and_unavailable_authority_contract_for_all_candidates \
+  --service-tests -q -rs -p no:cacheprovider
 env PYTHONDONTWRITEBYTECODE=1 python experiments/frontier/service_benchmark.py --run-tests --sizes 1 10 100 1000 --repeats 5 --output <新的证据路径.json>
 ```
 

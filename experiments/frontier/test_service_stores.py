@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from experiments.frontier.service_stores import REGISTRIES, configured
+from experiments.frontier.service_stores import REGISTRIES
 from experiments.frontier.storage_common import RevisionConflict, validate
 
 
@@ -16,10 +16,9 @@ EDGE = {"source": "a", "target": "b", "kind": "contains"}
 
 
 @pytest.fixture(params=["postgresql", "neo4j"])
-def service(request):
+def service(request, require_service):
     backend = request.param
-    if not configured(backend):
-        pytest.skip(backend + " 专用环境未配置，not_run/environment")
+    require_service(backend)
     cls = REGISTRIES[backend]
     instances = []
 

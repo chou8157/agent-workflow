@@ -270,7 +270,8 @@ def main():
                                 "保留所有样本；5次探索不估可靠P95，不决定赢家"]}
     if args.run_tests:
         environment = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
-        command = [sys.executable, "-m", "pytest", str(ROOT / "test_service_stores.py"), "-q", "-p", "no:cacheprovider", "--tb=short"]
+        command = [sys.executable, "-m", "pytest", str(ROOT / "test_service_stores.py"),
+                   "--service-tests", "-q", "-rs", "-p", "no:cacheprovider", "--tb=short"]
         result = subprocess.run(command, cwd=str(ROOT.parent.parent), env=environment, text=True,
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         evidence["contract_tests"] = {"command": command, "exit_code": result.returncode, "output": redacted(result.stdout)}
