@@ -1,0 +1,28 @@
+{
+  "id": "W-20261231-rc-joint-round3",
+  "title": "2.0.0 RC 前第三轮联合验收",
+  "type": "任务",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2026-12-31T23:03:20+08:00",
+  "updated_at": "2026-12-31T23:27:14+08:00",
+  "completed_at": "2026-12-31T23:27:14+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "closeout-rc-joint-round3-20261231-01",
+      "date": "2026-12-31",
+      "status": "completed",
+      "summary": "完成 5c2de28 第三轮联合验收。原九项复验范围内通过，发现限期原件变动后仍可复制和发布字段缺失仍能完成替代，登记 #31 和 #32，建议暂缓 RC。",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261231-rc-joint-round3/progress/closeout-2f8d891651ff9cca.md",
+          "line_start": 1,
+          "line_end": 7,
+          "sha256": "75d5f47aa80eee5bc326cecba70262b2ec856a43687a55b17a92c076a56e766b"
+        }
+      ]
+    }
+  ]
+}

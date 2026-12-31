@@ -45,7 +45,8 @@ def capture(root, config, *, grants=(), items=None, external=(), inventory=False
         reasons = [reason for reason in report['gaps'] if reason.startswith(('外部成果', '外部选入', '文档含有硬性'))]
         raise ValueError('。'.join(['工作流版本或选定成果不可用，请检查许可与路径', *reasons]))
     # 未获准的原件路径也不能借授权清单带出。
-    included = [g for g in grants if not g.startswith('evidence:') or g[len('evidence:'):] in files]
+    included = [g for g in grants if not g.startswith('verify-expiring:')
+                and (not g.startswith('evidence:') or g[len('evidence:'):] in files)]
     if inventory:
         report['inventory'] = inventory_root(root)
     if config['node']:

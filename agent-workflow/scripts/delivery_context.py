@@ -184,6 +184,21 @@ def validate_replacement(metadata, lookup):
             raise ValueError(f'交付替代关系不一致，请核对 {current} 与 {other}')
 
 
+def validate_publication(metadata, body, lookup_metadata):
+    """项目检查、恢复与发布后的操作共用存量规则，旧版无审批摘要仍可查验。"""
+    required = {"artifact_id", "artifact_type", "audience", "period", "version", "status", "content_sha256"}
+    missing = sorted(required - metadata.keys())
+    if missing:
+        raise ValueError(f"缺少字段：{'、'.join(missing)}")
+    if metadata["status"] not in ("published", "superseded", "withdrawn"):
+        raise ValueError("发布物状态必须是 published、superseded 或 withdrawn")
+    validate_replacement(metadata, lookup_metadata)
+    validate_published_digest(metadata, hashlib.sha256(body).hexdigest())
+    content = body.decode('utf-8', errors='replace')
+    if check_common_content(content):
+        raise ValueError("正文包含内部路径或未确认判断")
+
+
 def _validate_supersede_chain(project, old, new):
     """仅本次两端使用拟提交的关系，允许原回执下尚未写齐的那一条边。"""
     chain = {item['artifact_id']: item for item in (old, new)}
@@ -195,14 +210,13 @@ def _validate_supersede_chain(project, old, new):
             unchecked.append(chain[name])
         return chain[name]
 
+    # 写入前和移除回执前均重读链内正文及历史元数据，链外只核对反向引用。
     while unchecked:
-        validate_replacement(unchecked.pop(), lookup)
-
-    # 写入前和移除回执前均重读链内正文，链外只核对反向引用。
-    for name, metadata in chain.items():
+        metadata = unchecked.pop()
+        name = metadata['artifact_id']
         body, _ = artifact_pair(project, PUBLISHED, name, required=True)
         try:
-            validate_published_digest(metadata, sha256(body))
+            validate_publication(metadata, body.read_bytes(), lookup)
         except ValueError as error:
             raise ValueError(f'交付替代链 {name}：{error}，请核对已审批原文') from error
 
@@ -522,6 +536,7 @@ def _published_metadata(project: Path, artifact_id: str):
 
 def _transition_published(project: Path, artifact_id: str, status: str, **extra: object) -> Path:
     md, meta_path, metadata = _published_metadata(project, artifact_id)
+    validate_publication(metadata, md.read_bytes(), lambda name: read_published_metadata(project, name))
     metadata.update({"status": status, **extra})
     raw = _metadata_bytes(metadata)
     artifact_pair(project, PUBLISHED, artifact_id, required=True, writable=(".json",))
@@ -578,10 +593,9 @@ def archive_artifact(project: Path, artifact_id: str) -> Path:
         raise ValueError("当前状态不允许归档")
     linked = directory == PUBLISHED and ('supersedes' in metadata or 'superseded_by' in metadata)
     if directory == PUBLISHED:
-        validate_replacement(metadata, lambda name: read_published_metadata(project, name))
+        validate_publication(metadata, md.read_bytes(), lambda name: read_published_metadata(project, name))
         if linked and metadata['status'] == 'published':
             raise ValueError('仍生效的替代版本不能直接归档，请先核对并撤回')
-        validate_published_digest(metadata, sha256(md))
     metadata.update({"status": "archived", "archived_at": now_iso()})
     raw = _metadata_bytes(metadata)
     target, target_meta = artifact_pair(project, ARCHIVE, artifact_id, absent=True)

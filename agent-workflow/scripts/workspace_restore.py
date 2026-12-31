@@ -36,6 +36,8 @@ def _load(path):
     if meta.get('node') is not None:
         valid_id(meta['node'])
     check_grants(meta['grants'])
+    if any(g.startswith('verify-expiring:') for g in meta['grants']):
+        raise ValueError('归档不能携带限期原件核验许可')
     for relative in meta['external']:
         validate_path(relative)
         if relative not in files or relative.startswith('.') or relative == 'AGENTS.md':
@@ -354,7 +356,7 @@ def incremental(path, target, *, items=(), grants=(), apply=None, stopped=False,
         additions = selected_files(source, current, blocked, items) if items else {}
         groups = list(_order(additions, _missing_targets(target, additions)))
         stamp = _partial_stamp(target, local['report'])
-        token = fingerprint([str(path), meta, config, local, stamp, sorted(items), groups])
+        token = fingerprint([str(path), meta, config, local, stamp, sorted(items), groups, sorted(grants)])
         if apply is None:
             return dict(preview, status='preview', plan=token, selected=groups, target_report=local['report'],
                         report=meta['report'], protection='新增前须授权保留目标工作流保护点')

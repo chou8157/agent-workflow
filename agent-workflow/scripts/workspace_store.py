@@ -200,17 +200,36 @@ def policy(root):
     return dict(result, enabled=enabled, directory=str(storage(root) / key))
 
 
+def verification_grants(grants):
+    """限期核验单独授权，绑定精确清单行，不授予原件复制权。"""
+    rows = {}
+    for value in grants:
+        if not isinstance(value, str) or not value.startswith('verify-expiring:'):
+            continue
+        digest, _, path = value[len('verify-expiring:'):].partition(':')
+        if (not re.fullmatch('[0-9a-f]{64}', digest) or not path
+                or rows.get(path, digest) != digest or 'evidence:' + path in grants):
+            raise ValueError('限期核验须绑定唯一的清单行摘要和路径，不能同时授权复制同一原件')
+        rows[path] = digest
+    return rows
+
+
 def check_grants(grants):
     from workspace_archive import validate_path
+    verification_grants(grants)
     for value in grants:
         if not isinstance(value, str):
             raise ValueError('无效许可')
         if value in GRANTS:
             continue
-        if not value.startswith('evidence:' + ITEMS) or '/evidence/' not in value:
+        if value.startswith('verify-expiring:'):
+            path = value.split(':', 2)[2]
+        elif value.startswith('evidence:'):
+            path = value[len('evidence:'):]
+        else:
             raise ValueError('许可须为已知范围或逐文件原件')
-        validate_path(value[len('evidence:'):])
-        if not re.fullmatch(r'W-[A-Za-z0-9][A-Za-z0-9-]*/evidence/.+', value[len('evidence:' + ITEMS):]):
+        validate_path(path)
+        if not path.startswith(ITEMS) or not re.fullmatch(r'W-[A-Za-z0-9][A-Za-z0-9-]*/evidence/.+', path[len(ITEMS):]):
             raise ValueError('原件授权路径必须属于指定工作项')
 
 

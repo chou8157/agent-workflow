@@ -1,5 +1,9 @@
 # 遗留问题公共看板
 
+2027-01-01 [beta.8 集中修复](../work-items/W-20270101-beta8-fixes/validation-log.md)完成 #31 和 #32 本地复验。共 34 条，13 条已随版本发布，21 条已验证待发布。
+
+2026-12-31 [第三轮联合验收](../work-items/W-20261231-rc-joint-round3/validation-log.md)新增 #31、#32。共 34 条，13 条已随版本发布，19 条已验证待发布，2 条待认领。定级为验收建议。
+
 2026-12-31 [beta.7 集中修复](../work-items/W-20261231-beta7-fixes/validation-log.md)完成 #29 和 #30 的本地复验。共 32 条，13 条已随版本发布，19 条已验证待发布。
 
 2026-12-31 [第二轮联合验收](../work-items/W-20261231-rc-joint-round2/validation-log.md)新增 #29、#30。发现时共有 32 条，13 条已随版本发布，17 条已验证待发布，2 条待认领。定级为验收建议。
@@ -66,6 +70,8 @@
 | #28 | 无版本块的重制包可带错版入口通过验包 | 值得修 | 已验证 | 2.0.0-beta.2（`755dcef`） | — | [BUG-28](BUG-28-legacy-package-version-check.md) | `W-20261231-beta5-fixes` | [beta.5 复验](../work-items/W-20261231-beta5-fixes/validation-log.md) | 同版历史入口按已知摘要识别。错版重制包拒绝，六份历史包均通过隔离验包和更新回退。 |
 | #29 | 缺少原件清单授权时限期正文副本仍可入包 | 必须修 | 已验证 | 2.0.0-beta.2（`bed020f`） | — | [BUG-29](BUG-29-retention-copy-without-manifest.md) | `W-20261231-beta7-fixes` | [beta.7 复验](../work-items/W-20261231-beta7-fixes/validation-log.md) | 期限无法核实时暂停复制，保留只读预览与已保存活动。 |
 | #30 | 替代续办未核对前序已发布正文摘要 | 必须修 | 已验证 | 2.0.0-beta.2（`bed020f`） | — | [BUG-30](BUG-30-delivery-predecessor-digest.md) | `W-20261231-beta7-fixes` | [beta.7 复验](../work-items/W-20261231-beta7-fixes/validation-log.md) | 写入和清除回执前核对整条链，异常时保留待办与人工原文。 |
+| #31 | 限期原件变化后仍会复制旧正文 | 必须修 | 已验证 | 2.0.0-beta.2（`5c2de28`） | — | [BUG-31](BUG-31-retention-copy-after-change.md) | [W-20270101-beta8-fixes](../work-items/W-20270101-beta8-fixes/work-item.md) | [beta.8 验证](../work-items/W-20270101-beta8-fixes/validation-log.md) | 覆盖跨项自动备份、直接备份、两类导出和导入保护点。 |
+| #32 | 发布物缺少必填字段仍能完成替代 | 必须修 | 已验证 | 2.0.0-beta.2（`5c2de28`） | — | [BUG-32](BUG-32-delivery-required-metadata.md) | [W-20270101-beta8-fixes](../work-items/W-20270101-beta8-fixes/work-item.md) | [beta.8 验证](../work-items/W-20270101-beta8-fixes/validation-log.md) | 首次写入与中断续办均须复核同链及两端。 |
 
 ## 看板使用规则
 

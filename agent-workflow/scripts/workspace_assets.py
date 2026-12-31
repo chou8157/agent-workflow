@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager, ExitStack
 from contextvars import ContextVar
+from datetime import date
 import hashlib
 import json
 import os
@@ -17,6 +18,7 @@ import task_context
 import workspace_inventory as source
 from workspace_archive import ArchiveLimit, check_capacity, MAX_FILE_BYTES, MAX_TOTAL_BYTES, validate_path
 from workspace_incremental import validate_records
+from workspace_store import verification_grants
 
 FLOW = task_context.WORKFLOW_DIR
 RECORDS = FLOW + '/30-records'
@@ -245,6 +247,10 @@ class _Collection:
         self.partial = set()
         self.total = 0
         self.expiring = {}
+        self.verify_only = verification_grants(grants)
+        self.pending_folders = {g[len('evidence:'):].split('/evidence/', 1)[0] + '/evidence'
+                                for g in grants if g.startswith('evidence:')}
+        self.verification_budget = MAX_TOTAL_BYTES
 
     def unknown_retention(self, reason):
         self.gap(reason, restricted=True)
@@ -259,7 +265,7 @@ class _Collection:
         self.total -= len(self.files.pop(name))
 
     def exclude_copies(self):
-        # 只用已获准核对的清单摘要和文件长度，不打开限期原件。只识别整件和原样逐行嵌入。
+        # 只识别整件和原样逐行嵌入。核验受阻时仍尽量从只读预览排除已知副本。
         if not self.expiring:
             return
         # 限制逐行比对总量，无法核实则停写，避免反复散列大段正文。
@@ -437,12 +443,44 @@ class _Collection:
             self.gap(label + '文件格式或内容无效', restricted=name in ('AGENTS.md', BASELINE))
         return None
 
+    def check_expiring(self, item, path, expiry, digest, line, selected):
+        # 旧 evidence 许可只取文件信息辅助预览。核验通过必须另有逐件许可。
+        try:
+            if not selected and path not in self.verify_only:
+                raise _Restricted('限期原件未获准核验')
+            parent, _, leaf = path.rpartition('/')
+            with _directory(self.root, parent) as directory:
+                info = source._stat(directory, leaf)
+            if not source._regular(info) or self.expiring.get(digest, info.st_size) != info.st_size:
+                raise _Restricted('限期原件长度不可用')
+            self.expiring[digest] = info.st_size
+            if self.verify_only.get(path) != hashlib.sha256(line.encode()).hexdigest():
+                raise _Restricted('缺少限期原件核验许可或清单行已变更')
+            deadline = date.fromisoformat(expiry)
+            if deadline.isoformat() != expiry or deadline < date.today():
+                raise _Restricted('限期原件授权已过期或日期无效')
+            if SECRET_NAME.search(leaf) or any(_ignored(part) for part in path.split('/evidence/', 1)[1].split('/')):
+                raise _Restricted('限期原件路径不安全')
+            if info.st_size > self.verification_budget:
+                raise _Restricted('限期原件核验量超过上限')
+            self.verification_budget -= info.st_size
+            raw = _read(self.root, path, source.candidate_stamp(info))
+            if hashlib.sha256(raw).hexdigest() != digest:
+                raise _Restricted('限期原件与清单摘要不符')
+            del self.verify_only[path]
+        except _Restricted as error:
+            self.unknown_retention(f'{item}：{error}')
+        except (OSError, ValueError):
+            self.unknown_retention(item + ' 限期原件或日期无法核实')
+
     def evidence(self, folder, item):
+        self.pending_folders.discard(folder)
         was_partial = item in self.partial
         self.partial.add(item)
         prefix = 'evidence:' + folder + '/'
         selected = {v[len(prefix):] for v in self.grants if v.startswith(prefix)}
-        if not selected:
+        verify = {p[len(folder) + 1:] for p in self.verify_only if p.startswith(folder + '/')}
+        if not selected and not verify:
             self.unknown_retention(item + ' 原件未逐件授权')
             return
         index = folder + '/README.md'
@@ -456,28 +494,17 @@ class _Collection:
         except (OSError, ValueError):
             self.unknown_retention(item + ' 原件授权清单缺失或无效')
             return
-        if selected - rows.keys():
+        if (selected | verify) - rows.keys():
             self.unknown_retention(item + ' 指定原件未登记')
         included = []
         for name, (expiry, digest, line) in rows.items():
             path = folder + '/' + name
             try:
                 if expiry != '长期':
-                    size = None
-                    if name in selected:
-                        parent, _, leaf = path.rpartition('/')
-                        try:
-                            with _directory(self.root, parent) as directory:
-                                info = source._stat(directory, leaf)
-                                if source._regular(info):
-                                    size = info.st_size
-                        except (OSError, ValueError):
-                            pass
-                    if size is None or self.expiring.get(digest, size) != size:
-                        self.unknown_retention(item + ' 限期原件未获准核对或长度不可用')
-                    else:
-                        self.expiring[digest] = size
+                    self.check_expiring(item, path, expiry, digest, line, name in selected)
                     raise _Restricted('原件有硬性保留期限')
+                if name in verify:
+                    self.unknown_retention(item + ' 限期原件清单已变更，请重新核对许可')
                 if name not in selected:
                     raise _Restricted('原件未逐件授权')
                 if any(_ignored(part) for part in name.split('/')):
@@ -725,6 +752,9 @@ def collect(root: Path, *, items=None, grants=(), external=(), inventory=False, 
     with source.directory_checks():
         result.public(items is not None)
         result.work_items(items)
+        if result.verify_only or result.pending_folders:
+            # 目录整体消失时不会经过 evidence，不能让旧副本绕过核验。
+            result.unknown_retention('指定原件未完成核验，请核对原件目录和清单')
         result.external(external, bindings, file_paths, expected_files or {})
         result.exclude_copies()
     result.verify()

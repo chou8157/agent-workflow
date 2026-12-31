@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import sys
 import re
@@ -230,17 +229,7 @@ def structure_plan(project, require_work_items=False):
 
 def check_publication(metadata, body, lookup_metadata):
     """项目检查和工作空间快照共用发布内容与替代链检查。"""
-    required = {"artifact_id", "artifact_type", "audience", "period", "version", "status", "content_sha256"}
-    missing = sorted(required - metadata.keys())
-    if missing:
-        raise ValueError(f"缺少字段：{'、'.join(missing)}")
-    if metadata["status"] not in ("published", "superseded", "withdrawn"):
-        raise ValueError("发布物状态必须是 published、superseded 或 withdrawn")
-    delivery_context.validate_replacement(metadata, lookup_metadata)
-    delivery_context.validate_published_digest(metadata, hashlib.sha256(body).hexdigest())
-    content = body.decode('utf-8', errors='replace')
-    if delivery_context.check_common_content(content):
-        raise ValueError("正文包含内部路径或未确认判断")
+    delivery_context.validate_publication(metadata, body, lookup_metadata)
 
 
 def check_project(project: Path, require_work_items: bool = False) -> list[Issue]:

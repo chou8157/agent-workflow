@@ -1017,3 +1017,81 @@ def test_bug30_ancestor_approval_and_unrelated_body(tmp_path, published_abc):
     _v08_cli(tmp_path, 'supersede', 'c', 'd')
     assert e.read_bytes() == b'unrelated'
     assert json.loads((published_abc / 'd.json').read_bytes())['supersedes'] == 'c'
+
+
+@pytest.mark.parametrize('stop', [None, 'c.json', 'd.json', 'receipt'])
+@pytest.mark.parametrize('name', list('abcd'))
+@pytest.mark.parametrize('field', ['artifact_id', 'artifact_type', 'audience', 'period', 'version', 'status', 'content_sha256'])
+def test_bug32_missing_chain_field(tmp_path, published_abc, monkeypatch, field, name, stop):
+    root = published_abc
+    _phase3_draft(tmp_path, 'd', '# 合成报告 d')
+    delivery_context.approve_artifact(tmp_path, 'd')
+    delivery_context.publish_artifact(tmp_path, 'd')
+    replace = delivery_context.supersede_artifact
+    replace(tmp_path, 'a', 'b')
+    replace(tmp_path, 'b', 'c')
+    if stop:
+        _v08_cli(tmp_path, 'supersede', 'c', 'd', stop_before=stop, exit_code=-9)
+    path = root / (name + '.json')
+    original = path.read_bytes()
+    metadata = json.loads(original)
+    del metadata[field]
+    path.write_bytes(delivery_context._metadata_bytes(metadata))
+    before = _phase3_snapshot(tmp_path)
+    with pytest.raises(ValueError):
+        replace(tmp_path, 'c', 'd')
+    assert _phase3_snapshot(tmp_path) == before
+    assert len(list(root.glob('.pending-*'))) == int(bool(stop))
+    path.write_bytes(original)
+    done = ['c', 'd'] if stop == 'receipt' else ['c'] if stop == 'd.json' else []
+    stamps = {p: p.stat().st_ino for p in (root / (key + '.json') for key in done)}
+    monkeypatch.setenv('HOME', str(tmp_path / 'other-home'))
+    replace(tmp_path, 'c', 'd')
+    assert all(p.stat().st_ino == inode for p, inode in stamps.items())
+    assert not list(root.glob('.pending-*')) and not check_workflow.check_project(tmp_path)
+
+
+def test_bug32_missing_field_during_commit(tmp_path, published_abc, monkeypatch):
+    delivery_context.supersede_artifact(tmp_path, 'a', 'b')
+    path = published_abc / 'a.json'
+    original = path.read_bytes()
+    commit = delivery_context._commit_file
+
+    def change_after_write(target, *args, **kwargs):
+        commit(target, *args, **kwargs)
+        if target.name == 'c.json':
+            data = json.loads(original)
+            del data['version']
+            path.write_bytes(delivery_context._metadata_bytes(data))
+
+    monkeypatch.setattr(delivery_context, '_commit_file', change_after_write)
+    with pytest.raises(ValueError, match='version'):
+        delivery_context.supersede_artifact(tmp_path, 'b', 'c')
+    assert 'version' not in json.loads(path.read_bytes())
+    assert len(list(published_abc.glob('.pending-*'))) == 1
+    path.write_bytes(original)
+    delivery_context.supersede_artifact(tmp_path, 'b', 'c')
+    assert not check_workflow.check_project(tmp_path)
+
+
+@pytest.mark.parametrize('operation', ['withdraw', 'archive'])
+def test_bug32_invalid_publication_transition(tmp_path, published_abc, operation):
+    path = published_abc / 'a.json'
+    data = json.loads(path.read_bytes())
+    del data['version']
+    path.write_bytes(delivery_context._metadata_bytes(data))
+    assert 'version' in _v08_reject(tmp_path, operation, 'a')
+    delivery_context.supersede_artifact(tmp_path, 'b', 'c')
+    assert {i.code for i in check_workflow.check_project(tmp_path)} == {'invalid_delivery_artifact'}
+
+
+def test_bug32_historical_approval_remains_optional(tmp_path, published_abc):
+    delivery_context.supersede_artifact(tmp_path, 'a', 'b')
+    path = published_abc / 'a.json'
+    metadata = json.loads(path.read_bytes())
+    del metadata['approved_sha256']
+    del metadata['approved_at']
+    old = delivery_context._metadata_bytes(metadata)
+    path.write_bytes(old)
+    delivery_context.supersede_artifact(tmp_path, 'b', 'c')
+    assert path.read_bytes() == old and not check_workflow.check_project(tmp_path)

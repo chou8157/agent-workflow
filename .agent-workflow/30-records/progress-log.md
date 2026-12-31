@@ -441,3 +441,19 @@
 ### 2026-12-31 - beta.7 本地 Git 检查点
 
 以 `bed020f` 为基线，纳入[第二轮联合验收](work-items/W-20261231-rc-joint-round2/validation-log.md)和 [#29、#30 修复及验证](work-items/W-20261231-beta7-fixes/validation-log.md)。暂存副本的源码、2,700 项测试清单和组合包内容摘要与开发验证一致，工作空间恢复与交付测试 355 项通过。保留 beta.1 四份独立试用改动。下一步为第三轮 RC 前联合验收。
+
+### 2026-12-31 - 第三轮 RC 前联合验收
+
+以 `5c2de28` 完成[第三轮验收](work-items/W-20261231-rc-joint-round3/validation-log.md)。Python 3.10 联合回归 2,662 通过、38 项真实服务专项跳过，Python 3.8 基础 1,570 通过。登记簿和双端手动交接通过。新增 [#31 限期原件变动](fix-backlog/BUG-31-retention-copy-after-change.md)及 [#32 发布字段缺失](fix-backlog/BUG-32-delivery-required-metadata.md)，建议暂缓 RC。验收未改产品、日常安装或暂存区。
+
+### 2027-01-01 - RC 前收敛评审
+
+以 `5c2de28` 和第三轮验收为依据，完成[历史反例对照整理](work-items/W-20270101-rc-convergence-review/progress/001-历史反例与评审依据.md)与[最终修复计划](../../docs/plans/2.0.0-rc-convergence-review.md)。建议冻结新增功能，beta.8 修复两项资料与交付问题。区分定向回归、同一候选完整准入和真实试用。两项仍待认领，未改产品或日常安装。
+
+### 2027-01-01 - beta.8 集中修复
+
+完成[限期原件核验和交付有效性修复](work-items/W-20270101-beta8-fixes/validation-log.md)。新增 134 个用例。两版 Python 各通过 941 项关联测试，114 文件组合包通过验包与[包外重放](work-items/W-20270101-beta8-fixes/progress/001-入口与组合包对照.md)。未提交、切换日常安装或发布。
+
+### 2027-01-01 - beta.8 本地 Git 检查点
+
+以 `5c2de28` 为基线，纳入[第三轮验收](work-items/W-20261231-rc-joint-round3/validation-log.md)、[收敛评审](../../docs/plans/2.0.0-rc-convergence-review.md)及 [beta.8 修复与复核](work-items/W-20270101-beta8-fixes/validation-log.md)。隔离副本 941 项通过，源码、测试清单及包内容摘要与开发验证一致。排除 beta.1 四份独立试用改动。下一步为新候选准入验收。

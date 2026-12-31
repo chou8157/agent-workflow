@@ -1,0 +1,28 @@
+{
+  "id": "W-20270101-rc-convergence-review",
+  "title": "2.0.0 RC 前收敛评审与最终修复计划",
+  "type": "任务",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2027-01-01T00:52:43+08:00",
+  "updated_at": "2027-01-01T00:58:13+08:00",
+  "completed_at": "2027-01-01T00:58:13+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "closeout-rc-convergence-review-20270101-01",
+      "date": "2027-01-01",
+      "status": "completed",
+      "summary": "完成 RC 前收敛评审。建议冻结新功能，beta.8 集中修复限期副本与交付替代校验。保留第三轮暂缓 RC 的结论。未改产品、提交或发行。",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20270101-rc-convergence-review/progress/closeout-5ef65c1f817dd0b6.md",
+          "line_start": 1,
+          "line_end": 7,
+          "sha256": "596a3bb87ae1a7839ff37110d26f4ec05f3b79aae3bc9df098d2a5d4aab031a3"
+        }
+      ]
+    }
+  ]
+}

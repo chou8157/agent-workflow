@@ -54,7 +54,7 @@ def parser():
             sub.add_argument('--external', action='append', default=[], help='获准选入的根相对文件，可重复')
             sub.add_argument('--inventory', action='store_true', help='已获准盘点根内其他成果与本地 Git 信息')
         if name in ('export', 'import', 'policy'):
-            sub.add_argument('--grant', action='append', default=[], dest='grants', help='获准的附加范围，可重复')
+            sub.add_argument('--grant', action='append', default=[], dest='grants', help='获准的附加范围，可重复。限期原件仅核验用 verify-expiring:清单行摘要:根相对路径，须另获许可')
         if name == 'policy':
             sub.add_argument('--selection', help='candidates 返回的清单指纹，须复用相同目录和类型')
             sub.add_argument('--pick', dest='picks', action='append', help='已获准预检的候选序号，可重复，全部用 all')

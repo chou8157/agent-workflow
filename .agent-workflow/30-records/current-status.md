@@ -4,12 +4,18 @@
 
 ```yaml
 project_status: maintenance
-current_phase: iteration_2_0_0_beta7_verified
+current_phase: iteration_2_0_0_beta8_checkpoint
 primary_work_item: W-20261223-local-2-0-0-beta-1-trial
-updated_at: 2026-12-31
+updated_at: 2027-01-01
 ```
 
 ## 当前结论
+
+- 2027-01-01 [beta.8 集中修复](work-items/W-20270101-beta8-fixes/validation-log.md)完成。#31、#32 已本地验证。两版 Python 各通过 941 项工作空间及交付测试。本地检查点已复核，下一步为新候选准入验收。
+
+- 2027-01-01 [RC 前收敛评审](../../docs/plans/2.0.0-rc-convergence-review.md)完成。两个主反例在 beta.4 至 beta.7 均可复现。建议 beta.8 集中修复 #31 和 #32，复核重试与旧版兼容后再判断 RC 准入。未改变产品或发行规则。
+
+- 2026-12-31 [第三轮 RC 前联合验收](work-items/W-20261231-rc-joint-round3/validation-log.md)完成。候选 `5c2de28` 有 12 组通过、4 组部分通过、4 组未通过。发现限期原件变动与发布必填字段缺失两项问题，建议暂缓 RC。
 
 - 2026-12-31 [beta.7 集中修复](work-items/W-20261231-beta7-fixes/validation-log.md)完成。#29 限期副本和 #30 交付前序正文均已本地验证。常规与兼容 2,587 项、研究工具 75 项通过，38 项真实服务按开关跳过。RC 仍待新候选复验。
 
@@ -50,7 +56,7 @@ updated_at: 2026-12-31
 
 ## 下一步与授权边界
 
-[beta.1 日常试用](work-items/W-20261223-local-2-0-0-beta-1-trial/current-status.md)仍独立进行。[上轮验收](work-items/W-20261231-rc-joint/current-status.md)的七项问题已由 [beta.5](work-items/W-20261231-beta5-fixes/current-status.md)修复。本地检查点 `6ce6c0a` 保留联合验收和修复两组记录。本地检查点包括 [beta.6 评审](work-items/W-20261231-beta6-review/current-status.md)和[开发验证](work-items/W-20261231-beta6-development/validation-log.md)。第二轮已按 `bed020f` 复验。新增两项已由 [beta.7](work-items/W-20261231-beta7-fixes/current-status.md) 修复。本地 Git 检查点包含第二轮验收和 beta.7 修复，排除独立试用记录。下一步以该提交为候选，进行第三轮 RC 前联合验收。beta.3 的本地检查点 `12e0191` 记录了固定清单功能和[隔离验收](work-items/W-20261231-beta3-validation/validation-log.md)。源码版本保留 `2.0.0-beta.2`。
+[beta.1 日常试用](work-items/W-20261223-local-2-0-0-beta-1-trial/current-status.md)仍独立进行。[上轮验收](work-items/W-20261231-rc-joint/current-status.md)的七项问题已由 [beta.5](work-items/W-20261231-beta5-fixes/current-status.md)修复。本地检查点 `6ce6c0a` 保留联合验收和修复两组记录。本地检查点包括 [beta.6 评审](work-items/W-20261231-beta6-review/current-status.md)和[开发验证](work-items/W-20261231-beta6-development/validation-log.md)。第二轮已按 `bed020f` 复验。新增两项已由 [beta.7](work-items/W-20261231-beta7-fixes/current-status.md) 修复。本地 Git 检查点包含第二轮验收和 beta.7 修复，排除独立试用记录。第三轮已按 `5c2de28` 验收。[收敛评审](work-items/W-20270101-rc-convergence-review/current-status.md)后，beta.8 已集中修复 [#31](fix-backlog/BUG-31-retention-copy-after-change.md) 与 [#32](fix-backlog/BUG-32-delivery-required-metadata.md)，本地检查点纳入第三轮验收、收敛评审和 beta.8，保留独立试用改动。下一步复验新候选。beta.3 的本地检查点 `12e0191` 记录了固定清单功能和[隔离验收](work-items/W-20261231-beta3-validation/validation-log.md)。源码版本保留 `2.0.0-beta.2`。
 
 beta.4 本地检查点 `755dcef` 涵盖[评审](work-items/W-20261231-beta4-review/current-status.md)、五项开发及[验证记录](work-items/W-20261231-beta4-development/validation-log.md)，保留 beta.1 的独立试用改动。按[分阶段安排](decision-log.md#rc-trial-200)，联合验收通过后再安排 RC 集中试用。目录未来新增文件自动选入、真实资料复制、推送、安装和发行分别核实授权。
 

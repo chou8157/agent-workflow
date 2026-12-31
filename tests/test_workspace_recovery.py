@@ -1,5 +1,6 @@
 """试用 C。每项使用隔离 HOME 和新建工作空间，不读取真实业务样本。"""
 from pathlib import Path
+import hashlib
 import json
 import os
 import sys
@@ -616,6 +617,11 @@ def limited_copy(root, item, expiry='2030-01-01'):
     return grant
 
 
+def verification(item):
+    row = (item / 'evidence/README.md').read_text().splitlines()[-1]
+    return 'verify-expiring:' + hashlib.sha256(row.encode()).hexdigest() + ':' + store.ITEMS + item.name + '/evidence/proof.txt'
+
+
 def test_bug29_closeout_preserves_snapshot_then_backup_only(root):
     item = add(root)
     store.configure(root, mode='on', authorize=True, retention='rotate', grants=FULL)
@@ -630,6 +636,9 @@ def test_bug29_closeout_preserves_snapshot_then_backup_only(root):
     store.configure(root, revoke=True)
     assert snapshots.backup(root)['status'] == 'unauthorized'
     store.configure(root, mode='on', authorize=True, retention='rotate', grants=[*FULL, grant])
+    with pytest.raises(snapshots.RetentionUnverified):
+        snapshots.backup(root)
+    store.configure(root, mode='on', authorize=True, retention='rotate', grants=[*FULL, verification(item)])
     # 原文混在必需文件时无法生成完整快照。用户另行核对并移除混入正文后，仅补备份。
     with pytest.raises(ValueError, match='preferences.md'):
         snapshots.backup(root)
@@ -685,6 +694,9 @@ def test_bug29_import_target_needs_its_own_retention_check(root, tmp_path):
     with pytest.raises(ValueError, match='期限'):
         apply([])
     assert not other.exists() and not list(store.storage(root).rglob('protect-*.awpack'))
+    with pytest.raises(snapshots.RetentionUnverified):
+        apply([grant])
+    grant = verification(item)
     with pytest.raises(ValueError, match='preferences.md'):
         apply([grant])
     assert not other.exists()
@@ -732,7 +744,9 @@ def test_bug29_embedded_baseline_requires_check_even_without_live_copy(root, tmp
     with pytest.raises(ValueError, match='期限'):
         exported(root, output, grants=FULL)
     assert not output.exists()
-    exported(root, output, grants=[*FULL, grant])
+    with pytest.raises(snapshots.RetentionUnverified):
+        exported(root, output, grants=[*FULL, grant])
+    exported(root, output, grants=[*FULL, verification(item)])
     files, meta = workspace_archive.read_archive(output)
     assert document_baseline.BASELINE_FILE not in files
     assert any('原件副本' in gap for gap in meta['report']['restricted_gaps'])
@@ -771,3 +785,165 @@ def test_bug29_unreadable_evidence_appears_during_publication(root, tmp_path, mo
     with pytest.raises(ValueError, match='变化'):
         exported(root, tmp_path / 'manual')
     assert not (tmp_path / 'manual').exists() and not list(tmp_path.glob('.aw-pack-*'))
+
+
+@pytest.mark.parametrize('mode', ['backup', 'full', 'quick', 'closeout', 'incremental'])
+def test_bug31_changed_original_never_publishes_old_copy(root, tmp_path, mode):
+    item = add(root)
+    other = add(root, 'W-other')
+    package = exported(root, tmp_path / 'source')
+    if mode == 'incremental':
+        other.rename(tmp_path / 'offline')
+    grant = limited_copy(root, item)
+    store.configure(root, mode='on', authorize=True, retention='rotate', grants=[*FULL, grant])
+    (item / 'evidence/proof.txt').write_bytes(LIMITED + b'extra')
+    if mode == 'closeout':
+        result = finish(root, 'W-other')
+        assert result['recorded'] and result['backup']['reason'] == 'retention_unverified'
+        assert len(task_context.read_state(other)['activity_records']) == 1
+    else:
+        with pytest.raises(snapshots.RetentionUnverified):
+            if mode == 'backup':
+                snapshots.backup(root)
+            elif mode == 'incremental':
+                options = dict(items=['W-other'], grants=[grant])
+                plan = restore.incremental(package, root, **options)
+                restore.incremental(package, root, **options, apply=plan['plan'], stopped=True, trust=True, retain=True)
+            else:
+                exported(root, tmp_path / 'out', grants=[grant], items=['W-one'] if mode == 'quick' else None)
+    assert not (tmp_path / 'out').exists() and not snapshots.history(root)
+    assert not list(store.storage(root).rglob('protect-*.awpack'))
+    if mode == 'incremental':
+        assert not other.exists()
+
+
+@pytest.mark.parametrize('damage', ['append', 'shorten', 'equal', 'wrong-digest', 'expired', 'changed-row', 'long', 'link'])
+def test_bug31_verify_only_refuses_changes(root, tmp_path, monkeypatch, damage):
+    import workspace_assets as assets
+    item = add(root)
+    limited_copy(root, item, '2000-01-01' if damage == 'expired' else '2099-01-01')
+    index = item / 'evidence/README.md'
+    proof = index.with_name('proof.txt')
+    if damage == 'wrong-digest':
+        index.write_text(index.read_text().replace(hashlib.sha256(LIMITED).hexdigest(), '0' * 64))
+    grant = verification(item)
+    store.configure(root, mode='on', authorize=True, retention='rotate', grants=[*FULL, grant])
+    if damage in ('append', 'shorten', 'equal'):
+        changed = {'append': LIMITED + b'more', 'shorten': LIMITED[:-2], 'equal': b'!' + LIMITED[1:]}[damage]
+        proof.write_bytes(changed)
+        (root / store.FLOW / '30-records/copy.md').write_bytes(b'prefix\n' + changed)
+    elif damage == 'changed-row':
+        index.write_text(index.read_text().replace('复核', '更改用途'))
+    elif damage == 'long':
+        index.write_text(index.read_text().replace('2099-01-01', '长期'))
+    elif damage == 'link':
+        proof.rename(tmp_path / 'elsewhere')
+        proof.symlink_to(tmp_path / 'elsewhere')
+    read = assets._read
+
+    def guard(base, name, *args):
+        if damage in ('expired', 'changed-row', 'long'):
+            assert not name.endswith('proof.txt')
+        return read(base, name, *args)
+
+    monkeypatch.setattr(assets, '_read', guard)
+    with pytest.raises(snapshots.RetentionUnverified):
+        snapshots.backup(root)
+    with pytest.raises(snapshots.RetentionUnverified):
+        exported(root, tmp_path / 'blocked', grants=[grant])
+    assert not snapshots.history(root) and not (tmp_path / 'blocked').exists()
+
+
+def test_bug31_stable_verify_only_omits_copy_and_authorization(root, tmp_path, monkeypatch):
+    import workspace_assets as assets
+    item = add(root)
+    old = limited_copy(root, item)
+    grant = verification(item)
+    read = assets._read
+    opened = []
+
+    def watch(base, name, *args):
+        if name.endswith('proof.txt'):
+            opened.append(name)
+        return read(base, name, *args)
+
+    monkeypatch.setattr(assets, '_read', watch)
+    with pytest.raises(snapshots.RetentionUnverified):
+        exported(root, tmp_path / 'legacy', grants=[old])
+    assert not opened
+    with pytest.raises(ValueError, match='不能同时'):
+        snapshots.export(root, tmp_path / 'mixed', grants=[old, grant])
+    for scope in (None, ['W-one']):
+        output = tmp_path / ('quick' if scope else 'full')
+        exported(root, output, grants=[*FULL, grant], items=scope)
+        files, meta = workspace_archive.read_archive(output)
+        assert all(LIMITED not in raw for raw in files.values())
+        assert grant not in str(meta) and 'proof.txt' not in str(meta)
+        assert all('/evidence/' not in name for name in files)
+    assert opened
+    opened.clear()
+    store.configure(root, mode='on', authorize=True, retention='rotate', grants=[grant])
+    store.configure(root, revoke=True)
+    assert snapshots.backup(root)['status'] == 'unauthorized' and not opened
+
+
+def test_bug31_change_during_publication(root, tmp_path, monkeypatch):
+    item = add(root)
+    limited_copy(root, item)
+    write = workspace_archive.write_archive
+
+    def change(*args, **kwargs):
+        write(*args, **kwargs)
+        (item / 'evidence/proof.txt').write_bytes(LIMITED + b'!')
+
+    monkeypatch.setattr(workspace_archive, 'write_archive', change)
+    with pytest.raises(ValueError, match='变化'):
+        exported(root, tmp_path / 'out', grants=[verification(item)])
+    assert not (tmp_path / 'out').exists() and not list(tmp_path.glob('.aw-pack-*'))
+
+
+@pytest.mark.parametrize('legacy', [True, False])
+def test_bug31_missing_directory_keeps_snapshot(root, tmp_path, legacy):
+    item = add(root)
+    old = limited_copy(root, item)
+    grant = verification(item)
+    pref = root / store.FLOW / '00-core/preferences.md'
+    pref.write_text('# 已核实')
+    store.configure(root, mode='on', authorize=True, retention='rotate', grants=[*FULL, grant])
+    first = Path(snapshots.backup(root)['path'])
+    saved = first.read_bytes()
+    if legacy:
+        store.configure(root, mode='on', authorize=True, retention='rotate', grants=[*FULL, old])
+    pref.write_bytes(b'# changed\n' + LIMITED)
+    (item / 'evidence').rename(tmp_path / 'missing')
+    with pytest.raises(snapshots.RetentionUnverified):
+        snapshots.backup(root)
+    assert first.read_bytes() == saved and len(snapshots.history(root)) == 1
+
+
+def test_bug32_bad_publication_cannot_be_restored_or_rotated(tmp_path, monkeypatch):
+    import delivery_context as delivery
+    monkeypatch.setenv('AGENT_WORKFLOW_AUTO_REGISTER', '0')
+    root = tmp_path / '发布工作空间'
+    scaffold_workflow.scaffold_project(root, capabilities=['delivery'])
+    add(root)
+    delivery.write_artifact(root, 'memo', 'weekly', '团队', '2026-W40', '汇总')
+    delivery.approve_artifact(root, 'memo')
+    path = delivery.publish_artifact(root, 'memo').with_suffix('.json')
+    grants = [*FULL, 'published']
+    store.configure(root, mode='on', authorize=True, retention='rotate', grants=grants)
+    previous = Path(snapshots.backup(root)['path'])
+    saved = previous.read_bytes()
+    metadata = json.loads(path.read_bytes())
+    del metadata['version']
+    path.write_text(json.dumps(metadata))
+    with pytest.raises(ValueError, match='发布资料'):
+        snapshots.backup(root)
+    assert previous.read_bytes() == saved and len(snapshots.history(root)) == 1
+    package = exported(root, tmp_path / 'manual', grants=grants)
+    target = tmp_path / 'restored'
+    plan = restore.restore(package, target)
+    assert any('发布资料' in reason for reason in plan['blockers'])
+    with pytest.raises(ValueError, match='发布资料'):
+        restore.restore(package, target, apply=plan['plan'], stopped=True, trust=True)
+    assert not target.exists()
