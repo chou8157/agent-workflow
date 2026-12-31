@@ -100,6 +100,8 @@ def _relative(value):
 
 
 def _skill_name(path):
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("缺少普通文件 SKILL.md：{}".format(path))
     lines = path.read_text(encoding="utf-8").splitlines()
     if not lines or lines[0] != "---":
         raise ValueError("SKILL.md 缺少 frontmatter")
@@ -111,6 +113,24 @@ def _skill_name(path):
              if line.startswith("name:")]
     if names != [PACKAGE_NAME]:
         raise ValueError("SKILL.md 名称必须是 {}".format(PACKAGE_NAME))
+
+    return lines[1:end], lines[end + 1:]
+
+
+def _skill_entry(path, version, *, combined=True, legacy=False):
+    """只接受本项目固定的两行版本块，不在运行包引入 YAML 依赖。"""
+    fields, body = _skill_name(path)
+    # 旧包没有版本块，正文也未必含有版本。新源码和构建产物始终严格检查。
+    if legacy and not any(re.match(r"^[\s'\"]*(?:metadata|version)['\"]?\s*:", line) for line in fields):
+        return
+    block = [line for line in fields if not line.startswith(("name:", "description:")) and line.strip()]
+    if block != ['metadata:', f'  version: "{version}"'] or not any(
+            fields[i:i + 2] == block for i in range(len(fields) - 1)):
+        raise ValueError(f"{path} 的 metadata.version 必须唯一，使用双引号字符串并与 VERSION {version} 一致")
+    if combined:
+        markers = [line for line in body if line.startswith('本版是 `agent-workflow`')]
+        if len(markers) != 1 or not markers[0].startswith(f'本版是 `agent-workflow` `{version}`'):
+            raise ValueError(f"{path} 的组合入口正文必须唯一标明当前 VERSION {version}")
 
 
 def _version(value):
@@ -187,6 +207,8 @@ def check_release(repository=None, require_clean=False, expected_tag=None):
     if expected_tag is not None and expected_tag != "v" + version:
         raise ValueError("标签与 VERSION 不一致：期望 v{}".format(version))
     _notes(repository, version)
+    _skill_entry(repository / 'agent-workflow/SKILL.md', version, combined=False)
+    _skill_entry(repository / 'experiments/frontier/skill/SKILL.md', version)
     source = _source_revision(repository)
     if require_clean and (source["commit"] is None or source["dirty"] is not False):
         raise ValueError("正式发行构建要求干净、已提交的 Git 源码；当前仅可制作本地候选包")
@@ -266,7 +288,7 @@ def verify(package):
                          if actual["files"][name] != manifest["files"][name])
         raise ValueError("交付包校验失败：缺少={}；多余={}；变化={}；目录一致={}".format(
             missing, extra, changed, actual["directories"] == manifest["directories"]))
-    _skill_name(package / "SKILL.md")
+    _skill_entry(package / "SKILL.md", manifest["version"], legacy=True)
     _verify_release_info(package, manifest)
     return manifest
 
@@ -406,6 +428,7 @@ def build(output, repository=None, require_clean=False, expected_tag=None):
         (temporary / "VERSION").write_text(version + "\n", encoding="utf-8")
         (temporary / RELEASE_NOTES).write_text(_notes(repository, version), encoding="utf-8")
         _disable_bytecode(temporary)
+        _skill_entry(temporary / "SKILL.md", version)
         workflow = int((temporary / "assets/templates/.agent-workflow/WORKFLOW_VERSION").read_text(encoding="utf-8").strip())
         info = {"schema_version": 1, "name": PACKAGE_NAME, "version": version,
                 "channel": _channel(version), "workflow_version": workflow,
@@ -418,7 +441,8 @@ def build(output, repository=None, require_clean=False, expected_tag=None):
         (temporary / MANIFEST).write_bytes(_canonical(manifest))
         (temporary / MANIFEST).chmod(0o644)
         verify(temporary)
-        if check_release(repository, require_clean, expected_tag) != checked:
+        if (read_product_version(repository) != version or
+                check_release(repository, require_clean, expected_tag) != checked):
             raise ValueError("构建期间发行输入发生变化，请重新构建")
         status = _publish(temporary, output, manifest)
         return {"status": status, "path": str(output), "name": PACKAGE_NAME, "version": version,

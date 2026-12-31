@@ -297,3 +297,108 @@ def test_unverifiable_replacement_blocks_rotation(root, name):
     with pytest.raises(ValueError):
         backup.backup(root)
     assert [row['path'] for row in backup.history(root)] == [before['path']]
+
+
+def watch_markdown(monkeypatch, name=NOTE):
+    import workspace_assets as assets
+    reads, screens = [], []
+    read, check = assets._read, assets._check_text
+
+    def observed_read(root, path, *args):
+        data = read(root, path, *args)
+        if path == name:
+            reads.append(data)
+        return data
+
+    def observed_check(text, grants):
+        if text.startswith('sample-'):
+            screens.append(text)
+        check(text, grants)
+
+    monkeypatch.setattr(assets, '_read', observed_read)
+    monkeypatch.setattr(assets, '_check_text', observed_check)
+    return reads, screens
+
+
+@pytest.mark.parametrize('after_save', [True, False])
+def test_daily_markdown_rereads_but_screens_once_per_backup(root, monkeypatch, after_save):
+    (root / NOTE).write_text('sample-a')
+    reads, screens = watch_markdown(monkeypatch)
+    grant(root, NOTE)
+    assert screens == ['sample-a'] * 3  # 预览一次，授权确认仍独立复查两次
+    for value, status in [('sample-a', 'created'), ('sample-a', 'unchanged'), ('sample-b', 'created')]:
+        reads.clear()
+        screens.clear()
+        (root / NOTE).write_text(value)
+        assert backup.backup(root, after_save=after_save)['status'] == status
+        assert reads == [value.encode()] * 2
+        assert screens == [value]
+    assert len(backup.history(root)) == 2
+
+
+@pytest.mark.parametrize('replacement', ['sample-b', 'sample-token=example', 'sample-保留至 2030-01-01',
+                                         'sample- /Users/example/file'])
+def test_markdown_changed_during_unchanged_recheck_is_screened_again(root, monkeypatch, replacement):
+    (root / NOTE).write_text('sample-a')
+    grant(root, NOTE)
+    backup.backup(root)
+    before = backup.history(root)
+    reads, screens = watch_markdown(monkeypatch)
+    stable = backup._stable
+
+    def change(*args, **kwargs):
+        (root / NOTE).write_text(replacement)
+        stable(*args, **kwargs)
+
+    monkeypatch.setattr(backup, '_stable', change)
+    with pytest.raises(ValueError):
+        backup.backup(root)
+    assert screens == ['sample-a', replacement]
+    assert reads == [b'sample-a', replacement.encode()]
+    assert backup.history(root) == before
+
+
+def test_markdown_permission_and_previous_dict_do_not_grant_reuse(root, monkeypatch):
+    other = 'ideas/其他.MD'
+    value = 'sample- /Users/example/path'
+    (root / NOTE).write_text(value)
+    (root / other).write_text('sample-b')
+    grant(root, NOTE, other, extra=['--grant', 'paths', '--file-paths', NOTE])
+    _, screens = watch_markdown(monkeypatch)
+    backup.backup(root)
+    assert sorted(screens) == sorted([value, 'sample-b'])
+    (root / other).write_text(value)
+    with pytest.raises(ValueError, match='绝对路径'):
+        backup.backup(root)
+    config = store.policy(root)
+    with pytest.raises(ValueError, match='绝对路径'):
+        backup.capture(root, config, grants=config['grants'], external=[other], bindings=config['file_bindings'],
+                       file_paths=config['file_paths'], previous={other: value.encode()})
+
+
+@pytest.mark.parametrize('change', ['revoke', 'directory', 'link', 'binary'])
+def test_daily_recheck_rejects_changed_permission_or_source(root, monkeypatch, change):
+    grant(root, NOTE)
+    saved = backup.backup(root)
+    stable = backup._stable
+    path = root / NOTE
+
+    def interrupt(*args, **kwargs):
+        if change == 'revoke':
+            original = backup.policy
+            monkeypatch.setattr(backup, 'policy', lambda p: dict(original(p), authorized=False))
+        elif change == 'directory':
+            path.parent.rename(root / 'old')
+            path.parent.mkdir()
+            path.write_bytes(b'notes')
+        elif change == 'link':
+            path.rename(root / 'other')
+            path.symlink_to(root / 'other')
+        else:
+            path.write_bytes(b'\xff')
+        stable(*args, **kwargs)
+
+    monkeypatch.setattr(backup, '_stable', interrupt)
+    with pytest.raises(ValueError):
+        backup.backup(root)
+    assert archive.read_archive(Path(saved['path']))[0][NOTE] == b'notes'

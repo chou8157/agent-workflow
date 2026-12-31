@@ -4,13 +4,15 @@
 
 ```yaml
 project_status: maintenance
-current_phase: iteration_2_0_0_beta3_local_checkpoint
+current_phase: iteration_2_0_0_beta4_local_checkpoint
 primary_work_item: W-20261223-local-2-0-0-beta-1-trial
 updated_at: 2026-12-31
 ```
 
 ## 当前结论
 
+- 2026-12-31 [beta.4 五项开发](work-items/W-20261231-beta4-development/current-status.md)已完成。已选 Markdown 保留两次完整读取，未变化时只筛查一次。新增 `list --brief`、收尾核对和入口版本校验，精简接手导航。[本地验证](work-items/W-20261231-beta4-development/validation-log.md)中联合回归 2,570 项通过，38 项服务测试跳过。真实客户端效果待核对。
+- 2026-12-31 [beta.4 轻量化与使用体验评审](../../docs/plans/2.0.0-beta.4-review.md)已完成。[隔离原型](work-items/W-20261231-beta4-review/progress/001-重复筛查成本与反例.md)在 31 MiB 合成文本中保留两次读取，减少一次筛查，无变化检查中位耗时从 19.96 秒降到 9.91 秒。原型未进入产品。
 - 2026-12-31 [B3-02 目录批量选择](work-items/W-20261231-beta3-directory/current-status.md)和 [B3-03 本地隔离验收](work-items/W-20261231-beta3-validation/validation-log.md)已完成。只保护已确认的现有文件。联合回归 2,536 项通过，38 项服务测试跳过。两版表格可离线恢复并续作。31 MiB 文本无变化检查约 37 秒，详见[成本对照](work-items/W-20261231-beta3-validation/progress/002-备份成本.md)。
 - 2026-12-31 [beta.3 第一批 B3-01](work-items/W-20261231-beta3-files/current-status.md)完成指定文件持续保护、部分撤权和按文件查历史。两版表格及同包笔记、报告均已在原目录离线后恢复。[隔离验证](work-items/W-20261231-beta3-files/validation-log.md)通过，38 项服务测试未运行。未切换日常安装。
 - 2026-12-31 [beta.3 评审稿](../../docs/plans/2.0.0-beta.3-review.md)及[基线对照](work-items/W-20261231-beta3-review/progress/001-备份范围与旧端对照.md)记录了原有日常包的成果缺口、手动包分版本恢复和旧端配置风险。
@@ -40,9 +42,9 @@ updated_at: 2026-12-31
 
 ## 下一步与授权边界
 
-当前唯一进行中的工作项是 [beta.1 日常试用](work-items/W-20261223-local-2-0-0-beta-1-trial/current-status.md)，与后续迭代并行。beta.3 以 `890ecec` 为基线，在 `feat-2-0-0-experiment` 分支用本地 Git 检查点记录固定清单功能和[隔离验收](work-items/W-20261231-beta3-validation/validation-log.md)。源码版本保留 `2.0.0-beta.2`。
+当前唯一进行中的工作项是 [beta.1 日常试用](work-items/W-20261223-local-2-0-0-beta-1-trial/current-status.md)，与后续迭代并行。beta.3 的本地检查点 `12e0191` 记录了固定清单功能和[隔离验收](work-items/W-20261231-beta3-validation/validation-log.md)。源码版本保留 `2.0.0-beta.2`。
 
-下一步按[分阶段安排](decision-log.md#rc-trial-200)进行 [beta.4 轻量化与使用体验评审](../../docs/plans/2.0.0-beta.2-review.md)，建议纳入大文本重复筛查成本。目录未来新增文件自动选入需单独确认。真实资料复制、安装和发行分别核实授权。
+beta.4 本地检查点涵盖[评审](work-items/W-20261231-beta4-review/current-status.md)、五项开发及[验证记录](work-items/W-20261231-beta4-development/validation-log.md)，保留 beta.1 的独立试用改动。按[分阶段安排](decision-log.md#rc-trial-200)，下一步是 RC 前联合验收，重点复核真实客户端新旧会话、授权和恢复。目录未来新增文件自动选入、真实资料复制、推送、安装和发行分别核实授权。
 
 ## 本次版本的能力来源
 

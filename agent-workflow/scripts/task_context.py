@@ -773,6 +773,22 @@ def format_item(item: dict[str, str]) -> str:
     )
 
 
+def format_brief(result):
+    lines = [f"可排序匹配 {result['total']} 项，第 {result['page']} 页，本页 {len(result['items'])} 项。"]
+    for item in result['items']:
+        summary = item['summary'] or '摘要缺失'
+        if item['summary_truncated']:
+            summary += '…（截断）'
+        lines.append(f"{item['updated_at'][:10]} {item['status']} {item['title']} {item['id']} "
+                     f"父项 {item['parent'] or '无'} | {summary} | {item['path']}")
+    lines.extend('清单缺口 ' + gap for gap in result['gaps'])
+    lines.extend('未完成收口 ' + path for path in result['pending'])
+    if result['next_page']:
+        lines.append(f"后续省略，沿用原筛选及条数，加 --page {result['next_page']} --snapshot {result['snapshot']}")
+    lines.append(result['notice'])
+    return "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", nargs="?", default=".", help="项目控制根目录。")
@@ -787,6 +803,12 @@ def main(argv: list[str] | None = None) -> int:
     list_parser = subparsers.add_parser("list", help="列出工作项。")
     list_parser.add_argument("--status", choices=VALID_STATUSES, help="按状态过滤。")
     list_parser.add_argument("--json", action="store_true", help="输出机器可读 JSON。")
+
+    list_parser.add_argument('--brief', action='store_true', help='只读简明浏览，按更新时间倒序列出末条活动摘要。')
+    list_parser.add_argument('--parent', help='简明浏览只看指定父项的直接子项。')
+    list_parser.add_argument('--limit', type=int, help='简明浏览每页条数，默认 5。')
+    list_parser.add_argument('--page', type=int, help='简明浏览页码，从 1 开始。')
+    list_parser.add_argument('--snapshot', help='翻页时核对前一页返回的列表快照标识。')
 
     show_parser = subparsers.add_parser("show", help="查看工作项元数据。")
     show_parser.add_argument("item_id", help="工作项 ID。")
@@ -814,6 +836,15 @@ def main(argv: list[str] | None = None) -> int:
             path = create_work_item(project, args.item_id, args.title, args.item_type, args.parent)
             print(f"已创建工作项：{path}")
         elif args.command == "list":
+            if args.brief:
+                from resume_context import brief_list
+                result = brief_list(project, status=args.status, parent=args.parent,
+                                    page=1 if args.page is None else args.page,
+                                    limit=5 if args.limit is None else args.limit, snapshot=args.snapshot)
+                print(json.dumps(result, ensure_ascii=False, indent=2) if args.json else format_brief(result))
+                return 0
+            if any(value is not None for value in (args.parent, args.page, args.limit, args.snapshot)):
+                raise ValueError('筛选父项、分页及快照参数仅用于 list --brief。')
             items = list_work_items(project, args.status)
             if args.json:
                 print(json.dumps(items, ensure_ascii=False, indent=2))

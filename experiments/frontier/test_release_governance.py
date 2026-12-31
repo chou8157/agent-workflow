@@ -10,6 +10,7 @@ import sys
 import pytest
 
 from experiments.frontier import build_release as release
+from experiments.frontier.release_test_support import set_entry_version
 
 
 @pytest.fixture
@@ -24,6 +25,7 @@ def repository(tmp_path):
         if not path.name.startswith("test_"):
             shutil.copyfile(path, frontier / path.name)
     shutil.copytree(release.REPOSITORY / "experiments/frontier/skill", frontier / "skill", ignore=ignore)
+    set_entry_version(root, release.read_product_version(), "9.2.3-beta.4")
     (root / "VERSION").write_text("9.2.3-beta.4\n", encoding="utf-8")
     (root / "CHANGELOG.md").write_text("# 变更记录\n\n## 未发布\n\n- 本次实际变化。\n\n## 旧版\n\n旧记录保持原样。\n", encoding="utf-8")
     return root
@@ -111,6 +113,8 @@ def test_new_verifier_accepts_historical_manifest_without_new_metadata(repositor
     release.build(package, repository)
     for name in ("VERSION", release.RELEASE_INFO, release.RELEASE_NOTES):
         (package / name).unlink()
+    entry = package / "SKILL.md"
+    entry.write_text(entry.read_text().replace('metadata:\n  version: "9.2.3-beta.4"\n', ''))
     _reseal(package, "1.1.0-beta.1")
     assert release.verify(package)["version"] == "1.1.0-beta.1"
     completed = subprocess.run([sys.executable, "-B", str(package / "scripts/release_package.py"), "verify", str(package)],
@@ -143,3 +147,45 @@ def test_build_rechecks_version_before_publishing(repository, tmp_path, monkeypa
     with pytest.raises(ValueError, match="构建期间"):
         release.build(output, repository)
     assert not output.exists()
+
+
+@pytest.mark.parametrize('relative', ['agent-workflow/SKILL.md', 'experiments/frontier/skill/SKILL.md'])
+@pytest.mark.parametrize('replacement', ['', 'metadata:', 'version: "9.2.3-beta.4"',
+    'metadata:\n  version: "9.2.3"', 'metadata:\n  version: 9.2.3-beta.4',
+    'metadata:\n  version: "9.2.3-beta.4"\n  version: "9.2.3-beta.4"',
+    'metadata:\n  version: "9.2.3-beta.4"\nversion: "9.2.3-beta.4"',
+    'metadata:\n  version: "9.2.3-beta.4"\nmetadata: {}'])
+def test_entry_version_required_in_both_sources(repository, tmp_path, relative, replacement):
+    entry = repository / relative
+    entry.write_text(entry.read_text().replace('metadata:\n  version: "9.2.3-beta.4"', replacement))
+    before = entry.read_bytes()
+    with pytest.raises(ValueError, match='metadata.version'):
+        release.check_release(repository)
+    with pytest.raises(ValueError, match='metadata.version'):
+        release.build(tmp_path / 'bad', repository)
+    assert entry.read_bytes() == before and not (tmp_path / 'bad').exists()
+
+
+@pytest.mark.parametrize('replacement', ['', '本版是 `agent-workflow` `9.2.2`',
+                                         '本版是 `agent-workflow` `9.2.3-beta.4`\n本版是 `agent-workflow` `9.2.3-beta.4`'])
+def test_combined_body_requires_one_current_version(repository, replacement):
+    entry = repository / 'experiments/frontier/skill/SKILL.md'
+    entry.write_text(entry.read_text().replace('本版是 `agent-workflow` `9.2.3-beta.4`', replacement))
+    with pytest.raises(ValueError, match='正文'):
+        release.check_release(repository)
+
+
+def test_resealed_package_checks_entry_and_keeps_historical_text(repository, tmp_path):
+    entry = repository / 'experiments/frontier/skill/SKILL.md'
+    entry.write_text(entry.read_text() + '\n历史版本 `1.4.0`。\n')
+    package = tmp_path / 'package'
+    release.build(package, repository)
+    installed = package / 'SKILL.md'
+    assert installed.read_bytes() == entry.read_bytes()
+    installed.write_text(installed.read_text().replace('version: "9.2.3-beta.4"', 'version: "9.2.2"'))
+    info = json.loads((package / release.RELEASE_INFO).read_text())
+    info['source']['content_sha256'] = release._payload_digest(release._manifest(package, '9.2.3-beta.4'))
+    (package / release.RELEASE_INFO).write_bytes(release._canonical(info))
+    _reseal(package, '9.2.3-beta.4')
+    with pytest.raises(ValueError, match='metadata.version'):
+        release.verify(package)

@@ -21,14 +21,14 @@ def contents(files):
 
 
 def capture(root, config, *, grants=(), items=None, external=(), inventory=False, approvals=None,
-            previous=None, bindings=None, file_paths=(), expected_files=None):
+            previous=None, bindings=None, file_paths=(), expected_files=None, daily_markdown=None):
     from workspace_assets import collect
     from workspace_inventory import inventory as inventory_root
     check_grants(grants)
     require_idle(root)
     files, report = collect(root, grants=grants, items=items, external=external,
                             approvals=approvals, previous=previous, bindings=bindings, file_paths=file_paths,
-                            expected_files=expected_files)
+                            expected_files=expected_files, daily_markdown=daily_markdown)
     files.pop(MARKER, None)
     if not files.get(FLOW + '/WORKFLOW_VERSION') or any(name not in files for name in external):
         reasons = [reason for reason in report['gaps'] if reason.startswith(('外部成果', '外部选入', '文档含有硬性'))]
@@ -197,7 +197,9 @@ def backup(root, *, after_save=False):
             raise ValueError('授权或本机绑定已变化')
         options = dict(grants=config['grants'], approvals=config['approvals'])
         if config.get('file_bindings'):
-            options.update(external=sorted(config['file_bindings']), bindings=config['file_bindings'],
+            from workspace_assets import DailyMarkdownChecks
+            options.update(daily_markdown=DailyMarkdownChecks(),
+                           external=sorted(config['file_bindings']), bindings=config['file_bindings'],
                            file_paths=config['file_paths'])
         files, meta = capture(root, config, **options)
         from workspace_restore import _check_source

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+from datetime import datetime, timezone
 import json
 import stat
 import sys
@@ -45,7 +47,7 @@ def _interrupted(project, item, gaps, pending):
     return True
 
 
-def _inventory(project, root, requested, gaps, pending):
+def _inventory(project, root, requested, gaps, pending, *, brief=False):
     """指定项只沿父链读取。自动选择需先确认整个候选范围，旧正文不参与推断。"""
     states = {}
     queue = deque([requested] if requested else sorted(p.name for p in root.iterdir() if p.name.startswith('W-')))
@@ -86,11 +88,64 @@ def _inventory(project, root, requested, gaps, pending):
             continue
         # 不在清单中保留历史任务的活动正文或其他扩展字段。
         states[name] = {key: state.get(key) for key in ('id', 'title', 'status', 'parent', 'blocked_reason')}
-        if name == requested or (not requested and state['status'] == 'in_progress'):
+        if brief:
+            states[name] = _brief_row(state, item.relative_to(project))
+        elif name == requested or (not requested and state['status'] == 'in_progress'):
             states[name]['activity_records'] = state.get('activity_records')
         if requested and parent and parent not in states:
             queue.append(parent)
     return states
+
+
+def _single_line(value):
+    return ' '.join(''.join(c if c.isprintable() else ' ' for c in value).split())
+
+
+def _brief_row(state, relative):
+    records = state.get('activity_records')
+    last = records[-1] if isinstance(records, list) and records else None
+    summary = last.get('summary') if isinstance(last, dict) else None
+    text = _single_line(summary) if isinstance(summary, str) else ''
+    return dict(id=state['id'], title=_single_line(state['title']), type=_single_line(state['type']),
+                status=state['status'], parent=state['parent'], updated_at=state['updated_at'],
+                summary=text[:80] or None, summary_truncated=len(text) > 80,
+                path=str(relative / 'README.md'))
+
+
+def brief_list(project, *, status=None, parent=None, page=1, limit=5, snapshot=None):
+    """只读列出可排序的工作项。缺口独立列示，不触发自动接手或读取证据。"""
+    if parent is not None:
+        task_context.validate_work_item_id(parent)
+    if page < 1 or limit < 1:
+        raise ValueError('页码和每页条数必须为正整数。')
+    root = task_context.work_items_dir(project)
+    gaps, pending = [], []
+    for directory in (root.parent.parent, root.parent, root):
+        _directory(directory)
+    states = _inventory(project, root, None, gaps, pending, brief=True)
+    times = {}
+    for name, row in states.items():
+        try:
+            when = datetime.fromisoformat(row['updated_at'])
+            if when.tzinfo is None:
+                raise ValueError
+            times[name] = when.astimezone(timezone.utc)
+        except (ValueError, OverflowError):
+            gaps.append(f'{name} 的 updated_at 缺少时区或时间无效，未参与排序。')
+    rows = [row for name, row in states.items() if name in times
+            and (status is None or row['status'] == status)
+            and (parent is None or row['parent'] == parent)]
+    # 清单按 ID 升序读取，稳定排序保留同一时刻的 ID 顺序。
+    rows.sort(key=lambda row: times[row['id']], reverse=True)
+    payload = json.dumps([status, parent, limit, rows, gaps, pending], sort_keys=True)
+    token = hashlib.sha256(payload.encode()).hexdigest()[:20]
+    if snapshot is not None and snapshot != token:
+        raise ValueError('列表或筛选条件已变化，请从第一页刷新。')
+    start, end = (page - 1) * limit, page * limit
+    visible = rows[start:end]
+    return dict(items=visible, total=len(rows), page=page, limit=limit, snapshot=token,
+                truncated=len(rows) > len(visible), next_page=page + 1 if end < len(rows) else None,
+                gaps=gaps, pending=pending, notice='只读浏览。末条活动不代表验收。翻页请沿用筛选条件和快照，变化时刷新。')
 
 
 def _candidates(states, gaps):

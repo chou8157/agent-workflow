@@ -77,6 +77,8 @@ python3 -B "$SKILL_ROOT/scripts/frontier/light_cli.py" closeout --project "$PROJ
 
 ## 最终报告要求
 
+用户要求收尾或交接时，按 `collaboration-mode.md` 的“会话能否结束”在最后一次写入后核对。收口成功只证明相应记录已保存。
+
 返回的 `pending_confirmation` 是既有事实复核提示，不构成新的用户授权要求。Agent 应根据实际证据核对当前状态，修正仍称“尚未修改”等过时摘要；不要只追加一行“最近收口”便宣称整个状态已同步。
 
 向用户说明：实际变更、真实验证、当前工作项状态、未验证项和残余风险。若未触发收口，应明确说明“本轮未产生项目事实，未更新工作流文档”。

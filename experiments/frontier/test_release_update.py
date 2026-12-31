@@ -13,6 +13,7 @@ import tarfile
 import pytest
 
 from experiments.frontier import build_release as release
+from experiments.frontier.release_test_support import set_entry_version
 from experiments.frontier import release_update as updater
 
 
@@ -42,6 +43,7 @@ def _hashes(root):
 
 def _new_version(package, path, version):
     shutil.copytree(package, path)
+    set_entry_version(path, release.read_product_version(path), version)
     (path / "VERSION").write_text(version + "\n", encoding="utf-8")
     notes = (path / release.RELEASE_NOTES).read_text(encoding="utf-8").splitlines(keepends=True)
     notes[0] = "# {} {}\n".format(release.PACKAGE_NAME, version)

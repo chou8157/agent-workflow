@@ -1,0 +1,42 @@
+{
+  "id": "W-20261231-beta4-development",
+  "title": "2.0.0-beta.4 备份轻量化、会话收尾与工作项浏览",
+  "type": "开发",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2026-12-31T12:00:17+08:00",
+  "updated_at": "2026-12-31T12:27:26+08:00",
+  "completed_at": "2026-12-31T12:23:40+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "closeout-beta4-development-20261231-01",
+      "date": "2026-12-31",
+      "status": "completed",
+      "summary": "完成 beta.4 五项开发与本地隔离验证。已选 Markdown 同轮保留两次读取并减少一次重复筛查，新增简明浏览、收尾核对和版本校验，精简接手导航。尚未提交、推送、安装或发行。",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261231-beta4-development/progress/closeout-19a12ad996e79b76.md",
+          "line_start": 1,
+          "line_end": 7,
+          "sha256": "de506183d792d2f227039d18decc32bcb15b43f4ad67490c6e24da0b64c81bd7"
+        }
+      ]
+    },
+    {
+      "id": "closeout-beta4-checkpoint-20261231-01",
+      "date": "2026-12-31",
+      "status": "completed",
+      "summary": "完成 beta.4 本地检查点前复核。范围包括评审、五项开发、测试与验证记录，保留 beta.1 的四份独立试用改动。",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261231-beta4-development/progress/closeout-b2d41c92e7441bae.md",
+          "line_start": 1,
+          "line_end": 7,
+          "sha256": "16b65bb7b869eb8747fc6caaf5272e165c40d8028b5dd82138bd690089355a50"
+        }
+      ]
+    }
+  ]
+}

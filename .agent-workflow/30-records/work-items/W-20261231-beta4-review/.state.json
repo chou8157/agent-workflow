@@ -1,0 +1,28 @@
+{
+  "id": "W-20261231-beta4-review",
+  "title": "2.0.0-beta.4 轻量化与使用体验评审",
+  "type": "规划",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2026-12-31T11:47:17+08:00",
+  "updated_at": "2026-12-31T11:58:57+08:00",
+  "completed_at": "2026-12-31T11:58:57+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "closeout-beta4-review-20261231-01",
+      "date": "2026-12-31",
+      "status": "completed",
+      "summary": "完成 beta.4 轻量化与使用体验评审。建议先减少日常备份对已选 Markdown 的重复筛查，保留完整复读和逐件授权。评审稿见 docs/plans/2.0.0-beta.4-review.md，隔离原型未进入产品。",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261231-beta4-review/progress/closeout-42cb5112bc1355a0.md",
+          "line_start": 1,
+          "line_end": 7,
+          "sha256": "229ad078dc0d0242c3b6c966fefc6b88b3e6c1a614cb976aeb71b5cfc02b356e"
+        }
+      ]
+    }
+  ]
+}

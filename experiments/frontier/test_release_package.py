@@ -12,6 +12,7 @@ import tarfile
 import pytest
 
 from experiments.frontier import build_release as release
+from experiments.frontier.release_test_support import set_entry_version
 
 
 @pytest.fixture
@@ -495,6 +496,7 @@ def test_global_registry_package_real_project_copy_and_update_rollback(package, 
     shutil.copytree(repository / "experiments/frontier/skill", frontier / "skill")
     for name in set(release.RUNTIME_MODULES) | {"build_release", "release_update"}:
         shutil.copy2(repository / "experiments/frontier" / (name + ".py"), frontier / (name + ".py"))
+    set_entry_version(candidate_source, release.read_product_version(), "2.0.0")
     (candidate_source / "VERSION").write_text("2.0.0\n")
     shutil.copy2(repository / "CHANGELOG.md", candidate_source / "CHANGELOG.md")
     changelog = candidate_source / "CHANGELOG.md"

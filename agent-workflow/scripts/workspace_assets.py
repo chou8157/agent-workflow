@@ -214,8 +214,22 @@ def approval_rows(root, grants):
     return approvals
 
 
+class DailyMarkdownChecks:
+    """仅供同一次日常备份的两轮采集共享，保留通过筛查的原始字节引用。"""
+
+    def __init__(self):
+        self._checked = {}
+
+    def check(self, root, name, grants, raw, text):
+        key = (root, name, grants)
+        if self._checked.get(key) != raw:
+            _check_text(text, grants)
+            self._checked[key] = raw
+
+
 class _Collection:
-    def __init__(self, root, grants, approvals, previous):
+    def __init__(self, root, grants, approvals, previous, daily_markdown=None):
+        self.daily_markdown = daily_markdown
         self.approvals = approvals
         self.previous = previous or {}
         self.root = root
@@ -375,7 +389,12 @@ class _Collection:
             text = raw.decode('utf-8', errors='replace' if binary else 'strict')
             if not binary and ('\0' in text or not text.strip()):
                 raise ValueError('无效正文')
-            _check_text(text, grants)
+            # 已复核目录、文件身份、格式和完整字节。普通 previous 不证明外部文件曾获许可。
+            if (self.daily_markdown is not None and binary and file_paths is not None
+                    and digest is None and name.lower().endswith('.md')):
+                self.daily_markdown.check(self.root, name, grants, raw, text)
+            else:
+                _check_text(text, grants)
             value = None
             if name.endswith('.json'):
                 value = _json(text)
@@ -652,7 +671,7 @@ class _Collection:
 
 
 def collect(root: Path, *, items=None, grants=(), external=(), inventory=False, approvals=None,
-            previous=None, bindings=None, file_paths=(), expected_files=None) -> tuple[dict[str, bytes], dict]:
+            previous=None, bindings=None, file_paths=(), expected_files=None, daily_markdown=None) -> tuple[dict[str, bytes], dict]:
     """完整或按工作项采集。盘点只补充已选文件大小，不扩大读取或复制授权。
 
     gaps 包含全部已知缺口，restricted 只反映限制导致的排除。blocked_items
@@ -667,7 +686,7 @@ def collect(root: Path, *, items=None, grants=(), external=(), inventory=False, 
     grants = frozenset(grants)
     if not all(isinstance(g, str) for g in grants):
         raise ValueError('许可必须为字符串')
-    result = _Collection(Path(root), grants, approvals, previous)
+    result = _Collection(Path(root), grants, approvals, previous, daily_markdown)
     with source.directory_checks():
         result.public(items is not None)
         result.work_items(items)

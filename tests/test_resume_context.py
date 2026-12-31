@@ -332,3 +332,74 @@ def test_planned_ancestor_requires_review_before_resuming(project):
     for name in (None, 'W-child'):
         result = resume_context.resume_context(project, name)
         assert result['decision'] in ('blocked', 'review') and 'W-root' in str(result['items'])
+
+
+def browse(project, *args, code=0):
+    result = subprocess.run([sys.executable, '-B', str(SCRIPTS / 'task_context.py'), str(project),
+                             'list', *args], capture_output=True, text=True, timeout=10,
+                            env=dict(os.environ, PATH='', HOME=str(project.parent / 'home'),
+                                     AGENT_WORKFLOW_AUTO_REGISTER='1'))
+    assert result.returncode == code and 'Traceback' not in result.stderr, result
+    assert not (project.parent / 'home').exists()
+    if code:
+        return result.stderr
+    return json.loads(result.stdout) if '--json' in args else result.stdout
+
+
+def test_brief_list_order_pagination_summary_and_legacy_output(project):
+    for suffix in 'fedcba':
+        item(project, 'W-' + suffix, title='同名', activity_records=[{'summary': '旧摘要'},
+             {'summary': '最后写入\n分行\x1b' + '长' * 100}])
+    item(project, 'W-last', status='archived', updated_at='2026-12-21T23:01:00-04:00')
+    item(project, 'W-z', updated_at='2026-12-22T03:00:00+00:00')
+    before = snapshot(project)
+    old = task_context.list_work_items(project)
+    assert browse(project, '--json') == old
+    assert browse(project) == '\n\n'.join(task_context.format_item(row) for row in old) + '\n'
+    result = browse(project, '--brief', '--json')
+    assert [r['id'] for r in result['items']] == ['W-last', 'W-a', 'W-b', 'W-c', 'W-d']
+    assert result['total'] == 8 and result['truncated'] and result['next_page'] == 2
+    assert result['items'][0]['summary'] is None
+    second = result['items'][1]
+    assert second['summary'].startswith('最后写入 分行') and second['summary_truncated']
+    assert second['path'] == '.agent-workflow/30-records/work-items/W-a/README.md'
+    text = browse(project, '--brief')
+    assert '旧摘要' not in text and '\x1b' not in text and '摘要缺失' in text and '--page 2' in text
+    args = ('--brief', '--page', '2', '--snapshot', result['snapshot'], '--json')
+    page = browse(project, *args)
+    assert [r['id'] for r in page['items']] == ['W-e', 'W-f', 'W-z'] and page['next_page'] is None
+    assert snapshot(project) == before
+    item(project, 'W-new')
+    assert '刷新' in browse(project, *args, code=2)
+
+
+def test_brief_filters_parent_and_status_without_resuming(project):
+    item(project, 'W-root')
+    item(project, 'W-reopened', parent='W-root', reopen_history=[{'reason': '复查'}])
+    item(project, 'W-next', parent='W-reopened')
+    item(project, 'W-done', parent='W-root', status='completed')
+    result = browse(project, '--brief', '--parent', 'W-root', '--status', 'in_progress', '--json')
+    assert result['total'] == 1 and result['items'][0]['id'] == 'W-reopened'
+    assert 'selected' not in result and result['items'][0]['parent'] == 'W-root'
+    assert browse(project, '--brief', '--status', 'planned', '--json')['total'] == 0
+    assert browse(project, '--brief', '--limit', '1', '--json')['next_page'] == 2
+    for args in [('--page', '1'), ('--parent', 'W-root'), ('--brief', '--page', '0'),
+                 ('--brief', '--limit', '-1'), ('--brief', '--parent', '../W-root')]:
+        assert browse(project, *args, code=2)
+
+
+def test_brief_lists_unrankable_items_and_pending_separately(project):
+    item(project, 'W-ok', activity_records=[{'summary': '过时'}, None])
+    item(project, 'W-no-time', updated_at=None)
+    item(project, 'W-naive', updated_at='2026-12-23T00:00:00')
+    item(project, 'W-broken').joinpath('.state.json').write_text('{')
+    item(project, 'W-old').joinpath('.state.json').unlink()
+    item(project, 'W-busy').joinpath(task_context.PENDING).write_text('不要读取')
+    task_context.work_items_dir(project).joinpath('W-link').symlink_to(project.parent)
+    before = snapshot(project)
+    result = browse(project, '--brief', '--json')
+    assert result['total'] == 1 and result['items'][0]['summary'] is None
+    for name in ('W-no-time', 'W-naive', 'W-broken', 'W-old', 'W-link'):
+        assert name in str(result['gaps'])
+    assert 'W-busy' in str(result['pending']) and '不要读取' not in str(result)
+    assert snapshot(project) == before
