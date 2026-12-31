@@ -16,6 +16,17 @@ from workspace_store import (FLOW, MARKER, binding, check_grants, checked, diges
 WEEK = 7 * 86400
 
 
+class RetentionUnverified(ValueError):
+    code = 'retention_unverified'
+
+
+def require_retention(report):
+    # 不因普通可选附件缺口阻止复制。期限无法核实时，仍允许只读预览和差异比较。
+    from workspace_assets import RETENTION_UNVERIFIED
+    if RETENTION_UNVERIFIED in report['restricted_gaps']:
+        raise RetentionUnverified(RETENTION_UNVERIFIED)
+
+
 def contents(files):
     return fingerprint({name: digest(data) for name, data in files.items()})
 
@@ -94,6 +105,7 @@ def export(root, output, *, items=None, grants=(), external=(), inventory=False,
         token = fingerprint([plan, config, sorted(grants)])
         if apply is None:
             return dict(plan, plan=token, status='preview', coverage=coverage.describe('preview', meta))
+        require_retention(report)
         if apply != token or not stopped or not retain:
             raise ValueError('须核对计划、停写及归档留存授权')
         home = storage(root)
@@ -202,6 +214,7 @@ def backup(root, *, after_save=False):
                            external=sorted(config['file_bindings']), bindings=config['file_bindings'],
                            file_paths=config['file_paths'])
         files, meta = capture(root, config, **options)
+        require_retention(meta['report'])
         from workspace_restore import _check_source
         _check_source(files, meta)
         rows = _catalog(folder, config['id'])

@@ -198,6 +198,14 @@ def _validate_supersede_chain(project, old, new):
     while unchecked:
         validate_replacement(unchecked.pop(), lookup)
 
+    # 写入前和移除回执前均重读链内正文，链外只核对反向引用。
+    for name, metadata in chain.items():
+        body, _ = artifact_pair(project, PUBLISHED, name, required=True)
+        try:
+            validate_published_digest(metadata, sha256(body))
+        except ValueError as error:
+            raise ValueError(f'交付替代链 {name}：{error}，请核对已审批原文') from error
+
     # 局部还原可能抹掉链内一端的记录。链外若仍指向链内，必是单向引用。
     for path in artifact_directory(project, PUBLISHED).iterdir():
         if path.suffix != '.json' or path.stem in chain:

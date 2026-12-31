@@ -43,6 +43,9 @@ DEADLINE = re.compile(
     r'\d{4}[-年/.]\d{1,2}[-月/.]\d{1,2}(?:日|[ T]\d{1,2}:\d{2}(?::\d{2})?)?.{0,6}(?:销毁|删除|到期)|\|\s*`?\d{4}-\d{2}-\d{2}`?\s*\|[^|\n]+\|\s*`?[\da-f]{64}')
 
 
+RETENTION_UNVERIFIED = '无法核实原件保留期限，暂停复制。请核对相关工作项的清单与逐件许可，再重新预览或单独执行 backup'
+
+
 class _Restricted(ValueError):
     """仅含可公开的原因，不携带原始路径、正文或异常详情。"""
 
@@ -243,6 +246,10 @@ class _Collection:
         self.total = 0
         self.expiring = {}
 
+    def unknown_retention(self, reason):
+        self.gap(reason, restricted=True)
+        self.gap(RETENTION_UNVERIFIED, restricted=True)
+
     def put(self, name, raw):
         self.total += len(raw) - len(self.files.get(name, b''))
         check_capacity(len(self.files) + (name not in self.files), self.total)
@@ -282,8 +289,13 @@ class _Collection:
             if size:
                 sizes.setdefault(size, set()).add(digest)
         for name, raw in list(self.files.items()):
-            if matches(raw) or (name == BASELINE and any(matches(doc['content'].encode())
-                    for doc in json.loads(raw)['documents'].values())):
+            if name == BASELINE:
+                baseline = json.loads(raw)
+                embedded = [doc['content'] for doc in baseline['documents'].values()]
+                embedded.extend(baseline.get('adopted', {}).values())
+            else:
+                embedded = []
+            if matches(raw) or any(matches(text.encode()) for text in embedded):
                 self.omit(name)
                 self.gap('文档含有硬性保留期限的原件副本', restricted=True)
                 if name.startswith(ITEMS + '/'):
@@ -317,7 +329,10 @@ class _Collection:
         except FileNotFoundError:
             self.gap(label + '目录缺失')
         except (OSError, _Restricted):
-            self.gap(label + '目录不可安全访问', restricted=True)
+            if folder == ITEMS or folder == ITEMS + '/' + label:
+                self.unknown_retention(label + '目录不可安全访问')
+            else:
+                self.gap(label + '目录不可安全访问', restricted=True)
         return {}
 
     def publication_names(self, names, label):
@@ -428,7 +443,7 @@ class _Collection:
         prefix = 'evidence:' + folder + '/'
         selected = {v[len(prefix):] for v in self.grants if v.startswith(prefix)}
         if not selected:
-            self.gap(item + ' 原件未逐件授权', restricted=True)
+            self.unknown_retention(item + ' 原件未逐件授权')
             return
         index = folder + '/README.md'
         try:
@@ -436,28 +451,32 @@ class _Collection:
             text = raw.decode('utf-8')
             rows = _manifest(text)
         except _Restricted as error:
-            self.gap(f'{item}：{error}', restricted=True)
+            self.unknown_retention(f'{item}：{error}')
             return
         except (OSError, ValueError):
-            self.gap(item + ' 原件授权清单缺失或无效', restricted=True)
+            self.unknown_retention(item + ' 原件授权清单缺失或无效')
             return
         if selected - rows.keys():
-            self.gap(item + ' 指定原件未登记', restricted=True)
+            self.unknown_retention(item + ' 指定原件未登记')
         included = []
         for name, (expiry, digest, line) in rows.items():
             path = folder + '/' + name
             try:
                 if expiry != '长期':
-                    self.expiring[digest] = None
+                    size = None
                     if name in selected:
                         parent, _, leaf = path.rpartition('/')
                         try:
                             with _directory(self.root, parent) as directory:
                                 info = source._stat(directory, leaf)
                                 if source._regular(info):
-                                    self.expiring[digest] = info.st_size
+                                    size = info.st_size
                         except (OSError, ValueError):
                             pass
+                    if size is None or self.expiring.get(digest, size) != size:
+                        self.unknown_retention(item + ' 限期原件未获准核对或长度不可用')
+                    else:
+                        self.expiring[digest] = size
                     raise _Restricted('原件有硬性保留期限')
                 if name not in selected:
                     raise _Restricted('原件未逐件授权')
@@ -513,6 +532,8 @@ class _Collection:
             if leaf.casefold() == 'evidence':
                 if item and current == folder and leaf == 'evidence':
                     self.evidence(name, label)
+                elif item and current == folder:
+                    self.unknown_retention(label + ' 原件目录名称不规范')
                 else:
                     self.gap(label + ' 原件目录不在工作项授权范围', restricted=True)
             elif stat.S_ISDIR(mode):
@@ -606,6 +627,20 @@ class _Collection:
                 self.gap(item + ' 核心原件不全', block=item)
         self.shared_evidence(refs, requested is not None)
         if requested is not None and known - selected:
+            # 公共文件也可能含未选工作项的限期正文。只检查目录项是否存在，
+            # 不枚举未选项中的文件，不打开清单或原件，也不输出未选项名称。
+            for item in known - selected:
+                try:
+                    with _directory(self.root, ITEMS + '/' + item) as parent:
+                        try:
+                            source._stat(parent, 'evidence')
+                        except FileNotFoundError:
+                            continue
+                except (OSError, ValueError):
+                    self.unknown_retention('快速包无法核对未选工作项的原件目录')
+                else:
+                    self.unknown_retention('快速包未核对未选工作项的原件清单')
+                break
             # 项目入口或基线也可能混有未选工作项的历史，不改写受保护的原件。
             omitted = {s.encode() for s in known - selected}
             for name, raw in list(self.files.items()):

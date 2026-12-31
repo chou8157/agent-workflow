@@ -17,7 +17,7 @@ import task_context
 import upgrade_workflow
 import workspace_coverage as coverage
 from workspace_archive import read_archive, validate_path, rename_new as _rename_new
-from workspace_backup import capture, contents, protection
+from workspace_backup import capture, contents, protection, require_retention
 from workspace_incremental import compare, selected_files, validate_records
 from workspace_store import (ANCHOR, FLOW, ITEMS, MARKER, activation, activation_path, binding,
                              check_grants, checked,
@@ -365,6 +365,7 @@ def incremental(path, target, *, items=(), grants=(), apply=None, stopped=False,
             return dict(status='unchanged', added=[])
         if not retain:
             raise ValueError('导入前须授权保留保护点')
+        require_retention(local['report'])
         _check_source(current, local)
         expected = dict(current, **additions)
         if validate_records(expected):

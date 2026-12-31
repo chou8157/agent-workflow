@@ -429,3 +429,15 @@
 ### 2026-12-31 - beta.6 本地 Git 检查点
 
 以 `6ce6c0a` 为基线，纳入[边界评审](../../docs/plans/2.0.0-beta.6-review.md)、测试分组与服务隔离、CI、维护说明及[验证记录](work-items/W-20261231-beta6-development/validation-log.md)。暂存副本的源码及 2,677 项清单摘要均与开发验证一致，定向复验 148 项通过、38 项按开关跳过，114 文件组合包校验通过。保留 beta.1 的独立试用改动。下一阶段为 RC 前联合验收。
+
+### 2026-12-31 - 2.0.0 RC 前第二轮联合验收
+
+以 `bed020f` 完成[第二轮联合验收](work-items/W-20261231-rc-joint-round2/validation-log.md)。原七项反例通过。Python 3.10 普通回归 2,639 项通过，38 项真实服务按开关跳过。登记簿新旧会话、独立探索和双端真实交接均有本轮证据。新增 [#29](fix-backlog/BUG-29-retention-copy-without-manifest.md) 和 [#30](fix-backlog/BUG-30-delivery-predecessor-digest.md)，建议暂缓 RC。验收未调整产品和日常安装。
+
+### 2026-12-31 - beta.7 集中修复与本地复验
+
+完成 [#29、#30 修复](work-items/W-20261231-beta7-fixes/validation-log.md)。无法核实原件期限时停止复制，收口仍可独立记账。替代前和清回执前复核链内正文。新增 23 项在旧版 22 失败、1 通过，修复后全部通过。[组合包对照](work-items/W-20261231-beta7-fixes/progress/001-反例与组合包对照.md)包括原件访问、补备份、换用户目录续办和快速包成本。Python 3.10 联合回归 2,662 通过、38 服务专项跳过，Python 3.8 基础 1,570 通过。尚未提交或切换日常安装。
+
+### 2026-12-31 - beta.7 本地 Git 检查点
+
+以 `bed020f` 为基线，纳入[第二轮联合验收](work-items/W-20261231-rc-joint-round2/validation-log.md)和 [#29、#30 修复及验证](work-items/W-20261231-beta7-fixes/validation-log.md)。暂存副本的源码、2,700 项测试清单和组合包内容摘要与开发验证一致，工作空间恢复与交付测试 355 项通过。保留 beta.1 四份独立试用改动。下一步为第三轮 RC 前联合验收。

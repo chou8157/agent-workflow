@@ -122,8 +122,8 @@ def main(argv=None):
         result = execute(argv)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
-    except ArchiveLimit as exc:
-        result = dict(status='error', reason='archive_limit', message=str(exc))
+    except (ArchiveLimit, workspace_backup.RetentionUnverified) as exc:
+        result = dict(status='error', reason=exc.code, message=str(exc))
     except (ValueError, OSError, RuntimeError, KeyError, TypeError, AttributeError, OverflowError) as exc:
         message = str(exc) if type(exc) == ValueError else '文件、路径、权限或清单无效，请重新核对'
         result = dict(status='error', message=message)

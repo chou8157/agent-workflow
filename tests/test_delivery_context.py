@@ -955,3 +955,65 @@ def test_replacement_keeps_shared_approval_permissions(tmp_path):
     metadata.chmod(0o640)
     delivery_context.approve_artifact(tmp_path, 'a')
     assert metadata.stat().st_mode & 0o777 == 0o640
+
+
+@pytest.mark.parametrize('stop', [None, 'cleanup:receipt', 'b.json', 'c.json', 'receipt'])
+def test_bug30_predecessor_body_conflict_then_retry(tmp_path, published_abc, monkeypatch, stop):
+    root = published_abc
+    _v08_cli(tmp_path, 'supersede', 'a', 'b')
+    if stop:
+        _v08_cli(tmp_path, 'supersede', 'b', 'c', stop_before=stop, exit_code=-9)
+    body = root / 'a.md'
+    approved = body.read_bytes()
+    body.write_bytes(approved + b'!')
+    home = tmp_path / '另一端'
+    home.mkdir()
+    monkeypatch.setenv('HOME', str(home))
+    message = _v08_reject(tmp_path, 'supersede', 'b', 'c')
+    assert 'a' in message and '正文' in message
+    assert len(list(root.glob('.pending-*'))) == int(bool(stop))
+    body.write_bytes(approved)
+    _v08_cli(tmp_path, 'supersede', 'b', 'c')
+    assert not list(root.glob('.pending-*'))
+    assert not check_workflow.check_project(tmp_path)
+
+
+@pytest.mark.parametrize('changed', ['a', 'b', 'c'])
+def test_bug30_recheck_bodies_before_receipt_removal(tmp_path, published_abc, monkeypatch, changed):
+    delivery_context.supersede_artifact(tmp_path, 'a', 'b')
+    body = published_abc / (changed + '.md')
+    approved = body.read_bytes()
+    commit = delivery_context._commit_file
+
+    def change_after_last_write(path, *args, **kwargs):
+        commit(path, *args, **kwargs)
+        if path.name == 'c.json':
+            body.write_bytes(approved + b'!')
+
+    monkeypatch.setattr(delivery_context, '_commit_file', change_after_last_write)
+    with pytest.raises(ValueError, match='正文'):
+        delivery_context.supersede_artifact(tmp_path, 'b', 'c')
+    assert body.read_bytes() == approved + b'!'
+    assert len(list(published_abc.glob('.pending-*'))) == 1
+    body.write_bytes(approved)
+    _v08_cli(tmp_path, 'supersede', 'b', 'c')
+    assert not check_workflow.check_project(tmp_path)
+
+
+def test_bug30_ancestor_approval_and_unrelated_body(tmp_path, published_abc):
+    for key in 'de':
+        _phase3_draft(tmp_path, key, '# 合成报告 ' + key)
+        delivery_context.approve_artifact(tmp_path, key)
+        delivery_context.publish_artifact(tmp_path, key)
+    for old, new in [('a', 'b'), ('b', 'c')]:
+        delivery_context.supersede_artifact(tmp_path, old, new)
+    a = published_abc / 'a.json'
+    approved = a.read_bytes()
+    a.write_text(json.dumps(dict(json.loads(approved), approved_sha256='0' * 64)))
+    assert '审批' in _v08_reject(tmp_path, 'supersede', 'c', 'd')
+    a.write_bytes(approved)
+    e = published_abc / 'e.md'
+    e.write_bytes(b'unrelated')
+    _v08_cli(tmp_path, 'supersede', 'c', 'd')
+    assert e.read_bytes() == b'unrelated'
+    assert json.loads((published_abc / 'd.json').read_bytes())['supersedes'] == 'c'

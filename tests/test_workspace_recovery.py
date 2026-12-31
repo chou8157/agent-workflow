@@ -603,3 +603,171 @@ def test_inventory_is_local_and_missing_entry_does_not_signal_resume(root, tmp_p
     root.rename(tmp_path / 'offline')
     result = activate(path, root)
     assert result['local'] == result['context']['decision'] == 'entry_pending'
+
+
+LIMITED = b'simulated-raw-950abc\n'
+
+
+def limited_copy(root, item, expiry='2030-01-01'):
+    grant = evidence(item, {'proof.txt': LIMITED})
+    index = item / 'evidence/README.md'
+    index.write_text(index.read_text().replace('长期', expiry))
+    (root / store.FLOW / '00-core/preferences.md').write_bytes(b'# updated\n' + LIMITED)
+    return grant
+
+
+def test_bug29_closeout_preserves_snapshot_then_backup_only(root):
+    item = add(root)
+    store.configure(root, mode='on', authorize=True, retention='rotate', grants=FULL)
+    previous = Path(snapshots.backup(root)['path'])
+    original = previous.read_bytes()
+    grant = limited_copy(root, item)
+    result = finish(root)
+    assert result['recorded'] and result['backup']['status'] == 'failed'
+    assert result['backup']['reason'] == 'retention_unverified'
+    assert '期限' in result['backup']['coverage']['next']
+    assert len(snapshots.history(root)) == 1 and previous.read_bytes() == original
+    store.configure(root, revoke=True)
+    assert snapshots.backup(root)['status'] == 'unauthorized'
+    store.configure(root, mode='on', authorize=True, retention='rotate', grants=[*FULL, grant])
+    # 原文混在必需文件时无法生成完整快照。用户另行核对并移除混入正文后，仅补备份。
+    with pytest.raises(ValueError, match='preferences.md'):
+        snapshots.backup(root)
+    (root / store.FLOW / '00-core/preferences.md').write_text('# 已核对')
+    backup = snapshots.backup(root)
+    files, _ = workspace_archive.read_archive(Path(backup['path']))
+    assert all(LIMITED not in raw for raw in files.values())
+    assert len(task_context.read_state(item)['activity_records']) == 1
+    assert snapshots.backup(root)['status'] == 'unchanged'
+
+
+@pytest.mark.parametrize('mode', ['backup', 'full', 'quick', 'other'])
+def test_bug29_unread_manifest_stops_copy_without_open(root, tmp_path, monkeypatch, mode):
+    import workspace_assets as assets
+    item = add(root)
+    add(root, 'W-other')
+    limited_copy(root, item, '2020-01-01')
+    store.configure(root, mode='on', authorize=True, retention='rotate', grants=FULL)
+    read = assets._read
+
+    def guarded(root, name, *args, **kwargs):
+        assert '/evidence/' not in name
+        if mode == 'other':
+            assert '/W-one/' not in name
+        return read(root, name, *args, **kwargs)
+
+    monkeypatch.setattr(assets, '_read', guarded)
+    output = tmp_path / 'manual.awpack'
+    if mode == 'backup':
+        with pytest.raises(ValueError, match='期限'):
+            snapshots.backup(root)
+        assert not snapshots.history(root)
+    else:
+        (root / 'approved.md').write_bytes(b'# note\n' + LIMITED)
+        items = {'quick': ['W-one'], 'other': ['W-other']}.get(mode)
+        with pytest.raises(ValueError, match='期限'):
+            exported(root, output, grants=FULL, items=items, external=['approved.md'])
+        assert not output.exists()
+
+
+def test_bug29_import_target_needs_its_own_retention_check(root, tmp_path):
+    item = add(root)
+    other = add(root, 'W-other')
+    package = exported(root, tmp_path / 'full')
+    other.rename(tmp_path / 'offline')
+    grant = limited_copy(root, item)
+
+    def apply(grants):
+        options = dict(items=['W-other'], grants=grants)
+        plan = restore.incremental(package, root, **options)
+        return restore.incremental(package, root, **options, apply=plan['plan'], stopped=True, trust=True, retain=True)
+
+    with pytest.raises(ValueError, match='期限'):
+        apply([])
+    assert not other.exists() and not list(store.storage(root).rglob('protect-*.awpack'))
+    with pytest.raises(ValueError, match='preferences.md'):
+        apply([grant])
+    assert not other.exists()
+    (root / store.FLOW / '00-core/preferences.md').write_text('# 已核对')
+    result = apply([grant])
+    files, _ = workspace_archive.read_archive(Path(result['protection']['path']))
+    assert other.is_dir() and all(LIMITED not in raw for raw in files.values())
+
+
+@pytest.mark.parametrize('damage', ['missing', 'invalid', 'unknown_size', 'mixed'])
+def test_bug29_unverifiable_manifest_or_length(root, tmp_path, damage):
+    item = add(root)
+    grant = limited_copy(root, item)
+    index = item / 'evidence/README.md'
+    if damage == 'missing':
+        index.rename(tmp_path / 'offline')
+    elif damage == 'invalid':
+        index.write_text('没有有效的清单')
+    elif damage == 'unknown_size':
+        index.with_name('proof.txt').rename(tmp_path / 'offline')
+    else:
+        grant = evidence(item, {'ok.md': b'public', 'proof.txt': LIMITED})
+        index.write_text(index.read_text().replace('| proof.txt | 合成授权 | 复核 | 长期',
+                                                   '| proof.txt | 合成授权 | 复核 | 2030-01-01'))
+    with pytest.raises(ValueError, match='期限'):
+        exported(root, tmp_path / 'blocked', grants=[grant])
+    assert not (tmp_path / 'blocked').exists()
+
+
+@pytest.mark.parametrize('section', ['documents', 'adopted'])
+def test_bug29_embedded_baseline_requires_check_even_without_live_copy(root, tmp_path, section):
+    import document_baseline
+    item = add(root)
+    grant = limited_copy(root, item)
+    (root / store.FLOW / '00-core/preferences.md').write_text('# 已核对')
+    baseline = root / document_baseline.BASELINE_FILE
+    text = '# 旧版\n' + LIMITED.decode()
+    data = {'schema_version': 2, 'documents': {}}
+    if section == 'documents':
+        data['documents']['AGENTS.md'] = document_baseline._entry('AGENTS.md', 'AGENTS.md', '根入口', text)
+    else:
+        data['adopted'] = {'workflow-upgrade': text}
+    baseline.write_text(json.dumps(data))
+    output = tmp_path / 'manual'
+    with pytest.raises(ValueError, match='期限'):
+        exported(root, output, grants=FULL)
+    assert not output.exists()
+    exported(root, output, grants=[*FULL, grant])
+    files, meta = workspace_archive.read_archive(output)
+    assert document_baseline.BASELINE_FILE not in files
+    assert any('原件副本' in gap for gap in meta['report']['restricted_gaps'])
+    assert baseline.read_text() == json.dumps(data)
+
+
+def test_bug29_changed_after_preview_and_cli_retry(root, tmp_path, capsys):
+    item = add(root)
+    store.configure(root, mode='on', authorize=True, retention='keep')
+    output = tmp_path / 'manual'
+    plan = snapshots.export(root, output)
+    limited_copy(root, item)
+    with pytest.raises(ValueError, match='期限'):
+        snapshots.export(root, output, apply=plan['plan'], stopped=True, retain=True)
+    assert not output.exists()
+    capsys.readouterr()
+    assert workspace.main(['backup', str(root)]) == 1
+    error = json.loads(capsys.readouterr().err)
+    assert error['reason'] == 'retention_unverified' and '期限' in error['message']
+    assert 'proof.txt' not in str(error) and '950abc' not in str(error)
+
+
+def test_bug29_unreadable_evidence_appears_during_publication(root, tmp_path, monkeypatch):
+    item = add(root)
+    # 预览时没有清单，普通文档中的合成正文尚未标为限期。
+    (root / store.FLOW / '00-core/preferences.md').write_bytes(LIMITED)
+    original = workspace_archive.write_archive
+
+    def add_manifest(*args, **kwargs):
+        original(*args, **kwargs)
+        evidence(item, {'proof.txt': LIMITED})
+        index = item / 'evidence/README.md'
+        index.write_text(index.read_text().replace('长期', '2030-01-01'))
+
+    monkeypatch.setattr(workspace_archive, 'write_archive', add_manifest)
+    with pytest.raises(ValueError, match='变化'):
+        exported(root, tmp_path / 'manual')
+    assert not (tmp_path / 'manual').exists() and not list(tmp_path.glob('.aw-pack-*'))

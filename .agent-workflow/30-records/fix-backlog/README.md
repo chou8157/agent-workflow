@@ -1,5 +1,9 @@
 # 遗留问题公共看板
 
+2026-12-31 [beta.7 集中修复](../work-items/W-20261231-beta7-fixes/validation-log.md)完成 #29 和 #30 的本地复验。共 32 条，13 条已随版本发布，19 条已验证待发布。
+
+2026-12-31 [第二轮联合验收](../work-items/W-20261231-rc-joint-round2/validation-log.md)新增 #29、#30。发现时共有 32 条，13 条已随版本发布，17 条已验证待发布，2 条待认领。定级为验收建议。
+
 2026-12-31 [beta.5 集中修复](../work-items/W-20261231-beta5-fixes/work-item.md)完成 #22 至 #28 的专项复验。共 30 条，13 条已随版本发布，17 条已验证待发布。下方保留原始快照。
 
 2026-12-31 [RC 前联合验收](../work-items/W-20261231-rc-joint/validation-log.md)新增 #22 至 #28。当前共 **30 条**，13 条已随版本发布，10 条已验证待发布，7 条待认领。定级为验收建议，未排期。
@@ -60,6 +64,8 @@
 | #26 | 收口待恢复时关联反馈可以回访结案 | 必须修 | 已验证 | 2.0.0-beta.2（`755dcef`） | — | [BUG-26](BUG-26-followup-pending-closeout.md) | `W-20261231-beta5-fixes` | [beta.5 复验](../work-items/W-20261231-beta5-fixes/validation-log.md) | 关联工作项收口未完成时回访被拒绝，保持待核实。恢复后待回访，活动未重复。 |
 | #27 | 合并反馈后按原月查询遗漏当前去向 | 值得修 | 已验证 | 2.0.0-beta.2（`755dcef`） | — | [BUG-27](BUG-27-followup-merge-month.md) | `W-20261231-beta5-fixes` | [beta.5 复验](../work-items/W-20261231-beta5-fixes/validation-log.md) | 按原始事件月追踪最终关联。旧反馈有无原去向均返回当前 PF-002，旧号仍可查。 |
 | #28 | 无版本块的重制包可带错版入口通过验包 | 值得修 | 已验证 | 2.0.0-beta.2（`755dcef`） | — | [BUG-28](BUG-28-legacy-package-version-check.md) | `W-20261231-beta5-fixes` | [beta.5 复验](../work-items/W-20261231-beta5-fixes/validation-log.md) | 同版历史入口按已知摘要识别。错版重制包拒绝，六份历史包均通过隔离验包和更新回退。 |
+| #29 | 缺少原件清单授权时限期正文副本仍可入包 | 必须修 | 已验证 | 2.0.0-beta.2（`bed020f`） | — | [BUG-29](BUG-29-retention-copy-without-manifest.md) | `W-20261231-beta7-fixes` | [beta.7 复验](../work-items/W-20261231-beta7-fixes/validation-log.md) | 期限无法核实时暂停复制，保留只读预览与已保存活动。 |
+| #30 | 替代续办未核对前序已发布正文摘要 | 必须修 | 已验证 | 2.0.0-beta.2（`bed020f`） | — | [BUG-30](BUG-30-delivery-predecessor-digest.md) | `W-20261231-beta7-fixes` | [beta.7 复验](../work-items/W-20261231-beta7-fixes/validation-log.md) | 写入和清除回执前核对整条链，异常时保留待办与人工原文。 |
 
 ## 看板使用规则
 

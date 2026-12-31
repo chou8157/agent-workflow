@@ -60,6 +60,10 @@ def backup_after_save(project):
     except Exception as error:
         from workspace_coverage import skipped
         scope = skipped('failed')
+        if getattr(error, 'code', None) == 'retention_unverified':
+            scope['next'] = str(error) + '，勿重记活动。'
+            print('本地已保存。' + scope['summary'] + scope['next'], file=sys.stderr)
+            return dict(status='failed', reason=error.code, coverage=scope)
         if getattr(error, 'code', None) == 'archive_limit':
             print(f'本地已保存，最新变化未备份。{error}。请检查 history 和归档范围，勿重记活动。', file=sys.stderr)
             return dict(status='failed', reason='archive_limit', message=str(error), covered=False, coverage=scope)

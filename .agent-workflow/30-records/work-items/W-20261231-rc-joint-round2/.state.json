@@ -1,0 +1,28 @@
+{
+  "id": "W-20261231-rc-joint-round2",
+  "title": "2.0.0 RC 前第二轮联合验收",
+  "type": "任务",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2026-12-31T21:26:48+08:00",
+  "updated_at": "2026-12-31T22:05:48+08:00",
+  "completed_at": "2026-12-31T22:05:48+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "closeout-rc-joint-round2-20261231-01",
+      "date": "2026-12-31",
+      "status": "completed",
+      "summary": "完成 bed020f 第二轮 RC 前联合验收，原七项反例通过。新增限期正文副本和交付前序正文问题，已登记 #29 和 #30，建议暂缓 RC。",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261231-rc-joint-round2/progress/closeout-d83571477288c3ad.md",
+          "line_start": 1,
+          "line_end": 7,
+          "sha256": "7f59755756a937504ce8abf290977a7e03012d04010677ce961e6b8bb785234f"
+        }
+      ]
+    }
+  ]
+}

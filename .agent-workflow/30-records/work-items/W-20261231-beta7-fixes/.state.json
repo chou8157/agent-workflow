@@ -1,0 +1,42 @@
+{
+  "id": "W-20261231-beta7-fixes",
+  "title": "2.0.0 beta.7 集中修复",
+  "type": "任务",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2026-12-31T22:16:40+08:00",
+  "updated_at": "2026-12-31T22:54:37+08:00",
+  "completed_at": "2026-12-31T22:42:27+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "closeout-beta7-fixes-20261231-01",
+      "date": "2026-12-31",
+      "status": "completed",
+      "summary": "完成 beta.7 集中修复。限期副本和交付前序正文两项本地复验通过。保留独立试用，待固定新候选后复验 RC。",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261231-beta7-fixes/progress/closeout-8784ad0b7925d4b4.md",
+          "line_start": 1,
+          "line_end": 7,
+          "sha256": "5c7daa96a6c19713642356b5a094ead47bc1057459adeb4d01bc200169d0c2e4"
+        }
+      ]
+    },
+    {
+      "id": "closeout-beta7-checkpoint-20261231-01",
+      "date": "2026-12-31",
+      "status": "completed",
+      "summary": "完成 beta.7 本地检查点前复核。纳入第二轮联合验收、限期副本和交付替代链修复，排除 beta.1 独立试用记录。下一步为第三轮 RC 前联合验收。",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261231-beta7-fixes/progress/closeout-0fff30659a272d71.md",
+          "line_start": 1,
+          "line_end": 7,
+          "sha256": "dfb250880dda003e2db589250174b545a8a2b34550e58147acb3720b42b8f767"
+        }
+      ]
+    }
+  ]
+}
