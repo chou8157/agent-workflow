@@ -18,7 +18,7 @@ DAY = "2026-12-22"
 SUMMARY = "订单金额核验通过"
 
 
-def _run(project, *args):
+def _process(project, *args):
     # 不继承调用方的 Git 工作树、索引、用户配置或登记簿路径。
     home = project.parent / "home"
     env = {
@@ -29,8 +29,12 @@ def _run(project, *args):
     }
     if (home / 'enable-registration').exists():
         env.pop('AGENT_WORKFLOW_AUTO_REGISTER')
-    result = subprocess.run(args, cwd=project, env=env, capture_output=True,
-                            encoding="utf-8", timeout=30)
+    return subprocess.run(args, cwd=project, env=env, capture_output=True,
+                          encoding="utf-8", timeout=30)
+
+
+def _run(project, *args):
+    result = _process(project, *args)
     assert result.returncode == 0, (args, result.stdout, result.stderr)
     return result.stdout
 
@@ -59,9 +63,13 @@ def project(tmp_path):
     return root
 
 
-def _finalize(project):
-    output = _run(project, sys.executable, "-B", SCRIPTS / "finalize_context.py", project,
-                  ITEM, "--summary", SUMMARY, "--test", "核对订单合计为 5")
+def _finalize_args(project, *extra):
+    return (sys.executable, "-B", SCRIPTS / "finalize_context.py", project,
+            ITEM, "--summary", SUMMARY, "--test", "核对订单合计为 5", *extra)
+
+
+def _finalize(project, *extra):
+    output = _run(project, *_finalize_args(project, *extra))
     return Path(json.loads(output)["path"])
 
 
@@ -112,15 +120,20 @@ def test_replay_after_finalize_before_record(project):
 
 
 def test_same_summary_after_business_change_counts_twice(project):
-    first = _record_and_report(project, _finalize(project))
+    evidence = _finalize(project)
+    first = _record_and_report(project, evidence)
     assert len(first) == 1
-    # 同一天、同一路径、相同 Git 状态和摘要，只有订单内容变了。
+    # 同一天、同一路径、相同 Git 状态和摘要。仅凭文件内容变化无法证明执行过第二次。
     _check_order(project, "1\n4\n")
-    second = _record_and_report(project, _finalize(project))
+    _assert_requires_review(project, evidence, first)
+    # 保留原有两条独立活动的断言，并把真实复做依据交给旧命令。
+    redo = ('--test', '复核新订单 1 + 4 = 5')
+    second = _record_and_report(project, _finalize(project, *redo))
     assert len(second) == 2
     assert second[0] == first[0]
     assert second[1]["id"] != first[0]["id"]
     assert second[1]["evidence_refs"] != first[0]["evidence_refs"]
+    assert _record_and_report(project, _finalize(project, *redo)) == second
 
 
 @pytest.mark.parametrize('auto_register', [True, False])
@@ -136,3 +149,74 @@ def test_first_registration_and_null_activity_list(project, auto_register):
     for _ in range(3):
         assert len(_record_and_report(project, _finalize(project))) == 1
     assert len(list(first.parent.glob('finalize-*.md'))) == 1
+
+
+def _item_files(project):
+    return {p.relative_to(project): (p.read_bytes(), p.stat().st_mtime_ns)
+            for p in (project / ITEM_PATH).rglob('*') if p.is_file()}
+
+
+def _assert_requires_review(project, evidence, original):
+    before = _item_files(project)
+    output = _process(project, *_finalize_args(project))
+    if output.returncode == 0:
+        # 修复前按实际返回路径继续记活动，直接复现活动与报告同时多计。
+        assert _record_and_report(project, Path(json.loads(output.stdout)['path'])) == original
+    assert output.returncode == 1 and not output.stdout
+    assert '原凭据' in output.stderr and evidence.name in output.stderr
+    assert _item_files(project) == before
+
+
+@pytest.mark.parametrize('change', ['plain', 'newline', 'staged', 'tracked', 'commit', 'already-dirty', 'intervening'])
+def test_bug14_retry_after_unrelated_git_change(project, change):
+    unrelated = project / ('无关\n文件.txt' if change == 'newline' else 'other.txt')
+    if change == 'already-dirty':
+        _run(project, 'git', 'add', '--', 'order.txt')
+        _run(project, 'git', '-c', 'user.name=fixture', '-c', 'user.email=test@example.invalid',
+             'commit', '-qm', '订单已提交')
+        unrelated.write_text('与订单无关的旧草稿')
+    if change == 'tracked':
+        unrelated.write_text('原内容')
+        _run(project, 'git', 'add', '--', unrelated)
+        _run(project, 'git', '-c', 'user.name=fixture', '-c', 'user.email=test@example.invalid',
+             'commit', '-qm', '无关文件基线')
+    evidence = _finalize(project)
+    original = _record_and_report(project, evidence)
+    assert len(original) == 1
+    if change == 'intervening':
+        manual = project / ITEM_PATH / 'progress/manual.md'
+        manual.write_text(f'# 另一次工作\n- 摘要：{SUMMARY}\n')
+        original = _record_and_report(project, manual)
+        assert len(original) == 2
+    unrelated.write_text('用户修改')
+    if change in ('staged', 'commit'):
+        _run(project, 'git', 'add', '--', unrelated)
+    if change == 'commit':
+        _run(project, 'git', '-c', 'user.name=fixture', '-c', 'user.email=test@example.invalid',
+             'commit', '-qm', '其他工作')
+    before = _item_files(project)
+    for _ in range(2):
+        _assert_requires_review(project, evidence, original)
+        assert _record_and_report(project, evidence) == original
+        assert unrelated.read_text() == '用户修改'
+        assert _item_files(project) == before
+
+
+@pytest.mark.parametrize('damage', ['missing', 'replaced', 'edited', 'bad-list'])
+def test_bug14_unverifiable_history_stops_before_write(project, damage):
+    evidence = _finalize(project)
+    _record_and_report(project, evidence)
+    if damage == 'missing':
+        evidence.rename(project.parent / 'moved.md')
+    elif damage == 'replaced':
+        evidence.write_text('保留用户原文')
+    elif damage == 'edited':
+        evidence.write_text(evidence.read_text().replace(SUMMARY, '另有结论'))
+    else:
+        state = project / ITEM_PATH / '.state.json'
+        state.write_text(json.dumps(dict(json.loads(state.read_bytes()), activity_records=42)))
+    before = _item_files(project)
+    output = _process(project, *_finalize_args(project))
+    assert output.returncode == 1 and not output.stdout and 'Traceback' not in output.stderr
+    assert ('活动列表' if damage == 'bad-list' else evidence.name) in output.stderr
+    assert _item_files(project) == before

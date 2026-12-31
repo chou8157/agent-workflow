@@ -332,11 +332,9 @@ def _preflight(root):
         raise FinalizeRefusal(f"工作项 {root.name} 状态无效：{error}，请先执行只读迁移检查") from error
 
 
-def _paired_evidence(project, item):
-    """仅回看最后一条直接引用本项收口记录且摘要可核对的活动。"""
-    state = task_context.read_state(item) or {}
-    records = state.get('activity_records') or []
-    if not isinstance(records, list) or not records or not isinstance(records[-1], dict):
+def _paired_evidence(project, item, records):
+    """仅最后一条直接引用且摘要可核对的活动可从快照中扣除。"""
+    if not records or not isinstance(records[-1], dict):
         return None
     refs = records[-1].get('evidence_refs')
     if not isinstance(refs, list) or len(refs) != 1 or not isinstance(refs[0], dict):
@@ -376,15 +374,46 @@ def _central_anchor(project):
     return None
 
 
+def _legacy_references(project, progress, records, summary):
+    """仅比对本项的分步进展名，不沿历史引用打开文件。"""
+    referenced, unresolved = set(), set()
+    directory = progress.relative_to(project)
+    for record in records:
+        refs = record.get('evidence_refs') if isinstance(record, dict) else None
+        if not isinstance(refs, list):
+            continue
+        for ref in refs:
+            value = ref.get('path') if isinstance(ref, dict) else None
+            if not isinstance(value, str):
+                continue
+            path = Path(value)
+            if path.parent != directory or not re.fullmatch(r'finalize-[0-9a-f]{16}\.md', path.name):
+                continue
+            referenced.add(path.name)
+            # 凭据遗失时同摘要只用于提示核对，绝不据此认定重放或合并活动。
+            if record.get('summary') == summary:
+                unresolved.add(path.name)
+    return referenced, unresolved
+
+
 def _legacy_target(project, item, payload):
     progress = item / 'progress'
     request = fingerprint_for(payload)
     snapshot = workspace_snapshot(project, progress, paired=True)
-    paired = _paired_evidence(project, item)
+    records = (task_context.read_state(item) or {}).get('activity_records')
+    if records is None:
+        records = []
+    if not isinstance(records, list):
+        raise FinalizeRefusal('活动列表异常，请核对工作项状态和原凭据')
+    paired = _paired_evidence(project, item, records)
+    referenced, unresolved = _legacy_references(project, progress, records, payload['summary'])
+    uncertain = None
     old_snapshot = None
     before_registration = {}
     for previous in sorted(progress.glob('finalize-*.md')):
         info = replay_info(previous)
+        if info:
+            unresolved.discard(previous.name)
         if not info or info[0] != request:
             continue
         if info[1] == 'pending':
@@ -408,6 +437,12 @@ def _legacy_target(project, item, payload):
                 old_snapshot = workspace_snapshot(project, progress)
             if info[1] == old_snapshot:
                 return previous, None
+        # 相同请求已经记账，但工作区与原快照不再一致。先查完其他可直接重放的记录。
+        if previous.name in referenced:
+            uncertain = previous
+    if uncertain is not None:
+        raise FinalizeRefusal(f'无法区分重试与独立复做，请核对原凭据 {uncertain.name} 和已有活动。'
+                              '重试沿用原 record 参数，独立复做请提供新的核验依据或使用新的 closeout 操作标识')
     files = changed_files(project)
     key = fingerprint_for(dict(payload, files=files))
     marker = progress / f'finalize-{key}.md'
@@ -418,6 +453,8 @@ def _legacy_target(project, item, payload):
         old = progress / ('finalize-' + fingerprint_for(dict(payload, files=legacy)) + '.md')
         if old.exists() and replay_info(old) is None:
             return old, None
+    if unresolved:
+        raise FinalizeRefusal(f'原凭据缺失或无法识别，请核对 {min(unresolved)} 和已有活动后再收口')
     if marker.exists():
         key = fingerprint_for(dict(payload, files=files, snapshot=snapshot))
     return key, files

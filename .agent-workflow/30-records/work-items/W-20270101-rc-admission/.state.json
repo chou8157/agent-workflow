@@ -1,0 +1,28 @@
+{
+  "id": "W-20270101-rc-admission",
+  "title": "2.0.0 RC 准入联合验收",
+  "type": "任务",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2027-01-01T01:20:58+08:00",
+  "updated_at": "2027-01-01T01:44:27+08:00",
+  "completed_at": "2027-01-01T01:44:27+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "closeout-rc-admission-20270101-01",
+      "date": "2027-01-01",
+      "status": "completed",
+      "summary": "完成 7e8a888 的 RC 准入联合验收。#31、#32 通过，V07 旧命令整组重试仍会重复记账，重开 #14，暂缓 RC。",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20270101-rc-admission/progress/closeout-756ec1ce38fb3ce4.md",
+          "line_start": 1,
+          "line_end": 7,
+          "sha256": "87a000ca69d1c83390a4ca289329d9d8f4ac3e42a07a4e8c50e8afb023b16373"
+        }
+      ]
+    }
+  ]
+}

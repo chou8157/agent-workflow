@@ -1,0 +1,28 @@
+{
+  "id": "W-20270101-fix-14-replay",
+  "title": "修复旧组合重试重复记账 #14",
+  "type": "缺陷",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2027-01-01T02:02:42+08:00",
+  "updated_at": "2027-01-01T02:24:10+08:00",
+  "completed_at": "2027-01-01T02:24:10+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "closeout-fix14-replay-20270101-01",
+      "date": "2027-01-01",
+      "status": "completed",
+      "summary": "完成 #14 旧组合重复记账修复和本地验证。无法确认重放时先核对原凭据，独立复做另计。新候选仍待准入。",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20270101-fix-14-replay/progress/closeout-ee868b3624c18705.md",
+          "line_start": 1,
+          "line_end": 7,
+          "sha256": "cc56804bd710d18c074183c46b48056592ea897c2dc3559d594bea5a6914f328"
+        }
+      ]
+    }
+  ]
+}

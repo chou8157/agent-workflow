@@ -1,5 +1,9 @@
 # 遗留问题公共看板
 
+2027-01-01 [#14 重新验证](../work-items/W-20270101-fix-14-replay/validation-log.md)通过。共 34 条，13 条已随版本发布，21 条已验证待发布。
+
+2027-01-01 [RC 准入复验](../work-items/W-20270101-rc-admission/progress/002-旧组合重试与回退.md)重开 #14 的旧组合重试场景。共 34 条，13 条已随版本发布，20 条已验证待发布，1 条待认领。固定标识的组合收口复验通过。
+
 2027-01-01 [beta.8 集中修复](../work-items/W-20270101-beta8-fixes/validation-log.md)完成 #31 和 #32 本地复验。共 34 条，13 条已随版本发布，21 条已验证待发布。
 
 2026-12-31 [第三轮联合验收](../work-items/W-20261231-rc-joint-round3/validation-log.md)新增 #31、#32。共 34 条，13 条已随版本发布，19 条已验证待发布，2 条待认领。定级为验收建议。
@@ -53,7 +57,7 @@
 | #11 | 收口遇到可预期的输入错误时输出 Python 调用栈 | 顺手修 | 已验证 | 1.4.0-beta.2 | — | [BUG-11](BUG-11-finalize-entry-traceback.md) | `W-20261222-2-0-0-write-safety` | [阶段 1 隔离验证](../work-items/W-20261222-2-0-0-write-safety/validation-log.md#v07-收口)、[实测](BUG-11-finalize-entry-traceback.md#验证记录) | 保持退出码 1 和成功输出格式。 |
 | #12 | 登记簿 CLI 参数帮助不足，人读输出难以区分登记结果 | 顺手修 | 已随版本发布 | 1.4.0-beta.2 | 1.4.0-beta.3（预发布） | [BUG-12](BUG-12-cli-output-conformance.md) | `W-20261215-global-registry-evolution` | [修复验证](BUG-12-cli-output-conformance.md#验证记录) | 限登记簿，保留 JSON 协议与前置参数用法。 |
 | #13 | 审批后手改正文仍可沿用原审批发布 | 必须修 | 已验证 | 1.4.0-beta.2 | — | [BUG-13](BUG-13-approval-content-binding.md) | `W-20261222-2-0-0-write-safety` | [阶段 1 隔离验证](../work-items/W-20261222-2-0-0-write-safety/validation-log.md#v08-交付)、[实测](BUG-13-approval-content-binding.md#验证记录) | 与 #4 分开，明确历史审批缺少正文摘要时的处理。 |
-| #14 | 收口和记活动整组重试会重复计入汇总 | 值得修 | 已验证 | 1.4.0-beta.2 | — | [BUG-14](BUG-14-closeout-activity-replay.md) | `W-20261222-2-0-0-trial-a` | [阶段 2 隔离验证](../work-items/W-20261222-2-0-0-trial-a/validation-log.md#v07-收口与活动重试)、[实测](BUG-14-closeout-activity-replay.md#验证记录) | 区分同一次操作重试和真实的后续工作。 |
+| #14 | 收口和记活动整组重试会重复计入汇总 | 值得修 | 已验证 | 1.4.0-beta.2 | — | [BUG-14](BUG-14-closeout-activity-replay.md) | `W-20270101-fix-14-replay` | [修复复验](../work-items/W-20270101-fix-14-replay/validation-log.md) | [原准入反例](../work-items/W-20270101-rc-admission/progress/002-旧组合重试与回退.md)已复验，待发布。 |
 | #15 | 收口覆盖 Markdown 围栏中的用户示例 | 必须修 | 已验证 | 1.4.0-beta.2 | — | [BUG-15](BUG-15-finalize-overwrites-example.md) | `W-20261222-2-0-0-write-safety` | [阶段 1 隔离验证](../work-items/W-20261222-2-0-0-write-safety/validation-log.md#v07-收口)、[实测](BUG-15-finalize-overwrites-example.md#验证记录) | 只更新明确受管的摘要位置。 |
 | #16 | 登记簿迁回曾用路径时 last_seen 未更新 | 值得修 | 已随版本发布 | 1.4.0-beta.2 | 1.4.0-beta.3（预发布） | [BUG-16](BUG-16-path-history-last-seen.md) | `W-20261215-global-registry-evolution` | [修复验证](BUG-16-path-history-last-seen.md#验证记录) | 核对历史时间，保持身份和当前路径正确。 |
 | #17 | 批准或发布写入中断后交付元数据损坏，原 ID 无法直接重试 | 值得修 | 已验证 | 1.4.0-beta.2 | — | [BUG-17](BUG-17-delivery-partial-write.md) | `W-20261222-2-0-0-write-safety` | [阶段 1 隔离验证](../work-items/W-20261222-2-0-0-write-safety/validation-log.md#v08-交付)、[实测](BUG-17-delivery-partial-write.md#验证记录) | 与 #9 分开，写入协议变更须单独评估。 |

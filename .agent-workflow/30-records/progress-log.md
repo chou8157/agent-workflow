@@ -457,3 +457,11 @@
 ### 2027-01-01 - beta.8 本地 Git 检查点
 
 以 `5c2de28` 为基线，纳入[第三轮验收](work-items/W-20261231-rc-joint-round3/validation-log.md)、[收敛评审](../../docs/plans/2.0.0-rc-convergence-review.md)及 [beta.8 修复与复核](work-items/W-20270101-beta8-fixes/validation-log.md)。隔离副本 941 项通过，源码、测试清单及包内容摘要与开发验证一致。排除 beta.1 四份独立试用改动。下一步为新候选准入验收。
+
+### 2027-01-01 - RC 准入联合验收
+
+[候选 `7e8a888` 验收](work-items/W-20270101-rc-admission/validation-log.md)完成。Python 3.10 通过 2,796 项，38 项真实服务专项按范围跳过。Python 3.8 通过 1,704 项。独立审查、登记簿门槛和手动双端交接通过。上一轮四组失败已通过。V07 旧组合重试多计，沿用 #14 重开待认领，暂缓进入 RC。未提交或发布。
+
+### 2027-01-01 - 旧组合重试重复记账修复
+
+完成 [#14 修复与复验](work-items/W-20270101-fix-14-replay/validation-log.md)。两版 Python 各通过 17 项专项。包外验证旧版落盘后丢响应、换目录重试和独立复做。确认身份前不写新进展。保留 beta.1 日常试用，下一步核对验收清单并重新准入。
