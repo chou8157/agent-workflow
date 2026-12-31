@@ -513,3 +513,13 @@ def test_global_registry_package_real_project_copy_and_update_rollback(package, 
     release_update.rollback(installation, updated["transaction"], rollback["expected_current"], writers_stopped=True)
     assert release.verify(installed) == manifest
     assert command("query", "show", identity)["data"]["item"]["membership"]
+
+
+def test_installed_guides_require_separate_permission_read_before_business_data(package):
+    # 只锁定组合包内两层入口的指引。宿主是否遵守仍要复查真实调用和返回。
+    for name in ('SKILL.md', 'references/local-workflow.md', 'references/use-mode.md'):
+        text = (package / name).read_text(encoding='utf-8')
+        assert '单独读取' in text and '权限' in text and '并行' in text, name
+    guide = (package / 'references/use-mode.md').read_text(encoding='utf-8')
+    assert guide.index('单独读取') < guide.index('业务原件')
+    assert '上轮' in guide and '撤权' in guide

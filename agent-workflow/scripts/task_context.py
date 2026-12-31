@@ -169,13 +169,17 @@ def item_write(project, item, *, recover=False, timeout=5.0, completing=False, c
     """先锁工作流目录，再锁目标。完成时独占至提交，避免盘点后新增或重开子项。"""
     with _workflow_write(project, exclusive=completing, timeout=timeout):
         require_local_directory(item)
+        path = state_path(item)
         # 目录独占期间所有工作项写入已暂停。在创建本项锁前盘点一次，拒绝不留新锁。
         if completing:
             require_completion_ready(item, completion_record)
-        with state_lock(state_path(item), timeout=timeout):
+        elif not recover and not os.path.lexists(state_lock_path(path)) and not path.is_symlink():
+            read_state(item)  # 新检出尚无锁文件，先拒绝损坏的状态，取锁后仍须复核。
+        with state_lock(path, timeout=timeout):
             if not recover:
                 require_idle_item(item)
-            yield
+            # 普通写入（含独立 record）在锁内核对原件。续办由收口预检核对中断现场。
+            yield None if recover else read_state(item)
 
 
 @contextmanager
@@ -267,18 +271,31 @@ def validate_state(state: dict[str, object], expected_id: str | None = None) -> 
         raise ValueError("非 completed 状态不应填写 completed_at")
 
 
-def read_state(item_path: Path) -> dict[str, object] | None:
-    path = state_path(item_path)
-    if not path.is_file():
-        return None
+class DuplicateStateKey(ValueError):
+    """状态原件的同一 JSON 对象内出现重复键。"""
+
+
+def parse_state(item_path: Path, raw: bytes) -> dict[str, object]:
+    """校验已读取的原件，交接时直接使用计算快照的同一份字节。"""
+    def unique_object(pairs):
+        obj = dict(pairs)
+        if len(obj) != len(pairs):
+            raise DuplicateStateKey(f'{item_path.name}/{STATE_FILENAME} 含重复键，请核对原件。')
+        return obj
+
     try:
-        state = json.loads(path.read_text(encoding="utf-8"))
+        state = json.loads(raw.decode('utf-8'), object_pairs_hook=unique_object)
     except json.JSONDecodeError as error:
-        raise ValueError(f"状态文件不是有效 JSON：{path}：{error}") from error
+        raise ValueError(f"状态文件不是有效 JSON：{state_path(item_path)}：{error}") from error
     if not isinstance(state, dict):
-        raise ValueError(f"状态文件必须是 JSON 对象：{path}")
+        raise ValueError(f"状态文件必须是 JSON 对象：{state_path(item_path)}")
     validate_state(state, item_path.name)
     return state
+
+
+def read_state(item_path: Path) -> dict[str, object] | None:
+    path = state_path(item_path)
+    return parse_state(item_path, path.read_bytes()) if path.is_file() else None
 
 
 def copy_template_tree(source: Path, destination: Path, replacements: dict[str, str]) -> None:
@@ -332,8 +349,10 @@ def create_work_item(project: Path, item_id: str, title: str, item_type: str, pa
         path = state_path(root / parent)
         if path.is_symlink() or not path.is_file() or path.stat().st_nlink != 1:
             raise ValueError(f'父工作项不存在或状态文件异常：{parent}')
-        with item_write(project, root / parent):
-            if get_work_item(project, parent)['status'] in ('completed', 'archived'):
+        with item_write(project, root / parent) as state:
+            if state is None:
+                raise ValueError(f'父工作项不存在或状态文件异常：{parent}')
+            if state['status'] in ('completed', 'archived'):
                 raise ValueError(f'父项 {parent} 已结束，请先复核验收范围或另建工作项')
             destination = _create_item(root, item_id, title, item_type, parent)
     else:
@@ -601,8 +620,7 @@ def set_status(project: Path, item_id: str, status: str, reason: str | None = No
 
     metadata = get_work_item(project, item_id)
     item_path = Path(metadata["path"])
-    with item_write(project, item_path, completing=status == 'completed'):
-        state = read_state(item_path)
+    with item_write(project, item_path, completing=status == 'completed') as state:
         if state is None:
             raise ValueError(f"工作项缺少 {STATE_FILENAME}，请先执行只读迁移检查：{item_id}")
         previous = state['status']
@@ -634,8 +652,9 @@ def sync_parent(project, item):
             require_local_directory(parent)
             if not parent.is_dir() or not state_path(parent).is_file():
                 raise ValueError('父项缺少状态文件')
-            with item_write(project, parent):
-                child = read_state(parent)
+            with item_write(project, parent) as child:
+                if child is None:
+                    raise ValueError('父项缺少状态文件')
                 if child['status'] == 'planned':
                     transition(child, 'in_progress', None, now_iso())
                     write_json_atomic(state_path(parent), child)

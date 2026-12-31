@@ -5,6 +5,7 @@ import re
 import markdown_boundaries as markdown
 import task_context
 import workspace_assets as assets
+import workspace_inventory as inventory
 
 BOARD = 'fix-backlog/README.md'
 IDEAS = 'capability-ideas.md'
@@ -215,12 +216,33 @@ def sections(root, name, warnings):
         warnings.append(f'{skipped[0]} 起有 {len(skipped)} 个未分类章节，请按需核对原文')
 
 
+def _closeout_issue(root, key):
+    # 只查目录项，不打开回执。损坏的链接、特殊文件等同样表示收口尚未核实。
+    try:
+        with assets._directory(root, assets.ITEMS + '/' + key) as folder:
+            inventory._stat(folder, task_context.PENDING)
+    except FileNotFoundError:
+        return None
+    except OSError:
+        reason = '无法检查收口回执，请核实工作项'
+    else:
+        reason = '收口未完成，请核对原操作并恢复'
+    row = entry(key, '工作项收口待核实', '未知', f'work-items/{key}/{task_context.PENDING}')
+    conflict(row, reason)
+    return row
+
+
 def work(root, key):
     task_context.validate_work_item_id(key)
+    issue = _closeout_issue(root, key)
+    if issue:
+        return issue
     path = 'work-items/' + key + '/.state.json'
     text = read(root, path)
-    if text is None:
-        return None
+    # 查询不加写锁，读取状态期间也可能开始收口。
+    issue = _closeout_issue(root, key)
+    if issue or text is None:
+        return issue
     state = assets._json(text)
     if not isinstance(state, dict):
         raise ValueError('工作项状态格式无效')

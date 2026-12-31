@@ -8,6 +8,7 @@ import hashlib
 import os
 import re
 import sqlite3
+import stat
 import time
 import uuid
 
@@ -60,6 +61,18 @@ def _hash(path):
         for chunk in iter(lambda: stream.read(1024 * 1024), b''):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def _file_stamp(path):
+    """仅用于锁内检测已核验文件的变化，不能代替摘要和库内校验。"""
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return None
+    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+            or any(central._location_exists(str(path) + suffix) for suffix in ('-wal', '-shm', '-journal'))):
+        return None
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
 
 
 @contextlib.contextmanager
@@ -133,20 +146,28 @@ class RecoveryPoints:
             seen.add(row['name'])
         return result
 
-    def valid(self, entry, inspect=False):
+    def _verified_stamp(self, entry, inspect=True, *, strict=True):
         path = self.root / entry['name']
         try:
-            if (path.is_symlink() or not path.is_file() or path.stat().st_nlink != 1
-                    or any(os.path.lexists(str(path) + suffix) for suffix in ('-wal', '-shm', '-journal'))
-                    or _hash(path) != entry['sha256']):
-                return False
+            stamp = _file_stamp(path)
+            if stamp is None or _hash(path) != entry['sha256']:
+                return None
             if inspect:
                 with self.registry._backup_reader(path, entry['registry_id']) as reader:
-                    return (self.registry._meta(reader)['revision'] == entry['revision']
-                            and self.registry._database_generation(reader) == entry['generation'])
-            return True
-        except (OSError, ValueError, sqlite3.Error):
-            return False
+                    if (self.registry._meta(reader)['revision'] != entry['revision']
+                            or self.registry._database_generation(reader) != entry['generation']):
+                        return None
+            return stamp
+        except ValueError:
+            return None
+        except (OSError, sqlite3.Error) as error:
+            # 只读诊断按不可用报告。轮换和重试不能把临时读取失败当作已证实的损坏。
+            if strict:
+                raise ValueError(f'无法核验自动副本 {path.name}，已停止轮换，请稍后重试。{error}') from error
+            return None
+
+    def valid(self, entry, inspect=False):
+        return self._verified_stamp(entry, inspect, strict=False) is not None
 
     def verify_restore_source(self, path, meta):
         """自动目录的文件必须与生成时的清单一致。手工提供的外部快照沿用原校验。"""
@@ -213,7 +234,8 @@ class RecoveryPoints:
             kind = 'protected' if protected else 'ordinary'
             for row in reversed(index['entries']):
                 if (row['name'].startswith(kind + '-') and row['generation'] == generation
-                        and row['revision'] == meta['revision'] and self.valid(row, inspect=True)):
+                        and row['revision'] == meta['revision']
+                        and self._verified_stamp(row, strict=not protected) is not None):
                     if explicit and not protected and self.policy()['cleanup']:
                         self.rotate(index, row, dt.datetime.now(dt.timezone.utc))
                     return dict(meta, status='unchanged', destination=str(self.root / row['name']))
@@ -247,17 +269,21 @@ class RecoveryPoints:
         end = max((i for i, row in enumerate(ordered, 1) if row['name'] not in reserved), default=0)
         if not end:
             return
-        eligible = [row for row in ordered[:end] if row is latest or self.valid(row)]
+        # 最近一次创建或重试已完整核验 latest。其余候选也必须能按清单实际恢复。
+        stamps = {row['name']: self._verified_stamp(row) for row in ordered[:end] if row is not latest}
+        eligible = [row for row in ordered[:end] if row is latest or stamps[row['name']] is not None]
         if len(eligible) < end:
             self.warnings.append(dict(code='invalid_backup', message='无效副本留在原处，请核对 doctor'))
         keep = retention(eligible, now) | {latest['name']}
         if any(row['created'] > latest['created'] for row in eligible):
             raise ValueError('备份时间倒退，本次不清理')
+        retained = {self.root / name: stamps[name] for name in keep if name != latest['name']}
         for row in eligible:
             if row['name'] in keep:
                 continue
-            # 最新副本已经过完整复核，删除前按同一摘要复核文件未被替换。
-            if (not self.valid(latest) or not self.valid(row, inspect=True)
+            # 最新和待删副本复查摘要，其余保留依据逐次查变，避免整批重复读取。
+            if (not self.valid(latest) or not self.valid(row)
+                    or any(_file_stamp(path) != stamp for path, stamp in retained.items())
                     or central._read_json(self.index) != index or not self.policy()['cleanup']):
                 raise ValueError('轮换期间文件已变化，停止清理')
             # 先撤销管理再删除。中断最多遗留一份不再自动清理的文件。

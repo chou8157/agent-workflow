@@ -1,0 +1,28 @@
+{
+  "id": "W-20261231-rc-joint",
+  "title": "2.0.0 RC 前联合验收与多端对照",
+  "type": "验收",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2026-12-31T13:41:48+08:00",
+  "updated_at": "2026-12-31T14:41:45+08:00",
+  "completed_at": "2026-12-31T14:41:45+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "closeout-rc-joint-20261231-01",
+      "date": "2026-12-31",
+      "status": "completed",
+      "summary": "完成 755dcef 的 RC 前联合验收，准入未通过。登记 BUG-22 至 BUG-28，建议优先处理恢复点、权限收窄、工作项状态、交付替代链及反馈结案五项。未修改产品或切换日常安装。",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261231-rc-joint/progress/closeout-89699c719ef3808e.md",
+          "line_start": 1,
+          "line_end": 7,
+          "sha256": "9f4178c23a444d2b22209c544107a24ffed8f3270d9ba1e1f6bf3c068bea8ee3"
+        }
+      ]
+    }
+  ]
+}

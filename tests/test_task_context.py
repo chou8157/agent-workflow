@@ -10,6 +10,7 @@ SCRIPTS_DIR = PROJECT_ROOT / "agent-workflow" / "scripts"
 sys.path.insert(0, str(SCRIPTS_DIR))
 
 import check_workflow
+import resume_context
 import scaffold_workflow
 import task_context
 import upgrade_workflow
@@ -139,6 +140,36 @@ def test_check_workflow_reports_invalid_state_file(tmp_path: Path) -> None:
     issues = check_workflow.check_project(tmp_path, require_work_items=True)
 
     assert any(issue.code == "invalid_work_item_state" for issue in issues)
+
+
+@pytest.mark.parametrize('fields', [
+    '"status":"blocked","status":"in_progress"',
+    '"status":"in_progress","status":"blocked"',
+    r'"status":"blocked","statu\u0073":"blocked"',
+    '"status":"blocked","parent":null',
+    '"status":"blocked","activity_records":[{"id":"a","id":"b"}]',
+])
+def test_duplicate_state_keys_block_selection_and_writes(tmp_path, fields):
+    scaffold_workflow.scaffold_project(tmp_path)
+    item = task_context.create_work_item(tmp_path, 'W-case', '待复核', '任务', '')
+    task_context.set_status(tmp_path, item.name, 'blocked', '等待确认')
+    path = task_context.state_path(item)
+    raw = path.read_bytes().replace(b'"status": "blocked"', fields.encode())
+    path.write_bytes(raw)
+
+    for target in (None, item.name):
+        result = resume_context.resume_context(tmp_path, target)
+        assert result['decision'] == 'review' and result['selected'] is None
+        assert not result['items'] and '重复键' in str(result['gaps'])
+    brief = resume_context.brief_list(tmp_path)
+    assert brief['total'] == 0 and '重复键' in str(brief['gaps'])
+    issues = check_workflow.check_project(tmp_path)
+    assert any(i.code == 'invalid_work_item_state' and '重复键' in i.message for i in issues)
+    with pytest.raises(ValueError, match='重复键'):
+        task_context.list_work_items(tmp_path)
+    with pytest.raises(ValueError, match='重复键'):
+        task_context.set_status(tmp_path, item.name, 'in_progress')
+    assert path.read_bytes() == raw
 
 
 def test_invalid_work_item_id_is_rejected(tmp_path: Path) -> None:

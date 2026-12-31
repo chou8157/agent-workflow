@@ -206,6 +206,24 @@ def record(root, event):
         return {'id': event['id'], 'recorded': True}
 
 
+def _month_matches(cases, month):
+    # 从最终反馈逐层查原号，每条事件只查一次。旧号按自身事件进历史，当前去向只取最终关联。
+    dated = set()
+    for case in cases.values():
+        if case.get('target'):
+            continue
+        pending = [case]
+        while pending:
+            source = pending.pop()
+            if any(e['date'].startswith(month + '-') for e in source['events']):
+                dated.add(source['id'])
+                dated.add(case['id'])
+            pending.extend(cases[key] for key in source.get('merged', ()))
+        if case['id'] in dated:
+            dated.update(link['id'] for link in case['links'])
+    return dated
+
+
 def query(root, *, key=None, history=False, kind=None, stage=None, month=None, page=1, limit=8):
     root = checked(root)
     assets._read(root, '.agent-workflow/WORKFLOW_VERSION')
@@ -222,12 +240,8 @@ def query(root, *, key=None, history=False, kind=None, stage=None, month=None, p
     if month and not re.fullmatch(r'\d{4}-(?:0[1-9]|1[0-2])', month):
         raise Invalid('月份须为 YYYY-MM')
     # 已关联的反馈在日常清单由实际去向表示，跨月筛选也沿用同一关系。
-    dated = set()
     if month:
-        for case in cases.values():
-            if any(e['date'].startswith(month + '-') for e in case['events']):
-                dated.add(case['id'])
-                dated.update(link['id'] for link in case['links'])
+        dated = _month_matches(cases, month)
         # 用缺陷代表认领工作项时，按月查询和分类查询必须保留同一个去向。
         owners = {key for key in dated if key.startswith('W-') and rows.get(key, {}).get('represented')}
         dated.update(row['id'] for row in rows.values() if row.get('owner') in owners

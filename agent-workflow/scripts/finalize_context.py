@@ -459,6 +459,14 @@ def _run_plan(project, item, plan, payload, activity, receipt=None):
         plan['scope'] = scope
     body, entry = _render(plan, payload)
     original = {key: transaction.read(path) for key, path in paths.items()}
+    # 预检后原件仍可能被外部替换。按写入计划实际捕获的字节校验，不再另读一次。
+    if original['state'] is not None:
+        status = task_context.parse_state(item, original['state'])['status']
+        if fresh and 'handoff_package' in plan:
+            if status == 'blocked':
+                raise FinalizeRefusal('工作项受阻，请先复核恢复条件并显式解除阻塞')
+            if status != 'in_progress':
+                raise FinalizeRefusal('交接时该项仅供查阅，请先核实是否获准启动、重开或另建工作项')
     if fresh and original['progress'] is not None:
         raise FinalizeRefusal('收口目标已存在，请核对原文')
     if plan.get('sealed'):
@@ -547,12 +555,6 @@ def _locked(project, item, payload, activity, recover, handoff_package=None):
         existing = activity.replay(target, request)
         if existing:
             return existing
-        if handoff_package is not None:
-            status = task_context.read_state(item)['status']
-            if status == 'blocked':
-                raise FinalizeRefusal('工作项受阻，请先复核恢复条件并显式解除阻塞')
-            if status != 'in_progress':
-                raise FinalizeRefusal('交接时该项仅供查阅，请先核实是否获准启动、重开或另建工作项')
     plan = {'version': 1, 'request': request, 'item': item.name, 'key': key, 'files': files, 'time': now_iso()}
     # 仅暂存将要记入本次收口的原始参数，供新会话只读复核。提交后随回执移除。
     plan['input'] = payload

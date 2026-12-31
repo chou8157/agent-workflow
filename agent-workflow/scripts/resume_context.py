@@ -83,6 +83,9 @@ def _inventory(project, root, requested, gaps, pending, *, brief=False):
         except FileNotFoundError:
             gaps.append(f'{path.relative_to(project)} 缺失，请只读核对旧工作项。')
             continue
+        except task_context.DuplicateStateKey as error:
+            gaps.append(str(error))
+            continue
         except (OSError, ValueError, RecursionError):
             gaps.append(f'{path.relative_to(project)} 不可安全读取或状态、父项 ID 无效。')
             continue

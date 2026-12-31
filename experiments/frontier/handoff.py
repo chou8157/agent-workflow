@@ -114,10 +114,7 @@ def inspect(project, item_id):
         marker = item / task_context.PENDING
         if current != item_id and os.path.lexists(marker):
             raise ValueError('父项有未完成收口，请先核对父项')
-        state = json.loads(capture(task_context.state_path(item)))
-        if not isinstance(state, dict):
-            raise ValueError('工作项状态必须是对象')
-        task_context.validate_state(state, current)
+        state = task_context.parse_state(item, capture(task_context.state_path(item)))
         capture(item / 'README.md')
         capture(item / 'work-item.md')
         status_page = capture(item / 'current-status.md')

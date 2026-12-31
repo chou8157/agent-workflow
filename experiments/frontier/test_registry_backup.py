@@ -1,11 +1,12 @@
 """合成工作空间及临时中央库。校验自动恢复点与业务提交的独立性。"""
 import datetime as dt
 import json
+import sqlite3
 from pathlib import Path
 
 import pytest
 
-from experiments.frontier import global_registry_cli
+from experiments.frontier import global_registry_cli, registry_backup
 from experiments.frontier.global_registry import GlobalRegistry
 from experiments.frontier.registry_backup import retention
 from experiments.frontier.sqlite_store import SQLiteRegistry, change_months
@@ -132,6 +133,167 @@ def test_rotation_private_files_and_damaged_latest(tmp_path, registry):
     assert result['automatic']['covered']
 
 
+def ordinary_history(tmp_path, registry, last):
+    points = registry.recovery_points
+    key = registry.register(project(tmp_path, '修订2'))['workflow_id']
+    for revision in range(3, last + 1):
+        registry.rename(key, '修订' + str(revision))
+    catalog = json.loads(points.index.read_text())
+    rows = {row['revision']: row for row in catalog['entries']}
+    assert set(rows) == set(range(2, last + 1))
+    return key, catalog, rows
+
+
+@pytest.mark.parametrize('damage', [None, 'file', 'generation'])
+def test_rotation_counts_only_restorable_snapshots(tmp_path, registry, damage):
+    points = registry.recovery_points
+    key, catalog, rows = ordinary_history(tmp_path, registry, 11)
+    fifth = points.root / rows[5]['name']
+    if damage == 'generation':
+        rows[5]['generation'] = 'initia1'
+        points.index.write_text(json.dumps(catalog))
+    elif damage == 'file':
+        fifth.write_bytes(b'broken')
+    original = fifth.read_bytes()
+    registry.rename(key, '修订12')
+    result = registry.doctor()
+    expected = {2, 3, 4, 6, 7, 8, 9, 10, 11, 12} if damage else set(range(3, 13))
+    assert {row['revision'] for row in result['backups'] if row['usable']} == expected
+    assert result['automatic']['covered'] and fifth.read_bytes() == original
+    assert len(snapshots(registry)) == (11 if damage else 10)
+    assert [w['code'] for w in points.warnings] == (['invalid_backup'] if damage else [])
+    if damage == 'generation':
+        with pytest.raises(ValueError, match='清单'):
+            registry.restore(fifth)
+    revision = min(expected)
+    restored = registry.restore(points.root / rows[revision]['name'])
+    assert restored['source_revision'] == revision and restored['revision'] == 13
+    assert registry.show(key)['item']['display_name'] == '修订' + str(revision)
+
+
+def test_retry_excludes_mismatched_revision_without_replaying_write(tmp_path, registry, capsys):
+    points = registry.recovery_points
+    points.policy('cleanup-off')
+    key, catalog, rows = ordinary_history(tmp_path, registry, 12)
+    rows[5]['revision'] = 55
+    points.index.write_text(json.dumps(catalog))
+    points.policy('cleanup-on')
+    before = hashes(points.root)
+    for _ in range(2):
+        code = global_registry_cli.main(['--json', '--registry-home', str(registry.home), 'backup-policy', 'retry'])
+        response = json.loads(capsys.readouterr().out)
+        assert hashes(points.root) == before
+        assert code == 1 and response['status'] == 'partial'
+        assert response['data']['status'] == 'unchanged' and response['revision'] == 12
+        assert [w['code'] for w in response['warnings']] == ['invalid_backup']
+    assert registry.show(key)['item']['display_name'] == '修订12'
+    assert registry.restore(points.root / rows[2]['name'])['source_revision'] == 2
+
+
+@pytest.mark.parametrize('blocked', [5, 13])
+def test_retry_stops_before_cleanup_or_duplicate_when_read_is_uncertain(tmp_path, registry, monkeypatch, blocked):
+    points = registry.recovery_points
+    points.policy('cleanup-off')
+    _, _, rows = ordinary_history(tmp_path, registry, 13)
+    points.policy('cleanup-on')
+    before = hashes(points.root)
+    reader = registry._backup_reader
+
+    def busy(path, *args):
+        if path.name == rows[blocked]['name']:
+            raise sqlite3.OperationalError('副本暂时被锁定')
+        return reader(path, *args)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(registry, '_backup_reader', busy)
+        with pytest.raises(ValueError, match='无法核验'):
+            points.create(explicit=True)
+        assert hashes(points.root) == before
+    assert points.create(explicit=True)['status'] == 'unchanged'
+    assert {row['revision'] for row in registry.doctor()['backups']} == set(range(4, 14))
+
+
+def test_rotation_stops_if_a_retained_file_changes_during_verification(tmp_path, registry, monkeypatch):
+    points = registry.recovery_points
+    key, _, rows = ordinary_history(tmp_path, registry, 11)
+    reader = registry._backup_reader
+
+    def change_after_check(path, *args):
+        if path.name == rows[2]['name']:
+            (points.root / rows[5]['name']).write_bytes(b'changed')
+        return reader(path, *args)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(registry, '_backup_reader', change_after_check)
+        assert registry.rename(key, '修订12')['revision'] == 12
+    assert len(snapshots(registry)) == 11 and (points.root / rows[2]['name']).is_file()
+    notice, = points.warnings
+    assert notice['code'] == 'automatic_backup_failed' and 'backup-policy retry' in notice['message']
+    assert notice['current_revision'] == notice['latest_revision'] == 12
+    assert points.create(explicit=True)['status'] == 'unchanged'
+    assert len(snapshots(registry)) == 11 and registry.doctor()['automatic']['covered']
+
+
+def test_retry_rechecks_retained_files_between_deletions(tmp_path, registry, monkeypatch):
+    points = registry.recovery_points
+    points.policy('cleanup-off')
+    _, _, rows = ordinary_history(tmp_path, registry, 13)
+    points.policy('cleanup-on')
+    unlink = Path.unlink
+
+    def change_after_first_delete(path, *args, **kwargs):
+        unlink(path, *args, **kwargs)
+        if path.name == rows[3]['name']:
+            (points.root / rows[5]['name']).write_bytes(b'changed')
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, 'unlink', change_after_first_delete)
+        with pytest.raises(ValueError, match='停止清理'):
+            points.create(explicit=True)
+    assert points.create(explicit=True)['status'] == 'unchanged'
+    usable = {row['revision'] for row in registry.doctor()['backups'] if row['usable']}
+    assert usable == {2, 4, 6, 7, 8, 9, 10, 11, 12, 13}
+
+
+@pytest.mark.parametrize('mismatch', [False, True])
+def test_rotation_preserves_last_restorable_february_snapshot(tmp_path, registry, monkeypatch, mismatch):
+    points = registry.recovery_points
+    points.policy('cleanup-off')
+    key, catalog, rows = ordinary_history(tmp_path, registry, 71)
+
+    class Clock(dt.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 1, 10, 12, tzinfo=tz)
+
+    monkeypatch.setattr(dt, 'datetime', Clock)
+    # 70 份。1 至 11 月有 11 个月位（2 月两份），12 月与前 29 天重合，当天 29 份。
+    now = Clock.now(dt.timezone.utc)
+    dates = [now.replace(year=2025, month=m, day=27) for m in range(1, 12)]
+    dates.insert(2, dates[1].replace(day=28))
+    dates.extend(now - dt.timedelta(days=d) for d in range(29, 0, -1))
+    dates.extend(now - dt.timedelta(minutes=m) for m in range(28, -1, -1))
+    for revision, date in enumerate(dates, 2):
+        rows[revision]['created'] = date.isoformat()
+    catalog['months'] = sorted({date.strftime('%Y-%m') for date in dates})
+    if mismatch:
+        rows[4]['generation'] = 'initia1'
+    points.index.write_text(json.dumps(catalog))
+    points.policy('cleanup-on')
+    assert points.create(explicit=True)['status'] == 'unchanged'
+    result = registry.doctor()
+    february = 3 if mismatch else 4
+    expected = {2, february} | set(range(5, 43)) | set(range(62, 72))
+    assert {row['revision'] for row in result['backups'] if row['usable']} == expected
+    assert len(snapshots(registry)) == (51 if mismatch else 50)
+    assert [g['code'] for g in result['gaps']] == (['invalid_backup'] if mismatch else [])
+    restored = registry.restore(points.root / rows[february]['name'])
+    assert restored['source_revision'] == february and restored['revision'] == 72
+    assert registry.show(key)['item']['display_name'] == '修订' + str(february)
+    assert registry.rename(key, '恢复后继续')['revision'] == 73
+    assert registry.doctor()['automatic']['covered']
+
+
 def test_retention_utc_calendar_union_and_fallback():
     now = dt.datetime(2026, 1, 10, 10, tzinfo=dt.timezone.utc)
     entries = [dict(name=str(i), created=(now - dt.timedelta(hours=i*4)).isoformat(), revision=3000-i)
@@ -195,7 +357,6 @@ def test_bad_snapshot_does_not_rotate_and_missing_month_is_visible(tmp_path, reg
 
 
 def test_managed_restore_refuses_changed_valid_database(tmp_path, registry):
-    import sqlite3
     key = registry.register(project(tmp_path, 'p'))['workflow_id']
     saved, = snapshots(registry)
     db = sqlite3.connect(saved)
@@ -225,7 +386,6 @@ def test_central_noop_keeps_covered_revision(tmp_path, registry):
 
 
 def test_unrestorable_multi_parent_snapshot_is_not_a_recovery_point(tmp_path, registry):
-    import sqlite3
     parent, other, child = [registry.register(project(tmp_path, name))['workflow_id']
                             for name in ('parent', 'other', 'child')]
     registry.add_relation(parent, child, 'contains')
@@ -322,14 +482,24 @@ def test_dense_rotation_does_not_reread_older_calendar_slots(tmp_path, registry,
     yesterday = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=1)
     old['created'] = yesterday.isoformat()
     points.index.write_text(json.dumps(catalog))
-    checked = []
-    valid = points.valid
-    def observe(row, inspect=False):
-        checked.append(row['name'])
-        return valid(row, inspect)
-    monkeypatch.setattr(points, 'valid', observe)
+    checked, opened = [], []
+    digest, reader = registry_backup._hash, registry._backup_reader
+
+    def observe_hash(path):
+        checked.append(path.name)
+        return digest(path)
+
+    def observe_reader(path, *args):
+        opened.append(path.name)
+        return reader(path, *args)
+
+    monkeypatch.setattr(registry_backup, '_hash', observe_hash)
+    monkeypatch.setattr(registry, '_backup_reader', observe_reader)
     for i in range(12):
+        opened.clear()
         registry.rename(key, '密集变更' + str(i))
+        assert len(opened) == len(set(opened)) <= 11
+    assert len(opened) == 11 and not points.warnings
     assert old['name'] not in checked and len(snapshots(registry)) == 11
     assert registry.doctor()['automatic']['covered'] and old['name'] in checked
 

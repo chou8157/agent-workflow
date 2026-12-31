@@ -6,6 +6,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "agent-workflow" / "scripts"))
 import delivery_context
 import check_workflow
+import scaffold_workflow
 
 
 def test_generate_and_publish_creates_independent_artifact(tmp_path: Path) -> None:
@@ -657,6 +658,96 @@ def test_v08_cli_supersede_reserves_both_ends_until_receipt_removed(tmp_path, st
     assert json.loads((root / 'a.json').read_bytes())['superseded_by'] == 'b'
     assert json.loads((root / 'b.json').read_bytes())['supersedes'] == 'a'
     assert not list(root.glob('.pending-*'))
+
+
+@pytest.fixture
+def published_abc(tmp_path, monkeypatch):
+    monkeypatch.setenv('AGENT_WORKFLOW_AUTO_REGISTER', '0')
+    scaffold_workflow.scaffold_project(tmp_path, capabilities=['delivery'])
+    for key in 'abc':
+        _phase3_draft(tmp_path, key, '# 合成报告 ' + key)
+        delivery_context.approve_artifact(tmp_path, key)
+        delivery_context.publish_artifact(tmp_path, key)
+    return tmp_path / '.agent-workflow/30-records/delivery/published'
+
+
+@pytest.mark.parametrize('restored,old,new', [
+    ('b', 'c', 'b'), ('b', 'b', 'c'),  # 只剩 A 声明后继 B
+    ('a', 'a', 'c'), ('a', 'c', 'a'),  # 只剩 B 声明前身 A
+    ('a', 'b', 'c'),                   # B 仍带有无法核实的前身
+])
+def test_bug25_first_write_refuses_one_sided_history(tmp_path, published_abc, restored, old, new):
+    path = published_abc / (restored + '.json')
+    original = path.read_bytes()
+    _v08_cli(tmp_path, 'supersede', 'a', 'b')
+    assert not check_workflow.check_project(tmp_path)
+    path.write_bytes(original)
+    assert {i.code for i in check_workflow.check_project(tmp_path)} == {'invalid_delivery_artifact'}
+
+    _v08_reject(tmp_path, 'supersede', old, new)
+    assert not list(published_abc.glob('.pending-*'))
+
+
+@pytest.mark.parametrize('stop,written', [
+    ('cleanup:receipt', ''), ('b.json', ''), ('c.json', 'b'), ('receipt', 'bc'),
+])
+def test_bug25_resume_preserves_conflict_then_completes_chain(tmp_path, published_abc, monkeypatch, stop, written):
+    root = published_abc
+    a, b, c = [root / (key + '.json') for key in 'abc']
+    original = a.read_bytes()
+    _v08_cli(tmp_path, 'supersede', 'a', 'b')
+    linked = a.read_bytes()
+    _v08_cli(tmp_path, 'supersede', 'b', 'c', stop_before=stop, exit_code=-9)
+    receipt, = root.glob('.pending-*')
+    completed = {key: (root / (key + '.json')).stat().st_ino for key in written}
+
+    # 另一端只还原 A。拒绝续办时逐文件比对内容、inode 和链接数，包含回执及临时名。
+    a.write_bytes(original)
+    home = tmp_path / '另一端'
+    home.mkdir()
+    monkeypatch.setenv('HOME', str(home))
+    _v08_reject(tmp_path, 'supersede', 'b', 'c')
+    assert receipt.exists()
+    assert {i.code for i in check_workflow.check_project(tmp_path)} == {
+        'invalid_delivery_artifact', 'delivery_pending'}
+
+    a.write_bytes(linked)
+    _v08_cli(tmp_path, 'supersede', 'b', 'c')
+    assert not receipt.exists()
+    for key, inode in completed.items():
+        assert (root / (key + '.json')).stat().st_ino == inode
+    assert json.loads(a.read_bytes())['superseded_by'] == 'b'
+    middle = json.loads(b.read_bytes())
+    assert (middle['supersedes'], middle['status'], middle['superseded_by']) == ('a', 'superseded', 'c')
+    assert json.loads(c.read_bytes())['supersedes'] == 'b'
+    assert not check_workflow.check_project(tmp_path)
+
+
+@pytest.mark.parametrize('claim', [{'status': 'superseded', 'superseded_by': 'c'}, {'supersedes': 'b'}])
+def test_bug25_resume_refuses_new_external_claim(tmp_path, published_abc, claim):
+    _v08_cli(tmp_path, 'supersede', 'b', 'c', stop_before='c.json', exit_code=-9)
+    a = published_abc / 'a.json'
+    a.write_text(json.dumps(dict(json.loads(a.read_bytes()), **claim)))
+    _v08_reject(tmp_path, 'supersede', 'b', 'c')
+
+
+def test_bug25_changed_neighbor_before_receipt_removal(tmp_path, published_abc, monkeypatch):
+    a = published_abc / 'a.json'
+    original = a.read_bytes()
+    _v08_cli(tmp_path, 'supersede', 'a', 'b')
+    commit = delivery_context._commit_file
+
+    def restore_neighbor(path, *args, **kwargs):
+        commit(path, *args, **kwargs)
+        if path.name == 'c.json':
+            a.write_bytes(original)
+
+    monkeypatch.setattr(delivery_context, '_commit_file', restore_neighbor)
+    with pytest.raises(ValueError, match='替代'):
+        delivery_context.supersede_artifact(tmp_path, 'b', 'c')
+    assert a.read_bytes() == original
+    assert len(list(published_abc.glob('.pending-*'))) == 1
+    _v08_reject(tmp_path, 'supersede', 'b', 'c')
 
 
 @pytest.mark.parametrize('stop', ['d.md', 'd.json', 'receipt'])

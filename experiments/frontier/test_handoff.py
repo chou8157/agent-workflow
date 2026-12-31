@@ -63,6 +63,61 @@ def access(review):
             '--source-package', review['runtime']['content_sha256']]
 
 
+@pytest.mark.parametrize('name', ['W-case', 'W-base'])
+@pytest.mark.parametrize('last', ['blocked', 'in_progress'])
+def test_duplicate_status_rejects_handoff_and_closeout(runtime, project, name, last):
+    task_context.set_status(project, name, 'blocked', '等待确认')
+    blocked = command(runtime, project, 'handoff')
+    assert blocked['decision'] == 'blocked'
+    command(runtime, project, 'closeout', *request(), *access(blocked), refusal='受阻')
+    path = project / node_workflow.ITEMS / name / '.state.json'
+    original = path.read_bytes()
+    first = 'blocked' if last == 'in_progress' else 'in_progress'
+    fields = f'"status":"{first}","status":"{last}"'
+    path.write_bytes(original.replace(b'"status": "blocked"', fields.encode()))
+    command(runtime, project, 'handoff', refusal='重复键')
+    command(runtime, project, 'closeout', *request(), *access(blocked), refusal='重复键')
+    if name == 'W-case':
+        command(runtime, project, 'closeout', *request(), refusal='重复键')
+    path.write_bytes(original)
+    assert command(runtime, project, 'handoff') == blocked
+    task_context.set_status(project, name, 'in_progress')
+    ready = command(runtime, project, 'handoff')
+    assert ready['decision'] == 'resume'
+    command(runtime, project, 'closeout', *request(), *access(blocked), refusal='变化')
+    assert command(runtime, project, 'closeout', *request(), *access(ready))['recorded']
+
+
+@pytest.mark.parametrize('has_lock', [True, False])
+def test_duplicate_state_rejects_record(runtime, project, has_lock):
+    item = node_workflow.ITEMS / 'W-case'
+    path = project / item / '.state.json'
+    if not has_lock:
+        task_context.state_lock_path(path).unlink()
+    path.write_bytes(b'{"status":"blocked",' + path.read_bytes()[1:])
+    command(runtime, project, 'record', '--date', '2026-12-22', '--status', 'completed', '--summary', '确认空值',
+            '--line-start', '1', '--line-end', '1', '--evidence', str(item / 'README.md'), refusal='重复键')
+
+
+def test_duplicate_state_blocks_cross_client_retry(runtime, project, monkeypatch):
+    start = command(runtime, project, 'handoff')
+    interrupt(runtime, project, '.state.json', *request(), *access(start))
+    monkeypatch.setenv('HOME', str(project.parent / '接手端'))
+    pending = command(runtime, project, 'handoff')
+    path = project / node_workflow.ITEMS / 'W-case/.state.json'
+    original = path.read_bytes()
+    path.write_bytes(b'{"activity_records":[],' + original[1:])
+    command(runtime, project, 'handoff', refusal='重复键')
+    command(runtime, project, 'closeout', *request(), *access(pending), refusal='重复键')
+    path.write_bytes(original)
+    checked = command(runtime, project, 'handoff')
+    assert checked['decision'] == 'recover'
+    command(runtime, project, 'closeout', *request(), *access(checked))
+    done = command(runtime, project, 'handoff')
+    assert not command(runtime, project, 'closeout', *request(), *access(done))['recorded']
+    assert path.read_bytes() == original and len(json.loads(original)['activity_records']) == 1
+
+
 def test_permissions_and_duplicate_arguments(runtime, project):
     review = command(runtime, project, 'handoff')
     for extra, reason in [(['--access', 'write'], '快照'), (['--expect-handoff', review['snapshot']], '只读'),

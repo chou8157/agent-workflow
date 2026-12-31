@@ -1,5 +1,9 @@
 # 遗留问题公共看板
 
+2026-12-31 [beta.5 集中修复](../work-items/W-20261231-beta5-fixes/work-item.md)完成 #22 至 #28 的专项复验。共 30 条，13 条已随版本发布，17 条已验证待发布。下方保留原始快照。
+
+2026-12-31 [RC 前联合验收](../work-items/W-20261231-rc-joint/validation-log.md)新增 #22 至 #28。当前共 **30 条**，13 条已随版本发布，10 条已验证待发布，7 条待认领。定级为验收建议，未排期。
+
 2026-12-30 对账后共 **23 条**。13 条已随版本发布，10 条在 2.0.0 实验分支已验证、待发布。 [#21](BUG-21-compressed-path-false-positive.md) 影响已选入的压缩文件。未授权选入的工作流外成果另见[备份范围评审](../../../docs/plans/2.0.0-beta.2-review.md)。下方保留各轮原始快照。
 
 2026-12-22 [阶段 1 隔离验证](../work-items/W-20261222-2-0-0-write-safety/validation-log.md)已覆盖 #15、#11、#13、#17、#9、#10b、#10a 和 #7a，均在实验分支验证，尚未发布。#14 已通过[阶段 2 单端隔离验证](../work-items/W-20261222-2-0-0-trial-a/validation-log.md#v07-收口与活动重试)，尚未发布。#20 沿用原记录，发行状态另行对账。
@@ -49,6 +53,13 @@
 | #19 | 身份冲突拒绝登记后仍改写既有锚点 | 必须修 | 已随版本发布 | 1.4.0-beta.2 | 1.4.0-beta.3（预发布） | [BUG-19](BUG-19-registry-conflict-anchor.md) | `W-20261215-global-registry-evolution` | [修复验证](BUG-19-registry-conflict-anchor.md#验证记录) | 区分确定冲突与中央暂不可用时的待补处理。 |
 | #20 | 整库迁移中断后无关历史证据过期同时阻断续办与回退 | 必须修 | 已随版本发布 | 1.4.0-beta.3 | 1.4.0-beta.4（预发布），1.4.0（正式） | [BUG-20](BUG-20-migration-recovery-expiry.md) | W-20261217-global-registry-hardening | [隔离验证与发行对账](BUG-20-migration-recovery-expiry.md#验证记录) | 原件到期保留警告，新迁移仍严格预检。 |
 | #21 | Excel 压缩字节被误判含未授权的绝对路径 | 必须修 | 已验证 | 2.0.0-beta.1 | — | [BUG-21](BUG-21-compressed-path-false-positive.md) | `W-20261230-beta2-backup` | [第一批隔离验证](../work-items/W-20261230-beta2-backup/validation-log.md) | 普通 XLSX 配对、拒绝及离线恢复通过，真实原件未核实。 |
+| #22 | 轮换让无法恢复的快照占用保留名额 | 必须修 | 已验证 | 2.0.0-beta.2（`755dcef`） | — | [BUG-22](BUG-22-registry-backup-retention.md) | `W-20261231-beta5-fixes` | [beta.5 复验](../work-items/W-20261231-beta5-fixes/validation-log.md) | 轮换核对库内代次与修订，删除前复查保留点。错位样本保住十份有效副本，跨年保留 50 份。读取不确定时停止清理。 |
+| #23 | 旧会话把最新权限与受限正文合并读取 | 必须修 | 已验证 | 2.0.0-beta.2（`755dcef`） | — | [BUG-23](BUG-23-permission-before-read.md) | `W-20261231-beta5-fixes` | [beta.5 复验](../work-items/W-20261231-beta5-fixes/validation-log.md) | 单独核权后再读业务资料。两端各四轮，撤权后均未读取清单，恢复后读到新内容。指引依赖客户端遵守。 |
+| #24 | 重复状态键让受阻工作项恢复写入 | 必须修 | 已验证 | 2.0.0-beta.2（`755dcef`） | — | [BUG-24](BUG-24-duplicate-work-item-status.md) | `W-20261231-beta5-fixes` | [beta.5 复验](../work-items/W-20261231-beta5-fixes/validation-log.md) | 统一拒绝重复键。正逆序均拒绝交接与收口，状态原件和活动数不变。 |
+| #25 | 交付替代链相邻关系冲突时仍报告成功 | 必须修 | 已验证 | 2.0.0-beta.2（`755dcef`） | — | [BUG-25](BUG-25-replacement-neighbor-consistency.md) | `W-20261231-beta5-fixes` | [beta.5 复验](../work-items/W-20261231-beta5-fixes/validation-log.md) | 首次替代与中断续办均核实双向关系和反向占用。两组历史冲突均拒绝，保留人工改动及既有回执。 |
+| #26 | 收口待恢复时关联反馈可以回访结案 | 必须修 | 已验证 | 2.0.0-beta.2（`755dcef`） | — | [BUG-26](BUG-26-followup-pending-closeout.md) | `W-20261231-beta5-fixes` | [beta.5 复验](../work-items/W-20261231-beta5-fixes/validation-log.md) | 关联工作项收口未完成时回访被拒绝，保持待核实。恢复后待回访，活动未重复。 |
+| #27 | 合并反馈后按原月查询遗漏当前去向 | 值得修 | 已验证 | 2.0.0-beta.2（`755dcef`） | — | [BUG-27](BUG-27-followup-merge-month.md) | `W-20261231-beta5-fixes` | [beta.5 复验](../work-items/W-20261231-beta5-fixes/validation-log.md) | 按原始事件月追踪最终关联。旧反馈有无原去向均返回当前 PF-002，旧号仍可查。 |
+| #28 | 无版本块的重制包可带错版入口通过验包 | 值得修 | 已验证 | 2.0.0-beta.2（`755dcef`） | — | [BUG-28](BUG-28-legacy-package-version-check.md) | `W-20261231-beta5-fixes` | [beta.5 复验](../work-items/W-20261231-beta5-fixes/validation-log.md) | 同版历史入口按已知摘要识别。错版重制包拒绝，六份历史包均通过隔离验包和更新回退。 |
 
 ## 看板使用规则
 

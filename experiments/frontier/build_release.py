@@ -25,6 +25,8 @@ PACKAGE_NAME = "agent-workflow"
 MANIFEST = "release-manifest.json"
 RELEASE_INFO = "release-info.json"
 RELEASE_NOTES = "release-notes.md"
+# 890ecec 和 12e0191 与新入口共用版本号，二者使用同一份无版本块的 SKILL.md。
+LEGACY_BETA2_ENTRY_SHA256 = "c048b68745fef7d3dadf39494e41dee42b6a13cb5565b795c9d2b49d631539ab"
 REPOSITORY = Path(__file__).resolve().parents[2]
 RUNTIME_MODULES = (
     "light_cli", "light_report", "mvp_light", "activity_closeout", "node_workflow", "handoff",
@@ -120,11 +122,12 @@ def _skill_name(path):
 def _skill_entry(path, version, *, combined=True, legacy=False):
     """只接受本项目固定的两行版本块，不在运行包引入 YAML 依赖。"""
     fields, body = _skill_name(path)
-    # 旧包没有版本块，正文也未必含有版本。新源码和构建产物始终严格检查。
-    if legacy and not any(re.match(r"^[\s'\"]*(?:metadata|version)['\"]?\s*:", line) for line in fields):
-        return
     block = [line for line in fields if not line.startswith(("name:", "description:")) and line.strip()]
-    if block != ['metadata:', f'  version: "{version}"'] or not any(
+    if legacy and not block:
+        # 早期组合包尚无统一的正文版本行。后来的历史包仍须核对正文。
+        if compare_versions(version, '1.4.0-beta.2') < 0:
+            return
+    elif block != ['metadata:', f'  version: "{version}"'] or not any(
             fields[i:i + 2] == block for i in range(len(fields) - 1)):
         raise ValueError(f"{path} 的 metadata.version 必须唯一，使用双引号字符串并与 VERSION {version} 一致")
     if combined:
@@ -288,7 +291,10 @@ def verify(package):
                          if actual["files"][name] != manifest["files"][name])
         raise ValueError("交付包校验失败：缺少={}；多余={}；变化={}；目录一致={}".format(
             missing, extra, changed, actual["directories"] == manifest["directories"]))
-    _skill_entry(package / "SKILL.md", manifest["version"], legacy=True)
+    version = manifest["version"]
+    legacy = compare_versions(version, "2.0.0-beta.2") < 0 or (
+        version == "2.0.0-beta.2" and actual["files"]["SKILL.md"]["sha256"] == LEGACY_BETA2_ENTRY_SHA256)
+    _skill_entry(package / "SKILL.md", version, legacy=legacy)
     _verify_release_info(package, manifest)
     return manifest
 

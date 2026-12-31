@@ -15,6 +15,7 @@ import followup_sources as sources
 import scaffold_workflow
 import task_context
 import workspace_backup
+import workspace_inventory
 import workspace_restore
 from experiments.frontier import activity_closeout
 
@@ -53,8 +54,8 @@ def root(tmp_path, monkeypatch):
     assert not Path(os.environ['AGENT_WORKFLOW_REGISTRY_HOME']).exists()
 
 
-def event(action, request, key='FB-cost', **kw):
-    return dict(id=key, date='2026-12-01', action=action, request=request, **kw)
+def event(action, request, key='FB-cost', date='2026-12-01', **kw):
+    return dict(id=key, date=date, action=action, request=request, **kw)
 
 
 def snapshot(root):
@@ -129,6 +130,96 @@ def test_cost_table_journey_and_recurrence(root):
     assert [e['version'] for e in case['events'] if 'version' in e] == ['2.0.0-beta.1', '2.0.0-beta.2']
     assert app.query(root, key='BUG-21')['fix'] == 'beta.2'
     assert app.query(root, history=True, kind='BUG')['total'] == 1
+
+
+def test_pending_closeout_blocks_visit_until_recovered(root, monkeypatch):
+    monkeypatch.setenv('AGENT_WORKFLOW_AUTO_REGISTER', '0')
+    item = task_context.create_work_item(root, 'W-review', '复核恢复', '调研', '')
+    task_context.set_status(root, item.name, 'in_progress')
+    app.record(root, REPORT)
+    link = event('link', 'link', targets={'W-scope': '范围已明确', item.name: '复核恢复'})
+    app.record(root, link)
+    marker = item / task_context.PENDING
+    unlink = Path.unlink
+
+    def interrupt(path, *args, **kwargs):
+        if path == marker:
+            raise OSError('模拟删除回执失败')
+        return unlink(path, *args, **kwargs)
+
+    def submit():
+        activity_closeout.closeout(root, item.name, 'review', '2026-12-01', '合成结果已复核', 'completed',
+                                   tests=['已核对恢复结果'], lifecycle='completed')
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, 'unlink', interrupt)
+        with pytest.raises(OSError, match='删除回执失败'):
+            submit()
+    assert marker.exists() and task_context.read_state(item)['status'] == 'completed'
+    before = snapshot(root)
+    visit = event('visit', 'visit', result='已恢复合成表格')
+    for _ in range(2):
+        with pytest.raises(app.Invalid, match='待回访'):
+            app.record(root, visit)
+    assert not app.record(root, link)['recorded']
+    assert app.query(root, kind='FB')['items'][0]['stage'] == '待核实'
+    assert app.query(root, history=True, kind='FB')['total'] == 0
+    assert snapshot(root) == before
+    submit()
+    assert not marker.exists() and len(task_context.read_state(item)['activity_records']) == 1
+    assert app.query(root, key='FB-cost')['stage'] == '待回访'
+    assert app.record(root, visit)['recorded'] and not app.record(root, visit)['recorded']
+    assert app.query(root, key='FB-cost')['stage'] == '历史'
+
+
+@pytest.mark.parametrize('problem', ['corrupt', 'dangling', 'directory', 'denied'])
+def test_unverified_receipt_is_local_to_dependent_feedback(root, monkeypatch, problem):
+    app.record(root, REPORT)
+    app.record(root, event('link', 'link', targets={'IDEA-cost': '已转交', 'PF-001': '旧问题'}))
+    (root / RECORDS / sources.IDEAS).write_text(IDEA + '- 跟进去向：W-scope\n')
+    app.record(root, dict(REPORT, id='FB-other', request='other'))
+    app.record(root, event('link', 'other-link', 'FB-other', targets={'PF-001': '独立结果'}))
+    marker = root / RECORDS / 'work-items/W-scope' / task_context.PENDING
+    if problem == 'corrupt':
+        marker.write_bytes(b'\xff')
+    elif problem == 'dangling':
+        marker.symlink_to('missing')
+    elif problem == 'directory':
+        marker.mkdir()
+    else:
+        stat = workspace_inventory._stat
+
+        def denied(parent, name):
+            if name == marker.name:
+                raise PermissionError('无法确认是否存在')
+            return stat(parent, name)
+
+        monkeypatch.setattr(workspace_inventory, '_stat', denied)
+    before = snapshot(root)
+    case = app.query(root, key='FB-cost')
+    assert case['stage'] == '待核实'
+    assert {r['id']: r['stage'] for r in case['links']} == {'W-scope': '待核实', 'PF-001': '历史'}
+    assert marker.name in app.query(root, key='W-scope')['sources'][0]
+    with pytest.raises(app.Invalid, match='待回访'):
+        app.record(root, event('visit', 'visit', result='复核'))
+    assert snapshot(root) == before
+    assert app.record(root, event('visit', 'other-visit', 'FB-other', result='独立回访'))['recorded']
+    assert app.query(root, kind='BUG')['total'] == 1
+
+
+def test_receipt_appearing_during_state_read_blocks_completion(root, monkeypatch):
+    app.record(root, REPORT)
+    app.record(root, event('link', 'link', targets={'W-scope': '已复核'}))
+    read = sources.read
+
+    def interrupt(project, name):
+        text = read(project, name)
+        if name == 'work-items/W-scope/.state.json':
+            (project / RECORDS / name).with_name(task_context.PENDING).write_text('{}')
+        return text
+
+    monkeypatch.setattr(sources, 'read', interrupt)
+    assert app.query(root, key='FB-cost')['stage'] == '待核实'
 
 
 def test_merge_and_close_preserve_basis(root):
@@ -317,6 +408,65 @@ def test_month_filter_follows_linked_feedback_without_double_counting(root):
     assert app.query(root, month='2026-10')['total'] == 0
 
 
+@pytest.mark.parametrize('original_link', [False, True])
+def test_month_filter_after_merge_uses_only_current_links(root, original_link):
+    fixes = root / RECORDS / sources.FIXES
+    fixes.write_text('## 待修复项\n### PF-001 - 甲\n- 登记日期：2026-09-01\n'
+                     '### PF-002 - 乙\n- 登记日期：2026-09-02\n')
+    app.record(root, dict(REPORT, id='FB-old', request='old', date='2026-10-31'))
+    if original_link:
+        app.record(root, event('link', 'old-link', 'FB-old', date='2026-10-31', targets={'PF-001': '原去向'}))
+    app.record(root, REPORT)
+    app.record(root, event('merge', 'merge', 'FB-old', target='FB-cost', reason='同一现象'))
+    app.record(root, event('link', 'link', date='2026-12-02', targets={'PF-002': '复核后完整去向'}))
+    before = snapshot(root)
+    for month in ('2026-10', '2026-11', '2026-12'):
+        assert [i['id'] for i in app.query(root, month=month, kind='PF')['items']] == ['PF-002']
+        cases = app.query(root, month=month, kind='FB')['items']
+        assert [(i['id'], i['reports']) for i in cases] == [('FB-cost', 2)]
+    assert [i['id'] for i in app.query(root, month='2026-10')['items']] == ['PF-002']
+    assert [i['id'] for i in app.query(root, month='2026-10', history=True)['items']] == ['FB-old']
+    assert app.query(root, key='FB-old')['target'] == 'FB-cost'
+    for month in (None, '2026-09'):
+        assert app.query(root, month=month, kind='PF')['total'] == 2
+    assert snapshot(root) == before
+    # 原去向有独立登记依据时，仍应出现在同月清单。
+    fixes.write_text(fixes.read_text().replace('2026-09-01', '2026-10-01'))
+    assert [i['id'] for i in app.query(root, month='2026-10')['items']] == ['PF-001', 'PF-002']
+
+
+def test_month_filter_follows_merge_chain_through_visit_and_recurrence(root):
+    app.record(root, dict(REPORT, id='FB-old', request='old', date='2026-09-30'))
+    app.record(root, event('link', 'old-link', 'FB-old', date='2026-10-01', targets={'BUG-21': '最初关联'}))
+    app.record(root, dict(REPORT, id='FB-mid', request='mid'))
+    app.record(root, event('merge', 'first', 'FB-old', target='FB-mid', reason='复现相同'))
+    app.record(root, dict(REPORT, date='2026-12-02'))
+    merge = event('merge', 'second', 'FB-mid', date='2026-12-03', target='FB-cost', reason='同一现象')
+    app.record(root, merge)
+    assert not app.record(root, merge)['recorded']
+    app.record(root, event('link', 'link', date='2026-12-04', targets={'W-scope': '已复核'}))
+    months = ('2026-09', '2026-10', '2026-11', '2026-12')
+    for month in months:
+        assert app.query(root, month=month, stage='待回访')['total'] == 1
+        assert app.query(root, month=month, kind='BUG')['total'] == 0
+    app.record(root, event('visit', 'visit', date='2026-12-05', result='复核通过'))
+    old = app.query(root, key='FB-old')
+    assert old['target'] == 'FB-mid' and app.query(root, key='FB-mid')['target'] == 'FB-cost'
+    assert {i['id'] for i in app.query(root, month='2026-09', history=True, kind='FB')['items']} == {
+        'FB-old', 'FB-cost'}
+    again = dict(REPORT, date='2027-01-02', request='again', reason='新版复发', version='beta.2')
+    app.record(root, again)
+    assert not app.record(root, again)['recorded']
+    assert app.query(root, month='2026-10', stage='待核实')['total'] == 1
+    app.record(root, event('link', 'recheck', date='2027-01-03', targets={'IDEA-cost': '新版复核'}))
+    for month in (*months, '2027-01'):
+        assert [i['id'] for i in app.query(root, month=month)['items']] == ['IDEA-cost']
+        cases = app.query(root, month=month, kind='FB')['items']
+        assert [(i['id'], i['reports']) for i in cases] == [('FB-cost', 4)]
+    assert app.query(root, key='FB-old') == old
+    assert app.query(root, history=True, kind='FB')['total'] == 2
+
+
 def test_month_filter_keeps_the_actual_representative(root, monkeypatch):
     with monkeypatch.context() as clean:
         clean.setenv('AGENT_WORKFLOW_AUTO_REGISTER', '0')
@@ -330,6 +480,11 @@ def test_month_filter_keeps_the_actual_representative(root, monkeypatch):
         assert app.query(root, month=month, kind='W')['total'] == 1
         assert app.query(root, month=month, kind='FB')['total'] == 1
     assert app.query(root, month='2026-10')['total'] == 0
+    app.record(root, dict(REPORT, id='FB-old', request='old', date='2026-10-31'))
+    app.record(root, event('merge', 'merge', 'FB-old', target='FB-cost', reason='同一问题'))
+    app.record(root, event('link', 'relink', targets={'W-scope': '合并后已核对'}))
+    assert [i['id'] for i in app.query(root, month='2026-10')['items']] == ['BUG-21']
+    assert app.query(root, month='2026-10', kind='W')['total'] == 1
 
 
 def test_redirected_idea_and_bug_count_the_same_feedback_once(root):

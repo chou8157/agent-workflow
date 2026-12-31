@@ -16,7 +16,9 @@
 
 先按 [兼容与支持边界](compatibility.md) 逐项核对旧 CLI/API、退出码、配置和状态格式。记录正常对照、诊断变化和未覆盖调用者；测试通过不能自动证明所有旧自动化无影响。历史 1.3.0 的缺状态提醒与低风险补缺收紧仍需保留在升级说明；1.4.0 需说明结构 v7、旧产物对收口的影响、默认自动登记及交付审批限制。
 
-修改 `VERSION` 后，同步 `agent-workflow/SKILL.md` 和 `experiments/frontier/skill/SKILL.md` 的 `metadata.version`（`metadata:` 下一行缩进两格，版本值用双引号），以及组合入口正文“本版是”所在行。保留历史版本说明。`check-release` 与 `build` 只核对，不改写入口。历史包没有版本块时仍按原清单验包。
+修改 `VERSION` 后，同步 `agent-workflow/SKILL.md` 和 `experiments/frontier/skill/SKILL.md` 的 `metadata.version`（`metadata:` 下一行缩进两格，版本值用双引号），以及组合入口正文“本版是”所在行。保留历史版本说明。`check-release` 与 `build` 只核对，不改写入口。
+
+验包时，早于 `2.0.0-beta.2` 的历史包可缺少版本块，从 `1.4.0-beta.2` 起仍需核对正文版本。`2.0.0-beta.2` 曾使用两代入口，仅 `890ecec` 和 `12e0191` 共用的原始入口摘要允许省略版本块。清单与入口一致性校验不能证明发行来源，仍须独立核对可信渠道提供的摘要。
 
 在 CHANGELOG 首个章节记录本次变化及升级影响。候选封板可使用 `版本 - YYYY-MM-DD`；若仍处于持续编辑阶段才使用“未发布”。正式发布时日期填写实际发布日期，已冻结的版本说明不得再被后续提交改写。
 

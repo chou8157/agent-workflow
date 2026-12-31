@@ -4,13 +4,15 @@
 
 ```yaml
 project_status: maintenance
-current_phase: iteration_2_0_0_beta4_local_checkpoint
+current_phase: iteration_2_0_0_beta5_local_checkpoint
 primary_work_item: W-20261223-local-2-0-0-beta-1-trial
 updated_at: 2026-12-31
 ```
 
 ## 当前结论
 
+- 2026-12-31 [beta.5 集中修复](work-items/W-20261231-beta5-fixes/validation-log.md)完成。#22 至 #28 已本地复验，新增 53 个用例，联合回归 2,661 项全部通过。两端撤权后均未读清单。登记簿写入开销增加。本轮保存本地检查点，RC 仍待重新验收。
+- 2026-12-31 [RC 前联合验收](work-items/W-20261231-rc-joint/validation-log.md)未通过，候选 `755dcef` 暂缓进入 RC。PostgreSQL 和 Neo4j 补齐后联合回归 2,608 项全过。独立验证新增[七项问题](fix-backlog/README.md)，#22 至 #26 建议优先修复。
 - 2026-12-31 [beta.4 五项开发](work-items/W-20261231-beta4-development/current-status.md)已完成。已选 Markdown 保留两次完整读取，未变化时只筛查一次。新增 `list --brief`、收尾核对和入口版本校验，精简接手导航。[本地验证](work-items/W-20261231-beta4-development/validation-log.md)中联合回归 2,570 项通过，38 项服务测试跳过。真实客户端效果待核对。
 - 2026-12-31 [beta.4 轻量化与使用体验评审](../../docs/plans/2.0.0-beta.4-review.md)已完成。[隔离原型](work-items/W-20261231-beta4-review/progress/001-重复筛查成本与反例.md)在 31 MiB 合成文本中保留两次读取，减少一次筛查，无变化检查中位耗时从 19.96 秒降到 9.91 秒。原型未进入产品。
 - 2026-12-31 [B3-02 目录批量选择](work-items/W-20261231-beta3-directory/current-status.md)和 [B3-03 本地隔离验收](work-items/W-20261231-beta3-validation/validation-log.md)已完成。只保护已确认的现有文件。联合回归 2,536 项通过，38 项服务测试跳过。两版表格可离线恢复并续作。31 MiB 文本无变化检查约 37 秒，详见[成本对照](work-items/W-20261231-beta3-validation/progress/002-备份成本.md)。
@@ -42,9 +44,9 @@ updated_at: 2026-12-31
 
 ## 下一步与授权边界
 
-当前唯一进行中的工作项是 [beta.1 日常试用](work-items/W-20261223-local-2-0-0-beta-1-trial/current-status.md)，与后续迭代并行。beta.3 的本地检查点 `12e0191` 记录了固定清单功能和[隔离验收](work-items/W-20261231-beta3-validation/validation-log.md)。源码版本保留 `2.0.0-beta.2`。
+[beta.1 日常试用](work-items/W-20261223-local-2-0-0-beta-1-trial/current-status.md)仍独立进行。[上轮验收](work-items/W-20261231-rc-joint/current-status.md)的七项问题已由 [beta.5](work-items/W-20261231-beta5-fixes/current-status.md)修复。本地检查点保留联合验收和修复两组记录。历史实验与正式产品的边界治理尚待评审，RC 前须按最终候选重新联合验收。beta.3 的本地检查点 `12e0191` 记录了固定清单功能和[隔离验收](work-items/W-20261231-beta3-validation/validation-log.md)。源码版本保留 `2.0.0-beta.2`。
 
-beta.4 本地检查点涵盖[评审](work-items/W-20261231-beta4-review/current-status.md)、五项开发及[验证记录](work-items/W-20261231-beta4-development/validation-log.md)，保留 beta.1 的独立试用改动。按[分阶段安排](decision-log.md#rc-trial-200)，下一步是 RC 前联合验收，重点复核真实客户端新旧会话、授权和恢复。目录未来新增文件自动选入、真实资料复制、推送、安装和发行分别核实授权。
+beta.4 本地检查点 `755dcef` 涵盖[评审](work-items/W-20261231-beta4-review/current-status.md)、五项开发及[验证记录](work-items/W-20261231-beta4-development/validation-log.md)，保留 beta.1 的独立试用改动。按[分阶段安排](decision-log.md#rc-trial-200)，联合验收通过后再安排 RC 集中试用。目录未来新增文件自动选入、真实资料复制、推送、安装和发行分别核实授权。
 
 ## 本次版本的能力来源
 

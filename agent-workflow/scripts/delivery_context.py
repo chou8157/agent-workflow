@@ -184,6 +184,31 @@ def validate_replacement(metadata, lookup):
             raise ValueError(f'交付替代关系不一致，请核对 {current} 与 {other}')
 
 
+def _validate_supersede_chain(project, old, new):
+    """仅本次两端使用拟提交的关系，允许原回执下尚未写齐的那一条边。"""
+    chain = {item['artifact_id']: item for item in (old, new)}
+    unchecked = [old, new]
+
+    def lookup(name):
+        if name not in chain:
+            chain[name] = read_published_metadata(project, name)
+            unchecked.append(chain[name])
+        return chain[name]
+
+    while unchecked:
+        validate_replacement(unchecked.pop(), lookup)
+
+    # 局部还原可能抹掉链内一端的记录。链外若仍指向链内，必是单向引用。
+    for path in artifact_directory(project, PUBLISHED).iterdir():
+        if path.suffix != '.json' or path.stem in chain:
+            continue
+        peer = read_published_metadata(project, path.stem)
+        for key in ('supersedes', 'superseded_by'):
+            other = peer.get(key)
+            if isinstance(other, str) and other in chain:
+                raise ValueError(f'交付替代关系不一致，请核对 {path.stem} 与 {other}')
+
+
 def write_artifact(project: Path, artifact_id: str, artifact_type: str, audience: str, period: str, content: str,
                    source_paths: list[Path] | None = None) -> Path:
     target, meta_path = artifact_pair(project, STAGING, artifact_id, writable=(".md", ".json"))
@@ -358,7 +383,7 @@ def _pending_for(project, operation, *ids):
     return pending
 
 
-def _pair_commit(operation, updates, sources, pending):
+def _pair_commit(operation, updates, sources, pending, *, check_links=None):
     """回执只存摘要。两端都与原值或目标值吻合时才续办，绝不重写已完成的一端。"""
     receipt = _pending_path(operation, [p for p, _, _ in updates])
     stamp = pending['time'] if pending else now_iso()
@@ -380,9 +405,11 @@ def _pair_commit(operation, updates, sources, pending):
         else:
             raise ValueError(f'交付目标已变化，未覆盖：{path}')
         record['writes'].append([path.name, original, _digest(after)])
+    if pending and (record != pending or receipt.read_bytes() != _metadata_bytes(record)):
+        raise ValueError('交付内容在中断后已变化，请保留原件并核对恢复记录')
+    if check_links:
+        check_links()
     if pending:
-        if record != pending or receipt.read_bytes() != _metadata_bytes(record):
-            raise ValueError('交付内容在中断后已变化，请保留原件并核对恢复记录')
         # 两端与来源全部核对成功后，才允许移除本次建链留下的临时名。
         for temp in interrupted:
             temp.unlink()
@@ -393,6 +420,8 @@ def _pair_commit(operation, updates, sources, pending):
             _commit_file(path, after, journal=(receipt, record))
         else:
             _commit_file(path, after, before)
+    if check_links:
+        check_links()
     if any(p.read_bytes() != after for p, _, after in values) or receipt.read_bytes() != _metadata_bytes(record):
         raise ValueError('交付结果与记录不符，请保留现场核对')
     receipt.unlink()
@@ -512,13 +541,17 @@ def supersede_artifact(project: Path, old_id: str, new_id: str) -> Path:
             or new.get('status') != 'published' or ('supersedes' in new and not new_done)):
         raise ValueError('只有 published 状态且替代关系未占用时可以执行该操作')
 
+    old.update(status='superseded', superseded_by=new_id)
+    new['supersedes'] = old_id
+
     def replace_old(stamp):
-        return _metadata_bytes(dict(old, status='superseded', superseded_by=new_id, superseded_at=stamp))
+        return _metadata_bytes(dict(old, superseded_at=stamp))
 
     def replace_new(stamp):
-        return _metadata_bytes(dict(new, supersedes=old_id))
+        return _metadata_bytes(new)
 
-    _pair_commit('supersede', [(old_meta, old_raw, replace_old), (new_meta, new_raw, replace_new)], bodies, pending)
+    _pair_commit('supersede', [(old_meta, old_raw, replace_old), (new_meta, new_raw, replace_new)], bodies, pending,
+                 check_links=lambda: _validate_supersede_chain(project, old, new))
     return old_md
 
 

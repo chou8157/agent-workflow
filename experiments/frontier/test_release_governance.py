@@ -189,3 +189,32 @@ def test_resealed_package_checks_entry_and_keeps_historical_text(repository, tmp
     _reseal(package, '9.2.3-beta.4')
     with pytest.raises(ValueError, match='metadata.version'):
         release.verify(package)
+
+
+@pytest.mark.parametrize('version', ['2.0.0-beta.2', '9.2.3-beta.4'])
+@pytest.mark.parametrize('mutation', ['missing', 'wrong_body', 'duplicate_body', 'partial'])
+def test_resealed_modern_entry_cannot_claim_legacy_format(repository, tmp_path, version, mutation):
+    package = tmp_path / 'package'
+    set_entry_version(repository, '9.2.3-beta.4', version)
+    (repository / 'VERSION').write_text(version + '\n')
+    release.build(package, repository)
+    entry = package / 'SKILL.md'
+    marker = f'本版是 `agent-workflow` `{version}`'
+    text = entry.read_text().replace(f'metadata:\n  version: "{version}"\n', '')
+    if mutation == 'wrong_body':
+        text = text.replace(marker, '本版是 `agent-workflow` `2.0.0-beta.1`')
+    elif mutation == 'duplicate_body':
+        text += '\n' + marker + '\n'
+    elif mutation == 'partial':
+        text = text.replace('name: agent-workflow', 'name: agent-workflow\nmetadata:')
+    entry.write_text(text)
+    info = json.loads((package / release.RELEASE_INFO).read_text())
+    info['source']['content_sha256'] = release._payload_digest(release._manifest(package, version))
+    (package / release.RELEASE_INFO).write_bytes(release._canonical(info))
+    _reseal(package, version)
+    with pytest.raises(ValueError, match='metadata.version'):
+        release.verify(package)
+    root = tmp_path / 'skills'
+    with pytest.raises(ValueError, match='metadata.version'):
+        release.install(package, root)
+    assert not (root / release.PACKAGE_NAME).exists()

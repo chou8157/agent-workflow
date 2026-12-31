@@ -35,6 +35,23 @@ def snapshot(item):
     return {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in item.rglob('*') if p.is_file()}
 
 
+def test_duplicate_state_after_preflight_stops_before_receipt(tmp_path, item, monkeypatch):
+    path = task_context.state_path(item)
+    replay = activity_closeout.LocalActivity.replay
+    changed = {}
+
+    def change_after_replay(self, *args):
+        result = replay(self, *args)
+        path.write_bytes(b'{"status":"blocked",' + path.read_bytes()[1:])
+        changed.update(snapshot(item))
+        return result
+
+    monkeypatch.setattr(activity_closeout.LocalActivity, 'replay', change_after_replay)
+    with pytest.raises(ValueError, match='重复键'):
+        submit(tmp_path)
+    assert snapshot(item) == changed
+
+
 def test_identity_does_not_require_git_or_infer_lifecycle(tmp_path, item, monkeypatch):
     def no_git(*args, **kwargs):
         pytest.fail('新入口不依赖 Git')
