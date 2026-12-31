@@ -24,6 +24,9 @@
 - 2.0.0 实验分支用 `agent-workflow/scripts/resume_context.py` 只读定位。`finalize_context.py` 与 `finalize_transaction.py` 协调单项保存，组合入口为 `experiments/frontier/light_cli.py closeout`。见[试用 A](../30-records/work-items/W-20261222-2-0-0-trial-a/code-state.md)。
 - 试用 B 的 `light_cli.py handoff` 和受保护的 `closeout` 用 `experiments/frontier/handoff.py` 核对运行包、父链、引用和写入快照。见[跨端交接](../30-records/work-items/W-20261222-2-0-0-trial-b/code-state.md)。
 - 试用 C 通过 `agent-workflow/scripts/workspace.py` 管理日常快照、独立归档和选择性导入。见[模块分工与权限边界](../30-records/work-items/W-20261223-2-0-0-trial-c/code-state.md)。
+- `2.0.0-beta.2` 中 `workspace_store.py` 管理本机许可，`workspace_backup.py` 仅在手动导出入口接受外部成果清单，`workspace_coverage.py` 解释各阶段核验范围。新增持续授权前参看[旧端配置对照](../30-records/work-items/W-20261231-beta3-review/progress/001-备份范围与旧端对照.md)。
+- B3-01 在 `workspace_files.py` 处理日常文件授权预览、目录绑定和按文件查询历史，`workspace_store.py` 用 `files-v1` 隔离旧写入端。见[用法与回退](../../agent-workflow/references/workspace-mode.md)及[验证记录](../30-records/work-items/W-20261231-beta3-files/progress/001-指定文件开发与验证.md)。
+- B3-02 通过 `workspace_inventory.py` 读取单目录候选元数据，`workspace_files.py` 复核清单和序号，`workspace_assets.py` 在打开前复查所选文件。见[目录选择](../30-records/work-items/W-20261231-beta3-directory/progress/001-目录候选与选择.md)及[成本对照](../30-records/work-items/W-20261231-beta3-validation/progress/002-备份成本.md)。
 - `scripts/followup.py` 查询项目待办和历史，按需保存本地反馈。`scripts/followup_sources.py` 读取原始看板、候选、待修复项及明确关联的工作项。见[跟进说明](../../agent-workflow/references/followup-mode.md)。
 - 升级脚本：`agent-workflow/scripts/upgrade_workflow.py`
 - 统一升级入口：`agent-workflow/scripts/unified_upgrade.py`

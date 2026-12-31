@@ -4,14 +4,17 @@
 
 ```yaml
 project_status: maintenance
-current_phase: iteration_2_0_0_personal_preview_trial
+current_phase: iteration_2_0_0_beta3_local_checkpoint
 primary_work_item: W-20261223-local-2-0-0-beta-1-trial
-updated_at: 2026-12-30
+updated_at: 2026-12-31
 ```
 
 ## 当前结论
 
-- 2026-12-30 [beta.2 发布前综合验收](work-items/W-20261230-beta2-readiness/validation-log.md)在本地隔离范围内通过。2,461 项通过、38 项服务测试跳过，8 个场景及两组新旧会话对照通过。待准备干净候选提交和远端 CI。尚未发布，两端继续试用 beta.1。
+- 2026-12-31 [B3-02 目录批量选择](work-items/W-20261231-beta3-directory/current-status.md)和 [B3-03 本地隔离验收](work-items/W-20261231-beta3-validation/validation-log.md)已完成。只保护已确认的现有文件。联合回归 2,536 项通过，38 项服务测试跳过。两版表格可离线恢复并续作。31 MiB 文本无变化检查约 37 秒，详见[成本对照](work-items/W-20261231-beta3-validation/progress/002-备份成本.md)。
+- 2026-12-31 [beta.3 第一批 B3-01](work-items/W-20261231-beta3-files/current-status.md)完成指定文件持续保护、部分撤权和按文件查历史。两版表格及同包笔记、报告均已在原目录离线后恢复。[隔离验证](work-items/W-20261231-beta3-files/validation-log.md)通过，38 项服务测试未运行。未切换日常安装。
+- 2026-12-31 [beta.3 评审稿](../../docs/plans/2.0.0-beta.3-review.md)及[基线对照](work-items/W-20261231-beta3-review/progress/001-备份范围与旧端对照.md)记录了原有日常包的成果缺口、手动包分版本恢复和旧端配置风险。
+- 2026-12-30 [beta.2 综合验收](work-items/W-20261230-beta2-readiness/validation-log.md)在本地隔离范围内通过，检查点 `890ecec`。2,461 项通过、38 项服务测试跳过，8 个场景及两组新旧会话对照通过。按[最新试用安排](decision-log.md#rc-trial-200)，beta.2 至 beta.4 作为内部里程碑，Codex 和 DSH 日常使用继续保留 beta.1。
 - 2026-12-30 [beta.2 第三批](work-items/W-20261230-beta2-followup/validation-log.md)完成项目待办、历史查询与本地反馈跟进的专项验证。23 条缺陷中 13 条已发布，10 条已验证待发布。沿用 v7，日常安装仍为 beta.1。
 - 2026-12-30 [beta.2 第二批](work-items/W-20261230-beta2-resume/validation-log.md)复现旧会话重复阶段与未保存跳步。修订接续指引后，DSH 与 Codex 的只读五阶段样本通过。日常安装仍为 beta.1。
 - 2026-12-30 [beta.2 方案评审](../../docs/plans/2.0.0-beta.2-review.md)已形成分批建议。[个人试用反馈与复核](work-items/W-20261230-2-0-0-beta-2-review/progress/001-试用反馈与复核.md)区分了基础备份范围与压缩误判。beta.1 继续试用。[beta.2 第一批](work-items/W-20261230-beta2-backup/validation-log.md)已完成备份范围说明和普通 XLSX 误判修复的隔离验证，未发布或安装。
@@ -37,7 +40,9 @@ updated_at: 2026-12-30
 
 ## 下一步与授权边界
 
-下一批按 B2-03 验证五阶段跨 Agent 旧会话接续，区分主动提醒和直接继续。待办与反馈整理留到第三批。按[试用分工](decision-log.md#2026-12-22---内部试用与日常验收)区分个人体验和隔离验证。旧版停止写入。实施、其他项目迁移、推送、合并和发行分别核实授权。
+当前唯一进行中的工作项是 [beta.1 日常试用](work-items/W-20261223-local-2-0-0-beta-1-trial/current-status.md)，与后续迭代并行。beta.3 以 `890ecec` 为基线，在 `feat-2-0-0-experiment` 分支用本地 Git 检查点记录固定清单功能和[隔离验收](work-items/W-20261231-beta3-validation/validation-log.md)。源码版本保留 `2.0.0-beta.2`。
+
+下一步按[分阶段安排](decision-log.md#rc-trial-200)进行 [beta.4 轻量化与使用体验评审](../../docs/plans/2.0.0-beta.2-review.md)，建议纳入大文本重复筛查成本。目录未来新增文件自动选入需单独确认。真实资料复制、安装和发行分别核实授权。
 
 ## 本次版本的能力来源
 

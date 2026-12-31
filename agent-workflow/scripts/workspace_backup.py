@@ -20,13 +20,15 @@ def contents(files):
     return fingerprint({name: digest(data) for name, data in files.items()})
 
 
-def capture(root, config, *, grants=(), items=None, external=(), inventory=False, approvals=None, previous=None):
+def capture(root, config, *, grants=(), items=None, external=(), inventory=False, approvals=None,
+            previous=None, bindings=None, file_paths=(), expected_files=None):
     from workspace_assets import collect
     from workspace_inventory import inventory as inventory_root
     check_grants(grants)
     require_idle(root)
     files, report = collect(root, grants=grants, items=items, external=external,
-                            approvals=approvals, previous=previous)
+                            approvals=approvals, previous=previous, bindings=bindings, file_paths=file_paths,
+                            expected_files=expected_files)
     files.pop(MARKER, None)
     if not files.get(FLOW + '/WORKFLOW_VERSION') or any(name not in files for name in external):
         reasons = [reason for reason in report['gaps'] if reason.startswith(('外部成果', '外部选入', '文档含有硬性'))]
@@ -97,6 +99,8 @@ def export(root, output, *, items=None, grants=(), external=(), inventory=False,
         home = storage(root)
         private(home)
         with directory_lock(home):
+            if policy(root) != config:
+                raise ValueError('授权或本机绑定已变化，请重新预览')
             remember(root, config)
             result = _publish(output, files, archived,
                               lambda: _stable(root, config, meta, **options))
@@ -183,7 +187,7 @@ def backup(root, *, after_save=False):
     config = policy(root)
     if not config['enabled'] or not config['authorized']:
         status = 'disabled' if not config['enabled'] else 'unauthorized'
-        return dict(status=status, coverage=coverage.skipped(status))
+        return dict(status=status, coverage=coverage.skipped(status, len(config.get('file_bindings', {}))))
     folder = Path(config['directory'])
     # 两次收口可能同时落盘。限时等待前一份快照完成，取得锁后重新判断有无变化。
     folder_lock = directory_lock(folder, timeout=6 if after_save else 0)
@@ -191,6 +195,13 @@ def backup(root, *, after_save=False):
     with directory_lock(storage(root), shared=True), folder_lock, flow_lock:
         if policy(root) != config or read_json(folder / 'owner.json', local=True) != binding(root):
             raise ValueError('授权或本机绑定已变化')
+        options = dict(grants=config['grants'], approvals=config['approvals'])
+        if config.get('file_bindings'):
+            options.update(external=sorted(config['file_bindings']), bindings=config['file_bindings'],
+                           file_paths=config['file_paths'])
+        files, meta = capture(root, config, **options)
+        from workspace_restore import _check_source
+        _check_source(files, meta)
         rows = _catalog(folder, config['id'])
         if rows and rows[-1].get('pending'):
             if not _valid(folder, rows[-1]):
@@ -199,15 +210,13 @@ def backup(root, *, after_save=False):
                 _rotate(folder, config['id'], rows)
             rows[-1].pop('pending')
             _save_index(folder, config['id'], rows)
-        options = dict(grants=config['grants'], approvals=config['approvals'])
-        files, meta = capture(root, config, **options)
-        from workspace_restore import _check_source
-        _check_source(files, meta)
         valid = [row for row in rows if _valid(folder, row)]
         damaged = len(rows) - len(valid)
         if valid and valid[-1]['content'] == meta['content']:
-            # 已核对当前原件和既有包。无发布、无轮换，不再次全量读取。
-            if policy(root) != config:
+            # 工作流锁不覆盖外部编辑器。持续保护时再复核一遍目录和内容。
+            if config.get('file_bindings'):
+                _stable(root, config, meta, previous=files, **options)
+            elif policy(root) != config:
                 raise ValueError('授权已变化')
             return dict(status='unchanged', damaged=damaged, report=meta['report'],
                         coverage=coverage.describe('unchanged', meta, latest=folder / valid[-1]['name']))
@@ -235,6 +244,8 @@ def backup(root, *, after_save=False):
 
 def protection(root, config, files, meta, recheck):
     folder = Path(config['directory'])
+    if policy(root) != config:
+        raise ValueError('授权或本机绑定已变化，请重新预览')
     remember(root, config)
     output = folder / ('protect-' + uuid.uuid4().hex + '.awpack')
     return _publish(output, files, dict(meta, kind='protection'), recheck)

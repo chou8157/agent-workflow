@@ -185,6 +185,11 @@ def policy(root):
                 or (os.path.lexists(root / MARKER) and saved.get('id') != key)):
             raise ValueError('工作空间身份或目录已变化，原授权不可沿用')
         key = valid_id(saved.get('id'))
+        if saved.get('mode') == 'files-v1':
+            from workspace_files import decode_policy
+            saved = decode_policy(saved)
+        elif any(k in saved for k in ('file_bindings', 'file_mode', 'file_paths')):
+            raise ValueError('持续保护配置不完整，请核对原设置')
         if (saved.get('mode') not in ('inherit', 'on', 'off') or type(saved.get('authorized')) != bool
                 or saved.get('retention') not in ('rotate', 'keep') or not isinstance(saved.get('grants'), list)):
             raise ValueError('本机工作空间配置无效')
@@ -209,10 +214,18 @@ def check_grants(grants):
             raise ValueError('原件授权路径必须属于指定工作项')
 
 
-def configure(root, *, mode=None, authorize=False, revoke=False, grants=(), retention=None):
+def configure(root, *, mode=None, authorize=False, revoke=False, grants=(), retention=None,
+              files=(), file_paths=(), remove_files=(), apply=None, batch=None):
     root = checked(root)
     if mode not in (None, 'on', 'off', 'inherit') or retention not in (None, 'rotate', 'keep'):
         raise ValueError('开关或保留策略无效')
+    if files or file_paths or apply is not None or batch is not None:
+        from workspace_files import select_files
+        if revoke or remove_files:
+            raise ValueError('选入与撤销须分开进行')
+        return select_files(root, files, file_paths, mode, retention, grants, authorize, apply, batch)
+    if remove_files and (mode or authorize or revoke or grants or retention):
+        raise ValueError('单独使用 --remove-file 移除指定文件')
     if (authorize and (not retention or revoke)) or (not authorize and (grants or retention)):
         raise ValueError('授权需明确保留策略，变更范围或清理方式需重新授权')
     check_grants(grants)
@@ -221,13 +234,20 @@ def configure(root, *, mode=None, authorize=False, revoke=False, grants=(), rete
     with directory_lock(home):
         config = policy(root)
         if authorize:
+            if config.get('file_bindings'):
+                raise ValueError('已有持续保护，请列全 --file 重新预览，或先明确撤销')
             from workspace_assets import approval_rows
             config.update(authorized=True, grants=sorted(set(grants)), retention=retention,
                           approvals=approval_rows(root, grants))
+        if remove_files or revoke:
+            from workspace_files import remove_selection
+            remove_selection(config, remove_files, revoke)
         if revoke:
             config.update(authorized=False, grants=[], approvals={})
         if mode:
             config.update(mode=mode)
+        if config.get('consent_id') or revoke:
+            config['consent_id'] = uuid.uuid4().hex
         remember(root, config)
     return policy(root)
 
@@ -235,6 +255,14 @@ def configure(root, *, mode=None, authorize=False, revoke=False, grants=(), rete
 def remember(root, config):
     value = {k: config[k] for k in ('id', 'binding', 'node', 'mode', 'authorized', 'grants', 'retention')}
     value['approvals'] = config.get('approvals', {})
+    if 'consent_id' in config:
+        value['consent_id'] = config['consent_id']
+    if config.get('file_bindings'):
+        # 旧端会拒绝陌生模式，防止忽略文件规则后用缺件包轮换。
+        value.update(mode='files-v1', file_mode=config['mode'], file_bindings=config['file_bindings'],
+                     file_paths=config['file_paths'])
+    if len(encoded(value)) > 4 * 1024 * 1024:
+        raise ValueError('本机策略超出可读取大小，请缩小范围')
     home = storage(root)
     private(home)
     owner = home / valid_id(config['id']) / 'owner.json'

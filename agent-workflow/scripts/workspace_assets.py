@@ -86,12 +86,14 @@ def _parent(root, folder):
             yield parent
 
 
-def _read(root, name):
+def _read(root, name, expected=None):
     if not _relative(name):
         raise _Restricted('路径越界或不规范')
     folder, _, leaf = name.rpartition('/')
     with _parent(root, folder) as parent:
         info = source._stat(parent, leaf)
+        if expected is not None and source.candidate_stamp(info) != expected:
+            raise _Restricted('候选文件已变化，请重新列出候选')
         if not source._regular(info):
             raise _Restricted('拒绝链接或特殊文件')
         if info.st_size > MAX_FILE_BYTES:
@@ -335,11 +337,26 @@ class _Collection:
                 self.gap('发布目录存在无法核验的特殊名称文件，未带出，请核对原件', restricted=True)
         return names
 
-    def take(self, name, label, *, binary=False, digest=None):
+    def take(self, name, label, *, binary=False, digest=None, file_paths=None, expected=None):
         try:
+            grants = self.grants
+            if file_paths is not None and name not in file_paths:
+                grants = grants.difference({'paths'})
             if SECRET_NAME.search(name.rsplit('/', 1)[-1]):
                 raise _Restricted('疑似凭据文件')
-            raw = _read(self.root, name)
+            raw = _read(self.root, name, expected) if expected is not None else _read(self.root, name)
+            if file_paths is not None:
+                # 路径授权允许编辑器替换原件，每个新版本仍需重新检查。
+                if name.lower().endswith('.pdf'):
+                    if not raw.startswith(b'%PDF-'):
+                        raise _Restricted('报告格式已变化，请重新核对')
+                elif not name.lower().endswith('.xlsx'):
+                    try:
+                        if b'\x00' in raw:
+                            raise _Restricted('无法核对二进制成果，请人工核对原件')
+                        raw.decode('utf-8')
+                    except UnicodeDecodeError:
+                        raise _Restricted('无法核对二进制成果，请人工核对原件') from None
             # 发布前同一范围的第二次采集，逐字节匹配才复用普通文档筛查结果。
             if not binary and name.endswith('.md') and raw == self.previous.get(name):
                 self.put(name, raw)
@@ -350,7 +367,7 @@ class _Collection:
                     (raw.startswith(b'PK\x03\x04') and b'xl/workbook.xml' in raw)):
                 from workspace_xlsx import check_workbook, UncheckedWorkbook
                 try:
-                    check_workbook(raw, lambda text: _check_text(text, self.grants))
+                    check_workbook(raw, lambda text: _check_text(text, grants))
                 except UncheckedWorkbook as error:
                     raise _Restricted(f'{error}，请人工核对原件') from None
                 self.put(name, raw)
@@ -358,12 +375,12 @@ class _Collection:
             text = raw.decode('utf-8', errors='replace' if binary else 'strict')
             if not binary and ('\0' in text or not text.strip()):
                 raise ValueError('无效正文')
-            _check_text(text, self.grants)
+            _check_text(text, grants)
             value = None
             if name.endswith('.json'):
                 value = _json(text)
                 # 先还原 JSON 转义，避免转义的路径和内嵌正文绕过检查。
-                _check_text(json.dumps(value, ensure_ascii=False), self.grants)
+                _check_text(json.dumps(value, ensure_ascii=False), grants)
             if name == 'AGENTS.md':
                 _agents(text, self.grants)
             elif name == BASELINE:
@@ -606,18 +623,36 @@ class _Collection:
         for item in validate_records(self.files):
             self.gap(item + ' 工作项依赖、状态或活动证据不完整', block=item)
 
-    def external(self, names):
+    def external(self, names, bindings, file_paths, expected_files):
         for name in names:
             try:
                 validate_path(name)
-                source.safe_external(self.root, name)
+                if bindings is None:
+                    source.safe_external(self.root, name)
+                else:
+                    with source.external_parent(self.root, name) as (parent, key):
+                        if bindings.get(name) != key:
+                            raise ValueError('成果目录已更换')
+                        # 读取必须沿用刚刚核对的父目录，避免再次解析相同路径。
+                        token = _OPEN_FOLDER.set((self.root, name.rpartition('/')[0], parent))
+                        try:
+                            self.take(name, '外部成果', binary=True, file_paths=file_paths,
+                                      expected=expected_files.get(name))
+                        finally:
+                            _OPEN_FOLDER.reset(token)
+                    continue
+            except ArchiveLimit:
+                raise
             except (OSError, ValueError):
+                if name in self.files and bindings is not None:
+                    self.omit(name)
                 self.gap('外部选入路径不安全或属于受管范围', restricted=True)
                 continue
             self.take(name, '外部成果', binary=True)
 
 
-def collect(root: Path, *, items=None, grants=(), external=(), inventory=False, approvals=None, previous=None) -> tuple[dict[str, bytes], dict]:
+def collect(root: Path, *, items=None, grants=(), external=(), inventory=False, approvals=None,
+            previous=None, bindings=None, file_paths=(), expected_files=None) -> tuple[dict[str, bytes], dict]:
     """完整或按工作项采集。盘点只补充已选文件大小，不扩大读取或复制授权。
 
     gaps 包含全部已知缺口，restricted 只反映限制导致的排除。blocked_items
@@ -636,7 +671,7 @@ def collect(root: Path, *, items=None, grants=(), external=(), inventory=False, 
     with source.directory_checks():
         result.public(items is not None)
         result.work_items(items)
-        result.external(external)
+        result.external(external, bindings, file_paths, expected_files or {})
         result.exclude_copies()
     result.verify()
     files = dict(sorted(result.files.items()))

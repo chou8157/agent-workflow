@@ -1,0 +1,28 @@
+{
+  "id": "W-20261231-beta3-files",
+  "title": "B3-01 指定文件持续保护与离线恢复",
+  "type": "开发",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2026-12-31T10:55:48+08:00",
+  "updated_at": "2026-12-31T11:15:03+08:00",
+  "completed_at": "2026-12-31T11:15:03+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "closeout-beta3-files-20261231-01",
+      "date": "2026-12-31",
+      "status": "completed",
+      "summary": "完成 B3-01 指定文件持续保护、部分撤权和按文件查询日常包。两版表格均已离线恢复，旧端拒写和回退已验证。未安装或发行，B3-02 目录选入范围待确认。",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20261231-beta3-files/progress/closeout-4de7db773c6f9991.md",
+          "line_start": 1,
+          "line_end": 7,
+          "sha256": "8f5e837c160351ff5759d7e9153a7b857de2f5531a4e6caa9cbc28ed078dea75"
+        }
+      ]
+    }
+  ]
+}

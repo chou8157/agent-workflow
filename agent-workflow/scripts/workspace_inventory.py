@@ -142,11 +142,72 @@ def _file(parent, name, info):
             raise ValueError('读取期间文件已变更')
 
 
-def safe_external(root: Path, relative: str) -> Path:
-    """复核一个当前存在的外部文件，返回 root 下的 Path。封装时仍须核对正文和源变化。"""
+def check_external_name(relative):
     if (not isinstance(relative, str) or relative.count('/') >= 64
             or not all(_allowed(p) for p in relative.split('/'))):
         raise ValueError('外部成果路径无效、受限或属于受管资料')
+
+
+def external_parent(root, relative):
+    check_external_name(relative)
+    return _external_directory(root, relative.split('/')[:-1])
+
+
+@contextmanager
+def _external_directory(root, parents):
+    """逐级核对目录。绑定目录实例，允许同一目录内原子替换文件。"""
+    chain = []
+    with ExitStack() as stack:
+        folder = stack.enter_context(_directory(root, root=True))
+        for part in [None, *parents]:
+            if part is not None:
+                folder = stack.enter_context(_child(folder, part))
+            info = os.fstat(folder) if isinstance(folder, int) else os.lstat(folder)
+            chain.append((info.st_dev, info.st_ino, getattr(info, 'st_birthtime', None)))
+        yield folder, hashlib.sha256(repr(chain).encode('ascii')).hexdigest()
+
+
+def candidate_directory(root, relative):
+    check_external_name(relative)
+    return _external_directory(root, relative.split('/'))
+
+
+def candidate_stamp(info):
+    return (info.st_size, info.st_dev, info.st_ino, info.st_ctime_ns, info.st_mtime_ns)
+
+
+def direct_candidates(folder, directory, types):
+    """只看已打开目录的直接成员和元数据，不读取正文、Git 或下级目录。"""
+    from workspace_archive import MAX_FILES, MAX_FILE_BYTES, validate_path
+    seen, rows = set(), {}
+    count = 0
+    with os.scandir(folder) as entries:
+        for entry in entries:
+            count += 1
+            if count > MAX_FILES:
+                raise ValueError(f'目录条目超过 {MAX_FILES} 项，请改用 --file 逐件选择')
+            name = entry.name
+            # 异名同键时全部排除，不能以遍历顺序选中其中一件。
+            key = unicodedata.normalize('NFKC', name).casefold()
+            if key in seen:
+                rows.pop(key, None)
+                continue
+            seen.add(key)
+            if not _allowed(name) or Path(name).suffix.lower()[1:] not in types:
+                continue
+            try:
+                path = validate_path(directory + '/' + name)
+            except ValueError:
+                continue
+            info = _stat(folder, name)
+            if _regular(info) and info.st_size <= MAX_FILE_BYTES:
+                rows[key] = (path, candidate_stamp(info))
+    return sorted(rows.values()), count - len(rows)
+
+
+def safe_external(root: Path, relative: str) -> Path:
+    """复核一个当前存在的外部文件，返回 root 下的 Path。封装时仍须核对正文和源变化。"""
+    check_external_name(relative)
     *parents, name = relative.split('/')
     try:
         with ExitStack() as stack:
