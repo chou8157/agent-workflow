@@ -24,6 +24,8 @@
 
 将 `RUN_REPORT` 指向源码树外的新文件。按[用户视角验证说明](../experiments/frontier/VALIDATION.md)收集逐项结果和会话证据，封板前运行 `validation_gate`。缺少材料或检查未通过时保留缺口，暂缓放行。CI 负责保存各平台的测试报告，独立试用和证据核对另行完成。
 
+2.0 RC 还需按[联合验收清单](../experiments/frontier/VALIDATION.md#20-rc-联合验收)运行 `rc_matrix catalog` 和 `rc_matrix check`。前者检查映射，后者复用登记簿门槛并核对同轮实测材料。按子项审阅原始依据，分别记录未测和试用补验范围。
+
 ```bash
 python3 -B experiments/frontier/build_release.py check-release
 python3 -B -m pytest tests experiments/frontier -q -rs -p no:cacheprovider \

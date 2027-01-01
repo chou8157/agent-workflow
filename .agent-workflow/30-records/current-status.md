@@ -11,6 +11,8 @@ updated_at: 2027-01-01
 
 ## 当前结论
 
+- 2027-01-01 [RC 验收体系复核](work-items/W-20270101-rc-validation-matrix/validation-log.md)完成。20 组拆为 67 项，435 个映射节点通过。51 项需同包实测，2 项留待试用。下一步冻结候选后重新准入。
+
 - 2027-01-01 [#14 旧组合重试修复](work-items/W-20270101-fix-14-replay/validation-log.md)本地复验通过。原凭据重试计一条，身份不明先停止，独立复做可单列。下一步核对验收清单和证据，冻结候选后重新准入。
 
 - 2027-01-01 [RC 准入联合验收](work-items/W-20270101-rc-admission/validation-log.md)完成。`7e8a888` 17 组通过、2 组部分通过、1 组未通过。#31、#32 和登记簿自动门槛通过。V07 旧组合遇无关 Git 变化仍会多计，重开 [#14](fix-backlog/BUG-14-closeout-activity-replay.md)，暂缓进入 RC。

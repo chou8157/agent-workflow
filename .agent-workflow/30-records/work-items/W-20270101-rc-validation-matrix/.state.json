@@ -1,0 +1,28 @@
+{
+  "id": "W-20270101-rc-validation-matrix",
+  "title": "补齐 RC 联合验收体系",
+  "type": "任务",
+  "status": "completed",
+  "parent": null,
+  "created_at": "2027-01-01T10:49:17+08:00",
+  "updated_at": "2027-01-01T11:01:27+08:00",
+  "completed_at": "2027-01-01T11:01:27+08:00",
+  "blocked_reason": null,
+  "completed_at_unknown": false,
+  "activity_records": [
+    {
+      "id": "closeout-rc-validation-matrix-20270101-01",
+      "date": "2027-01-01",
+      "status": "completed",
+      "summary": "建立 20 组 67 项 RC 验收清单和同轮材料检查，复核历史测试变化，区分自动、实测与试用。",
+      "evidence_refs": [
+        {
+          "path": ".agent-workflow/30-records/work-items/W-20270101-rc-validation-matrix/progress/closeout-61b51e43c660aa51.md",
+          "line_start": 1,
+          "line_end": 7,
+          "sha256": "8bdfdde28e941d870c30fe2fdb2c565d34b1d9e15ec0e76ad5d4e6b41365beb2"
+        }
+      ]
+    }
+  ]
+}
