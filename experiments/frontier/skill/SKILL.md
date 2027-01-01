@@ -2,12 +2,12 @@
 name: agent-workflow
 description: 创建、使用、记录、检查和升级项目智能体工作流。接手项目或在旧会话说“继续”“继续下一阶段”时，先读取最新记录再行动。也适用于需求对齐、开发准备、进入开发、测试验证、验收、git checkpoint 和任务收尾。保留原资料，并按需登记、关联和汇总本机项目。
 metadata:
-  version: "2.0.0-beta.2"
+  version: "2.0.0-rc.1"
 ---
 
 # 智能体工作流
 
-本版是 `agent-workflow` `2.0.0-beta.2` 实验预览组合包。沿用 `.agent-workflow/`，支持 macOS/Linux、Python 3.8+，无需额外包或数据库服务。切换安装另行授权。
+本版是 `agent-workflow` `2.0.0-rc.1` 实验预览组合包。沿用 `.agent-workflow/`，支持 macOS/Linux、Python 3.8+，无需额外包或数据库服务。切换安装另行授权。
 
 每轮先单独读取项目指定的权限要求，等结果返回、核清范围后再读获准资料。禁止合读或并行预取。旧会话只说“继续”也一样。
 
